@@ -1,0 +1,92 @@
+<div style="line-height:30px;">{goods_name}</div>
+<table width="{layoutWidth.total}" class="info-table-style" cellspacing="0">
+<colgroup>
+<!--{ ? option_use == 1 && optTitCnt > 0 }-->
+	<!--{ @ optTit }-->
+	<col width="{layoutWidth.optTit}" />
+	<!--{ / }-->
+<!--{ : }-->
+	<col width="{layoutWidth.optTit}"/>
+<!--{ / }-->
+	<col width="{layoutWidth.optType}" />
+<!--{ @ whinfo }-->
+	<col width="{layoutWidth.wh}" />
+<!--{ / }-->
+	<col width="{layoutWidth.sum}" />
+</colgroup>
+<thead>
+<!--{ ? option_use == 1 && optTitCnt > 0 }-->
+<tr>
+	<th class="its-th-align center" colspan="{optTitCnt}">필수옵션</th>
+	<th class="its-th-align center" rowspan="2">창고별</th>
+	<!--{ @ whinfo }-->
+	<th class="its-th-align center" rowspan="2">{.wh_name}</th>
+	<!--{ / }-->
+	<th class="its-th-align center" rowspan="2">합계</th>
+</tr>
+<tr>
+	<!--{ @ optTit }-->
+	<th class="its-th-align center">{.value_}</th>
+	<!--{ / }-->
+</tr>
+<!--{ : }-->
+<tr>
+	<th class="its-th-align center">필수옵션</th>
+	<th class="its-th-align center">창고별</th>
+	<!--{ @ whinfo }-->
+	<th class="its-th-align center">{.wh_name}</th>
+	<!--{ / }-->
+	<th class="its-th-align center">합계</th>
+</tr>
+<!--{ / }-->
+</thead>
+<tbody>
+<!--{ @ goods }-->
+<tr>
+	<!--{ @ .opt }-->
+	<td class="its-td-align center" rowspan="3">{..value_}</td>
+	<!--{ / }-->
+	<td class="its-td-align left">재고(불량)</td>
+	<!--{ @ .wh }-->
+	<td class="its-td-align right">{=number_format(..ea)} ({=number_format(..bad_ea)})</td>
+	<!--{ / }-->
+	<td class="its-td-align right">{=number_format(.total.ea)} ({=number_format(.total.bad_ea)})</td>
+</tr>
+<tr>
+	<td class="its-td-align left">평균 매입가액</td>
+	<!--{ @ .wh }-->
+	<td class="its-td-align right">{=number_format(..wh_supply_price, 2)}</td>
+	<!--{ / }-->
+	<td class="its-td-align right"></td>
+</tr>
+<tr>
+	<td class="its-td-align left">로케이션</td>
+	<!--{ @ .wh }-->
+	<td class="its-td-align center">{..location_code}</td>
+	<!--{ / }-->
+	<td class="its-td-align right"></td>
+<tr>
+<!--{? returnFunc}-->
+<tr>
+	<td class="its-td-align left" colspan="{optTitCnt}"></td>
+	<td class="its-td-align left"></td>
+	<!--{ @ .wh }-->
+	<td class="its-td-align center">
+		<!--{? (..ea > 0 || ..bad_ea > 0)}-->
+		<input type="hidden" class="target-id" value="{targetID}" />
+		<input type="hidden" class="goods-seq" value="{.goods_seq}" />
+		<input type="hidden" class="option-type" value="{.option_type}" />
+		<input type="hidden" class="option-seq" value="{.option_seq}" />
+		<input type="hidden" class="supply-type" value="{..supply_price_type}" />
+		<input type="hidden" class="krw-supply-price" value="{..wh_supply_price}" />
+		<input type="hidden" class="supply-price" value="{..wh_supply_price}" />
+		<span class="btn small cyanblue"><button type="button" onclick="{returnFunc}(this);">선택</button></span>
+		<!--{/}-->
+	</td>
+	<!--{ / }-->
+	<td class="its-td-align right"></td>
+<tr>
+<!--{ / }-->
+<!--{ / }-->
+</tbody>
+</table>

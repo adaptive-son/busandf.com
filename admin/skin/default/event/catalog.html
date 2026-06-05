@@ -1,0 +1,473 @@
+{ #layout_header }
+
+<script type="text/javascript">
+	$(document).ready(function() {
+		$(".all-check").toggle(function(){
+			$(this).parent().find('input[type=checkbox]').attr('checked',true);
+		},function(){
+			$(this).parent().find('input[type=checkbox]').attr('checked',false);
+		});
+
+
+		$("[name='select_date']").click(function() {
+			switch($(this).attr("id")) {
+				case 'today' :
+					$("input[name='sdate']").val(getDate(0));
+					$("input[name='edate']").val(getDate(0));
+					break;
+				case '3day' :
+					$("input[name='sdate']").val(getDate(3));
+					$("input[name='edate']").val(getDate(0));
+					break;
+				case '1week' :
+					$("input[name='sdate']").val(getDate(7));
+					$("input[name='edate']").val(getDate(0));
+					break;
+				case '1month' :
+					$("input[name='sdate']").val(getDate(30));
+					$("input[name='edate']").val(getDate(0));
+					break;
+				case '3month' :
+					$("input[name='sdate']").val(getDate(90));
+					$("input[name='edate']").val(getDate(0));
+					break;
+				default :
+					$("input[name='sdate']").val('');
+					$("input[name='edate']").val('');
+					break;
+			}
+		});
+
+		$("#search_set").click(function(){
+			openDialog("기본검색 설정", "search_detail_dialog", {"width":"800","height":"300"});
+		});
+
+		$("#get_default_button").click(function(){
+			$.getJSON('get_search_default', function(result) {
+				for(var i=0;i<result.length;i++){
+					if(result[i][0]=='goodsStatus[0]' || result[i][0]=='goodsView[0]'){
+						//alert(result[i][0]+" : "+result[i][1]);
+						if(result[i][1]=='normal') $("input[name='goodsStatus[]']").eq(0).attr("checked",true);
+						else if(result[i][1]=='runout') $("input[name='goodsStatus[]']").eq(1).attr("checked",true);
+						else if(result[i][1]=='unsold') $("input[name='goodsStatus[]']").eq(2).attr("checked",true);
+						else if(result[i][1]=='look') $("input[name='goodsView[]']").eq(0).attr("checked",true);
+						else if(result[i][1]=='notLook') $("input[name='goodsView[]']").eq(1).attr("checked",true);
+					}else if(result[i][0]=='regist_date'){
+						if(result[i][1] == 'today'){
+							set_date('{=date('Y-m-d')}','{=date('Y-m-d')}');
+						}else if(result[i][1] == '3day'){
+							set_date('{=date('Y-m-d',strtotime("-3 day"))}','{=date('Y-m-d')}');
+						}else if(result[i][1] == '7day'){
+							set_date('{=date('Y-m-d',strtotime("-7 day"))}','{=date('Y-m-d')}');
+						}else if(result[i][1] == '1mon'){
+							set_date('{=date('Y-m-d',strtotime("-1 month"))}','{=date('Y-m-d')}');
+						}else if(result[i][1] == '3mon'){
+							set_date('{=date('Y-m-d',strtotime("-3 month"))}','{=date('Y-m-d')}');
+						}
+					}
+					$("*[name='"+result[i][0]+"']",document.memberForm).val(result[i][1]);
+				}
+			});
+		});
+
+
+		$("#order_star").click(function(){
+			var status = "";
+			if($(this).hasClass("checked")){
+				$(this).removeClass("checked");
+				status = "asc";
+			}else{
+				$(this).addClass("checked");
+				status = "desc";
+			}
+			location.href = "../goods/catalog?orderby=favorite_chk&sort="+status;
+		});
+
+		$(".event_modify_btn").click(function(){
+			//######################## 16.10.27 : 수정 s
+			$("input[name='keyword']").focus();
+			$("input[name='event_seq']").val($(this).attr("event_seq"));
+			var search = location.search;
+			search = search.substring(1,search.length);
+			$("input[name='query_string']").val(search);
+			if	($(this).attr('event_type') == 'solo')
+				$("form[name='orderForm']").attr('action','soloregist');
+			else
+				$("form[name='orderForm']").attr('action','regist');
+
+			$("form[name='orderForm']").submit();
+
+			//######################## 16.10.27 : 수정 e
+		});
+
+		$(".event_copy_btn").click(function(){
+
+			if(!confirm("이벤트와 상품정보만 복사되니 복사 후 정보를 수정해 주세요!\n정말로 이 이벤트를 복사하시겠습니까?")) return;
+
+			actionFrame.document.location.href	= '../event_process/event_copy?event_seq='+$(this).attr("event_seq");
+		});
+
+		$(".event_delete_btn").click(function(){
+
+			if(!confirm("이 이벤트를 삭제하시겠습니까?")) return;
+
+			actionFrame.document.location.href	= '../event_process/event_delete?event_seq='+$(this).attr("event_seq");
+		});
+
+		$("input[name='sc_event_type']").click(function(){
+			if	($(this).attr('checked')){
+				$(".search_solo").removeClass('desc');
+				$(".search_solo").find('select').attr('disabled', false);
+				$(".search_solo").find('input').attr('disabled', false);
+			}else{
+				$(".search_solo").addClass('desc');
+				$(".search_solo").find('select').attr('disabled', true);
+				$(".search_solo").find('input').attr('disabled', true);
+			}
+		});
+	});
+
+	function event_view(tpl_path,mode){
+		window.open("/link/"+tpl_path+"?setDesignMode=on&setMode="+mode);
+	}
+
+	function set_date(start,end){
+		$("input[name='sdate']").val(start);
+		$("input[name='edate']").val(end);
+	}
+</script>
+
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar">
+		<ul class="page-buttons-left">
+			<li><span class="btn large red"><button onclick="location.href='event_view?mode=sale_event';">전체 이벤트 페이지 설정</button></span></li>
+		</ul>
+
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2>이벤트 리스트</h2>
+		</div>
+
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right">
+			<li>
+				<span class="helpicon2 detailDescriptionLayerBtn" title="이벤트 설명"></span>
+				<!-- 이벤트 설명 -->
+				<div class="detailDescriptionLayer wx350 rt_posit hide">
+					<table class='helpicon_table' cellpadding=0 cellspacing=0>
+					<tr><th>[일반] 이벤트 등록</th></tr>
+					<tr><td>특정 기간 동안 상품을 할인하는 이벤트를 만듭니다.</td></tr>
+					<tr><td>&nbsp;</td></tr>
+					<tr><th>[단독] 이벤트 등록</th></tr>
+					<tr><td>특정 기간 동안 상품을 할인하는 이벤트를 만듭니다.<br/>단, 1개 상품에 대한 이벤트로 해당 상품에 대한<br/>이벤트 차(횟)수 관리가 가능합니다.</td></tr>
+					</table>
+				</div>
+			</li>
+			<li><span class="btn large black"><button onclick="location.href='regist';">[일반] 이벤트 등록<span class="arrowright"></span></button></span></li>
+			<li>
+			<!--{ ? serviceLimit('H_FR') }-->
+				<span class="btn large {=serviceLimit('C1')}"><button onclick="{=serviceLimit('A1')}">[단독] 이벤트 등록<span class="arrowright"></span></button></span>
+			<!--{ : }-->
+				<span class="btn large black"><button onclick="location.href='soloregist';">[단독] 이벤트 등록<span class="arrowright"></span></button></span>
+			<!--{ / }-->
+			</li>
+		</ul>
+
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+<form name="orderForm" id="orderForm">
+
+<!-- ######################## 16.10.27 : 수정 s -->
+<input type="hidden" name="query_string"/>
+<input type="hidden" name="event_seq" />
+<input type="hidden" name="sort" value="{_GET.sort}"/>
+<!-- ######################## 16.10.27 : 수정 e -->
+
+<!-- 이벤트리스트 검색폼 : 시작 -->
+<div class="search-form-container">
+	<table class="search-form-table">
+		<tr>
+			<td width="760">
+				<table class="sf-keyword-table">
+				<tr>
+					<td class="sfk-td-txt"><input type="text" name="keyword" value="{=htmlspecialchars(sc.keyword)}" title="이벤트명" /></td>
+					<td class="sfk-td-btn"><button type="submit"><span>검색</span></button></td>
+				</tr>
+				</table>
+			</td>
+		</tr>
+	</table>
+	<table class="search-form-table" id="serch_tab">
+		<tr id="goods_search_form" style="display:block;">
+			<td>
+				<table class="sf-option-table">
+					<colgroup>
+						<col width="130" /><col width="" />
+					</colgroup>
+					<tr>
+						<th>날짜</th>
+						<td>
+							<select name="date" style="width:100px">
+								<option value="start_date" {?_GET.date=='start_date'}selected{/}>이벤트시작일</option>
+								<option value="end_date" {?_GET.date=='end_date'}selected{/}>이벤트종료일</option>
+								<option value="regist_date" {?_GET.date=='regist_date'}selected{/}>등록일</option>
+							</select>
+							<input type="text" name="sdate" value="{_GET.sdate}" class="datepicker line"  maxlength="10" style="width:80px" />
+							&nbsp;<span class="gray">-</span>&nbsp;
+							<input type="text" name="edate" value="{_GET.edate}" class="datepicker line" maxlength="10" style="width:80px" />
+							&nbsp;&nbsp;
+							<span class="btn small"><input type="button" value="오늘" id="today" name="select_date"/></span>
+							<span class="btn small"><input type="button" value="3일간" id="3day" name="select_date"/></span>
+							<span class="btn small"><input type="button" value="일주일" id="1week" name="select_date"/></span>
+							<span class="btn small"><input type="button" value="1개월" id="1month" name="select_date"/></span>
+							<span class="btn small"><input type="button" value="3개월" id="3month" name="select_date"/></span>
+							<span class="btn small"><input type="button" value="전체" id="all" name="select_date"/></span>
+						</td>
+					</tr>
+					<tr>
+						<th>상태</th>
+						<td>
+							<label><input type="checkbox" name="event_status[]" value="before" {?_GET.event_status && in_array('before',_GET.event_status)}checked{/}/> 시작전</label>
+							<label><input type="checkbox" name="event_status[]" value="ing" {?_GET.event_status && in_array('ing',_GET.event_status)}checked{/}/> 진행중</label>
+							<label><input type="checkbox" name="event_status[]" value="end" {?_GET.event_status && in_array('end',_GET.event_status)}checked{/}/> 종료</label>
+							<span class="icon-check hand all-check"><b>전체</b></span>
+						</td>
+					</tr>
+					<tr>
+						<th><label>단독이벤트 <input type="checkbox" name="sc_event_type" value="solo" {?_GET.sc_event_type == 'solo'}checked{/} /></label></th>
+						<td class="search_solo  {?_GET.sc_event_type != 'solo'}desc{/}">
+							<select name="sc_goods_type" style="height:25px;font-size:12px;" class="line" {?_GET.sc_event_type != 'solo'}disabled{/}>
+								<option value="" {?!_GET.sc_goods_type}selected{/}>일반상품+티켓상품</option>
+								<option value="goods" {?_GET.sc_event_type == 'goods'}selected{/}>일반상품</option>
+								<option value="coupon" {?_GET.sc_event_type == 'coupon'}selected{/}>티켓상품</option>
+							</select>
+							<input type="text" name="sc_start_st" size="3" class="line onlynumber" value="{_GET.sc_start_st}" {?_GET.sc_event_type != 'solo'}disabled{/} />차
+							~
+							<input type="text" name="sc_end_st" size="3" class="line onlynumber" value="{_GET.sc_end_st}" {?_GET.sc_event_type != 'solo'}disabled{/} />차
+							<input type="text" name="sc_goods_info" class="line" value="{_GET.sc_goods_info}" title="상품명, 상품번호" {?_GET.sc_event_type != 'solo'}disabled{/} />
+						</td>
+					</tr>
+					<tr>
+						<th>
+							사용제한
+							<span class="helpicon2 detailDescriptionLayerBtn" title="사용제한 설명"></span>
+							<!-- 사용제한 설명 -->
+							<div class="detailDescriptionLayer hide">
+								쿠폰 및 코드 사용이 제한된 이벤트(기획전)를 검색할 수 있습니다.
+							</div>
+						</th>
+						<td>
+							<label><input type="checkbox" name="use_coupon" value="n" {?_GET.use_coupon}checked{/}/> 쿠폰</label>
+							<label><input type="checkbox" name="use_coupon_shipping" value="n" {?_GET.use_coupon_shipping}checked{/}/> 배송비 쿠폰</label>
+							<label><input type="checkbox" name="use_code" value="n" {?_GET.use_code}checked{/}/> 할인코드</label>
+							<label><input type="checkbox" name="use_code_shipping" value="n" {?_GET.use_code_shipping}checked{/}/> 배송비 할인코드</label>
+							<span class="icon-check hand all-check"><b>전체</b></span>
+						</td>
+					</tr>
+					<tr>
+						<th>이벤트페이지</th>
+						<td>
+							<label><input type="checkbox" name="display[]" value="y" {?_GET.display && in_array('y',_GET.display)}checked{/}/> 이벤트페이지 접속 가능</label>
+							<label><input type="checkbox" name="display[]" value="n" {?_GET.display && in_array('n',_GET.display)}checked{/}/> 이벤트페이지 접속 불가(단,관리자는 가능)</label>
+							<span class="icon-check hand all-check"><b>전체</b></span>
+						</td>
+					</tr>
+					<tr>
+						<th>전체 이벤트페이지</th>
+						<td>
+							<label><input type="checkbox" name="event_view[]" value="y" {?_GET.event_view && in_array('y',_GET.event_view)}checked{/}/> 이벤트 배너 노출</label>
+							<label><input type="checkbox" name="event_view[]" value="n" {?_GET.event_view && in_array('n',_GET.event_view)}checked{/}/> 이벤트 배너 미노출</label>
+							<span class="icon-check hand all-check"><b>전체</b></span>
+						</td>
+					</tr>
+				</table>
+			</td>
+		</tr>
+	</table>
+</div>
+<!-- 이벤트리스트 검색폼 : 끝 -->
+
+<div class="clearbox">
+	<ul class="left-btns">
+		<!--
+		<li><select class="custom-select-box-multi" id="multichkec" >
+			<option value="true">전체선택</option>
+			<option value="false">전체해제</option>
+			</select>
+		</li>
+		<li><select class="custom-select-box-multi" id="multicmode" >
+			<option value="boardmanager_multi_delete">선택삭제</option>
+			</select>
+		</li>
+		-->
+		<li><div class="left-btns-txt">총 <b>{=number_format(count.total)}</b>개 이벤트 중 <b>{=number_format(page.totalcount)}</b>개 검색 (진행 중 <b>{=number_format(count.ing)}</b>, 종료 <b>{=number_format(count.end)}</b>)</div></li>
+	</ul>
+	<ul class="right-btns">
+		<li>
+			<select class="custom-select-box-multi" name="sort" onchange="$(this.form).submit();">
+				<option value="evt.regist_date desc" {?sc.sort=='evt.regist_date desc'}selected{/}>최근등록순↓</option>
+				<option value="evt.title desc" {?sc.sort=='evt.title desc'}selected{/}>이벤트명순↓</option>
+				<option value="evt.pageview asc" {?sc.sort=='evt.pageview asc'}selected{/}>페이지뷰↑</option>
+				<option value="evt.pageview desc" desc" {?sc.sort=='evt.pageview desc'}selected{/}>페이지뷰↓</option>
+			</select>
+		</li>
+		<li>
+			<select  class="custom-select-box-multi" name="perpage" onchange="$(this.form).submit();">
+				<option id="dp_qty10" value="3" {? sc.perpage == 3 } selected{/} >3개씩</option>
+				<option id="dp_qty10" value="10" {? sc.perpage == 10 } selected{/} >10개씩</option>
+				<option id="dp_qty50" value="50" {? sc.perpage == 50 } selected{/} >50개씩</option>
+				<option id="dp_qty100" value="100" {? sc.perpage == 100 } selected{/} >100개씩</option>
+				<option id="dp_qty200" value="200" {? sc.perpage == 200 } selected{/} >200개씩</option>
+			</select>
+		</li>
+	</ul>
+</div>
+
+<!-- 이벤트리스트 테이블 : 시작 -->
+<table class="info-table-style" cellspacing="0" width="100%">
+	<!-- 테이블 헤더 : 시작 -->
+	<colgroup>
+		<col width="40" /><!--번호-->
+		<col /><!--대상상품-->
+		<col width="40" /><!--쿠폰-->
+		<col width="40" /><!--배송비쿠폰-->
+		<col width="40" /><!--할인코드-->
+		<col width="50" /><!--배송비할인코드-->
+		<col /><!--이벤트명-->
+		<col width="90" /><!--시작일/종료일-->
+		<col width="120" /><!--등록일/수정일-->
+		<col width="70" /><!--상태-->
+		<col width="110" /><!--이벤트페이지-->
+		<col width="85" /><!--이벤트페이지-->
+		<col width="110" /><!--달성성과-->
+		<col width="130" /><!--관리-->
+		<col width="110" /><!--페이지꾸미기-->
+	</colgroup>
+	<thead class="lth">
+	<tr>
+		<th class="its-th-align center" rowspan="2">번호</th>
+		<th class="its-th-align center" rowspan="2">대상 상품</th>
+		<th class="its-th-align center" colspan="4">사용 제한</th>
+		<th class="its-th-align center" rowspan="2">이벤트명</th>
+		<th class="its-th-align center" rowspan="2">시작일/종료일</th>
+		<th class="its-th-align center" rowspan="2">등록일/수정일</th>
+		<th class="its-th-align center" rowspan="2">상태</th>
+		<th class="its-th-align center" rowspan="2">이벤트페이지<br/>(PV)</th>
+		<th class="its-th-align center" rowspan="2">전체<br/>이벤트페이지</th>
+		<th class="its-th-align center" rowspan="2">달성성과<br/>(판매수/주문수)</th>
+		<th class="its-th-align center" rowspan="2">관리</th>
+		<th class="its-th-align center" rowspan="2">페이지꾸미기</th>
+	</tr>
+	<tr>
+		<th class="its-th-align center">쿠폰</th>
+		<th class="its-th-align center">배송비<br/>쿠폰</th>
+		<th class="its-th-align center">할인<br/>코드</th>
+		<th class="its-th-align center">배송비<br/>할인코드</th>
+	</tr>
+	</thead>
+	<!-- 테이블 헤더 : 끝 -->
+
+	<!-- 리스트 : 시작 -->
+	<tbody class="ltb otb" >
+<!--{? list }-->
+	<!--{@ list }-->
+	<!-- 리스트타이틀(이벤트상태 및 버튼) : 시작 -->
+	<tr class="list-row" {? .status == "진행 중" && .display=='y'}bgcolor="#dfeaff"{/}>
+		<td class="its-td-align center">{._rno}</td>
+		<td class="its-td-align" class="pdl5">
+		{ ? .event_type == 'solo' }
+			<table width="100%" cellpadding="0" cellspacing="0" border="0">
+			<tr>
+				<td style="width:60px;border:none;"><a href="/goods/view?no={.goods_seq}" target="_blank"><img class="small_goods_image" src="{=viewImg(.goods_seq,'thumbView')}" width="50"></a></td>
+				<td style="border:none;text-align:left;">
+					<div class="red">[{.st_num}차]</div>
+					<div ><a href="../goods/{? .goods_kind == 'coupon' }social_{/}regist?no={.goods_seq}" target="_blank">{=getstrcut(strip_tags(.goods_name),80)}</a> </div>
+				</td>
+			</tr>
+			</table>
+		{ : }
+		여러 개 상품
+		{ / }
+		</td>
+		<td class="its-td-align center">{?.use_coupon=='n'}			X{:}O{/}</td>
+		<td class="its-td-align center">{?.use_coupon_shipping=='n'}X{:}O{/}</td>
+		<td class="its-td-align center">{?.use_code=='n'}			X{:}O{/}</td>
+		<td class="its-td-align center">{?.use_code_shipping=='n'}	X{:}O{/}</td>
+		<td class="its-td-align" class="pdl5">
+			{.title}
+			<!--{ ? .saller_rate_type == 1 }-->
+			<br/>
+			<span style="font-size:11px;color:#717171;">
+				이벤트 기간 동안<br/>{.saller_rate}%로 수수료 조정
+			</span>
+			<!--{ : .saller_rate_type == 2 }-->
+			<br/>
+			<span style="font-size:11px;color:#717171;">
+				이벤트 기간 동안<br/>(수수료 {.saller_rate})%로 수수료 조정
+			</span>
+			<!--{ / }-->
+		</td>
+		<td class="its-td-align center">
+		<!--{? .start_date == '0000-00-00 00:00:00' && .end_date == '0000-00-00 00:00:00'}-->
+			0000-00-00 00<br/>
+			0000-00-00 00
+		<!--{ : }-->
+			{=date('Y-m-d H', strtotime(.start_date))}<br/>
+			{=date('Y-m-d H', strtotime(.end_date))}
+		<!--{ / }-->
+		</td>
+		<td class="its-td-align center">
+			{.regist_date}<br/>{.update_date}
+		</td>
+		<td class="its-td-align center">{.status}</td>
+		<td class="its-td-align center">
+			{?.display=='y'}접속 가능{:}접속 불가{/} ({=number_format(.pageview)})<br/>
+		</td>
+		<td class="its-td-align center">
+			{?.event_view=='y'}배너 노출{:}배너 미노출{/}
+		</td>
+		<td class="its-td-align right pdr5">
+			<!--{ ? .event_type == 'solo' }-->
+			{=get_currency_price(.order_price,2,'basic')}<br/>
+			({=number_format(.order_ea)}/{=number_format(.order_cnt)})
+			<!--{ / }-->
+		</td>
+		<td class="its-td-align center">
+			<span class="btn small"><input type="button" value="상세" class="event_modify_btn" event_seq="{.event_seq}" event_type="{.event_type}" /></span>
+			<span class="btn small"><input type="button" value="복사" class="event_copy_btn" event_seq="{.event_seq}" event_type="{.event_type}" /></span>
+			<span class="btn small"><input type="button" value="삭제" class="event_delete_btn"  event_seq="{.event_seq}" /></span>
+		</td>
+		<td class="its-td-align center">
+			<span class="btn small"><input type="button" value="PC" onclick="event_view('{.tpl_path}','pc');" event_seq="{.event_seq}" event_type="{.event_type}" /></span>
+			<span class="btn small"><input type="button" value="Mobile" onclick="event_view('{.tpl_path}','mobile');" event_seq="{.event_seq}" event_type="{.event_type}" /></span>
+		</td>
+	</tr>
+	<!-- 리스트데이터 : 끝 -->
+	<!--{ / }-->
+<!--{ : }-->
+		<!-- 리스트타이틀(이벤트상태 및 버튼) : 시작 -->
+		<tr class="list-row">
+			<td class="its-td-align center" colspan="15">
+				{ ? keyword }
+					'{keyword}' 검색된 이벤트가 없습니다.
+				{:}
+					등록된 이벤트가 없습니다.
+				{/}
+			</td>
+		</tr>
+		<!-- 리스트데이터 : 끝 -->
+<!--{ / }-->
+	</tbody>
+	<!-- 리스트 : 끝 -->
+</table>
+<!-- 이벤트리스트 테이블 : 끝 -->
+
+</form>
+
+<!-- 페이징 -->
+<div class="paging_navigation">{page.html}</div>
+
+{ #layout_footer }

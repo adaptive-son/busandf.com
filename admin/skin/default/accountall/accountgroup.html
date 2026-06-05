@@ -1,0 +1,235 @@
+{ #layout_header }
+
+<script type="text/javascript" >
+	$(document).ready(function() {
+
+		$("select[name='pay_period']").change(function(){
+			set_provider($(this).val());
+		});
+
+		{ ? _GET.pay_period }
+		set_provider('{_GET.pay_period}');
+		{ : }
+		set_provider('all');
+		{ / }
+
+	});
+	function set_provider(period)
+	{
+		$.ajax({
+			type: "get",
+			url: "get_provider_for_period",
+			data: "period="+period,
+			success: function(data){
+				$("select[name='provider_seq_selector'] option").remove();
+				$("select[name='provider_seq_selector']").append(data);
+			}
+		});
+
+		$( "select[name='provider_seq_selector']" )
+		.combobox()
+		.change(function(){
+			$("input[name='provider_base']").removeAttr('checked').change();
+			$("input[name='provider_seq']").val($(this).val());
+			$("input[name='provider_name']").val($("option:selected",this).text());
+		});
+	}
+</script>
+<style>
+div.account-confirm-container {padding-top:5px; padding-left:10px; font-size:16px; font-weight:bold;}
+
+div.account-middle-container {padding-top:10px;padding-right:5px;padding-bottom:5px;text-align:right; font-size:12px;}
+</style>
+
+<link rel="stylesheet" type="text/css" href="../css/accountall.css" />
+
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar">
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2><span class="darkgray">정산 리스트 - 업체별</span></h2>
+		</div>
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right btn-large">
+			<li>
+				{? count(loop) > 0 }
+				<span class="btn large"><button type="button" onclick="divExcelDownload('sellertotal_{_GET.s_year}{_GET.s_month}','#account_table')" value=""><span class="icon_excel"></span> 엑셀출력</button></span>
+				{:}
+				<span class="btn large"><button type="button" onclick="openDialogAlert('조회내역이 없습니다',300,180);"><span class="icon_excel"></span> 엑셀출력</button></span>
+				{/}
+			</li>
+		</ul>
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+<!-- 서브 레이아웃 영역 : 시작 -->
+<!-- 리스트검색폼 : 시작 -->
+<div class="search-form-container center">
+	<form name="accountsearch" id="accountsearch" >
+	<table width="100%" class="search-form-table">
+		<col width="20%" /><col />
+		<tr>
+			<th class="its-th">
+				기간
+			</th>
+			<td class="its-td tl">
+				<style>
+					.ui-combobox {
+						position: relative;
+						display: inline-block;
+					}
+					.ui-combobox-toggle {
+						position: absolute;
+						top: 0;
+						bottom: 0;
+						margin-left: -1px;
+						padding: 0;
+						/* adjust styles for IE 6/7 */
+						*height: 1.7em;
+						*top: 0.1em;
+					}
+					.ui-combobox-input {
+						margin: 0;
+						padding: 0.3em;
+					}
+					.ui-autocomplete {
+						max-height: 200px;
+						overflow-y: auto;
+						/* prevent horizontal scrollbar */
+						overflow-x: hidden;
+					}
+				</style>
+				<select name="s_year" class="ui-widget"   style="width:100px; height:24px !important;">
+					{@ year}
+					<option value="{.value_}" {? _GET.s_year == .value_ } selected="selected" {/} >{.value_}</option>
+					{ / }
+				</select>
+				<select name="s_month" class="ui-widget"   style="width:100px; height:24px !important;">
+					{@ month }
+					<option value="{.value_}" {? _GET.s_month == .value_ } selected="selected" {/} >{.value_}</option>
+					{ / }
+				</select>
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th">
+				입점사명
+			</th>
+			<td class="its-td tl">
+				<div>
+					<select name="provider_seq_selector" style="vertical-align:middle;">
+						<option value=""></option>
+						<option value="all" >전체</option>
+						<option value="1" >본사</option>
+						{@provider}
+						<option value="{.provider_seq}" pay_period="{.calcu_count}">{.provider_name}({.provider_id})</option>
+						{/}
+					</select>
+					<span style="margin-left:30px;"></span>
+					<input type="hidden" class="provider_seq" name="provider_seq" value="{_GET.provider_seq}" />
+					<input type="text" name="provider_name" value="{_GET.provider_name}" readonly />
+				</div>
+				<span class="ptc-charges hide"></span>
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th">
+				정산주기
+			</th>
+			<td class="its-td tl">
+				<label class="mr10"><input type="radio" name="pay_period" id="pay_period_all" value="all" {? _GET.pay_period == 'all' }checked{ / }> 전체</label>
+				<label class="mr10"><input type="radio" name="pay_period" id="pay_period_1" value="1" {? _GET.pay_period == '1' }checked{ / }> 1회</label>
+				<label class="mr10"><input type="radio" name="pay_period" id="pay_period_2" value="2" {? _GET.pay_period == '2' }checked{ / }> 2회</label>
+				<label class="mr10"><input type="radio" name="pay_period" id="pay_period_4" value="4" {? _GET.pay_period == '4' }checked{ / }> 4회</label>
+			</td>
+		</tr>
+		<tr>
+			<th colspan="2" class="its-th">
+				<span class="btn large black"><button type="submit">검색</button></span>
+			</td>
+		</tr>
+	</table>
+	</form>
+</div>
+<div class="account-confirm-container">
+<!--{? accountConfirm}-->
+	{_GET.s_year}년 {_GET.s_month}월 정산마감일 : {accountConfirm.confirm_name}({accountConfirm.confirm_end_date} 마감실행)
+<!--{ : }-->
+	{_GET.s_year}년 {_GET.s_month}월 정산마감일 : {accountallConfirmSetting.confirm_name}({accountallConfirmSetting.confirm_date} <font color="red">마감실행예정</font>)
+<!--{ / }-->
+</div>
+
+<div class="account-middle-container">* 부가세(VAT) 포함</div>
+<div id="account_table">
+	<table width="100%" class="calc-table-style group" cellpadding="0" cellspacing="0">
+		<caption>정산리스트</caption>
+		<!-- 테이블 헤더 : 시작 -->
+		<colgroup>
+			<col width="35"/><!--순번-->
+			<col width="200" /><!--입점사-->
+			<col width="100" /><!--정산횟수-->
+			<col width="100" /><!--정산기간-->
+			<col width="130" /><!--정산-정산대상금액-->
+			<col width="130" /><!--정산-수수료-->
+			<col width="130" /><!--정산금액-->
+		</colgroup>
+		<thead>
+			<tr>
+				<th scope="col" rowspan="2">순번</th>
+				<th scope="col" rowspan="2">입점사 ID</th>
+				<th scope="col" rowspan="2">정산횟수</th>
+				<th scope="col" rowspan="2">정산기간</th>
+				<th scope="col" colspan="2">정산</th>
+				<th scope="col" rowspan="2">정산금액</th>
+			</tr>
+			<tr>
+				<th scope="col">정산대상금액</th>
+				<th scope="col">수수료</th>
+			</tr>
+		</thead>
+		<tbody>
+			{? loopcnt > 0 }
+			{ @ loop }
+			<tr>
+				{? .period_count == 0}<td rowspan="{=.period_type}">{=(.loop_index+1)}</td>{/}
+				{? .period_count == 0}<td rowspan="{=.period_type}" class="left"><a href="./accountallviewerall?provider_seq={.provider_seq}&provider_seq_selector={.provider_seq}&provider_name={=urlencode(.provider_name)}({.provider_id})&s_year={_GET.s_year}&s_month={_GET.s_month}" target="_blank">{.provider_name}({.provider_id})</a></td>{/}
+				{? .period_count == 0}<td rowspan="{=.period_type}">월{=.period_type}회</td>{/}
+				<td>
+					{? .period_type == '2'}
+						{? .period_count == 0}01일 ~ 15일{/}
+						{? .period_count == 1}16일 ~ 말일{/}
+					{: .period_type == '4'}
+						{? .period_count == 0}01일 ~ 07일{/}
+						{? .period_count == 1}08일 ~ 14일{/}
+						{? .period_count == 2}15일 ~ 21일{/}
+						{? .period_count == 3}22일 ~ 말일{/}
+					{:}
+						01일 ~ 말일
+					{/}
+				</td>
+				<td class="right">{=number_format(.sum_price)}</td>
+				<td class="right">{=number_format(.sum_feeprice)}</td>
+				<td class="right">{=number_format(.sum_commission_price)}</td>
+			</tr>
+			{/}
+			{:}
+			<tr>
+				<td colspan="7" class="nodata">조회 내역이 없습니다.</td>
+			</tr>
+			{/}
+		</tbody>
+		<tfoot>
+			<tr class="sum">
+				<td colspan="4">총합계</td>
+				<td class="right">{=number_format(tot.sum_price)}</td>
+				<td class="right">{=number_format(tot.sum_feeprice)}</td>
+				<td class="right">{=number_format(tot.sum_commission_price)}</td>
+			</tr>
+		</tfoot>
+	</table>
+</div>
+<!-- 서브 레이아웃 영역 : 끝 -->
+
+{ #layout_footer }

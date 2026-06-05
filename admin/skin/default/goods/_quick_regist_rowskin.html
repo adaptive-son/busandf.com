@@ -1,0 +1,236 @@
+<table id="tmp_row_html">
+<tbody>
+<!--{ @ tmpData.goods }-->
+	<!--{ @ .options }-->
+<tr class="option-row-{.goods_seq} option-rows" goodsSeq="{.goods_seq}">
+		<!--{ ? ..index_ == 0 }-->
+	<td class="its-td-align center goods-seq-td" rowspan="{=count(.options)}">
+		<input type="checkbox" name="goods_seq[]" class="chk" value="{.goods_seq}" />
+	</td>
+	<td class="its-td-align left pdl5 goods-name-td" style="vertical-align:top;" rowspan="{=count(.options)}">
+		<div class="right" style="width:98%;">
+			<input type="text" name="goods_name[{.goods_seq}]" class="goods_name" style="width:50%;" value="{.goods_name}" title="상품명" onblur="domSaverSendData(this);" />
+			<input type="text" name="goods_code[{.goods_seq}]" class="goods_code" style="width:30%;" value="{.goods_code}" title="기본코드" onblur="domSaverSendData(this);" />
+			<div style="margin-top:5px;">
+				<input type="hidden" name="option_use[{.goods_seq}]" class="option_use" value="{.option_use}" />
+			<!--{ ? .option_use == 'Y' }-->
+				<span class="btn small whiteblue"><button type="button" onclick="open_options_create_popup('create_option_popup', '{.goods_seq}', 'create_option_batch_regist', '{tmpData.tmp_seq}');">옵션 : 있음</button></span>
+			<!--{ : }-->
+				<span class="btn small whiteblue"><button type="button" onclick="open_options_create_popup('create_option_popup', '{.goods_seq}', 'create_option_batch_regist', '{tmpData.tmp_seq}');">옵션 : 없음</button></span>
+			<!--{ / }-->
+			</div>
+		</div>
+	</td>
+		<!--{ / }-->
+	<td class="its-td-align center">
+		<table width="90%" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;">
+		<!--{ @ ..opt_values }-->
+		<tr>
+			<td width="55" height="20">{...value_}</td>
+			<td width="12" style="text-align:center;">
+			<!--{ ? ..newtype[...key_] == 'color' }-->
+				<div style="background-color:{..color};border:1px solid #c5c5c5;width:10px;height:10px;"></div>
+			<!--{ / }-->
+			</td>
+			<td class="left pdl5" height="20">{..opt_codes[...key_]}</td>
+		</tr>
+		<!--{ / }-->
+		</table>
+		<input type="hidden" name="option_seq[{.goods_seq}][]" class="option_seq" value="{..option_seq}" />
+	</td>
+	<td class="its-td-align left pdl5" style="vertical-align:top;">
+		<input type="text" name="weight[{..option_seq}]" class="weight" style="width:40%;" value="{..weight}" onblur="domSaverSendData(this);" />
+		<!--{ ? ..index_ == 0 && .option_use == 'Y' }-->
+		<span class="btn small gray"><button type="button" onclick="allBatchSave(this, 'goods');">▼</button></span>
+		<!--{ / }-->
+	</td>
+	<!--{ ? scm_cfg.use == 'Y' && scm_cfg.set_default_date && !sellermode }-->
+	<td class="its-td-align left pdl5 bg-pastelred scm-box {?tmpData.provider_seq>1}hide{/}" style="vertical-align:top;">
+		<!--{ @ ..revision }-->
+		<div class="warehouse-lay-{..option_seq} revision-row-{...revision_seq}" rseq="{...revision_seq}" style="height:25px;">
+			<input type="hidden" name="revision_seq[{..option_seq}][]" class="revision_seq" value="{...revision_seq}" />
+			<select name="warehouse[{..option_seq}][]" class="simple warehouse" onchange="select_warehouse(this, '');" whSeq="{...wh_seq}">
+				<option value="">창고 선택</option>
+				<!--{ @ whData['warehouse'] }-->
+				<option value="{....wh_seq}" {?....wh_seq==...wh_seq}selected{/}>{....wh_name}</option>
+				<!--{ / }-->
+			</select>
+			<select name="location_w[{..option_seq}][]" class="simple location_w" onchange="scmLocationSendData(this);" {?!...wh_seq}disabled style="background-color:#efefef;"{/}>
+				<!--{ @ ...location }-->
+				<option value="{....key_}" {?...position_arr[0]==....key_}selected{/}>{....key_}</option>
+				<!--{ / }-->
+			</select>
+			<select name="location_l[{..option_seq}][]" class="simple location_l" onchange="scmLocationSendData(this);" {?!...wh_seq}disabled style="background-color:#efefef;"{/}>
+				<!--{ @ ...location[...position_arr[0]] }-->
+				<option value="{....key_}" {?...position_arr[1]==....key_}selected{/}>{....key_}</option>
+				<!--{ / }-->
+			</select>
+			<select name="location_h[{..option_seq}][]" class="simple location_h" onchange="scmLocationSendData(this);" {?!...wh_seq}disabled style="background-color:#efefef;"{/}>
+				<!--{ @ ...location[...position_arr[0]][...position_arr[1]] }-->
+				<option value="{....key_}" {?...position_arr[2]==....key_}selected{/}>{....key_}</option>
+				<!--{ / }-->
+			</select>
+			<!--{ ? ...index_ == 0 }-->
+			<span class="btn small"><button type="button" onclick="add_tmp_revision_data(this);">┿</button></span>
+			<!--{ : }-->
+			<span class="btn small"><button type="button" onclick="remove_tmp_revision_data(this);">━</button></span>
+			<!--{ / }-->
+		</div>
+		<!--{ / }-->
+	</td>
+	<!--{ / }-->
+	<td class="its-td-align left pdl5 bg-pastelred" style="vertical-align:top;">
+		<!--{ ? tmpData.provider_seq == 1 && scm_cfg.use == 'Y' && !sellermode }-->
+			<!--{ @ ..revision }-->
+		<div class="stock-lay-{..option_seq} revision-row-{...revision_seq}" rseq="{...revision_seq}" style="height:25px;">
+			<input type="text" size="3" name="stock[{..option_seq}][]" class="stock" style="width:40%;" value="{...stock}" {?!...wh_seq || !scm_cfg.set_default_date}disabled{/} onblur="domSaverSendData(this);"/>
+				<!--{ ? ..index_ == 0 && ...index_ == 0 && .option_use == 'Y' }-->
+			<span class="btn small gray"><button type="button" onclick="allBatchSave(this, 'goods');">▼</button></span>
+				<!--{ / }-->
+		</div>
+			<!--{ / }-->
+		<!--{ : }-->
+		<input type="text" size="3" name="stock[{..option_seq}][]" class="stock" style="width:40%;" value="{..stock}" onblur="domSaverSendData(this);" />
+			<!--{ ? ..index_ == 0 && .option_use == 'Y' }-->
+		<span class="btn small gray"><button type="button" onclick="allBatchSave(this, 'goods');">▼</button></span>
+			<!--{ / }-->
+		<!--{ / }-->
+	</td>
+	<td class="its-td-align left pdl5 bg-pastelred" style="vertical-align:top;">
+		<!--{ ? tmpData.provider_seq == 1 && scm_cfg.use == 'Y' && !sellermode }-->
+			<!--{ @ ..revision }-->
+		<div class="badstock-lay-{..option_seq} revision-row-{...revision_seq}" rseq="{...revision_seq}" style="height:25px;">
+			<input type="text" size="3" name="badstock[{..option_seq}][]" class="badstock" style="width:40%;" value="{...badstock}" {?!...wh_seq || !scm_cfg.set_default_date}disabled{/} onblur="domSaverSendData(this);" />
+				<!--{ ? ..index_ == 0 && ...index_ == 0 && .option_use == 'Y' }-->
+			<span class="btn small gray"><button type="button" onclick="allBatchSave(this, 'goods');">▼</button></span>
+				<!--{ / }-->
+		</div>
+			<!--{ / }-->
+		<!--{ : }-->
+		<input type="text" size="3" name="badstock[{..option_seq}][]" class="badstock" style="width:40%;" value="{..badstock}" onblur="domSaverSendData(this);" />
+			<!--{ ? ..index_ == 0 && .option_use == 'Y' }-->
+		<span class="btn small gray"><button type="button" onclick="allBatchSave(this, 'goods');">▼</button></span>
+			<!--{ / }-->
+		<!--{ / }-->
+	</td>
+	<td class="its-td-align left pdl5 bg-pastelred admin-box  {?tmpData.provider_seq>1}hide{/}" style="vertical-align:top;">
+		<!--{ ? scm_cfg.use == 'Y' && !sellermode }-->
+			<!--{ @ ..revision }-->
+		<div class="supplyprice-lay-{..option_seq} revision-row-{...revision_seq}" rseq="{...revision_seq}" style="height:25px;">
+			<input type="text" size="3" name="supply_price[{..option_seq}][]" class="supply_price" style="width:40%;" value="{...supply_price}" {?!...wh_seq || !scm_cfg.set_default_date}disabled{/} onblur="domSaverSendData(this);" />
+				<!--{ ? ..index_ == 0 && ...index_ == 0 && .option_use == 'Y' }-->
+			<span class="btn small gray"><button type="button" onclick="allBatchSave(this, 'goods');">▼</button></span>
+				<!--{ / }-->
+		</div>
+			<!--{ / }-->
+		<!--{ : }-->
+		<input type="text" size="3" name="supply_price[{..option_seq}][]" class="supply_price" style="width:40%;" value="{..supply_price}" onblur="domSaverSendData(this);" />
+			<!--{ ? ..index_ == 0 && .option_use == 'Y' }-->
+		<span class="btn small gray"><button type="button" onclick="allBatchSave(this, 'goods');">▼</button></span>
+			<!--{ / }-->
+		<!--{ / }-->
+	</td>
+	<td class="its-td-align left pdl5" style="vertical-align:top;">
+		<input type="text" size="3" name="safe_stock[{..option_seq}]" class="safe_stock" style="width:40%;" value="{..safe_stock}" onblur="domSaverSendData(this);" />
+		<!--{ ? ..index_ == 0 && .option_use == 'Y' }-->
+		<span class="btn small gray"><button type="button" onclick="allBatchSave(this, 'goods');">▼</button></span>
+		<!--{ / }-->
+	</td>
+	<!--{ ? serviceLimit('H_AD') }-->
+	<td class="its-td-align right pdr5 seller-box {?tmpData.provider_seq==1}hide{/}" style="vertical-align:top;">
+		<span class="commission_price_lay">{=number_format(..commission_price, 2)}</span>
+	</td>
+	<td class="its-td-align left pdl5 seller-box {?tmpData.provider_seq==1}hide{/}" style="vertical-align:top;">
+		<!--{ ? sellermode }-->
+			{..commission_rate}
+				<!--{ ? ..commission_type == 'SUPR' }-->원<!--{ : }-->%<!--{ / }-->
+		<!--{ : }-->
+		<input type="text" size="3" name="commission_rate[{..option_seq}]" class="commission_rate" style="width:40%;" value="{..commission_rate}" onblur="calculate_commission(this);" />
+			<!--{ ? ..index_ == 0 && .option_use == 'Y' }-->
+		<span class="btn small gray"><button type="button" onclick="allBatchSave(this, 'goods');">▼</button></span>
+			<!--{ / }-->
+		<!--{ / }-->
+	</td>
+	<!--{ / }-->
+	<td class="its-td-align left pdl5 bg-lightyellow" style="vertical-align:top;">
+		<table width="100%" cellpadding="0" cellspacing="0" border="0">
+		<tr>
+			<td>
+				<input type="text" size="10" name="consumer_price[{..option_seq}]" class="consumer_price" style="width:50%;" value="{..consumer_price}" onblur="calculate_commission(this);" />
+				<!--{ ? ..index_ == 0 && .option_use == 'Y' }-->
+				<span class="btn small gray"><button type="button" onclick="allBatchSave(this, 'goods');">▼</button></span>
+				<!--{ / }-->
+			</td>
+			<td>
+				<input type="text" size="10" name="price[{..option_seq}]" class="price" style="width:50%;"  value="{..price}" onblur="calculate_commission(this);" />
+				<!--{ ? ..index_ == 0 && .option_use == 'Y' }-->
+				<span class="btn small gray"><button type="button" onclick="allBatchSave(this, 'goods');">▼</button></span>
+				<!--{ / }-->
+			</td>
+		</tr>
+		</table>
+	</td>
+	<td class="its-td-align left pdl5" style="vertical-align:top;">
+		<select name="option_view[{..option_seq}]" class="simple option_view"  onchange="domSaverSendData(this);">
+			<option value="N" {?..option_view=='N'}selected{/}>N</option>
+			<option value="Y" {?..option_view=='Y'}selected{/}>Y</option>
+		</select>
+		<!--{ ? ..index_ == 0 && .option_use == 'Y' }-->
+		<span class="btn small gray"><button type="button" onclick="allBatchSave(this, 'goods');">▼</button></span>
+		<!--{ / }-->
+	</td>
+</tr>
+	<!--{ / }-->
+<!--{ / }-->
+</tbody>
+</table>
+
+<script type="text/javascript" src="/app/javascript/jquery/jquery.min.js"></script>
+<script type="text/javascript">
+// 현재 옵션의 목록 HTML을 변경
+function replace_option_list_row(){
+	$('tr.option-row-{goods_seq}', parent.document).addClass('option-row-remove');
+	$('tr.option-row-{goods_seq}', parent.document).last().after($('table#tmp_row_html tbody').html());
+	$('tr.option-row-remove', parent.document).remove();
+
+	parent.areaSetDefaultText($('tr.option-row-{goods_seq}', parent.document));
+	process_result_msg();
+}
+
+// 상품 입력 폼 추가/삭제
+function add_option_list_row(){
+	$('tbody.quick-goods-regist-tbody', parent.document).append($('table#tmp_row_html tbody').html());
+	parent.areaSetDefaultText($('tbody.quick-goods-regist-tbody', parent.document).find('tr.option-rows').last());
+	process_result_msg();
+}
+
+// 상품 삭제
+function remove_option_list_row(){
+	<!--{ @ removeGoods }-->
+		<!--{ ? .value_ > 0 }-->
+	$('tr.option-row-{.value_}', parent.document).remove();
+		<!--{ / }-->
+	<!--{ / }-->
+	process_result_msg();
+}
+
+// 초기화 후 한줄 추가
+function reset_option_list_row(){
+	$('tbody.quick-goods-regist-tbody tr', parent.document).remove();
+	add_option_list_row();
+	process_result_msg();
+}
+
+// 처리 결과 메시지가 필요한 경우
+function process_result_msg(){
+	<!--{ ? addResultMsg }-->
+	parent.openDialogAlert('{addResultMsg.msg}', {addResultMsg.width}, {addResultMsg.height}, function(){});
+	<!--{ / }-->
+}
+
+{procJS}
+<!--{ ? popup_id }-->
+parent.closeDialog('{popup_id}');
+<!--{ / }-->
+parent.loadingStop();
+</script>

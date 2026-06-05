@@ -1,0 +1,312 @@
+{ #layout_header }
+<script type="text/javascript" src="/app/javascript/js/batch.js?v={=date('YmdHis')}"></script>
+<script type="text/javascript">
+$(document).ready(function() {
+
+	$("#send_submit").click(function(){		
+		
+		
+		var member = $("input[name='serialize']").val();
+		//console.log(member);
+		//exit;
+		
+		var reserve_date 	= "";
+		var reserve_hour 	= "";
+		var reserve_min 	= "";
+		if( $("input[name='send_type']:checked").val() == 'r' )
+		{
+			//n_date = date.getFullYear() + "-" + date_zero(date.getMonth()+1) + "-" + date_zero(date.getDate());			
+			reserve_date = $("input[name='reserve_date']").val();
+			reserve_hour = $("select[name='reserve_hour'] > option:selected").val();
+			reserve_min = $("select[name='reserve_min'] > option:selected").val();
+
+			//reserve_hour	= reserve_hour.substring(0, reserve_hour.length-1);
+			//reserve_min		= reserve_min.substring(0, reserve_min.length-1);
+			
+			if	(reserve_date == '예약 일자 선택') {
+				openDialogAlert('예약 일자를 선택해 주세요.', 400, 150);
+				ret = true;
+			}else{
+				var date 	= new Date();
+				var c_date 	= new Date(reserve_date+' '+reserve_hour+':'+reserve_min);
+				
+				$("input[name='reserve_datetime']").val(reserve_date+' '+reserve_hour+':'+reserve_min);
+				//alert(date.getTime() + "&" + c_date.getTime());
+				if	(date.getTime() >= c_date.getTime()) {
+					openDialogAlert('예약발송은 현재시간 이후로 선택하여 주세요.', 400, 150);					
+					return;
+				}
+			}
+		}
+		
+		//alert($("input[name='reserve_datetime']").val());
+		
+		if( $("input[name='send_title']").val().length < 1 )	{
+			openDialogAlert('발송제목을 입력하여 주세요.', 400, 150);			
+			return;			
+		}
+
+        if( $("input[name='send_title']").val().length > 20 )	{
+			openDialogAlert('제목은 20자까지 입력 가능 합니다.', 400, 150);			
+			return;			
+		}
+
+		
+		if( $("textarea[name='send_body']").val().length < 1 )	{
+			openDialogAlert('발송내용을 입력하여 주세요.', 400, 150);			
+			return;			
+		}				
+        if( $("textarea[name='send_body']").val().length > 1024 )	{
+			openDialogAlert('내용은 1024자까지 입력 가능 합니다.', 400, 150);			
+			return;			
+		}				
+        
+
+        var url = $("#send_link").val();        
+        if( url.length > 1 )	{            
+            var n1  = url.indexOf("http://");
+            var n2  = url.indexOf("https://");
+            if( n1 < 0 && n2 < 0) {
+                openDialogAlert('http를 포함 전체 url를 입력 하여 주세요.', 400, 150);
+                return;		
+            }
+        }
+
+		//openDialog('처리','processDiv', {'width':550,'height':140});
+		document.pushForm.submit();
+	});
+	$("#previewBtn").click(function(){
+		var url = $("#send_link").val();
+		var n1  = url.indexOf("http://");
+        var n2  = url.indexOf("https://");
+		if( n1 < 0 && n2 < 0) {
+			openDialogAlert('http를 포함 전체 url를 입력 하여 주세요.', 400, 150);
+			return;		
+		}
+		window.open(url, "_blank")
+	});
+
+	$("#downloadMemberBtn").click(function(){
+
+		
+		{? auth_member_down}
+		if($("input[name='mcount']").val() == 0){
+			openDialogAlert('다운로드 파일이 없습니다.<br />먼저 회원을 검색해 주세요.', 400, 150);
+			return;
+		}
+
+		{? preg_match("/chrome/", strtolower(_SERVER['HTTP_USER_AGENT'])) || preg_match("/firefox/", strtolower(_SERVER['HTTP_USER_AGENT']))}
+		if($("input[name='mcount']").val() > 30000){
+			openDialogAlert("현재 브라우져에서는 대량 다운로드가 원할하지 않을 수 있습니다.<br />다운로드가 되지 않을 시<br />IE에서 다운로드 하시기 바랍니다.", 400, 180);
+		}
+		{/}
+
+		openDialog('회원정보 다운로드','admin_member_download', {'width':550,'height':420});
+		{:}
+			openDialogAlert('다운로드 권한이 없습니다.<br /> <a href="../setting/manager"><span class="orange"><b>설정 > 관리자</b></span></a>에서 설정할 수 있습니다.', 400, 150);
+			return;
+		{/}
+	});
+	
+});
+
+function excelDownloadOk(){
+	closeDialog('admin_member_download');
+	document.smsForm.action ="../mobile_app_process/sms_member_download";
+	document.smsForm.submit();
+	document.smsForm.action ="../mobile_app_process/regist_push";
+}
+</script>
+
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar">	
+
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2>푸시발송관리</h2>
+		</div>
+		
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+{#top_menu}
+
+<br style="line-height:30px;" />
+
+<!-- 페이지 타이틀 바 : 끝 -->
+<form name="pushForm" id="pushForm" method="post" enctype="multipart/form-data" target="processFrame" action="../mobile_app_process/regist_push">
+<!--input type="hidden" name="table" value="{table}" />
+<input type="hidden" name="page" value="{_GET.page}"/>
+<input type="hidden" name="category"/>
+<input type="hidden" name="send_num"/>
+<input type="hidden" name="mode" value="">
+<input type="hidden" name="mcount" value="0">
+<input type="hidden" name="serialize" id="serialize" value="">
+<input type="hidden" name="searchSelect" value="search">
+<input type="hidden" name="selectMember" value="">
+<input type="hidden" name="reserve_datetime" value=""-->
+<input type="hidden" name="shopSno" value="{config_system.shopSno}" />
+
+<!-- 서브 레이아웃 영역 : 시작 -->
+<table class="info-table-style" style="width:100%">
+	
+	<colgroup>
+		<col width="200" />
+		<col width="*" />
+	</colgroup>
+
+	<tbody>
+		<tr>
+			<th class="its-th">발송조건</th>
+			<td class="its-td" >
+				
+				<span>
+					<label>
+						<input type="radio" name="send_type" value="i" checked="checked"> 즉시발송
+					</label>
+				</span>
+				<span class="ml20">
+					<label>
+						<input type="radio" name="send_type" value="r"> 예약발송						
+					</label>
+					
+				</span>
+
+				<input type="text" name="reserve_date" value="예약 일자 선택" class="datepicker line" maxlength="10" style="width:90px;" />
+
+				<select name="reserve_hour" onchange="chgAnniversaryOption('s', 0, 1);" default_none>
+					<!-- option value=""></option-->
+					<!--{ @ h_arr }-->
+					<option value="{.value_}" {?.value_=="08" }selected{/}>{.value_}시</option>
+					<!--{ / }-->
+				</select>				
+				<select name="reserve_min" onchange="chgAnniversaryOption('s', 1, 0);" default_none>
+					<!-- option value=""></option-->
+					<!--{ @ m_arr }-->
+					<option value="{.value_}" {?.value_=="00" }selected{/}>{.value_}분</option>
+					<!--{ / }-->
+				</select>							
+			</td>
+			</td>
+
+		</tr>
+		<tr>
+			<th class="its-th">발송대상</th>
+			<td class="its-td">				
+				<span>
+					<label>
+						<input type="radio" name="search_member_yn" value="n" checked="checked"> 전체(앱설치고객)
+					</label>
+				</span>
+				<span class="ml20">
+                <!--
+					<label>
+						<input type="radio" name="search_member_yn" value="y">
+						<span id="searchSelectText">검색된</span> 회원
+					</label>(
+					<span class="hand" id="downloadMemberBtn">
+						<img src="../images/common/btn_img_ex.gif" align="absmiddle" />
+						<u>엑셀다운로드</u>
+					</span> 
+					<span id="search_member">0</span>명)
+					<span class="btn small">
+						<button type="button" id="searchMemberBtn">회원검색</button>
+					</span>
+                    -->
+				</span>
+			</td>				
+		</tr>
+        <tr>
+			<th class="its-th">발송제목</th>
+			<td class="its-td">
+				<input type="text" id="send_title" name="send_title" value="" style="width:600px;" />     
+                <ul>
+					<li>※ 20자까지 입력 가능 합니다.</li>					
+				</ul>          
+			</td>
+		</tr>       
+		
+		<tr>
+			<th class="its-th">발송내용</th>
+			<td class="its-td">
+				<textarea name="send_body" id="send_body" class="daumeditor" style="width:80%; height:100px;" ></textarea>
+				<ul class="mt10">
+                    <li>※ 1024자까지 입력 가능 합니다.</li>					
+					<li>※ 줄바꿈 사용 시 그대로 전송됩니다.</li>
+					<li>※ 광고성정보의 경우 (광고) 표시가 필수입니다.</li>
+				</ul>
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th">발송이미지</th>
+			<td class="its-td">
+				<input type="file" id="send_image" name="send_image" class="line" accept="image/jpeg, image/png">				
+				<ul>
+					<li>※ 이미지 사이즈(가로 640px, 세로 320px)만 업로드 할 수 있습니다.</li>
+					<li>※ 이미지 파일(.jpg, .png)만 업로드 할 수 있습니다.</li>
+				</ul>
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th">연결 URL</th>
+			<td class="its-td">
+				<input type="text" id="send_link" name="send_link" value="" style="width:500px;" />
+                <span class="btn small">
+						<button type="button" id="previewBtn">미리보기</button>                        
+				</span>
+                <ul>
+					<li>※ http:// 혹은 https:// 을 포함 하여 전체 url을 입력 하여 주세요.</li>					
+				</ul>                
+			</td>
+		</tr>
+
+	</tbody>
+
+</table>
+
+<div style="text-align:center; padding:20px 0px;">
+	
+        <table width="100%" cellspacing="0" cellpadding="0" style='border:0px solid #d2d2d2'>
+            <tr height="30" >
+                <td>
+                {? app_cnt <= 0 }
+                <span id="push_noti" style="color:red">출시된 쇼핑몰앱이 없어 발송할 수 없습니다.</span>                                 
+                {/}
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    {? app_cnt > 0 }
+                    <span class="btn large cyanblue">
+                        <button type="button" id="send_submit">푸시발송</button>
+                    </span>	
+                    {:}
+                    <span class="btn large gray">
+                        <button type="button" id="send_submit" disabled>푸시발송</button>
+                        <!--button type="button" id="send_submit" >푸시발송</button-->
+                    </span>	
+                    {/}
+                </td>
+            </tr>
+        </table>        
+	
+</div>
+
+</form>
+
+<div id="processDiv" class="hide">
+<div style='height:10px;'></div>
+<table width="100%" cellspacing="0" cellpadding="0" style='border:1px solid #d2d2d2'>
+	<tr>
+		<td>
+		<iframe src="" name="processFrame" frameborder="0" width="100%" height="30" scrolling="no"></iframe>
+		</td>
+	</tr>
+</table>
+</div>
+
+
+{#member_download_info}
+{ #layout_footer }

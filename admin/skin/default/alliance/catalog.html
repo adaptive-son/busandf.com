@@ -1,0 +1,178 @@
+{ #layout_header }
+
+<script type="text/javascript">
+	function set_date(start,end){
+		$("input[name='regdt[]']").eq(0).val(start);
+		$("input[name='regdt[]']").eq(1).val(end);
+	}
+
+	function allianceView(seq){
+		$("input[name='keyword']").focus();
+		$("input[name='no']").val(seq);
+		var search = location.search;
+		search = search.substring(1,search.length);
+		$("input[name='query_string']").val(search);
+		$("form[name='allianceForm']").attr('action','alliance_reg');
+		$("form[name='allianceForm']").submit();
+	}
+	function allianceDel(seq){
+		$("input[name='del_no']").val(seq);
+		$("form[name='frm']").attr('action','../alliance_process/alliance_del');
+		$("form[name='frm']").submit();
+	}
+</script>
+
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar">
+
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2>제휴사 리스트</h2>
+		</div>
+
+		<!-- 좌측 버튼 -->
+		<ul class="page-buttons-left">
+		</ul>
+
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right">
+			<li><span class="btn large black"><input type="button" value="등록하기" onclick="document.location.href='alliance_reg'"></span></li>
+		</ul>
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+<!-- 서브메뉴 바디 : 시작-->
+<div class="slc-body">
+	<form name="allianceForm" id="allianceForm">
+	<input type="hidden" name="sort" value="{sc.sort}"/>
+	<input type="hidden" name="searchcount" value="{sc.searchcount}"/>
+	<input type="hidden" name="perpage"  id="perpage" value="{sc.perpage}" />
+	<input type="hidden" name="no" id="no" value="" />
+	<div class="search-form-container">
+		<table class="search-form-table">
+			<tr>
+				<td>
+					<table class="sf-option-table">
+						<col width="70">
+						<col width="150">
+						<col width="70">
+						<col>
+						<tr>
+							<th>상태</th>
+							<td>
+								<label><input type="checkbox" name="alliance_status[]" value="Y" {?_GET.alliance_status && in_array('Y',_GET.alliance_status)}checked{/} /> 정상</label>
+								<label><input type="checkbox" name="alliance_status[]" value="N" {?_GET.alliance_status && in_array('N',_GET.alliance_status)}checked{/} /> 종료</label>
+							</td>
+							<th>제휴사</th>
+							<td >
+								<input type="hidden" class="alliance_seq" name="alliance_seq" value="{_GET.alliance_seq}" />
+								<input type="text" name="alliance_name" value="{_GET.alliance_name}" style="width:215px; vertical-align:bottom;" />
+								<span class="btn medium cyanblue"><input type="submit" value="검색" style="vertical-align:bottom;" /></span>
+							</td>
+						</tr>
+						
+						<tr>
+							<th>제휴일</th>
+							<td colspan="4">
+								<input type="text" name="regdt[]" value="{_GET.regdt[0]}" class="datepicker line"  maxlength="10" size="10" />
+								&nbsp;<span class="gray">-</span>&nbsp;
+								<input type="text" name="regdt[]" value="{_GET.regdt[1]}" class="datepicker line" maxlength="10" size="10" />
+								&nbsp;&nbsp;
+								<span class="btn small"><input type="button" value="오늘" onclick="set_date('{=date('Y-m-d')}','{=date('Y-m-d')}')" /></span>
+								<span class="btn small"><input type="button" value="3일간" onclick="set_date('{=date('Y-m-d',strtotime("-3 day"))}','{=date('Y-m-d')}')" /></span>
+								<span class="btn small"><input type="button" value="일주일" onclick="set_date('{=date('Y-m-d',strtotime("-7 day"))}','{=date('Y-m-d')}')"/></span>
+								<span class="btn small"><input type="button" value="1개월" onclick="set_date('{=date('Y-m-d',strtotime("-1 month"))}','{=date('Y-m-d')}')"/></span>
+								<span class="btn small"><input type="button" value="3개월" onclick="set_date('{=date('Y-m-d',strtotime("-3 month"))}','{=date('Y-m-d')}')" /></span>
+								<span class="btn small"><input type="button" value="전체" onclick="set_date('','')" /></span>
+							</td>
+						</tr>
+					</table>
+				</td>
+			</tr>
+		</table>
+	</div>
+	<!-- 게시물리스트검색폼 : 끝 -->
+
+	<div class="clearbox"></div>
+	<ul class="right-btns clearbox">
+		<li><select  class="custom-select-box-multi" name="orderby" id="orderby">
+			<option value="regdt" {? sc.orderby == 'regdt' } selected{/} >최근 제휴순</option>
+			<option value="alliance_name" {? sc.orderby == 'alliance_name' }selected{/} >제휴사명순</option>
+		</select></li>
+	</ul>
+	</form>
+	<br style="line-height:10px;" />
+
+	<table width="100%" class="info-table-style">
+		<colgroup>
+			<col width="150" /><!-- 상태 -->
+			<col width="150" /><!-- 제휴 일시 -->
+			<col width="" /><!-- 제휴사명 -->
+			<col width="" /><!-- 제휴사 -->
+			<col width="100" /><!-- 제휴사 -->
+		</colgroup>
+		<tr>
+			<th class="its-th-align">상태</th>
+			<th class="its-th-align">최초 제휴일시</th>
+			<th class="its-th-align">제휴사명</th>
+			<th class="its-th-align">제휴사 코드</th>
+			<th class="its-th-align">관리</th>
+		</tr>
+	{? loop }
+		{@ loop }
+		<tr>
+			<td class="its-td-align center">
+			{? .alliance_status=="Y"}정상{:}종료{/}
+			</td>
+			<td class="its-td">{.regdt}</td>
+			<td class="its-td">{.alliance_name}</td>
+			<td class="its-td-align center">
+				{.alliance_code}
+			</td>
+			<td class="its-td-align center">
+				<span class="btn small valign-middle"><input type="button" name="manager_modify_btn" value="상세" alliance_seq="{.alliance_seq}" onclick="allianceView('{.alliance_seq}');"/></span>
+				<span class="btn small valign-middle"><input type="button" name="manager_modify_btn" value="삭제" alliance_seq="{.alliance_seq}" onclick="allianceDel('{.alliance_seq}');"/></span>
+			</td>
+		</tr>
+		{ / }
+	{ : }
+			<!-- 리스트타이틀(주문상태 및 버튼) : 시작 -->
+			<tr>
+				<td align="center" class="its-td" colspan="14">
+					{? _GET.alliance_name }
+						'{ _GET.alliance_name}' 검색된 제휴사가 없습니다.
+					{:}
+						등록된 제휴사가 없습니다.
+					{/}
+				</td>
+			</tr>
+			<!-- 리스트데이터 : 끝 -->
+	{ / }
+	</table>
+
+	<!-- 페이징 -->
+	<div class="paging_navigation">{pagin}</div>
+</div>
+
+<div id="info" class="hide">
+	<table width="100%">
+	<tr><td>무료몰+ : 기본 1계정 (계정 추가 시 1계정당 11,000원, 최초 1회 결제로 기간 관계 없이 계속 이용)</td></tr>
+	<tr><td>프리미엄몰+ 또는 독립몰+로 업그레이드 하시면 관리자 계정을 무제한 이용 가능합니다.</td></tr>
+	<tr><td height="20"></td></tr>
+	<tr>
+		<td align="center">
+		<span class="btn large gray valign-middle"><input type="button" value="추가신청 > " id="manager_charge" /></span>
+		&nbsp;&nbsp;&nbsp;&nbsp;
+		<span class="btn large cyanblue valign-middle"><input type="button" value="업그레이드 > " onclick="window.open('http://customer.gabia.com/1to1/1to1.php','','');"/></span>
+		</td>
+	</tr>
+	</table>
+</div>
+
+<div id="managerPaymentPopup" class="hide"></div>
+<form name="frm" method="POST" target="actionFrame"">
+	<input type="hidden" name="del_no" value="" />
+</form>
+{ #layout_footer }

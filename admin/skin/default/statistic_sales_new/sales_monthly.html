@@ -1,0 +1,1276 @@
+{ #layout_header }
+
+<!--[if IE]><script language="javascript" type="text/javascript" src="/app/javascript/plugin/jqplot/excanvas.min.js"></script><![endif]-->
+<script language="javascript" type="text/javascript" src="/app/javascript/plugin/jqplot/jquery.jqplot.min.js"></script>
+<script language="javascript" type="text/javascript" src="/app/javascript/plugin/jqplot/plugins/jqplot.barRenderer.min.js"></script>
+<script language="javascript" type="text/javascript" src="/app/javascript/plugin/jqplot/plugins/jqplot.categoryAxisRenderer.min.js"></script>
+<script language="javascript" type="text/javascript" src="/app/javascript/plugin/jqplot/plugins/jqplot.pointLabels.min.js"></script>
+<script language="javascript" type="text/javascript" src="/app/javascript/plugin/jqplot/plugins/jqplot.pieRenderer.min.js"></script>
+<script language="javascript" type="text/javascript" src="/app/javascript/plugin/jqplot/plugins/jqplot.donutRenderer.min.js"></script>
+<link class="include" rel="stylesheet" type="text/css" href="/app/javascript/plugin/jqplot/jquery.jqplot.min.css" />
+<script type="text/javascript">
+	var tapType = 'amount';
+	var heightArr = new Array();
+	heightArr['amount']	= 700;
+	heightArr['refund']	= 700;
+	heightArr['cost']	= 700;
+	heightArr['sales']	= 280;
+	$(document).ready(function() {
+		$(".all-check").toggle(function(){
+			$(this).parent().find('input[type=checkbox]').attr('checked',true);
+		},function(){
+			$(this).parent().find('input[type=checkbox]').attr('checked',false);
+		});
+
+		$(".jqplot-point-label").live("mouseenter",function(){
+			$(this).addClass("jqplot-point-label-border");
+		}).live("mouseleave",function(){
+			$(this).removeClass("jqplot-point-label-border");
+		});
+
+		$("input[name='date_type']").each(function(){
+			$(this).live('click', function(){
+				if	($(this).val() == 'month'){
+					$(".scMonth").addClass('hide');
+				}else{
+					$(".scMonth").removeClass('hide');
+				}
+			});
+		});
+
+		// 안내 팝업 탭 별 클릭 :: 2015-10-08 lwh
+		$(".tap").bind("click", function(){
+			tapType = $(this).attr("tap");
+
+			$(".tap").removeClass("seltd");
+			$(this).addClass("seltd");
+			$(".tap_content").hide();
+			$("#"+tapType+"_area").show();
+
+			$("#info_sale_stat").height(heightArr[tapType]+"px");
+		});
+	});
+
+	// 매출통계 안내페이지 팝업
+	function open_info_stat(){
+		openDialog('매출 통계 안내', 'info_sale_stat', {'width':'984','height':heightArr[tapType]+93});
+	}
+</script>
+<style type="text/css">
+	.jqplot-point-label-border {z-index:500; border:1px solid #000; background-color:#fff; padding:3px; margin-left:-3px; margin-top:-3px;}
+	.subtit { background-color:#FFFFE8; font-weight:bold; }
+	.botdot { border-bottom:0px !important; }
+	.topdot { border-top: 1px dashed #CBCBCB !important; }
+	.sales_benefit { background-color:#A8E4FB; font-weight:bold; }
+
+	/* New stat CSS */
+	table.stat-table-style { border-collapse:collapse; border:1px solid #CBCBCB; }
+	table.stat-table-style th {background:#f1f1f1 /*url('../images/common/th_bg_popup.gif') repeat-x*/; height:24px; line-height:24px; border:1px solid #CBCBCB; color:#666; font-weight:normal;}
+	table.stat-table-style td {padding:5px 2px; border:1px solid #CBCBCB; color:#666}
+	table.stat-table-style td.t-hide { border-top:0px !important; }
+	table.stat-table-style td.r-hide { border-right:0px !important; }
+	table.stat-table-style td.l-hide { border-left:0px !important; }
+	table.stat-table-style td.b-hide { border-bottom:0px !important; }
+	table.stat-table-style td.r-light { border-right:1px solid #d7d7d7 !important; }
+	table.stat-table-style td.t-light { border-top:1px solid #d7d7d7 !important; }
+	table.stat-table-style .r-bold { border-right:1px solid #CBCBCB !important; }
+	table.stat-table-style .l-bold { border-left:1px solid #CBCBCB !important; }
+	table.stat-table-style .s-title { background-color:#FFFFE8; font-weight:bold; line-height:20px; }
+	table.stat-table-style .m-title { font-weight:bold; line-height:20px; }
+	table.stat-table-style .tit-color { background-color:#FFFFE8; }
+	table.stat-table-style span.minus { color:#D33C34; }
+</style>
+
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar" class="gray-bar">
+
+		<!-- 좌측 버튼 -->
+		<ul class="page-buttons-left">
+
+		</ul>
+
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2>판매 통계</h2>
+		</div>
+
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right">
+
+		</ul>
+
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+<!-- 서브 레이아웃 영역 : 시작 -->
+<div class="sub-layout-container body-height-resizing">
+
+	{#sales_menu}
+
+	<!-- 서브메뉴 바디 : 시작-->
+	<div class='slc-body-wrap'>
+		<div class="slc-body">
+			<div class="item-title">판매 통계 - 매출</div>
+			<br style="line-height:10px" />
+			
+			<form name="search_frm">
+				<div class="statistic_goods pd20">	
+					<input type="hidden" name="search" value="on" />
+					<div align="center">
+						<label><input type="radio" name="date_type" value="month" checked /> 월별</label>
+						<label><input type="radio" name="date_type" value="daily" /> 일별</label>
+						<label><input type="radio" name="date_type" value="hour" /> 시간별</label>
+
+						<select name="year">
+						<option value="">= 연도 선택 =</option>
+						<!--{ @ range(date('Y'),2010)}-->
+							<option value="{.value_}" {?_GET.year==.value_}selected{/}>{.value_} 년</option>
+						<!--{ / }-->
+						</select>
+
+						<span class="scMonth hide">
+						<select name="month">
+						<option value="">= 월 선택 =</option>
+						<!--{ @ range(1,12)}
+							<option value="{.value_}" {?_GET.month==.value_}selected<!--{ / }-->>{.value_} 월</option>
+						<!--{ / }-->
+						</select>
+						</span>
+						<span class="btn medium cyanblue"><input type="submit" value="검색" /></span>
+					</div>
+					<div class="center pdt10">
+						<strong>판매환경 &nbsp;</strong>
+						<!--{ @ sitetypeloop }-->
+							<!--{ ? in_array(.key_,sitetype) }-->
+							<label class="search_label"><input type="checkbox" name="sitetype[]" value="{.key_}" checked="checked" /> {.name}</label>
+							<!--{ : }-->
+							<label class="search_label"><input type="checkbox" name="sitetype[]" value="{.key_}" /> {.name}</label>
+							<!--{ / }-->
+						<!--{ / }-->
+						<span class="icon-check hand all-check">전체</span>
+					</div>
+				</div>
+			</form>
+			<br style="line-height:10px" />
+
+			<div id="chart1" style="margin:auto; height:250px; width:1000px;"></div>
+			<br style="line-height:20px" />
+
+			<div style="width:100%; margin:auto;">
+				<table width="100%" border="0" cellpadding="0" cellspacing="0">
+					<tr>
+						<td class="pdt5 pdb10">
+							<span class="btn small orange"><button type="button" onclick="open_info_stat();">안내) 판매 통계</button></span>
+						</td>
+						<td align="right" valign="bottom" class="pdt5 pdb10"><span class="btn small"><input type="button" value="엑셀출력" onclick="divExcelDownload('월별_매출','#sales_monthly_table')" /></span></td>
+					</tr>
+				</table>
+
+				<!-- 매출 테이블 :: START -->
+				<div id="sales_monthly_table" style="width:100%; overflow-x:scroll;">
+					<table class="stat-table-style" style="margin:auto;">
+					<thead>
+					<tr>
+						<th class="center r-bold" style="min-width:120px;" colspan="2" {?serviceLimit('H_AD')}rowspan="2"{/}>
+							구분
+						</th>
+						<!--{ @ dataForTable }-->
+						<th class="center r-bold l-bold" {?serviceLimit('H_AD')}style="min-width:240px;"{:}style="min-width:100px;"{/} {?serviceLimit('H_AD')}colspan="3"{/}>
+							{.key_+1}월
+						</th>
+						<!--{ / }-->
+						<th class="center" {?serviceLimit('H_AD')}style="min-width:300px;"{:}style="min-width:150px;"{/} {?serviceLimit('H_AD')}colspan="3"{/}>
+							합계
+						</th>
+					</tr>
+					<!--{ ? serviceLimit('H_AD') }-->
+					<tr>
+						<!--{ @ dataForTable }-->
+						<th class="center r-light" width="80px">본사</th>
+						<th class="center r-light" width="80px">입점사</th>
+						<th class="center r-bold" width="80px">계</th>
+						<!--{ / }-->
+						<th class="center r-light" width="90px">본사</th>
+						<th class="center r-light" width="90px">입점사</th>
+						<th class="center r-bold" width="12px">계</th>
+					</tr>
+					<!--{ / }-->
+					<!-- 거래액 :: START -->
+					<tr>
+						<td class="b-hide r-hide s-title" width="15px">&nbsp;</td>
+						<td class="l-hide s-title r-bold center" width="105px">거래액</td>
+						<!--{ @ dataForTable }-->
+							<!--{ ? serviceLimit('H_AD') }-->
+						<td class="s-title r-light right">
+							{=get_currency_price(.value_.month_m_order_price)}
+						</td>
+						<td class="s-title r-light right">
+							{=get_currency_price(.value_.month_p_order_price)}
+						</td>
+							<!--{ / }-->
+						<td class="s-title r-bold right">
+							<span class="underhelpicon" title="
+								<table>
+									<tr>
+										<td>실결제</td>
+										<td>: </td>
+										<td>{=get_currency_price(.value_.month_settleprice_sum-.value_.month_cash_use_sum)}</td>
+									</tr>
+									<!--tr>
+										<td>마일리지</td>
+										<td>: </td>
+										<td>{=get_currency_price(.value_.month_emoney_use_sum)}</td>
+									</tr-->
+									<tr>
+										<td>예치금</td>
+										<td>: </td>
+										<td>{=get_currency_price(.value_.month_cash_use_sum)}</td>
+									</tr>
+									{? npay_use }
+									<tr>
+										<td>Npay포인트</td>
+										<td>: </td>
+										<td>{=get_currency_price(.value_.month_npay_point_use_sum)}</td>
+									</tr>
+									{ / }
+									<tr>
+										<td>주문건수</td>
+										<td>: </td>
+										<td>{=number_format(.value_.month_count_sum)}</td>
+									</tr>
+								</table>">{=get_currency_price(.value_.month_order_price)}
+							</span>
+						</td>
+						<!--{ / }-->
+						<!--{ ? serviceLimit('H_AD') }-->
+						<td class="s-title r-light right">
+							{=get_currency_price(dataForTableSum.month_m_order_price)}
+						</td>
+						<td class="s-title r-light right">
+							{=get_currency_price(dataForTableSum.month_p_order_price)}
+						</td>
+						<!--{ / }-->
+						<td class="s-title r-bold right">
+							{=get_currency_price(dataForTableSum.month_order_price)}
+						</td>
+					</tr>
+					<tr>
+						<td class="t-hide b-hide tit-color">&nbsp;</td>
+						<td class="pdl10 fx11 r-bold b-hide">상품</td>
+						<!--{ @ dataForTable }-->
+							<!--{ ? serviceLimit('H_AD') }-->
+						<td class="r-light b-hide right">
+							{=get_currency_price(.value_.m_settleprice_sum)}
+						</td>
+						<td class="r-light b-hide right">
+							{=get_currency_price(.value_.p_settleprice_sum)}
+						</td>
+							<!--{ / }-->
+						<td class="r-bold b-hide right">
+							<span class="underhelpicon" title="
+								<table>
+									<tr>
+										<td>실결제</td>
+										<td>: </td>
+										<td>{=get_currency_price(.value_.month_settleprice_sum-.value_.month_cash_use_sum-.value_.month_shipping_cost_sum)}</td>
+									</tr>
+									<!--tr>
+										<td>마일리지</td>
+										<td>: </td>
+										<td>{=get_currency_price(.value_.month_emoney_use_sum)}</td>
+									</tr-->
+									<tr>
+										<td>예치금</td>
+										<td>: </td>
+										<td>{=get_currency_price(.value_.month_cash_use_sum)}</td>
+									</tr>
+									<tr>
+										<td>배송비</td>
+										<td>: </td>
+										<td>{=get_currency_price(.value_.month_shipping_cost_sum)}</td>
+									</tr>
+								</table>">{=get_currency_price(.value_.month_goods_price_sum)}
+							</span>
+						</td>
+						<!--{ / }-->
+						<!--{ ? serviceLimit('H_AD') }-->
+						<td class="r-light b-hide right">
+							{=get_currency_price(dataForTableSum.m_settleprice_sum)}
+						</td>
+						<td class="r-light b-hide right">
+							{=get_currency_price(dataForTableSum.p_settleprice_sum)}
+						</td>
+						<!--{ / }-->
+						<td class="r-bold b-hide right">
+							{=get_currency_price(dataForTableSum.month_goods_price_sum)}
+						</td>
+					</tr>
+					<tr>
+						<td class="t-hide tit-color">&nbsp;</td>
+						<td class="pdl10 fx11 r-bold t-light">배송비</td>
+						<!--{ @ dataForTable }-->
+							<!--{ ? serviceLimit('H_AD') }-->
+						<td class="r-light t-light right">
+							<span class="underhelpicon" title="
+								<table>
+									<tr>
+										<td>배송비결제금액</td>
+										<td>: </td>
+										<td>{=get_currency_price(.value_.m_shipping_cost_sum)}</td>
+									</tr>
+									<tr>
+										<td>상품배송비금액</td>
+										<td>: </td>
+										<td>{=get_currency_price(.value_.m_goods_shipping_cost_sum)}</td>
+									</tr>
+								</table>">{=get_currency_price(((.value_.m_shipping_cost_sum)+(.value_.m_goods_shipping_cost_sum)))}</span>
+						</td>
+						<td class="r-light t-light right">
+							<span class="underhelpicon" title="
+								<table>
+									<tr>
+										<td>배송비결제금액</td>
+										<td>: </td>
+										<td>{=get_currency_price(.value_.p_shipping_cost_sum)}</td>
+									</tr>
+									<tr>
+										<td>상품배송비금액</td>
+										<td>: </td>
+										<td>{=get_currency_price(.value_.p_goods_shipping_cost_sum)}</td>
+									</tr>
+								</table>">{=get_currency_price(((.value_.p_shipping_cost_sum)+(.value_.p_goods_shipping_cost_sum)))}</span>
+						</td>
+							<!--{ / }-->
+						<td class="r-bold t-light right">
+							<span class="underhelpicon" title="
+								<table>
+									<tr>
+										<td>배송비결제금액</td>
+										<td>: </td>
+										<td>{=get_currency_price(.value_.shipping_cost_sum)}</td>
+									</tr>
+									<tr>
+										<td>상품배송비금액</td>
+										<td>: </td>
+										<td>{=get_currency_price(.value_.goods_shipping_cost_sum)}</td>
+									</tr>
+								</table>">{=get_currency_price(.value_.month_shipping_cost_sum)}</span>
+						</td>
+						<!--{ / }-->
+						<!--{ ? serviceLimit('H_AD') }-->
+						<td class="r-light t-light right">
+							{=get_currency_price(((dataForTableSum.m_shipping_cost_sum)+(dataForTableSum.m_goods_shipping_cost_sum)))}
+						</td>
+						<td class="r-light t-light right">
+							{=get_currency_price(((dataForTableSum.p_shipping_cost_sum)+(dataForTableSum.p_goods_shipping_cost_sum)))}
+						</td>
+						<!--{ / }-->
+						<td class="r-bold t-light right">
+							{=get_currency_price(dataForTableSum.month_shipping_cost_sum)}
+						</td>
+					</tr>
+					<!-- 거래액 :: END -->
+					<!-- 환불 :: START -->
+					<tr>
+						<td class="b-hide r-hide" width="20px">&nbsp;</td>
+						<td class="l-hide r-bold center m-title">환불</td>
+						<!--{ @ dataForTable }-->
+							<!--{ ? serviceLimit('H_AD') }-->
+						<td class="r-light right m-title">
+								<!--{ ? .value_.month_m_refund_price_total_sum < 0 }-->
+							<span class="minus">{=get_currency_price(.value_.month_m_refund_price_total_sum)}</span>
+								<!--{ : }-->
+							{=get_currency_price(.value_.month_m_refund_price_total_sum)}
+								<!--{ / }-->
+						</td>
+						<td class="r-light right m-title">
+								<!--{ ? .value_.month_p_refund_price_total_sum < 0 }-->
+							<span class="minus">
+							{=get_currency_price(.value_.month_p_refund_price_total_sum)}
+								</span>
+							<!--{ : }-->
+							{=get_currency_price(.value_.month_p_refund_price_total_sum)}
+								<!--{ / }-->
+						</td>
+							<!--{ / }-->
+						<td class="r-bold right m-title">
+							<span class="underhelpicon {?.value_.month_refund_price_sum < 0}minus{/}" title="현금성 : {=get_currency_price(.value_.month_refund_price_sum_A-.value_.month_refund_cash_sum)}<br/><!--마일리지 : {=get_currency_price(.value_.month_refund_emoney_sum)}<br/-->예치금 : {=get_currency_price(.value_.month_refund_cash_sum)}">
+							<!--{ ? .value_.month_refund_price_total_sum < 0 }-->
+							<span class="minus">
+							{=get_currency_price(.value_.month_refund_price_total_sum)}
+							</span>
+							<!--{ : }-->
+							{=get_currency_price(.value_.month_refund_price_total_sum)}
+							<!--{ / }-->
+							</span>
+						</td>
+						<!--{ / }-->
+						<!--{ ? serviceLimit('H_AD') }-->
+						<td class="r-light right m-title">
+							<!--{ ? dataForTableSum.month_m_refund_price_total_sum < 0 }-->
+							<span class="minus">
+							{=get_currency_price(dataForTableSum.month_m_refund_price_total_sum)}
+							</span>
+							<!--{ : }-->
+							{=get_currency_price(dataForTableSum.month_m_refund_price_total_sum)}
+							<!--{ / }-->
+						</td>
+						<td class="r-light right m-title">
+							<!--{ ? dataForTableSum.month_p_refund_price_total_sum < 0 }-->
+							<span class="minus">
+							{=get_currency_price(dataForTableSum.month_p_refund_price_total_sum)}
+							</span>
+							<!--{ : }-->
+							{=get_currency_price(dataForTableSum.month_p_refund_price_total_sum)}
+							<!--{ / }-->
+						</td>
+						<!--{ / }-->
+						<td class="r-bold right m-title">
+							<!--{ ? dataForTableSum.month_refund_price_total_sum < 0 }-->
+							<span class="minus">
+							{=get_currency_price(dataForTableSum.month_refund_price_total_sum)}
+							</span>
+							<!--{ : }-->
+							{=get_currency_price(dataForTableSum.month_refund_price_total_sum)}
+							<!--{ / }-->
+						</td>
+					</tr>
+					<tr>
+						<td class="t-hide b-hide">&nbsp;</td>
+						<td class="pdl10 fx11 r-bold b-hide">취소/반품</td>
+						<!--{ @ dataForTable }-->
+							<!--{ ? serviceLimit('H_AD') }-->
+						<td class="r-light b-hide right">
+								<!--{ ? .value_.month_m_refund_price_sum < 0 }-->
+							<span class="minus">
+							{=get_currency_price(.value_.month_m_refund_price_sum)}
+							</span>
+								<!--{ : }-->
+							{=get_currency_price(.value_.month_m_refund_price_sum)}
+								<!--{ / }-->
+						</td>
+						<td class="r-light b-hide right">
+								<!--{ ? .value_.month_p_refund_price_sum < 0 }-->
+							<span class="minus">
+							{=get_currency_price(.value_.month_p_refund_price_sum)}
+							</span>
+								<!--{ : }-->
+							{=get_currency_price(.value_.month_p_refund_price_sum)}
+								<!--{ / }-->
+						</td>
+							<!--{ / }-->
+						<td class="r-bold b-hide right">
+							<span class="underhelpicon {?.value_.month_refund_price_sum < 0}minus{/}" title="환불합계 : {=get_currency_price(.value_.month_refund_price_sum)}">{=get_currency_price(.value_.month_refund_price_sum)}</span>
+						</td>
+						<!--{ / }-->
+						<!--{ ? serviceLimit('H_AD') }-->
+						<td class="r-light b-hide right">
+							<!--{ ? dataForTableSum.month_m_refund_price_sum < 0 }-->
+							<span class="minus">
+							{=get_currency_price(dataForTableSum.month_m_refund_price_sum)}
+							</span>
+							<!--{ : }-->
+							{=get_currency_price(dataForTableSum.month_m_refund_price_sum)}
+							<!--{ / }-->
+						</td>
+						<td class="r-light b-hide right">
+							<!--{ ? dataForTableSum.month_p_refund_price_sum < 0 }-->
+							<span class="minus">
+							{=get_currency_price(dataForTableSum.month_p_refund_price_sum)}
+							</span>
+							<!--{ : }-->
+							{=get_currency_price(dataForTableSum.month_p_refund_price_sum)}
+							<!--{ / }-->
+						</td>
+						<!--{ / }-->
+						<td class="r-bold b-hide right">
+							<!--{ ? dataForTableSum.month_refund_price_sum < 0 }-->
+							<span class="minus">
+							{=get_currency_price(dataForTableSum.month_refund_price_sum)}
+							</span>
+							<!--{ : }-->
+							{=get_currency_price(dataForTableSum.month_refund_price_sum)}
+							<!--{ / }-->
+						</td>
+					</tr>
+					<tr>
+						<td class="t-hide">&nbsp;</td>
+						<td class="pdl10 fx11 r-bold t-light">되돌리기</td>
+						<!--{ @ dataForTable }-->
+							<!--{ ? serviceLimit('H_AD') }-->
+						<td class="r-light t-light right">
+								<!--{ ? .value_.month_m_rollback_price_sum < 0 }-->
+							<span class="minus">
+							{=get_currency_price(.value_.month_m_rollback_price_sum)}
+							</span>
+								<!--{ : }-->
+							{=get_currency_price(.value_.month_m_rollback_price_sum)}
+								<!--{ / }-->
+						</td>
+						<td class="r-light t-light right">
+								<!--{ ? .value_.month_p_rollback_price_sum < 0 }-->
+							<span class="minus">
+							{=get_currency_price(.value_.month_p_rollback_price_sum)}
+							</span>
+								<!--{ : }-->
+							{=get_currency_price(.value_.month_p_rollback_price_sum)}
+								<!--{ / }-->
+						</td>
+							<!--{ / }-->
+						<td class="r-bold t-light right">
+							<span class="underhelpicon {?.value_.month_refund_price_sum < 0}minus{/}" title="환불합계 : {=get_currency_price(.value_.month_rollback_price_sum)}">
+							<!--{ ? .value_.month_rollback_price_sum < 0 }-->
+							<span class="minus">
+							{=get_currency_price(.value_.month_rollback_price_sum)}
+							</span>
+							<!--{ : }-->
+							{=get_currency_price(.value_.month_rollback_price_sum)}
+							<!--{ / }-->
+							</span>
+						</td>
+						<!--{ / }-->
+						<!--{ ? serviceLimit('H_AD') }-->
+						<td class="r-light t-light right">
+							<!--{ ? dataForTableSum.month_m_rollback_price_sum < 0 }-->
+							<span class="minus">
+							{=get_currency_price(dataForTableSum.month_m_rollback_price_sum)}
+							</span>
+							<!--{ : }-->
+							{=get_currency_price(dataForTableSum.month_m_rollback_price_sum)}
+							<!--{ / }-->
+						</td>
+						<td class="r-light t-light right">
+							<!--{ ? dataForTableSum.month_p_rollback_price_sum < 0 }-->
+							<span class="minus">
+							{=get_currency_price(dataForTableSum.month_p_rollback_price_sum)}
+							</span>
+							<!--{ : }-->
+							{=get_currency_price(dataForTableSum.month_p_rollback_price_sum)}
+							<!--{ / }-->
+						</td>
+						<!--{ / }-->
+						<td class="r-bold t-light right">
+							<!--{ ? dataForTableSum.month_rollback_price_sum < 0 }-->
+							<span class="minus">
+							{=get_currency_price(dataForTableSum.month_rollback_price_sum)}
+							</span>
+							<!--{ : }-->
+							{=get_currency_price(dataForTableSum.month_rollback_price_sum)}
+							<!--{ / }-->
+						</td>
+					</tr>
+					<!-- 환불 :: END -->
+					<!-- 매출 :: START -->
+					<tr>
+						<td class="l-hide s-title r-bold center" colspan="2">매출</td>
+						<!--{ @ dataForTable }-->
+							<!--{ ? serviceLimit('H_AD') }-->
+						<td class="s-title r-light right">
+							{=get_currency_price(.value_.month_m_sales_price)}
+						</td>
+						<td class="s-title r-light right">
+							{=get_currency_price(.value_.month_p_sales_price)}
+						</td>
+							<!--{ / }-->
+						<td class="s-title r-bold right">
+							{=get_currency_price(.value_.month_sales_price)}
+						</td>
+						<!--{ / }-->
+						<!--{ ? serviceLimit('H_AD') }-->
+						<td class="s-title r-light right">
+							{=get_currency_price(dataForTableSum.month_m_sales_price)}
+						</td>
+						<td class="s-title r-light right">
+							{=get_currency_price(dataForTableSum.month_p_sales_price)}
+						</td>
+						<!--{ / }-->
+						<td class="s-title r-bold right">
+							{=get_currency_price(dataForTableSum.month_sales_price)}
+						</td>
+					</tr>
+					<!-- 매출 :: START -->
+					<!-- 원가 :: START -->
+					<tr>
+						<td class="b-hide r-hide" width="20px">&nbsp;</td>
+						<td class="l-hide r-bold center m-title">원가</td>
+						<!--{ @ dataForTable }-->
+							<!--{ ? serviceLimit('H_AD') }-->
+						<td class="r-light right m-title">
+								<!--{ ? .value_.month_supply_total < 0 }-->
+							<span class="minus">
+							{=get_currency_price(.value_.month_supply_total)}
+							</span>
+								<!--{ : }-->
+							{=get_currency_price(.value_.month_supply_total)}
+								<!--{ / }-->
+						</td>
+						<td class="r-light right m-title">
+								<!--{ ? .value_.month_commission_total < 0 }-->
+							<span class="minus">
+							{=get_currency_price(.value_.month_commission_total)}
+							</span>
+								<!--{ : }-->
+							{=get_currency_price(.value_.month_commission_total)}
+								<!--{ / }-->
+						</td>
+							<!--{ / }-->
+						<td class="r-bold right m-title">
+							<!--{ ? .value_.month_supply_commission_sum < 0 }-->
+							<span class="minus">
+							{=get_currency_price(.value_.month_supply_commission_sum)}
+							</span>
+							<!--{ : }-->
+							{=get_currency_price(.value_.month_supply_commission_sum)}
+							<!--{ / }-->
+						</td>
+						<!--{ / }-->
+						<!--{ ? serviceLimit('H_AD') }-->
+						<td class="r-light right m-title">
+							<!--{ ? dataForTableSum.month_supply_total < 0 }-->
+							<span class="minus">
+							{=get_currency_price(dataForTableSum.month_supply_total)}
+							</span>
+							<!--{ : }-->
+							{=get_currency_price(dataForTableSum.month_supply_total)}
+							<!--{ / }-->
+						</td>
+						<td class="r-light right m-title">
+							<!--{ ? dataForTableSum.month_commission_total < 0 }-->
+							<span class="minus">
+							{=get_currency_price(dataForTableSum.month_commission_total)}
+							</span>
+							<!--{ : }-->
+							{=get_currency_price(dataForTableSum.month_commission_total)}
+							<!--{ / }-->
+						</td>
+						<!--{ / }-->
+						<td class="r-bold right m-title">
+							<!--{ ? dataForTableSum.month_supply_commission_sum < 0 }-->
+							<span class="minus">
+							{=get_currency_price(dataForTableSum.month_supply_commission_sum)}
+							</span>
+							<!--{ : }-->
+							{=get_currency_price(dataForTableSum.month_supply_commission_sum)}
+							<!--{ / }-->
+						</td>
+					</tr>
+					<tr>
+						<td class="t-hide b-hide">&nbsp;</td>
+						<td class="pdl10 fx11 r-bold b-hide">매입/정산</td>
+						<!--{ @ dataForTable }-->
+							<!--{ ? serviceLimit('H_AD') }-->
+						<td class="r-light b-hide right">
+								<!--{ ? .value_.month_supply_price_sum < 0 }-->
+							<span class="minus">
+							{=get_currency_price(.value_.month_supply_price_sum)}
+							</span>
+								<!--{ : }-->
+							{=get_currency_price(.value_.month_supply_price_sum)}
+								<!--{ / }-->
+						</td>
+						<td class="r-light b-hide right">
+								<!--{ ? .value_.month_commission_price_sum < 0 }-->
+							<span class="minus">
+							{=get_currency_price(.value_.month_commission_price_sum)}
+							</span>
+								<!--{ : }-->
+							{=get_currency_price(.value_.month_commission_price_sum)}
+								<!--{ / }-->
+						</td>
+							<!--{ / }-->
+						<td class="r-bold b-hide right">
+							<span class="underhelpicon {?.value_.month_supply_price < 0}minus{/}" title="원화기준 : {.value_.month_supply_price}">
+							<!--{ ? .value_.month_supply_price < 0 }-->
+							<span class="minus">
+							{=get_currency_price(.value_.month_supply_price)}
+							</span>
+							<!--{ : }-->
+							{=get_currency_price(.value_.month_supply_price)}
+							<!--{ / }-->
+						</td>
+						<!--{ / }-->
+						<!--{ ? serviceLimit('H_AD') }-->
+						<td class="r-light b-hide right">
+							<!--{ ? dataForTableSum.month_supply_price_sum < 0 }-->
+							<span class="minus">
+							{=get_currency_price(dataForTableSum.month_supply_price_sum)}
+							</span>
+							<!--{ : }-->
+							{=get_currency_price(dataForTableSum.month_supply_price_sum)}
+							<!--{ / }-->
+						</td>
+						<td class="r-light b-hide right">
+							<!--{ ? dataForTableSum.month_commission_price_sum < 0 }-->
+							<span class="minus">
+							{=get_currency_price(dataForTableSum.month_commission_price_sum)}
+							</span>
+							<!--{ : }-->
+							{=get_currency_price(dataForTableSum.month_commission_price_sum)}
+							<!--{ / }-->
+						</td>
+						<!--{ / }-->
+						<td class="r-bold b-hide right">
+							<!--{ ? dataForTableSum.month_supply_price < 0 }-->
+							<span class="minus">
+							{=get_currency_price(dataForTableSum.month_supply_price)}
+							</span>
+							<!--{ : }-->
+							{=get_currency_price(dataForTableSum.month_supply_price)}
+							<!--{ / }-->
+						</td>
+					</tr>
+					<tr>
+						<td class="t-hide b-hide">&nbsp;</td>
+						<td class="pdl10 fx11 r-bold t-light b-hide">취소/반품</td>
+						<!--{ @ dataForTable }-->
+							<!--{ ? serviceLimit('H_AD') }-->
+						<td class="r-light t-light b-hide right">
+							{=get_currency_price(.value_.month_refund_supply_price_sum)}
+						</td>
+						<td class="r-light t-light b-hide right">
+							{=get_currency_price(.value_.month_refund_commission_price_sum)}
+						</td>
+							<!--{ / }-->
+						<td class="r-bold t-light b-hide right">
+							{=get_currency_price(.value_.month_refund_supply)}
+						</td>
+						<!--{ / }-->
+						<!--{ ? serviceLimit('H_AD') }-->
+						<td class="r-light t-light b-hide right">
+							{=get_currency_price(dataForTableSum.month_refund_supply_price_sum)}
+						</td>
+						<td class="r-light t-light b-hide right">
+							{=get_currency_price(dataForTableSum.month_refund_commission_price_sum)}
+						</td>
+						<!--{ / }-->
+						<td class="r-bold t-light b-hide right">
+							{=get_currency_price(dataForTableSum.month_refund_supply)}
+						</td>
+					</tr>
+					<tr>
+						<td class="t-hide">&nbsp;</td>
+						<td class="pdl10 fx11 r-bold t-light">되돌리기</td>
+						<!--{ @ dataForTable }-->
+							<!--{ ? serviceLimit('H_AD') }-->
+						<td class="r-light t-light right">
+							{=get_currency_price(.value_.refund_rollback_supply_price_sum)}
+						</td>
+						<td class="r-light t-light right">
+							{=get_currency_price(.value_.refund_rollback_commission_price_sum)}
+						</td>
+							<!--{ / }-->
+						<td class="r-bold t-light right">
+							{=get_currency_price(.value_.month_rollback_supply)}
+						</td>
+						<!--{ / }-->
+						<!--{ ? serviceLimit('H_AD') }-->
+						<td class="r-light t-light right">
+							{=get_currency_price(dataForTableSum.refund_rollback_supply_price_sum)}
+						</td>
+						<td class="r-light t-light right">
+							{=get_currency_price(dataForTableSum.refund_rollback_commission_price_sum)}
+						</td>
+						<!--{ / }-->
+						<td class="r-bold t-light right">
+							{=get_currency_price(dataForTableSum.month_rollback_supply)}
+						</td>
+					</tr>
+					<!-- 원가 :: END -->
+					<!-- 매출이익 :: START -->
+					<tr>
+						<td class="l-hide s-title r-bold center" colspan="2">
+							매출이익<br/>[%]
+						</td>
+						<!--{ @ dataForTable }-->
+							<!--{ ? serviceLimit('H_AD') }-->
+						<td class="s-title r-light right">
+								<!--{ ? .value_.month_m_sales_benefit < 0 }-->
+							<span class="minus">
+							{=get_currency_price(.value_.month_m_sales_benefit)}
+							</span>
+								<!--{ : }-->
+							{=get_currency_price(.value_.month_m_sales_benefit)}
+								<!--{ / }-->
+							<div style="font-size:11px;letter-spacing:-1px;text-align:right">
+								<!--{ ? .value_.month_m_sales_benefit_percent < 0 }-->
+							<span class="minus">({.value_.month_m_sales_benefit_percent}%)</span>
+								<!--{ : }-->
+							[{.value_.month_m_sales_benefit_percent}%]
+								<!--{ / }-->
+							</div>
+						</td>
+						<td class="s-title r-light right">
+								<!--{ ? .value_.month_p_sales_benefit < 0 }-->
+							<span class="minus">
+							{=get_currency_price(.value_.month_p_sales_benefit)}
+							</span>
+								<!--{ : }-->
+							{=get_currency_price(.value_.month_p_sales_benefit)}
+								<!--{ / }-->
+							<div style="font-size:11px;letter-spacing:-1px;text-align:right">
+								<!--{ ? .value_.month_p_sales_benefit_percent < 0 }-->
+							<span class="minus">({.value_.month_p_sales_benefit_percent}%)</span>
+								<!--{ : }-->
+							[{.value_.month_p_sales_benefit_percent}%]
+								<!--{ / }-->
+							</div>
+						</td>
+							<!--{ / }-->
+						<td class="s-title r-bold right">
+							<!--{ ? .value_.month_sales_benefit < 0 }-->
+							<span class="minus">
+							{=get_currency_price(.value_.month_sales_benefit)}
+							</span>
+							<!--{ : }-->
+							{=get_currency_price(.value_.month_sales_benefit)}
+							<!--{ / }-->
+							<div style="font-size:11px;letter-spacing:-1px;text-align:right">
+							<!--{ ? .value_.month_sales_benefit_percent < 0 }-->
+							<span class="minus">({.value_.month_sales_benefit_percent}%)</span>
+							<!--{ : }-->
+							[{.value_.month_sales_benefit_percent}%]
+							<!--{ / }-->
+							</div>
+						</td>
+						<!--{ / }-->
+						<!--{ ? serviceLimit('H_AD') }-->
+						<td class="s-title r-light right">
+							<!--{ ? dataForTableSum.month_m_sales_benefit < 0 }-->
+							<span class="minus">
+							{=get_currency_price(dataForTableSum.month_m_sales_benefit)}
+							</span>
+							<!--{ : }-->
+							{=get_currency_price(dataForTableSum.month_m_sales_benefit)}
+							<!--{ / }-->
+							<div style="font-size:11px;letter-spacing:-1px;text-align:right">
+							<!--{ ? dataForTableSum.month_m_sales_benefit_percent < 0 }-->
+							<span class="minus">({dataForTableSum.month_m_sales_benefit_percent}%)</span>
+							<!--{ : }-->
+							[{dataForTableSum.month_m_sales_benefit_percent}%]
+							<!--{ / }-->
+							</div>
+						</td>
+						<td class="s-title r-light right">
+							<!--{ ? dataForTableSum.month_p_sales_benefit < 0 }-->
+							<span class="minus">
+							{=get_currency_price(dataForTableSum.month_p_sales_benefit)}
+							</span>
+							<!--{ : }-->
+							{=get_currency_price(dataForTableSum.month_p_sales_benefit)}
+							<!--{ / }-->
+							<div style="font-size:11px;letter-spacing:-1px;text-align:right">
+							<!--{ ? dataForTableSum.month_p_sales_benefit_percent < 0 }-->
+							<span class="minus">({dataForTableSum.month_p_sales_benefit_percent}%)</span>
+							<!--{ : }-->
+							[{dataForTableSum.month_p_sales_benefit_percent}%]
+							<!--{ / }-->
+							</div>
+						</td>
+						<!--{ / }-->
+						<td class="s-title r-bold right">
+							<!--{ ? dataForTableSum.month_sales_benefit < 0 }-->
+							<span class="minus">
+							{=get_currency_price(dataForTableSum.month_sales_benefit)}
+							</span>
+							<!--{ : }-->
+							{=get_currency_price(dataForTableSum.month_sales_benefit)}
+							<!--{ / }-->
+							<div style="font-size:11px;letter-spacing:-1px;text-align:right">
+							<!--{ ? dataForTableSum.month_sales_benefit_percent < 0 }-->
+							<span class="minus">({dataForTableSum.month_sales_benefit_percent}%)</span>
+							<!--{ : }-->
+							[{dataForTableSum.month_sales_benefit_percent}%]
+							<!--{ / }-->
+							</div>
+						</td>
+					</tr>
+					<!-- 매출이익 :: END -->
+					</thead>
+					</table>
+				</div>
+				<!-- 매출 테이블 :: END -->
+
+				<!-- 할인데이터 :: START -->
+				<br style="line-height:10px" />
+				<div id="sales_discount_table">
+				<div>
+					<table width="100%" class="simpledata-table-style" style="margin:auto;">
+					<tr>
+						<th>구분</th>
+						<!--{ @ dataForTable }-->
+						<th width="7%">{.key_+1}월</th>
+						<!--{ / }-->
+						<th width="7%">누적</th>
+					</tr>
+					<tr>
+						<td class="pdl5 subtit center">할인</td>
+						<!--{ @ dataForTable }-->
+						<td align="right" class="pdr5 subtit">{=get_currency_price(.value_.discount_price)}</td>
+						<!--{ / }-->
+						<td align="right" class="pdr5 subtit">{=get_currency_price(dataForTableSum.discount_price)}</td>
+					</tr>
+					<tr>
+						<td align="right" class="pdr5 fx11">마일리지</td>
+						<!--{ @ dataForTable }-->
+						<td align="right" class="pdr5">{=get_currency_price((.value_.month_emoney_use_sum-.value_.month_refund_emoney_use_sum))}</td>
+						<!--{ / }-->
+						<td align="right" class="pdr5">{=get_currency_price((dataForTableSum.month_emoney_use_sum-dataForTableSum.month_refund_emoney_use_sum))}</td>
+					</tr>
+					<tr>
+						<td align="right" class="pdr5 fx11">에누리</td>
+						<!--{ @ dataForTable }-->
+						<td align="right" class="pdr5">{=get_currency_price((.value_.month_enuri_sum-.value_.month_refund_enuri_sum))}</td>
+						<!--{ / }-->
+						<td align="right" class="pdr5">{=get_currency_price((dataForTableSum.month_enuri_sum-dataForTableSum.month_refund_enuri_sum))}</td>
+					</tr>
+					<tr>
+						<td align="right" class="pdr5 fx11">회원등급</td>
+						<!--{ @ dataForTable }-->
+						<td align="right" class="pdr5">{=get_currency_price((.value_.month_member_sale_sum-.value_.month_refund_member_sale_sum))}</td>
+						<!--{ / }-->
+						<td align="right" class="pdr5">{=get_currency_price((dataForTableSum.month_member_sale_sum-dataForTableSum.month_refund_member_sale_sum))}</td>
+					</tr>
+					<tr>
+						<td align="right" class="pdr5 fx11">모바일</td>
+						<!--{ @ dataForTable }-->
+						<td align="right" class="pdr5">{=get_currency_price((.value_.month_mobile_sale_sum-.value_.month_refund_mobile_sale_sum))}</td>
+						<!--{ / }-->
+						<td align="right" class="pdr5">{=get_currency_price((dataForTableSum.month_mobile_sale_sum-dataForTableSum.month_refund_mobile_sale_sum))}</td>
+					</tr>
+					<tr>
+						<td align="right" class="pdr5 fx11">좋아요</td>
+						<!--{ @ dataForTable }-->
+						<td align="right" class="pdr5">{=get_currency_price((.value_.month_fblike_sale_sum-.value_.month_refund_fblike_sale_sum))}</td>
+						<!--{ / }-->
+						<td align="right" class="pdr5">{=get_currency_price((dataForTableSum.month_fblike_sale_sum-dataForTableSum.month_refund_fblike_sale_sum))}</td>
+					</tr>
+					<tr>
+						<td align="right" class="pdr5 fx11">이벤트</td>
+						<!--{ @ dataForTable }-->
+						<td align="right" class="pdr5">{=get_currency_price((.value_.month_event_sale_sum-.value_.month_refund_event_sale_sum))}</td>
+						<!--{ / }-->
+						<td align="right" class="pdr5">{=get_currency_price((dataForTableSum.month_event_sale_sum-dataForTableSum.month_refund_event_sale_sum))}</td>
+					</tr>
+					<tr>
+						<td align="right" class="pdr5 fx11">유입경로</td>
+						<!--{ @ dataForTable }-->
+						<td align="right" class="pdr5">{=get_currency_price((.value_.month_referer_sale_sum-.value_.month_refund_referer_sale_sum))}</td>
+						<!--{ / }-->
+						<td align="right" class="pdr5">{=get_currency_price((dataForTableSum.month_referer_sale_sum-dataForTableSum.month_refund_referer_sale_sum))}</td>
+					</tr>
+					<tr>
+						<td align="right" class="pdr5 fx11">쿠폰</td>
+						<!--{ @ dataForTable }-->
+						<td align="right" class="pdr5">{=get_currency_price((.value_.month_coupon_sale_sum-.value_.month_refund_coupon_sale_sum))}</td>
+						<!--{ / }-->
+						<td align="right" class="pdr5">{=get_currency_price((dataForTableSum.month_coupon_sale_sum-dataForTableSum.month_refund_coupon_sale_sum))}</td>
+					</tr>
+					<tr>
+						<td align="right" class="pdr5 fx11">프로모션코드</td>
+						<!--{ @ dataForTable }-->
+						<td align="right" class="pdr5">{=get_currency_price((.value_.month_promotion_code_sale_sum-.value_.month_refund_promotion_code_sale_sum))}</td>
+						<!--{ / }-->
+						<td align="right" class="pdr5">{=get_currency_price((dataForTableSum.month_promotion_code_sale_sum-dataForTableSum.month_refund_promotion_code_sale_sum))}</td>
+					</tr>
+					<tr>
+						<td align="right" class="pdr5 fx11">복수구매</td>
+						<!--{ @ dataForTable }-->
+						<td align="right" class="pdr5">{=get_currency_price((.value_.month_multi_sale_sum-.value_.month_refund_multi_sale_sum))}</td>
+						<!--{ / }-->
+						<td align="right" class="pdr5">{=get_currency_price((dataForTableSum.month_multi_sale_sum-dataForTableSum.month_refund_multi_sale_sum))}</td>
+					</tr>
+					<tr>
+						<td align="right" class="pdr5 fx11">제휴사</td>
+						<!--{ @ dataForTable }-->
+						<td align="right" class="pdr5">{=get_currency_price((.value_.month_api_pg_sale_sum-.value_.month_refund_api_pg_sale_sum))}</td>
+						<!--{ / }-->
+						<td align="right" class="pdr5">{=get_currency_price((dataForTableSum.month_api_pg_sale_sum-dataForTableSum.month_refund_api_pg_sale_sum))}</td>
+					</tr>
+					{? npay_use }
+					<tr>
+						<td align="right" class="pdr5 fx11">Npay쿠폰(판매자부담)</td>
+						<!--{ @ dataForTable }-->
+						<td align="right" class="pdr5">{=get_currency_price((.value_.month_npay_sale_seller_sum-.value_.month_refund_npay_sale_seller_sum))}</td>
+						<!--{ / }-->
+						<td align="right" class="pdr5">{=get_currency_price((dataForTableSum.month_npay_sale_seller_sum-dataForTableSum.month_refund_npay_sale_seller_sum))}</td>
+					</tr>
+					<tr>
+						<td align="right" class="pdr5 fx11">Npay쿠폰(네이버페이부담)</td>
+						<!--{ @ dataForTable }-->
+						<td align="right" class="pdr5">{=get_currency_price((.value_.month_npay_sale_npay_sum-.value_.month_refund_npay_sale_npay_sum))}</td>
+						<!--{ / }-->
+						<td align="right" class="pdr5">{=get_currency_price((dataForTableSum.month_npay_sale_npay_sum-dataForTableSum.month_refund_npay_sale_npay_sum))}</td>
+					</tr>
+					{ / }
+					</table>
+				</div>
+				<!-- 할인데이터 :: END -->
+			</div>
+		</div>
+	</div>
+</div>
+
+<div id="info_sale_stat" class="hide">
+	<style type="text/css">
+		.tap_area table.tb_tap td { width:236px; height:36px; border-top:1px solid #d5d5d5; border-left:1px solid #d5d5d5; border-bottom:1px solid #d5d5d5; background-color:#fff; font-size:12px; color:#828282; text-align:center; cursor:pointer; }
+		.tap_area table.tb_tap td.ed { border-right:1px solid #d5d5d5; }
+		.tap_area table.tb_tap td.seltd { background-color:#4665ba; font-size:12px; color:#fff; }
+
+		.content_area { padding-top:30px; }
+		.content_area .subTitle { font-size:13px; color:#4665ba; }
+		.content_area .subContent { padding-top:8px; font-size:12px; color:#222222; }
+		.skyblue { color:#0b94ed; }
+	</style>
+	<div class="tap_area">
+		<table cellspacing="0" cellpadding="0" width="944px" class="tb_tap">
+		<colgroup>
+			<col width="236px"/>
+			<col width="236px"/>
+			<col width="236px"/>
+			<col width="236px"/>
+		</colgroup>
+		<tr>
+			<td class="tap seltd" tap="amount">거래액</td>
+			<td class="tap" tap="refund">환불</td>
+			<td class="tap" tap="cost">원가</td>
+			<td class="tap ed" tap="sales">매출/매출이익</td>
+		</tr>
+		</table>
+	</div>
+	<div class="content_area">
+		<!-- 거래액 :: START -->
+		<table id="amount_area" class="tap_content" cellspacing="0" cellpadding="0" width="100%">
+		<tr>
+			<td>
+				거래액은 소비자가 상품과 배송의 대가로 지불한 금액을 말합니다. <span class="skyblue fx13">‘결제확인’</span> 기준으로 집계가 되며  결제 시 마일리지과 예치금를 사용한 금액은 포함, 쿠폰할인,<br/> 코드할인, 좋아요할인, 모바일 할인, 복수구매 할인, 회원등급 할인, 유입경로할인, 에누리 등의 각종 할인은 제외합니다.
+				<br/><br/>
+				상품과 배송비 금액의 합계이며 본사와 입점사 상품으로 나누어 집니다.
+			</td>
+		</tr>
+		<tr>
+			<td style="padding-top:20px;">
+				<img src="../images/info/ad_stats_a01.jpg" />
+			</td>
+		</tr>
+		<tr>
+			<td style="padding-top:20px;">
+				<div class="subTitle">1. 본사 상품</div>
+				<div class="subContent">본사상품의 할인가격의 합계입니다. 위의 그림에서는 -200 원이 본사 상품 금액으로 통계에 잡힙니다.</div>
+			</td>
+		</tr>
+		<tr>
+			<td style="padding-top:26px;">
+				<div class="subTitle">2. 입점사 상품</div>
+				<div class="subContent">입점사상품의 할인가격의 합계입니다.   위의 그림에서는 입점사는 2개이고 1,000+,1000= 2,000 원이 집계됩니다.</div>
+			</td>
+		</tr>
+		<tr>
+			<td style="padding-top:26px;">
+				<div class="subTitle">3. 본사 배송</div>
+				<div class="subContent">본사가 배송한 상품의 배송비 합계이며 본사상품의 배송비와 입점사 중 본사배송그룹의 배송비 합계 입니다. 위의 그림에서는 3,000원입니다.</div>
+			</td>
+		</tr>
+		<tr>
+			<td style="padding-top:26px;">
+				<div class="subTitle">4. 입점사 배송</div>
+				<div class="subContent">입점사가 배송한 상품의 배송비 합계입니다.  위의 그림에서는 2,500 원입니다.</div>
+			</td>
+		</tr>
+		</table>
+		<!-- 거래액 :: END -->
+
+		<!-- 환불 :: START -->
+		<table id="refund_area" class="tap_content hide" cellspacing="0" cellpadding="0" width="100%">
+		<tr>
+			<td>
+				환불은 결제취소/반품환불로 소비자에게 돌려준 금액(마일리지과 예치금 포함)과 ‘되돌리기’ 를 이용하여  결제상태를 ‘주문접수’ 로 돌렸을 때 발생한 금액을 합산한 것입니다.
+			</td>
+		</tr>
+		<tr>
+			<td style="padding-top:20px;">
+				<img src="../images/info/ad_stats_a02.jpg" />
+			</td>
+		</tr>
+		<tr>
+			<td style="padding-top:20px;">
+				<div class="subTitle">5. 취소/반품 환불 금액 (본사)</div>
+				<div class="subContent">본사 상품의 환불금액과 본사 배송그룹의 배송비 환불 금액 및 마일리지과 예치금 환불 금액을 전체환불수량에서 본사상품 환불 수량이 차지하는 비율을 곱한 금액을 더합니다.<br/>
+				즉, 본사상품 환불 금액<b>(1번)</b> + 본사 배송그룹 환불비<b>(4번)</b> + (마일리지 환불 + 예치금 환불<b>(6번)</b> X (본사상품 환불수량 1개<b>(7번)</b> /전체 환불 수량 3개<b>(7번 + 8번)</b>)</div>
+			</td>
+		</tr>
+		<tr>
+			<td style="padding-top:26px;">
+				<div class="subTitle">6. 취소/반품 환불 금액 (입점사)</div>
+				<div class="subContent">
+					환불 합계에서 5번에서 구한 금액을 제외해서 계산합니다.<br/>
+					원칙상 입점사 상품 환불 금액<b>(2번+3번)</b> + 입점사 배송그룹 환불비<b>(5번)</b> + (마일리지 환불 + 예치금 환불<b>(6번)</b>) X (입점사상품 환불수량 2개<b>(8번)</b> / 전체 환불 수량 3개<b>(7번+ 8번)</b>) 이렇게 계산이 되어야 하나 계산 시 반올림 등이 발생하므로 합계를 맞추기 위해 합계에서 본사 환불금액을 뺀 금액으로 구합니다.
+					<div class="bold pd10">▶ 반품 배송비는 제외됩니다.</div>
+				</div>
+			</td>
+		</tr>
+		<tr>
+			<td style="padding-top:26px;">
+				<div class="subTitle">7. 되돌리기 환불 금액 (본사)</div>
+				<div class="subContent">
+					취소/반품으로 인한 환불 금액(본사)과 동일하게 계산되며 ‘주문접수’ 로 되돌릴 때 발생합니다.
+				</div>
+			</td>
+		</tr>
+		<tr>
+			<td style="padding-top:26px;">
+				<div class="subTitle">8. 되돌리기 환불 금액 (입점사)</div>
+				<div class="subContent">
+					취소/반품으로 인한 환불 금액(입점사)과 동일하게 계산되며 ‘주문접수’ 로 되돌릴 때 발생합니다.
+				</div>
+			</td>
+		</tr>
+		</table>
+		<!-- 환불 :: END -->
+
+		<!-- 원가 :: START -->
+		<table id="cost_area" class="tap_content hide" cellspacing="0" cellpadding="0" width="100%">
+		<tr>
+			<td>
+				원가는 매출로 인해 지불한 비용입니다. 본사 상품의 경우 매입가가 원가이며 입점사 상품은 입점사에 지불한 정산 금액이 원가입니다.<br/>
+				또한 취소/반품 환불과 되돌리기 환불로 인해 지불해야 하는 금액이 취소된 경우 원가가 줄어드는 비용도 반영합니다.<br/>
+				즉 <span class="bold">‘거래로 인한 원가’ - ‘환불(취소/반품)로 인한 원가 ‘-  ‘되돌리기(취소/반품)’로 인한 원가</span> 로 계산됩니다.
+			</td>
+		</tr>
+		<tr>
+			<td style="padding-top:20px;">
+				<img src="../images/info/ad_stats_a03.jpg" />
+			</td>
+		</tr>
+		<tr>
+			<td style="padding-top:20px;">
+				<div class="subTitle">9. 매입원가(본사)</div>
+				<div class="subContent">결제확인 된 모든 주문에서 본사 상품의 매입가의 합계 입니다. (본사 배송 그룹의 배송비는 제외됩니다.)</div>
+			</td>
+		</tr>
+		<tr>
+			<td style="padding-top:26px;">
+				<div class="subTitle">10. 정산(입점사)</div>
+				<div class="subContent">결제 확인된 모든 주문의 정산금액과 배송비를 더한 금액에서 입점사의 할인 분담금을 뺀 금액입니다.<br/>만약 환불이 없다면 입점사에게 정산해줄 금액과 동일합니다.</div>
+			</td>
+		</tr>
+		<tr>
+			<td style="padding-top:26px;">
+				<div class="subTitle">11. 환불(취소/반품)로 인한 매입원가(본사)</div>
+				<div class="subContent">본사 상품의 취소/반품으로 인해 감소하는 원가입니다.<br/>취소/반품으로 환불된 본사 상품의 매입가의 합계입니다.</div>
+			</td>
+		</tr>
+		<tr>
+			<td style="padding-top:26px;">
+				<div class="subTitle">12. 환불(취소/반품)로 인한 정산(입점사)</div>
+				<div class="subContent">
+					입점사 상품의 취소/반품으로 인해  감소하는 원가입니다. 입점사에게 정산해  주는 금액이 감소하는 것이라   원가도 감소하게 됩니다. <br/>
+					입점사 상품이 취소될 때 정상 거래시에 지불해야 하는  상품 정산금액 과 배송비를 더하고 입점사 할인 분담금을 빼서 계산됩니다.<br/>
+					(상품별 정산금액 – 입점사 할인 분담금 + 배송비)
+					<div class="bold pd10">▶ 반품 배송비는 제외됩니다.</div>
+				</div>
+			</td>
+		</tr>
+		<tr>
+			<td style="padding-top:26px;">
+				<div class="subTitle">13. 환불(취소/반품)로 인한 매입원가(본사)</div>
+				<div class="subContent">본사 상품의 되돌리기로 인해 감소하는 원가입니다.  취소/반품으로 환불된 본사 상품의 매입가의 합계입니다.</div>
+			</td>
+		</tr>
+		<tr>
+			<td style="padding-top:26px;">
+				<div class="subTitle">14. 환불(취소/반품)로 인한 정산 (입점사)</div>
+				<div class="subContent">입점사 상품의 되돌리기로 인해 감소하는 원가입니다. 입점사에게 정산해 주는 금액이 감소하는 것이라  원가도 감소하게 됩니다.<br/>
+				입점사 상품이 되돌리기 될 때 정상 거래시에 지불해야 하는  상품 정산금액 과 배송비를 더하고 입점사 할인 분담금을 빼서 계산됩니다.<br/>
+				(상품별 정산금액 – 입점사 할인 분담금 + 배송비)</div>
+			</td>
+		</tr>
+		</table>
+		<!-- 원가 :: END -->
+
+		<!-- 매출/매출이익 :: START -->
+		<table id="sales_area" class="tap_content hide" cellspacing="0" cellpadding="0" width="100%">
+		<tr>
+			<td>
+				<div class="subTitle">15. 매출</div>
+				<div class="subContent">거래액에서 환불금액을 뺀 금액입니다.</div>
+			</td>
+		</tr>
+		<tr>
+			<td style="padding-top:26px;">
+				<div class="subTitle">16. 매출이익</div>
+				<div class="subContent">매출에서 원가를 뺀 금액입니다. <br/>
+				매출이익율은  매출이익이 매출에서 차지하는 비중을 백분율로 표시한 것으로 매출이익/매출로 구합니다.<br/>소수 둘째자리에서 반올림 합니다.</div>
+			</td>
+		</tr>
+		</table>
+		<!-- 매출/매출이익 :: END -->
+
+		<br height="40px;"/>
+		<div width="100%" style="text-align:center;">
+			<span class="btn gray large"><input type="button" onclick="closeDialog('info_sale_stat');" value="&nbsp;&nbsp;확인&nbsp;&nbsp;" /></span>
+		</div>
+	</div>
+</div>
+
+<script class="code" type="text/javascript">
+	$(document).ready(function(){
+		var maxValue = {maxValue};
+
+		var gap = parseInt(maxValue.toString().substring(0,1)) < 2 ? Math.pow(10,maxValue.toString().length-2) : Math.pow(10,maxValue.toString().length-1);
+		var yaxisMax = parseInt(maxValue.toString().substring(0,1)) < 2 ? gap * (parseInt(maxValue.toString().substring(0,2))+2) : gap * (parseInt(maxValue.toString().substring(0,1))+2);
+		yaxisMax = yaxisMax > 100 ? yaxisMax : 100;
+
+		var line1 = {=json_encode(dataForChart['매출'])};
+		var line2 = {=json_encode(dataForChart['매출이익'])};
+		var plot1 = $.jqplot('chart1', [line1,line2], {
+			animate: !$.jqplot.use_excanvas,
+			stackSeries: false,
+			seriesDefaults: {
+				renderer:$.jqplot.BarRenderer,
+				rendererOptions: {
+					// Put a 30 pixel margin between bars.
+					barMargin: 15,
+					// Highlight bars when mouse button pressed.
+					// Disables default highlighting on mouse over.
+					highlightMouseDown: true
+				},
+				pointLabels: {show: true},
+				showMarker:true
+			},
+			axes: {
+				xaxis: {
+					renderer: $.jqplot.CategoryAxisRenderer
+				},
+				yaxis: {
+					adMin: 0
+				}
+			},
+			legend: {
+				show: true,
+				location: 'e',
+				placement: 'outside'
+			},
+			seriesColors:{=json_encode(seriesColors)},
+			series: [
+				{'label':'매출'},
+				{'label':'매출이익'}
+			],
+
+			grid: {
+				drawGridLines: true,
+				gridLineColor: '#dddddd',
+				background: '#fffdf6',
+				borderWidth: 0,
+				shadow: false
+			}
+		});
+
+		$(".jqplot-point-label").each(function(){
+			$(this).html(setComma($(this).html()));
+		});
+	});
+</script>
+
+{ #layout_footer }

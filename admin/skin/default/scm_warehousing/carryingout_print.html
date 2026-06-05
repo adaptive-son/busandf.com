@@ -1,0 +1,99 @@
+{ #common_html_header }
+<style type="text/css">
+.simpledata-table-style .toptitle { text-align:center; font-weight:bold; background-color:#eee; }
+.simpledata-table-style .subtit { text-align:center; font-weight:bold; background-color:#FDEADA; }
+div.top_btn {position:fixed;top:0;left:0;width:100%;background-color:#fff;text-align:right;border:1px solid #6c6c6c;padding:5px 0;}
+</style>
+<div class="top_btn unprints">
+	<span class="btn large cyanblue" style="margin-right:20px;"><button type="button" onclick="thisPagePrint();" style="padding:0 40px;">인쇄</button></span>
+</div>
+<br class="unprints" style="line-height:50px;" />
+
+<table class="simpledata-table-style" width="100%" cellspacing="0" border="0">
+<tr>
+	<td class="toptitle">반출번호</td>
+	<td class="left pdl5">{cro.cro_code}</td>
+	<td class="toptitle">반출일시</td>
+	<td class="left pdl5">{cro.complete_date}</td>
+</tr>
+<tr>
+	<td class="toptitle">반출창고</td>
+	<td class="left pdl5">{cro.wh.wh_name}</td>
+	<td class="toptitle">거래처</td>
+	<td class="left pdl5">{cro.trader.trader_name} ({cro.trader.trader_seq})</td>
+</tr>
+</table>
+
+<br style="line-height:30px;" />
+
+<table class="simpledata-table-style" width="100%" cellspacing="0" border="0">
+<thead class="lth">
+<tr>
+	<td class="toptitle">월/일</td>
+	<td class="toptitle">상품</td>
+	<td class="toptitle">수량</td>
+	<td class="toptitle">단가</td>
+	<td class="toptitle">금액</td>
+	<td class="toptitle">부가세</td>
+	<td class="toptitle">합계</td>
+</tr>
+</thead>
+<tbody class="ltb">
+<!--{ @ goodsData }-->
+<tr class="list-row" style="height:45px;">
+	<td align="center">{=date('m/d', strtotime(cro.complete_date))}</td>
+	<td align="left" class="pdl5">
+		{.goods_name} {.option_name}
+		{ ? .goods_code }({.goods_code}){ / }
+	</td>
+	<td align="right" class="pdr5">{=number_format(.ea)}</td>
+	<td align="right" class="pdr5">{=number_format(.krw_supply_price)}</td>
+	<td align="right" class="pdr5">{=number_format(.sum_krw_supply_price)}</td>
+	<td align="right" class="pdr5">{=number_format(.sum_krw_supply_tax)}</td>
+	<td align="right" class="pdr5">{=number_format(.sum_krw_supply_price + .sum_krw_supply_tax)}</td>
+</tr>
+<!--{ / }-->
+</tbody>
+</table>
+
+<br style="line-height:30px;" />
+
+<table class="simpledata-table-style" width="100%" cellspacing="0" border="0">
+<tr>
+	<td class="toptitle">수량</td>
+	<td class="right pdr5">{=number_format(cro.total_ea)}</td>
+	<td class="toptitle">금액</td>
+	<td class="right pdr5">{=number_format(cro.total_krw_supply_price)}</td>
+	<td class="toptitle">부가세</td>
+	<td class="right pdr5">{=number_format(cro.total_krw_tax_price)}</td>
+	<td class="toptitle">합계금액</td>
+	<td class="right pdr5">{=number_format(cro.total_krw_price)}</td>
+</tr>
+</table>
+<script type='text/javascript'>
+//출력
+function thisPagePrint(){
+	if (navigator.userAgent.toLowerCase().indexOf("chrome") != -1) onStartPrint();
+	window.print();
+	if (navigator.userAgent.toLowerCase().indexOf("chrome") != -1) onEndPrint();
+}
+
+function onStartPrint(){
+	$('.unprints').hide();
+}
+
+function onEndPrint(){
+	$('.unprints').show();
+}	
+
+if (navigator.userAgent.toLowerCase().indexOf("chrome") == -1) {
+	//프린트 전후 처리
+	window.onbeforeprint = function(){
+		onStartPrint();
+	};
+	window.onafterprint = function(){
+		onEndPrint();
+	};
+}	
+</script>
+{ #common_html_footer }

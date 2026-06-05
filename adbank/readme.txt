@@ -1,0 +1,1 @@
+1. 초기 접속 리다이렉트 관련 /app/controllers/base/front_base.php의 252번 이후 라인 수정

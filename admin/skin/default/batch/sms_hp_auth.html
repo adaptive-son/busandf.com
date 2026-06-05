@@ -1,0 +1,72 @@
+{ #layout_header }
+
+<script type="text/javascript">
+//본인인증:휴대폰
+function phonePopup(){
+	var url = "../batch_process/realnamecheck?realnametype=phone";
+	window.open(url, 'popupChk', 'width=500, height=550, top=100, left=100, fullscreen=no, menubar=no, status=no, toolbar=no, titlebar=yes, location=no, scrollbar=no');
+}
+
+//아이핀 실명인증
+function ipinPopup(){
+	var url = "../batch_process/realnamecheck?realnametype=ipin";
+	window.open(url, 'popupIPIN2', 'width=450, height=550, top=100, left=100,fullscreen=no, menubar=no status=no, toolbar=no, titlebar=yes, location=no, scrollbar=no');
+}
+</script>
+
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar">
+		<!-- 좌측 버튼 -- >
+		<ul class="page-buttons-left">
+			<li><span class="btn large orange"><button type="button" id="email_form">이메일 수동발송</button></span></li>
+			<li><span class="btn large orange"><button type="button" id="sms_form">SMS 수동발송</button></span></li>
+			<li><span class="btn large orange"><button type="button" id="emoney_form">마일리지</button></span></li>
+			<li><span class="btn large orange"><button type="button" id="point_form">포인트</button></span></li>
+
+		</ul-->
+
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2>문자발송(대량)</h2>
+		</div>
+
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+
+<div style="width:100%; text-align:center;">
+<center>
+	<table cellspacing="0" cellpadding="0" border=0 align="center">
+		<tr>
+			<td height="90" align="center" style="border-bottom:1px solid #d5d5d5; padding-top:20px;">
+				<table cellspacing="0" cellpadding="0" border=0>
+					<tr>
+						<td><img src="../images/design/keyicon_admin.png"></td>
+						<td width="10"></td>
+						<td align="left"> 
+							안전한 문자발송을 위해 인증이 필요합니다.<br/>
+							아래의 본인인증 수단으로 인증을 진행해 주십시오.<br/>
+							인증 후 1시간 초과 시 재인증이 필요합니다.(PC기준)
+						</td>
+					</tr>
+				</table>
+			</td>
+		</tr>
+		<tr>
+			<td height="20"></td>
+		</tr>
+		<tr>
+			<td><img src="../images/design/accredit_box.gif" usemap="#authImg"></td>
+		</tr>
+	</table>
+</center>
+</div>
+
+<map name="authImg">
+	<area shape="RECT" coords="53,214,209,250" href="javascript:phonePopup();" title="" />
+	<area shape="RECT" coords="358,213,514,251" href="javascript:ipinPopup();" title="" />
+</map>
+
+{ #layout_footer }

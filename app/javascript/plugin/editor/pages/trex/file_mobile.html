@@ -1,0 +1,161 @@
+<?php
+error_reporting(0);
+?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>파일 첨부</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, user-scalable=no, charset=utf-8"  />
+
+<style>
+	#px16{font-size:16px;}    
+	#px13{font-size:13px;}
+</style>
+<link rel="stylesheet" href="../../css/goods_image_popup.css" type="text/css"  charset="utf-8"/>
+<link rel="stylesheet" type="text/css" href="/app/javascript/plugin/jquploadify/uploadify.css" />
+
+<!--script type="text/javascript" src="/app/javascript/jquery/jquery.min.js"></script-->
+<script type="text/javascript" src="../../js/popup.js"></script>
+<script type="text/javascript" src="/app/javascript/plugin/jquploadify/swfobject.js"></script>
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+<!--script type="text/javascript" src="/app/javascript/plugin/jquploadify/jquery.uploadify.v2.1.4.js"></script>
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script-->
+
+<script type="text/javascript">
+//<![CDATA[
+//한글도메인체크@2015-07-24
+var fdomain = document.domain;
+var krdomain = 'http://<?echo str_replace("http://","",$_GET[fsubdomain])?>';
+var kordomainck = false;
+for(i=0; i<fdomain.length; i++){
+ if (((fdomain.charCodeAt(i) > 0x3130 && fdomain.charCodeAt(i) < 0x318F) || (fdomain.charCodeAt(i) >= 0xAC00 && fdomain.charCodeAt(i) <= 0xD7A3)))
+{
+	kordomainck = true;
+	break;
+}
+}
+if( !kordomainck ){
+krdomain = '';
+}
+
+var korea_domain = "<?echo $_GET['redomain']?>";
+<? if($_GET['redomain']) { ?>
+//var filemullti = false;//한글도메인 한개만 파일업로드가능
+var iskorea_domain = true;//한글도메인 한개만 파일업로드가능
+<?}else{?>
+//var filemullti = true;//그외 다중파일업로드가능
+var iskorea_domain = false; //그외 다중파일업로드가능
+
+//#########################################################################
+// byuncs 2018-05-31 parent에 리턴 할 객체 구성
+var realfilename	= [];
+var incimage		= [];
+
+
+//-->######################################################################
+<?}?>
+//]]>
+</script>
+
+<!--  html5 -->
+<script type="text/javascript" src="/app/javascript/plugin/jquery_fileupload/jquery.ui.widget.js"></script>
+<script type="text/javascript" src="/app/javascript/plugin/jquery_fileupload/jquery.fileupload.js"></script>
+<script type="text/javascript" src="/app/javascript/plugin/jquery_fileupload/jquery.iframe-transport.js"></script>
+<script type="text/javascript" src="/app/javascript/js/browsercheck.js"></script>
+<script type="text/javascript" src="/app/javascript/js/image.uploader.js?a=1"></script>
+
+<script type="text/javascript">
+var _mockdata;
+var url = krdomain+'/board_process/mobile_upload?board_id=' + "<?echo $_GET['board_id']?>" +"&insert_image=" + "<?echo $_GET['insert_image']?>";
+$(function(){
+	'use strict';
+	///////////////////////////////////////////////////////////////////////////////////////////////////
+	// image uploader
+	$('#progress').hide();
+
+	var upload = fileuploader.select();
+	upload.shopname = "mobileEditor";
+	upload.isSwf = false;
+	upload.url	 		= krdomain+'/board_process/mobile_upload?board_id=' + "<?echo $_GET['board_id']?>" +"&insert_image=" + "<?echo $_GET['insert_image']?>";
+	$("#uploader").fileupload(upload);
+
+	///////////////////////////////////////////////////////////////////////////////////////////////////
+
+	$("#saveGoodsImg").bind('click',function(){
+		alert('이미지가 임시저장 되었습니다.');
+
+		var _opener = PopupUtil.getOpener();
+		_opener.addAttachImage(realfilename, incimage);
+		window.self.close();
+	});
+
+	
+});
+</script>
+
+<script type="text/javascript">
+// <![CDATA[
+
+
+// ]]>
+</script>
+</head>
+<!-- body onload="<? if( !$_GET['redomain'] || ($_GET['redomain'] && ( $_GET['is_image'] || $_GET['is_files'])) ){ ?>initUploader();<?}?>"-->
+<body>
+<div class="wrapper">
+	<div class="header">
+		<h1>파일 첨부</h1>
+		<p><a href="javascript:void(0);" onclick="closeWindow();" title="닫기" class="close"> </a></p>
+	</div>
+	<div class="body">
+		<ul class="alert">
+			<li style="list-style-type:disc;margin-left:20px;" ><font size="+1">여러 개의 파일을 한꺼번에 등록 가능합니다. (멀티업로드)</font></li>
+			<li style="list-style-type:disc;margin-left:20px;" ><font size="+1">최대 20MB 까지 가능</font></li>
+			<!--{ ? !service_limit && config_watermark.watermark_setting_status }-->
+			<!-- li  class="watermark" style="padding-bottom:15px;text-align:left;">
+				<label style="cursor:pointer"><input type="checkbox" name="watermark_apply" value="y" />이미지 파일에 워터마크 적용 (원본 680*3000 이하 가능)</label>
+			</li-->
+			<!--{ / }-->
+			
+		    <li>
+		    	
+				<div style="float:left;">
+					<!-- input type="file" id="uploader" /-->
+					<label for="uploader" id="file_image">
+						<!--img style="width:84px;height:27px" src="/app/javascript/plugin/jquploadify/uploadify-search.gif"/-->								
+						<!--button class="btn_important_large" style="width:200px;height:30px;" type="button" id="loadimage" onclick="document.getElementById('uploader').click();" ><font size="+1">찾아보기..</font></button-->				
+					</label>
+					
+					<?
+						if( $_GET['redomain'] ) {
+      						echo  '<input type="file" id="uploader" name="file_info[]" style="font-size:20px; color: transparent;"/>';      						
+						}else {
+							echo  '<input type="file" id="uploader" name="file_info[]" style="font-size:20px; color: transparent;" multiple>';							
+						}
+   					?>
+					
+				    <!--  html5 uploader progress -->
+					<div id="progress" class="progress" style="margin-top: 10px;">
+						<div class="progress-bar progress-bar-success"></div>
+		 	        </div> 
+		 			
+		 			<p>
+					<div id="imgtb" class="hide">
+							<!--  B><font size="+1">미리보기 :</font></B-->
+							<div id="img_viewer"></div>
+					</div>
+				</div>				
+
+			</li>
+		
+		</ul>
+
+		<!-- div class="center" style="left:50%;bottom:20px;margin-left:-50px;position:fixed;"-->
+		<div class="center" style="left:50%;margin-left:-100px;bottom:5%;position:fixed;">
+			<span class="btn large cyanblue"><button type="button" id="saveGoodsImg" class="btn_important_large" style="width:200px;height:45px;"><font size="+1">저장</font></button></span>
+		</div>
+	</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,489 @@
+<script type="text/javascript">
+var old_idx		= '{_GET.idx}';		// 클릭지역
+var get_idx		= '{_GET.idx}';		// 선택지역
+var get_p_type	= '{_GET.p_type}';	// 배송설정타입
+var get_nation	= '{_GET.nation}';	// 배송국가타입
+var limitType	= 'all';
+
+// 하위 주소 검색
+function getchildAddress(address_type){
+	var SIDO				= $("select[name='SIDO'] option:selected").val();
+	var SIGUNGU				= $("select[name='SIGUNGU'] option:selected").val();
+	var DONG				= $("select[name='DONG'] option:selected").val();
+	var parent_address_str	= '';
+
+	// 하위 주소 초기화
+	parent_address_str = resetchildAddress(address_type);
+
+	var params = {'address_type':address_type,'nation':'{_GET.nation}','limitType':limitType};
+	if(SIDO)	params.SIDO = SIDO;
+	if(SIGUNGU) params.SIGUNGU = SIGUNGU;
+	if(DONG)	params.DONG = DONG;
+
+	var url = '../popup/zipcode_zone_ajax';
+	$.getJSON(url, params, function(data){
+		var disable_status	= false;
+		var disable_tag		= '';
+		for(var i=0;i<data.length;i++){
+			disable_status	= false;
+			disable_tag		= '';
+			if(data[i][address_type] == ''){ // 중간이 빈 값에 대한 예외처리
+				var tmpSel = '';
+				if(address_type == 'SIGUNGU')
+					tmpSel = $("select[name='SIDO']").val();
+				else if(address_type == 'DONG')
+					tmpSel = $("select[name='SIGUNGU']").val();
+
+				var otpHtml = "<option value=\"\">"+tmpSel+"</option>";
+				$("select[name='"+address_type+"']").append(otpHtml);
+				$("select[name='"+address_type+"'] option:eq(0)").attr("selected", "selected").trigger('change');
+			}else{ // 옵션 추가
+				var ri = '';
+				var ri_txt = '';
+				if(address_type == 'STREET' && data[i]['RI']){
+					ri		= " ("+data[i]['RI']+")";
+					ri_txt	= "||"+data[i]['RI'];
+				}
+
+				// 비활성화 작업 disabled
+				var diff_str = parent_address_str + ' ' + data[i][address_type] + ri;
+				if(address_type == 'SIDO') diff_str = data[i][address_type];
+
+				disable_status	= chk_disable_address_option(diff_str, 'all');
+				if	(disable_status){
+					disable_tag	= ' disabled';
+				}
+
+				var otpHtml = "<option value=\""+data[i][address_type]+ri_txt+"\" "+disable_tag+">"+data[i][address_type]+ri+"</option>";
+				$("select[name='"+address_type+"']").append(otpHtml);
+			}
+		}
+	});
+}
+
+// 하위 주소 초기화
+function resetchildAddress(address_type){
+	var SIDO				= $("select[name='SIDO'] option:selected").val();
+	var SIGUNGU				= $("select[name='SIGUNGU'] option:selected").val();
+	var DONG				= $("select[name='DONG'] option:selected").val();
+	var parent_address_str	= '';
+
+	if(address_type == 'SIDO'){
+		SIDO = SIGUNGU = DONG = '';
+		$("select[name='SIDO']").empty().data('options');
+		$("select[name='SIGUNGU']").empty().data('options');
+		$("select[name='DONG']").empty().data('options');
+		$("select[name='STREET']").empty().data('options');
+	}else if(address_type == 'SIGUNGU'){
+		SIGUNGU = DONG = '';
+		parent_address_str	= SIDO;
+		$("select[name='SIGUNGU']").empty().data('options');
+		$("select[name='DONG']").empty().data('options');
+		$("select[name='STREET']").empty().data('options');
+	}else if(address_type == 'DONG'){
+		DONG				= '';
+		parent_address_str	= SIDO;
+		if	(SIGUNGU)	parent_address_str	+= ' ' + SIGUNGU;
+		$("select[name='DONG']").empty().data('options');
+		$("select[name='STREET']").empty().data('options');
+	}else if(address_type == 'STREET'){
+		parent_address_str	= SIDO;
+		if	(SIGUNGU)	parent_address_str	+= ' ' + SIGUNGU;
+		if	(DONG)		parent_address_str	+= ' ' + DONG;
+		$("select[name='STREET']").empty().data('options');
+	}
+
+	return parent_address_str;
+}
+
+// 이미 선택된 값 체크
+function chk_disable_address_option(srcAddress, type){
+	var returnVal	= false;
+	$('.sel_address_txt_{_GET.p_type}').each(function(){
+		if	(type == 'all'){
+			if	($(this).val() == srcAddress){
+				returnVal	= true;
+				return true;
+			}
+		}else{
+			var target_cnt = srcAddress.length;
+			if	($(this).val().substring(0,target_cnt) == srcAddress){
+				returnVal	= true;
+				return true;
+			}
+		}
+	});
+
+	return returnVal;
+}
+
+// 선택 버튼 - 선택된 내용 조합
+function select_address(){
+	var SIDO	= $("select[name='SIDO']").val();
+	var SIGUNGU = $("select[name='SIGUNGU']").val();
+	var DONG	= $("select[name='DONG']").val();
+	var STREET	= $("select[name='STREET']").val();
+	var address_arr = new Array(SIDO);
+	if(SIGUNGU)	address_arr.push(SIGUNGU);
+	if(DONG)	address_arr.push(DONG);
+
+	if(!SIDO && !SIGUNGU && !DONG && !STREET){
+		alert('먼저 지역을 선택해주세요.');
+		return false;
+	}
+
+	if($("#select_address_tb").find("tbody > tr").attr('base_tr') == 'Y'){
+		$("#select_address_tb").find("tbody > tr").remove();
+	}
+
+	if(STREET){
+		$(STREET).each(function(idx, item){
+			var ri		= '';
+			var matchs	= item.match(/\|\|(.*)/g);
+			item		= item.replace(matchs,'');
+			address_arr[3] = item;
+			if(matchs){
+				ri		= matchs[0].replace('||','');
+				address_arr[4] = ri;
+			}
+			add_address(address_arr,'add');
+		});
+	}else{
+		add_address(address_arr,'add');
+	}
+}
+
+// 선택된 지역 테이블 추가
+function add_address(sel_address, add_type){
+	var sel_address_txt = '';
+	var sel_address_zibun = '';
+	var sel_address_street = '';
+	if(sel_address[0])	sel_address_txt += sel_address[0];
+	if(sel_address[1])	sel_address_txt += ' ' + sel_address[1];
+	if(sel_address[2])	sel_address_txt += ' ' + sel_address[2];
+
+	// [2]배열까지 공통
+	sel_address_street	= sel_address_txt;
+	sel_address_zibun	= sel_address_txt;
+
+	if(sel_address[3]){
+		sel_address_street	+= ' ' + sel_address[3];
+		sel_address_txt		+= ' ' + sel_address[3];
+	}
+	if(sel_address[4]){
+		sel_address_zibun	+= ' ' + sel_address[4];
+		sel_address_txt		+= ' (' + sel_address[4] + ')';
+	}
+
+	var sel_address_join = sel_address.join('||');
+
+	if(add_type == 'add'){ // set일때는 disabled 처리 X
+
+		// 선택된 지역 disabled
+		var nowPos = sel_address.length - 1;
+		var street_txt	= '';
+		if(!sel_address[1] && sel_address[2]){
+			nowPos = nowPos + 1;
+		}
+		if	(nowPos == 3 || nowPos == 4){
+			if(nowPos == 4){
+				street_txt = sel_address[nowPos - 1] + '||' + sel_address[nowPos];
+			}else{
+				street_txt = sel_address[nowPos];
+			}
+			$("select[name='STREET']").find("option[value='" + street_txt + "']").attr('disabled', true);
+			$("select[name='STREET']").focus();
+		}else{
+			if($("select.address_select").eq(nowPos).find("option[value='" + sel_address[nowPos] + "']").attr('disabled') == 'disabled'){
+				return false;
+			}
+
+			if(chk_disable_address_option(sel_address_txt, 'match')){
+				default_tr();
+				alert('기존지역에 현재 선택의 하위 지역이 포함되어있습니다.\n하위지역으로 선택해주세요.');
+				return false;
+			}
+
+			$("select.address_select").eq(nowPos).find("option[value='" + sel_address[nowPos] + "']").attr('disabled', true);
+			$("select.address_select").eq(nowPos).focus();
+			if(nowPos == 2){
+				$("select[name='STREET']").empty().data('options');
+			}else{
+				$("select.address_select").eq(nowPos+1).empty().data('options');
+			}
+		}
+	}else{
+		// SIDO 의 선택된 지역이 있다면 disabled
+		/*var tmpSIDO_arr = sel_address_join.split('||');
+		if(tmpSIDO_arr.length == 1){
+			$("select.address_select").eq(0).find("option[value='" + tmpSIDO_arr[0] + "']").attr('disabled', true);
+		}*/
+	}
+
+	var input_hide1	= '<input type="hidden" class="sel_address_street_{_GET.p_type}" name="sel_address_street[{_GET.p_type}]['+get_idx+'][]" value="'+sel_address_street+'" />';
+	var input_hide2	= '<input type="hidden" class="sel_address_zibun_{_GET.p_type}" name="sel_address_zibun[{_GET.p_type}]['+get_idx+'][]" value="'+sel_address_zibun+'" />';
+	var input_hide3	= '<input type="hidden" class="sel_address_join_{_GET.p_type}" name="sel_address_join[{_GET.p_type}]['+get_idx+'][]" value="'+sel_address_join+'" />';
+	var input_hide4	= '<input type="hidden" class="sel_address_txt_{_GET.p_type}" name="sel_address_txt[{_GET.p_type}]['+get_idx+'][]" value="'+sel_address_txt+'" />';
+	var td_html		= '<tr><td class="its-td"><span class="btn-minus"><button class="etcDel" onclick="del_address(this);" type="button"></button></span>&nbsp;&nbsp;&nbsp;' + sel_address_txt + '<span class="hide_input">' + input_hide1 + input_hide2 + input_hide3 + input_hide4 + '</span></td></tr>';
+	$("#select_address_tb").append(td_html);
+}
+
+// 선택된 지역 삭제
+function del_address(obj){
+	default_tr();
+	if($("#select_address_tb").find("tbody > tr").index() == 0){
+		$("#select_address_tb").append('<tr base_tr="Y" ><td class="its-td center">선택하세요</td></tr>');
+	}
+	var tmpStr	= $(obj).closest("tr").find('.sel_address_join_{_GET.p_type}').val();
+	var tmpArr	= tmpStr.split('||');
+	var tmpCnt	= tmpArr.length - 1;
+	var unlock	= true;
+	for	( var t = 0; t < tmpCnt; t++){
+		if	(t > 2) continue;
+		if	($("select.address_select").eq(t).val() != tmpArr[t])	unlock	= false;
+	}
+	if	(unlock){
+		var n = tmpCnt;
+		var otp_val = '';
+		if	(n >= 3){
+			if	(n == 4)	otp_val = tmpArr[3] + "||" + tmpArr[4];
+			else			otp_val = tmpArr[3];
+			$("select[name='STREET']").find("option[value='" + otp_val + "']").attr('disabled', false);
+			$("select[name='STREET']").focus();
+		}else{
+			$("select.address_select").eq(n).find("option[value='" + tmpArr[n] + "']").attr('disabled', false);
+			$("select.address_select").eq(n).focus();
+		}
+	}
+
+	$(obj).closest('tr').remove();
+}
+
+// 기본TR 설정
+function default_tr(){
+	if(!$("#select_address_tb").find("tbody > tr").html()){
+		$("#select_address_tb").append('<tr base_tr="Y" ><td class="its-td center">선택하세요</td></tr>');
+	}
+}
+
+// 부모창의 지역 설정 가져오기
+function get_parent_zone(p_idx){
+	if(p_idx) get_idx = p_idx;
+
+	$("select[name='zone_select_box']").empty().data('options'); // 지역선택박스 초기화
+	$("#select_address_tb").find("tbody").html(''); // 지역선택박스 초기화
+
+	$("#price_"+get_p_type).find(".add_zone",parent.document).each(function(obj){
+		var idx = $(this).closest(".zone_text").attr('idx');
+		var txt = $(this).text();
+		var chk = '';
+
+		// 설정된 상세 지역 가져오기
+		if(get_idx == idx){
+			chk = 'selected';
+			$("input[name='zone_select_box_name']").val(txt);
+
+			if($("#select_address_tb").find("tbody > tr").attr('base_tr') == 'Y'){
+				$("#select_address_tb").find("tbody > tr").remove();
+			}
+
+			var old_address = '';
+			var sel_address = '';
+
+			$("#price_"+get_p_type, parent.document).find("thead > tr").find(".zone_idx_"+get_idx).closest("th").find(".zone_address_area input.sel_address_join_"+get_p_type).each(function(num){
+				old_address = $(this).val();
+				sel_address = old_address.split("||");
+				add_address(sel_address,'set');
+			});
+
+			default_tr();
+		}
+
+		// 설정된 지역 가져오기
+		var otpHtml = "<option value=\""+idx+"\" "+chk+">"+txt+"</option>";
+		$("select[name='zone_select_box']").append(otpHtml);
+	});
+}
+
+// ### 최종 적용 ### //
+/*
+	1. 기본, 추가, 희망배송 구분값 필요.
+	2. 부모창 1번 구분값 하단 해당 지역 하단에 넣는다.
+	3. 지역명변경 필요.
+*/
+function submit_zone(){
+
+	var set_z_name	= $("input[name='zone_select_box_name']").val().trim();
+	var set_add_cnt = $("#select_address_tb").find(".sel_address_txt_{_GET.p_type}").length;
+
+	if(set_z_name == ''){
+		openDialogAlert('선택한 지역의 타이틀을 입력해 주세요.',350,150,function(){});
+		return false;
+	}
+
+	// 기본 tr 지우기
+	if($("#select_address_tb").find("tbody > tr").attr('base_tr') == 'Y'){
+		$("#select_address_tb").find("tbody > tr").remove();
+	}
+
+	// 선택된정보 리스트 조합
+	var inputList	= '';
+	$("#select_address_tb").find("tbody > tr").each(function(){
+		inputList += $(this).find('span.hide_input').html();
+	});
+
+	// ## 부모창 정보 컨트롤 ## //
+
+	// 부모창 지역 정보 지우기
+	$("#price_"+get_p_type, parent.document).find("thead > tr").find(".zone_idx_"+get_idx).closest("th").find(".zone_address_area").html('');
+
+	// 지역명 변경
+	var zone_html = set_z_name + '<input type="hidden" name="shipping_area_name[{_GET.p_type}]['+get_idx+']" value="'+set_z_name+'" />';
+	$("#price_"+get_p_type, parent.document).find("thead > tr").find(".zone_idx_"+get_idx).closest("th").find(".add_zone").html(zone_html);
+
+	// 카운트 추가
+	$("#price_"+get_p_type, parent.document).find("thead > tr").find(".zone_idx_"+get_idx).closest("th").find(".zone_cnt").html('('+set_add_cnt+')');
+
+	// 카운트에 따른 경고창 컨트롤
+	if(set_add_cnt > 0){
+		$("#price_"+get_p_type, parent.document).find("thead > tr").find(".zone_idx_"+get_idx).closest("th").find(".issueCount").hide();
+		$("#price_"+get_p_type, parent.document).find("thead > tr").find(".zone_idx_"+get_idx).closest("th").find(".issue").val('1');
+	}else{
+		$("#price_"+get_p_type, parent.document).find("thead > tr").find(".zone_idx_"+get_idx).closest("th").find(".issueCount").show();
+		$("#price_"+get_p_type, parent.document).find("thead > tr").find(".zone_idx_"+get_idx).closest("th").find(".issue").val('0');
+	}
+
+	// 지역 추가
+	if(inputList){
+		$("#price_"+get_p_type, parent.document).find("thead > tr").find(".zone_idx_"+get_idx).closest("th").find(".zone_address_area").html(inputList);
+	}
+
+	// 창 닫기
+	closeDialog(get_nation+'_'+old_idx);
+}
+
+$(document).ready(function() {
+
+	// 부모창 설정 지역 및 설정된 상세지역 가져오기
+	get_parent_zone();
+
+	// 기본 SIDO 선택 불러오기
+	getchildAddress('SIDO');
+
+	// 시도 선택시
+	$(".address_select").dblclick(function(){
+		var address_type = $(this).attr('address_type');
+		getchildAddress(address_type);
+	});
+
+	// 시도 일반 선택시 하위 초기화
+	$(".address_select").bind('change',function(){
+		var address_type = $(this).attr('address_type');
+		resetchildAddress(address_type);
+	});
+
+	// 지역 변경시 선택정보 초기화 및 행위
+	$(".zone_select_box").bind("change", function(){
+		if(confirm('변경 시 적용되지 않은 데이터가 초기화 됩니다.\n변경하시겠습니까?') == true){
+			// 해당지역의 설정 지역 가져오기
+			get_parent_zone($(this).val());
+		}else{
+			$(this).val(get_idx);
+		}
+	});
+
+	// 기본도서지역 선택
+	$("input[name='area_select']").bind("change", function(){
+		limitType = $(this).val();
+		getchildAddress('SIDO');
+	});
+});
+
+</script>
+
+<table id="wrap" width="100%" height="500px" cellspacing="0" cellpadding="20">
+<tr>
+	<td valign="top" style="height:350px;">
+		<ul class="tabs">
+			<label><input type="radio" name="area_select" value="all" checked /> 전국</label>
+			&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+			<label><input type="radio" name="area_select" value="add" /> 기본도서지역</label>
+		</ul>
+		<div class="desc pdt10">※ 더블클릭을 통해 하위 주소를 검색할 수 있습니다.</div>
+		<div class="tabBody pdt5">
+			<!-- 시/도 선택 :: START -->
+			<div style="padding-right:15px;float:left;">
+				<select name="SIDO" class="address_select" address_type="SIGUNGU" style="border: 1px solid #cccccc; width:150px;" size="22">
+				</select>
+			</div>
+			<!-- 시/도 선택 :: END -->
+
+			<!-- 시/구/군 선택 :: START -->
+			<div style="padding-right:15px;float:left;">
+				<select name="SIGUNGU" class="address_select" address_type="DONG" style="border: 1px solid #cccccc; width:180px;" size="22">
+				</select>
+			</div>
+			<!-- 시/구/군 선택 :: END -->
+
+			<!-- 읍/면/동 선택 :: START -->
+			<div style="padding-right:15px;float:left;">
+				<select name="DONG" class="address_select" address_type="STREET" style="border: 1px solid #cccccc; width:180px;" size="22">
+				</select>
+			</div>
+			<!-- 읍/면/동 선택 :: END -->
+
+			<!-- 도로명주소 선택 :: START -->
+			<div style="padding-right:15px;float:left;">
+				<select name="STREET" style="border: 1px solid #cccccc; width:270px;" size="22" multiple>
+				</select>
+			</div>
+			<!-- 도로명주소 선택 :: END -->
+		</div>
+	</td>
+</tr>
+<tr>
+	<td class="center" style="height:50px;">
+		<span class="btn large white"><button type="button" onclick="select_address();" >선택</button></span>
+	</td>
+</tr>
+
+<!-- 선택목록 :: START -->
+<tr>
+	<td>
+		<div class="pdb10">
+			<select name="zone_select_box" class="zone_select_box">
+			</select>
+			<input type="text" name="zone_select_box_name" title="선택된 지역명" value="" />
+		</div>
+		<div>
+			<table id="select_address_tb" class="info-table-style" cellspacing="0" cellpadding="0" width="100%">
+			<thead>
+			<tr>
+				<th class="its-th center">
+					<!--{ ? _GET.nation == 'korea' }-->
+					대한민국
+					<!--{ : }-->
+					해외국가
+					<!--{ / }-->
+				</th>
+			</tr>
+			</thead>
+			<tbody>
+			<tr base_tr="Y" >
+				<td class="its-td center">선택하세요</td>
+			</tr>
+			</tbody>
+			</table>
+		</div>
+	</td>
+</tr>
+<!-- 선택목록 :: END -->
+
+<!-- 최종적용 :: START -->
+<tr>
+	<td class="center pd20">
+		<span class="btn large cyanblue"><button type="button" onclick="submit_zone();">&nbsp;&nbsp;&nbsp;적용&nbsp;&nbsp;&nbsp;</button></span>
+	</td>
+</tr>
+<!-- 최종적용 :: END -->
+</table>

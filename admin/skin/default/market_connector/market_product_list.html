@@ -1,0 +1,166 @@
+{ #layout_header }
+
+<link type="text/css" rel="stylesheet" href="/app/javascript/plugin/jsGrid/css/jsgrid.css" />
+<link type="text/css" rel="stylesheet" href="/app/javascript/plugin/jsGrid/css/theme.css" />
+<link rel="stylesheet" type="text/css" href="/admin/skin/default/css/multiple-select.css" />
+<link rel="stylesheet" type="text/css" href="/admin/skin/default/css/market_connector.css" />
+<script src="/app/javascript/plugin/jsGrid/src/jsgrid.core.js"></script>
+<script src="/app/javascript/plugin/jsGrid/src/jsgrid.load-indicator.js"></script>
+<script src="/app/javascript/plugin/jsGrid/src/jsgrid.load-strategies.js"></script>
+<script src="/app/javascript/plugin/jsGrid/src/jsgrid.sort-strategies.js"></script>
+<script src="/app/javascript/plugin/jsGrid/src/jsgrid.field.js"></script>
+<script src="/app/javascript/plugin/jsGrid/src/i18n/kr.js"></script>
+<script src="/app/javascript/plugin/jsGrid/jsGridCommon.js"></script>
+<script src="/app/javascript/plugin/multiple-select.js"></script>
+<script type="text/javascript" src="/app/javascript/js/admin-connectorCommon.js?dummy={=date('YmdHis')}"></script>
+<script type="text/javascript" src="/app/javascript/js/admin-marketProductList.js?dummy={=date('YmdHis')}"></script>
+<script>
+	var shopName	= '{=strip_tags(config_basic.shopName)}';
+	var marketObj	= {marketsObj};
+	var searchObj	= {search};
+
+	//객체동결(변경금지)
+	Object.freeze(marketObj);
+	Object.freeze(searchObj);
+</script>
+<form name="processFrom" id="processFrom" method="get" action="/admin/market_connector/market_setting">
+	<input type="hidden" name="pageMode" value="{pageMode}" />
+	<input type="hidden" name="searchMarket" value="" />
+	<input type="hidden" name="detailMarket" value="" />
+	<input type="hidden" name="accountSeq" value="" />
+	<input type="hidden" name="chkSeq" value="" />
+	<input type="hidden" name="linkMode" value="" />
+	<input type="hidden" name="groupId" value="" />				
+</form>
+<div id="page-title-bar-area" style="position:relative">
+	<div id="page-title-bar">
+		<!-- 타이틀 -->
+		<!-- {? MarketLinkage.shopCode == 'shoplinker'} -->
+		{#scm_login}
+		<!-- { / } -->				
+		<div class="page-title">
+			<h2>상품 관리</h2>
+		</div>
+	</div>
+</div>
+<!-- //페이지 타이틀 바 -->
+
+<div id="distTop" class="search-form-container">
+	<form name="market_search_form">
+	<input type="hidden" id="nowPage" name="page" value="1"/>
+	<div class="market_search3">
+		<table class="sf-option-table">
+			<colgroup>
+				<col width="70"/>
+				<col width="150" />
+				<col width="150" />
+				<col width="150" />
+				<col />
+				<col />
+			</colgroup>
+			<tr>
+				<th class="its-th left">검색항목</th>
+				<td class="its-td">
+					<select name="searchType" style="width:145px">
+						<option value="fmGoodsSeq">{=strip_tags(config_basic.shopName)} 상품번호</option>
+						<option value="marketProductCode">마켓 상품번호</option>
+					</select>
+				</td>
+				<td colspan="3">
+					<input type="text" name="keyword" class="line" style="width:212px" value="" title="" />
+				</td>
+				<td rowspan="3">
+					<span class="btn medium cyanblue"><button type="button" class="market_btn" onclick="searchFormSubmit(1)"> 검색</button></span>
+				</td>
+			</tr>
+			<tr>
+				<th class="its-th left">날짜</th>
+				<td class="its-td">
+					<select name="dateType" style="width:145px">
+						<option value="lastDistributedDate">최종 전송일</option>
+						<option value="registeredDate">마켓 등록일</option>
+						<option value="marketCloseDate">판매 종료일</option>
+					</select>
+				</td>
+				<td  class="its-td" colspan="3">
+					<input type="text" name="searchBeginDate" value="" class="datepicker line"  maxlength="10" size="12" />
+					<span class="gray" style="margin:0 5px;">-</span>
+					<input type="text" name="searchEndDate" value="" class="datepicker line" maxlength="10" size="12" />
+					&nbsp;
+					<span class="btn small"><input type="button" value="오늘" id="today" name="select_date"/></span>
+					<span class="btn small"><input type="button" value="3일간" id="3day" name="select_date"/></span>
+					<span class="btn small"><input type="button" value="일주일" id="1week" name="select_date"/></span>
+					<span class="btn small"><input type="button" value="1개월" id="1month" name="select_date"/></span>
+					<span class="btn small"><input type="button" value="3개월" id="3month" name="select_date"/></span>
+					<span class="btn small"><input type="button" value="전체" id="all" name="select_date"/></span>
+				</td>
+			</tr>
+			<tr>
+				<th class="its-th left">마켓</th>
+				<td class="its-td">
+					<select name="market[]" id="selMarket" multiple="multiple" style="width:175px" class="selMarketClass variableCheck"></select>
+				</td>
+				<td class="its-td">
+					<select name="sellerId" id="selMarketUserId" style="width:145px" class="selMarketUserId line">
+						<option value="">관리자아이디</option>
+					</select>
+				</td>
+				<td class="its-td" style="padding-left:1px;">
+					<select name="status[]" multiple="multiple"  id="saleStatus" style="width:175px">
+						<option value="210"> 판매중</option>
+						<option value="100"> 승인전</option>
+						<option value="105"> 승인요청</option>
+						<option value="190"> 승인반려</option>
+						<option value="saleOut"> 판매중지/종료 등</option>
+					</select>
+				</td>
+				<td class="its-td">
+					<select name="lastResult" class="line" style="width:145px">
+						<option value="">최종전송</option>
+						<option value="Y">최종전송 성공</option>
+						<option value="N">최종전송 실패</option>
+					</select>
+				</td>
+			</tr>
+		</table>
+	</div>
+	</form>
+</div>
+<!-- //검색폼 -->
+
+<div id="container" style="widht:100%">
+	<div id="marketProductList"  class="grid-wrap-lay">
+		<div class="action-buttions">
+			<ul class="buttons-left">
+				<li>
+					<span class="btn small black" class="distStart" onClick="distStart('productSync');" ><button type="button">판매상태 동기화</button></span>
+				</li>				
+				<li>
+				<!-- {? confMarket != 'shoplinker' } -->
+				<!--{? onlyMarket == 'coupang' }-->
+					<span class="btn small black" class="distStart" onClick="distStart('productConfirm');" ><button type="button">쿠팡 승인 요청</button></span>
+				<!--{ : }-->
+					<span class="btn small black" class="distStart" onClick="openDialogAlert('먼저 쿠팡으로 검색해 주시기 바랍니다.');" ><button type="button">쿠팡 승인 요청</button></span>
+				<!--{ / }-->
+				<!-- {/} -->
+				</li>				
+			</ul>
+			<ul class="buttons-right">
+				<li><span class="btn small"><button type="button" id="distPause" onClick="distPause();">일시중지</button></span></li>
+				<li><span class="btn small"><button type="button" id="distStop" onClick="distStop();">중지</button></span></li>				
+			</ul>
+		</div>
+		<div id="marketProductGrid" class="grid-lay"></div>
+		<div id="pagingNavigation" class="paging_navigation"></div>
+	</div>
+	
+	<div id="marketProductLog"  class="grid-wrap-lay">
+		<div class="item-title" style="margin:10px 0 4px">수정로그</div>
+		<div class="message-lay"><div id="message" class='distributor-message'></div></div>
+		<div id="logGrid" class="grid-lay mt15"></div>		
+	</div>
+</div>
+<div style="clear:both"></div>
+<!-- //검색 리스트 -->
+
+{ #layout_footer }

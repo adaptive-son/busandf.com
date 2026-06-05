@@ -1,0 +1,167 @@
+{ #layout_header }
+
+<style type="text/css">
+.talk_src { width:90%; margin:0 auto; }
+.talk_src_lay { border:solid 1px #d3d3d3; padding:5px 20px; margin-top:10px; }
+.talk_src_tb th { font-weight:bold; height:30px; }
+.talk_log_list { width:90%; margin:0 auto; margin-top:20px; }
+.lh15 { line-height:15px; }
+</style>
+<script type="text/javascript">
+	$(document).ready(function() {
+		$('#kakaotalk_charge').on('click', function (){
+			$.get('kakaotalk_payment', function(data) {
+				$('#kakaotalkPopup').html(data);
+				openDialog("SMS/카카오 알림톡 충전 <span class='desc'>&nbsp;</span>", "kakaotalkPopup", {"width":"1200","height":"800"});
+			});
+		});
+	});
+
+	// 발송 로그 상세
+	function detail_pop(uid, date){
+		$.ajax({
+			type		: 'post',
+			url			: 'kakaotalk_log_detail',
+			dataType	: 'html',
+			data		: {	'uid' : uid, 'date' : date },
+			success: function(html){
+				$("#sendLogPopup").html(html);
+				openDialog("알림톡 발송결과 상세 <span class='desc'>&nbsp;</span>", "sendLogPopup", {"width":"600","height":"600"});
+			}
+		});
+	}
+</script>
+
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar">
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2>카카오 알림톡</h2>
+		</div>
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+{#top_menu}
+
+<!-- 서브 레이아웃 영역 : 시작 -->
+
+<!-- 알림톡 발송내역 영역 :: START -->
+<table cellpadding="0" cellspacing="0" border="0">
+	<tr>
+		<td>
+		<div class="item-title mt20">알림톡 발송내역</div>
+		</td>
+		<td class="pdl10" style="vertical-align:bottom;"></td>
+	</tr>
+</table>
+<div class="talk_log">
+	<!-- 알림톡 검색 영역 -->
+	<div class="talk_src">
+		<div class="right lh15">* 최근 1년 이내의 내역을 조회하실 수 있습니다.</div>
+		<div class="talk_src_lay">
+			<form action="./kakaotalk_log">
+			<table width="100%" class="talk_src_tb">
+			<colgroup>
+				<col width="15%">
+				<col width="">
+			</colgroup>
+			<tr>
+				<th class="left pdl20">기간</th>
+				<td>
+					<input type="text" name="s_date" value="{=sc.s_date}" class="datepicker line"  maxlength="10" style="width:80px;" />
+					&nbsp;~&nbsp;
+					<input type="text" name="e_date" value="{=sc.e_date}" class="datepicker line"  maxlength="10" style="width:80px;" />
+				</td>
+			</tr>
+			<tr>
+				<th class="left pdl20">검색</th>
+				<td>
+					<select name="status_yn" class="line" style="width:100px;">
+						<option value="">-전송결과-</option>
+						<option value="Y" {?sc.status_yn=='Y'}selected{/}>성공</option>
+						<option value="N" {?sc.status_yn=='N'}selected{/}>실패</option>
+					</select>
+					<select name="kkoBizCode" class="line" style="width:100px;">
+						<option value="">-발송상황-</option>
+						<!--{ ? templateList }-->
+							<!--{ @ templateList }-->
+						<option value="{.kkoBizCode}" {?sc.kkoBizCode==.kkoBizCode}selected{/}>{.msg_txt}</option>
+							<!--{ / }-->
+						<!--{ / }-->
+					</select>
+				</td>
+			</tr>
+			<tr>
+				<th class="left pdl20">수신번호</th>
+				<td>
+					<input type="text" name="mobile" style="width:250px;" value="{=sc.mobile}" title="수신번호 (-)제외" />
+					<span class="btn small cyanblue"><button type="submit">검색</button></span>
+				</td>
+			</tr>
+			</table>
+			</form>
+		</div>
+	</div>
+	
+	<br/>
+
+	<!-- 알림톡 리스트 영역 -->
+	<div class="talk_log_list">
+		<div class="pdb5">검색 : {total}건</div>
+		<table class="info-table-style" style="width:100%">
+		<colgroup>
+			<col width="150px" />
+			<col width="150px" />
+			<col width="150px" />
+			<col width="" />
+			<col width="100px" />
+			<col width="100px" />
+		</colgroup>
+		<thead>
+		<tr>
+			<th class="its-th-align center">발송일시</th>
+			<th class="its-th-align center">수신번호</th>
+			<th class="its-th-align center">발송상황</th>
+			<th class="its-th-align center">발송내용</th>
+			<th class="its-th-align center">전송결과</th>
+			<th class="its-th-align center">SMS<br/>대체발송</th>
+		</tr>
+		</thead>
+		<tbody>
+		<!--{ ? sendList }-->
+			<!--{ @ sendList }-->
+		<tr>
+			<td class="its-td-align center">{=.regist_date}</td>
+			<td class="its-td-align center">{=.mobile}</td>
+			<td class="its-td-align center">{=msg_type_arr[.msg_code]}</td>
+			<td class="its-td-align center">
+				<a onclick="detail_pop('{=.uid}','{=.regist_date}');" class="hand">{=getstrcut(.message,'40')}</a>
+			</td>
+			<td class="its-td-align center">{?.status_yn=='Y'}성공{:}실패{/}</td>
+			<td class="its-td-align center">{=.sms_send}</td>
+		</tr>
+			<!--{ / }-->
+		<!--{ : }-->
+		<tr>
+			<td class="its-td-align center" colspan="6">조회된 결과가 없습니다.</td>
+		</tr>
+		<!--{ / }-->
+		</tbody>
+		</table>
+		<!-- 페이징 -->
+		<div class="paging_navigation">{pagin}</div>
+	</div>
+</div>
+<!-- 알림톡 발송내역 영역 :: END -->
+
+
+<!-- 서브 레이아웃 영역 : 끝 -->
+
+<!-- 알림톡 충전 -->
+<div id="kakaotalkPopup" class="hide"></div>
+<!-- 알림톡 상세 -->
+<div id="sendLogPopup" class="hide"></div>
+
+{ #layout_footer }

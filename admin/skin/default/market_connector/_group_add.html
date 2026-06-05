@@ -1,0 +1,44 @@
+<div class="shoplinker_btn mgt20">
+	<div class="set-btns">
+		<span class="btn medium cyanblue"><button type="button" id="addGroupBtn"> + 그룹 추가 </button></span>
+	</div>
+</div>
+<div id="group_add_layer" class="hide">
+	<table class="list-table-style" cellspacing="0" style="width:100%">
+	<!-- 테이블 헤더 : 시작 -->
+	<colgroup>
+		<col width="" /><!-- 마켓 -->
+		<col width="" /><!-- 판매자아이디 -->
+		<col width="30%" /><!-- 자동 로그인 -->
+	</colgroup>
+	<thead class="lth">
+		<tr>
+			<th>마켓</th>
+			<th>판매자아이디</th>
+			<th class="rightBor">그룹 등록</th>
+		</tr>
+	</thead>
+	<tbody class="ltb otb" >
+<!-- {@ scmLoginList} -->		
+		<tr class="list-row">
+			<td class="ctd">{.marketName}</td>
+			<td class="ctd">{.sellerId}</td>
+			<td class="ctd"><span class="btn small cyanblue"><input type="button" value="등록" id="addInfoRegist" onclick="groupAdd('{.sellerId}|{.marketCode}|{.marketSeq}')"/></span></td>
+	<!-- { : } -->	
+		
+		<tr class="list-row">
+			<td class="ctd" colspan="3">
+				등록된 마켓이 없습니다.
+			</td>
+		</tr>
+		
+	<!-- { / } -->	
+	</tbody>
+	</table>
+	<br style="line-height:10px;" />
+</div>
+<script>
+	$("#addGroupBtn").click(function() {
+		openDialog("그룹 등록", "group_add_layer", {"width":"400","show" : "fade","hide" : "fade"});
+	});
+</script>

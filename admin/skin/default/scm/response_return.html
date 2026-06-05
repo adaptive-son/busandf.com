@@ -1,0 +1,41 @@
+{ #common_html_header }
+<body>
+<div id="ajaxLoadingLayer" class="hide"></div>
+<div id="openDialogLayer" class="hide"><div align="center" id="openDialogLayerMsg"></div></div>
+
+<script type="text/javascript" src="/app/javascript/plugin/jquery.fmprogressbar.js"></script>
+<script type="text/javascript" src="/app/javascript/js/scm.common.js"></script>
+<script type="text/javascript">
+$(document).ready(function(){
+	<!--{ ? goodsData }-->
+	loadingStart('ajaxLoadingLayer');
+	$("form[name='scmTmpFrm']").submit();
+	<!--{ : }-->
+	opener.focus();
+	<!--{ / }-->
+});
+</script>
+
+<div >
+	<img src="/admin/skin/default/images/common/bg_scmpop.gif" />
+</div>
+
+<!--{ ? goodsData }-->
+<form name="scmTmpFrm" method="post" action="./scm_return_process" target="scm_tmp_frame">
+	<input type="hidden" name="store_seq" value="{store_seq}" />
+	<input type="hidden" name="wh_seq" value="{wh_seq}" />
+	<!--{ @ goodsData }-->
+		<!--{ @ .value_ }-->
+			<!--{ ? ..key_ == 'export_code' && ..value_ }-->
+	<input type="hidden" name="goodsData[{.index_}][{..key_}]" value="{store_seq}-{..value_}" />
+			<!--{ : }-->
+	<input type="hidden" name="goodsData[{.index_}][{..key_}]" value="{..value_}" />
+			<!--{ / }-->
+		<!--{ / }-->
+	<!--{ / }-->
+</form>
+
+<iframe name="scm_tmp_frame" frameborder="0" width="100%" height="0" class="hide"></iframe>
+<!--{ / }-->
+</body>
+{ #common_html_footer }

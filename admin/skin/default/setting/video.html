@@ -1,0 +1,209 @@
+{ #layout_header }
+
+<style type="text/css">
+	.cont { padding: 10px; margin-bottom: 10px }
+	.cont th { background: #eaeaea }
+	.cont .tb-wrap { margin: 15px 0px; height: 90px; }
+	.cont .tb-wrap .tb-small- { width: 50%; min-height: 100%; border-collapse: collapse;  }
+	.cont .tb-wrap .tb-small- th,
+	.cont .tb-wrap .tb-small- td { border: 1px solid #dadada; color: #d0d0d0; text-align: center; word-break: break-all;}
+	.cont .tb-wrap .tb-small-Y { width: 50%; min-height: 100%; border-collapse: collapse;  }
+	.cont .tb-wrap .tb-small-Y th,
+	.cont .tb-wrap .tb-small-Y td { border: 1px solid #dadada; text-align: center; word-break: break-all;}
+	.cont .tb-wrap .tb-small-N { width: 50%; min-height: 100%; border-collapse: collapse;  }
+	.cont .tb-wrap .tb-small-N th,
+	.cont .tb-wrap .tb-small-N td { border: 1px solid #dadada; color: #d0d0d0; text-align: center; word-break: break-all;}
+</style>
+<script type="text/javascript">
+	$(document).ready(function() {
+		$('#service_chk').click(function(){
+			if($(this).attr('checked')){
+				$('#use_service').val('N');
+			}else{
+				$('#use_service').val('Y');
+			}		
+		});
+
+		$('.slc-body').css({"min-height":"300px"});
+	});
+</script>
+
+<form name="settingForm" method="post" enctype="multipart/form-data" action="../setting_process/video" target="actionFrame">
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar" class="gray-bar">
+		{#require_info}
+
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2><span class="darkgray">설정 →</span> 동영상&amp;리얼패킹</h2>
+		</div>
+
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right">
+			<li><span class="btn large black"><button  type="submit">저장하기<span class="arrowright"></span></button></span></li>
+		</ul>
+
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+<!-- 서브 레이아웃 영역 : 시작 -->
+<div class="sub-layout-container body-height-resizing">
+
+	<!-- 서브메뉴 탭 : 시작 -->
+	{ #setting_menu }
+	<!-- 서브메뉴 탭 : 끝 -->
+	
+	<!-- 서브메뉴 바디 : 시작-->
+	<div class='slc-body-wrap'>
+		<div class="slc-body">
+			<div class="item-title">리얼패킹- 포장촬영
+				<span class="desc" style="font-weight:normal;">상품의 포장과정을 촬영하여 고객에게 전송할 수 있는 서비스입니다.</span>
+			</div>
+			<table width="100%" class="info-table-style">
+				<colgroup>
+					<col width="16%"/>
+					<col />
+				</colgroup>
+				<tr>
+					<th class="its-th-align center">
+						이용안내<br/>
+						<span class="btn small orange"><button type="button" onclick="window.open('https://firstmall.kr/ec_hosting/addservice/realpacking.php', '_REALPACKING');">자세히</button></span>
+					</th>
+					<td class="its-td">상품의 포장과정을 촬영하여 고객에게 보내주는 서비스로  쇼핑몰 신뢰도 향상 및 고객 클레임을 감소시킬 수 있습니다.<br/>또한 실제 발송 상품을 영상을 통해  보여주므로 고객에게 색다른 즐거움을 제공할 수 있습니다.</td>
+				</tr>
+				<tr>
+					<th class="its-th-align center">서비스</th>
+					<td class="its-td">
+						<!--{? real_config.use_service}-->
+							<!--{? real_config.use_service == 'Y'}-->
+							서비스 이용 버튼을 클릭하시면 서비스 화면으로 이동됩니다.
+							<span class="btn small cyanblue"><button type="button" onclick="window.open('../realpacking/main','_REALPACKING');">서비스 이용</button></span>
+							<!--{: real_config.use_service == 'N'}-->
+							서비스 이용하시려면 서비스 이용안함에 체크 해제를 해주세요.
+							<span class="btn small gray"><button type="button">서비스 이용</button></span>
+							<!--{/}-->
+						<!--{:}-->
+						서비스를 이용하시려면 먼저 서비스를 신청해 주세요.
+
+						<!--{? functionLimit}-->
+						<span class="btn small black"><button type="button" onclick="servicedemoalert('use_f');">서비스 신청</button></span>
+						<!--{ : }-->
+						<span class="btn small black"><button type="button" onclick="window.open('../realpacking/main','_REALPACKING');">서비스 신청</button></span>
+						<!--{ / }-->
+
+						<!--{/}-->
+					</td>
+				</tr>
+				<tr>
+					<th class="its-th-align center">설정정보</th>
+					<td class="its-td cont">
+						<input type="hidden" name="use_service" id="use_service" value="{= real_config.use_service}"/>
+						<label>
+							<input type="checkbox" id="service_chk" {? real_config.use_service == 'N'}checked="checked"{/} {? !real_config.use_service}disabled="disabled"{/}/> 서비스를 이용하지 않습니다.
+						</label>
+						<div class="tb-wrap" style="margin:0 0 5px">
+							<table class="tb-small-{= real_config.use_service}">
+								<colgroup>
+									<col width="30%"/>
+									<col width="70%"/>
+								</colgroup>
+								<tr> 
+									<th>client_id</th>
+									<td><!--{= real_config.service_info.client_id}--></td>
+								</tr>
+								<tr>
+									<th>client_secret</th>
+									<td>*************</td>
+								</tr>
+							</table>
+						</div>
+						※ 설정 정보는 서비스 신청을 완료하면 자동으로 입력됩니다.
+					</td>
+				</tr>
+			</table>
+		
+			<div class="item-title">동영상
+				<span class="desc" style="font-weight:normal;">모든 페이지에서 상품과 게시판의 동영상을 구매자에게 보여줄 수 있습니다. 아래의 세팅정보를 설정하세요.</span>
+			</div>
+			<table width="100%" class="info-table-style">
+				<col width="8%" /><col width="8%" /><col width="" /><col width="" />
+				<tr>
+					<th class="its-th-align center" colspan="2" >이용 안내</th>
+					<td class="its-td">
+						TV 홈쇼핑처럼 인터넷쇼핑몰에서도 동영상으로 상품을 소개하고 판매하세요!<br/>
+						상품후기를 리뷰 전문가처럼 동영상으로 올려 보세요! 쇼핑몰의 수준이 달려집니다.<br/>
+						동영상은 PC, 태블릿, 스마트폰 모든 환경에서 최적화되어 플레이 됩니다.<br/>
+					</td>
+					<td class="its-td">
+						<p>
+							<span class="btn small black"><button type="button" class="" onclick="window.open('https://media.gabia.com/service', 'flvhosting');" >동영상 서비스 신청 안내</button></span>
+						or 동영상 서비스를 신청하셨다면 <span class="btn small cyanblue"><button type="button" class="" onclick="window.open('http://admin.smartucc.kr/', 'admin');" >동영상 서비스 관리</button></span>
+						</p>
+					</td>
+				</tr>
+				<tr>
+					<th class="its-th-align center" rowspan="4">세팅정보</th>
+				</tr>
+				<tr>
+					<th class="its-th-align center"  >UCC 아이디</th>
+					<td class="its-td"  colspan="2" >
+						<input type="text" name="ucc_id"  id="ucc_id"  size="72"  value="{cfg_goods.ucc_id}" class="line"   {? isdemo.isdemo } {isdemo.isdemodisabled} {/}  />
+						 &nbsp;&nbsp;&nbsp;&nbsp;<span class="desc">동영상 서비스 신청 시 입력하신 관리자ID를 입력하세요</span>
+					</td>
+				</tr>
+				<tr>
+					<th class="its-th-align center"  >UCC 도메인</th>
+					<td class="its-td"  colspan="2" >
+						<input type="text" name="ucc_domain"  id="ucc_domain" size="72"  value="{=str_replace('web.mvod.','',cfg_goods.ucc_domain)}" class="line"  {? isdemo.isdemo } {isdemo.isdemodisabled} {/}   />
+						&nbsp;&nbsp;&nbsp;&nbsp;<span class="desc">동영상 서비스 신청 시 도메인(무료 2차 도메인 또는 등록된  도메인)을 입력하세요</span>
+					</td>
+				</tr>
+				<tr>
+					<th class="its-th-align center" >UCC 인증키</th>
+					<td class="its-td"  colspan="2" >
+						<input type="text" name="ucc_key"  id="ucc_key"  size="72"  value="{cfg_goods.ucc_key}" class="line"  {? isdemo.isdemo } {isdemo.isdemodisabled} {/}   />
+						 &nbsp;&nbsp;&nbsp;&nbsp;<span class="desc"><a href="http://admin.smartucc.kr" target="_blank" style="color:#cd500b; text-decoration:underline">동영상 관리 페이지 지원센터 > 연동 환경 설정</a> 페이지에서 인증키를 확인 후 입력하세요.</span>
+					</td>
+				</tr>
+			</table>
+			<table width="100%" border="0" style="line-height:180%;">
+				<col width="" /><col width="" />
+				<tr>
+					<td class="left" valign="top"  style="padding-right:10px !important;padding-bottom:15px !important;padding-top:15px !important;border-bottom:1px solid #e5e5e5;border-right:1px solid #e5e5e5;">
+						<div >
+							<span class="bold"><img src="../images/common/bullet_vs.gif" align="absmiddle" hspace="5" />메인 페이지 및 기타 모든 페이지에서 상품을 동영상으로 보여줄 수 있습니다.</span> <br/>
+							<img src="../images/common/video_i1.jpg" align="absmiddle" hspace="5" />
+						</div>
+					</td>
+					<td class="left" valign="top" style="padding-left:10px !important;padding-right:10px !important;padding-bottom:15px !important;padding-top:15px !important;border-bottom:1px solid #e5e5e5;">
+						<div >
+							<span class="bold"><img src="../images/common/bullet_vs.gif" align="absmiddle" hspace="5" />모든 페이지에서 회사소개, 브랜드소개 등의 동영상을 보여줄 수 있습니다.</span> <br/>
+							<img src="../images/common/video_i2.jpg" align="absmiddle" hspace="5" />
+						</div>
+					</td>
+				</tr>
+				<tr>
+					<td class="left" valign="top"  style="padding-right:10px !important;padding-bottom:15px !important;padding-top:15px !important;border-bottom:1px solid #e5e5e5;border-right:1px solid #e5e5e5;">
+						<div >
+							<span class="bold"><img src="../images/common/bullet_vs.gif" align="absmiddle" hspace="5" />상품상세 페이지의 상품이미지영역과 상품설명영역에서 동영상을 보여줄 수 있습니다.</span> <br/>
+							<img src="../images/common/video_i3.jpg" align="absmiddle" hspace="5" />
+						</div>
+					</td>
+					<td class="left" valign="top" style="padding-left:10px !important;padding-right:10px !important;padding-bottom:15px !important;padding-top:15px !important;border-bottom:1px solid #e5e5e5;">
+						<div >
+							<span class="bold"><img src="../images/common/bullet_vs.gif" align="absmiddle" hspace="5" />상품후기 또는 추가로 생성한 게시판에서 업로드된 동영상을 보여줄 수 있습니다.</span> <br/>
+							<img src="../images/common/video_i4.jpg" align="absmiddle" hspace="5" />
+						</div>
+					</td>
+				</tr>
+			</table>	
+		</div>
+	</div>
+	<!-- 서브메뉴 바디 : 끝 -->
+</div>
+<!-- 서브 레이아웃 영역 : 끝 -->
+</form>
+
+{ #layout_footer }

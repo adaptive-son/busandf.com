@@ -1,0 +1,78 @@
+<script type="text/javascript" src="/app/javascript/js/admin-connectorSetting.js?dummy={=date('YmdHis')}"></script>
+<div class="th-setting">
+	그룹정보 관리
+</div>
+{#group_add}
+
+<div class="shoplinker_setting mgt20">
+	<table class="listTl">
+		<thead>
+			<colgroup>
+				<col width="50%"><col width="50%">
+			</colgroup>
+		</thead>
+		<tbody>
+			<tr>
+				<td class="its-th left" style="border-left:0px;border-bottom:0px;">
+					<select name="linkeageMarket" class="custom-select-box-multi " id="linkeageMarketGroup">
+						<option value="">마켓 선택</option>
+						<!-- {@ marketAccountGroup} -->
+						<option value="{.marketCode}" {? searchMarket == .marketCode}selected{/}>{.marketName}</option>
+						<!-- { / } -->				
+					</select>				
+				</td>		
+			</tr>
+		</tbody>		
+	</table>
+	
+	<table class="list-table-style" cellspacing="0" style="width:98%">
+	<!-- 테이블 헤더 : 시작 -->
+	<colgroup>
+		<col width="8%" /><!-- 마켓 -->
+		<col width="8%" /><!-- 판매자아이디 -->
+		<col width="" /><!-- 그룹 -->
+		<col width="" /><!-- 그룹 카테고리 -->		
+		<col width="5%" /><!-- 관리 -->
+	</colgroup>
+	<thead class="lth">
+		<tr>
+			<th>마켓</th>
+			<th>판매자아이디</th>
+			<th>그룹명</th>
+			<th>그룹 카테고리</th>
+			<th class="rightBor">등록</th>
+		</tr>
+	</thead>
+
+	<!-- 리스트 : 시작 -->
+	<tbody class="ltb otb" >
+	
+	<!-- {@ marketAccountList} -->	
+		
+		<tr class="list-row">
+			<td class="ctd">{.marketName}</td>
+			<td class="ctd">{.sellerId}</td>
+			<td class="ltd">{.groupName}</td>
+			<td class="ctd">{.cateinfo}</td>
+			<td class="ctd"><span class="btn small green"><button type="button" id="addInfoModify" rel="{.sellerId}|{.marketCode}|{.marketSeq}" rel2="{.groupId}"> 수 정 </button></span></td>			
+		</tr>
+		
+	<!-- { : } -->	
+		
+		<tr class="list-row">
+			<td class="ctd" colspan="4">
+				등록된 마켓이 없습니다.
+			</td>
+		</tr>
+		
+	<!-- { / } -->		
+	
+	</tbody>
+	<!-- 리스트 : 끝 -->
+
+	</table>
+	<!-- 주문리스트 테이블 : 끝 -->
+</div>
+<!-- 각 마켓 설정 창 -->
+<div id="shoplinker_setting_div" class="hide"></div>
+<!-- 각 마켓 설정 창 -->

@@ -1,0 +1,1059 @@
+{ #layout_header }
+
+<script type="text/javascript">
+	$(function(){
+		$(".selectLabelSet").each(function(){
+			var selectLabelSetObj = $(this);
+			$("select.selectLabelDepth1",selectLabelSetObj).bind('change',function(){
+				var childs = $("option:selected",this).attr('childs').split(';');
+				var joinform_seq = $(this).attr('joinform_seq');
+				var select2 = $("input.hiddenLabelDepth[type='hidden'][joinform_seq='"+joinform_seq+"']").val();
+				if(childs[0]){
+					$(".selectsubDepth",selectLabelSetObj).show();
+					$("select.selectLabelDepth2[joinform_seq='"+joinform_seq+"']").empty();
+					for(var i=0; i< childs.length ; i++){
+						$("select.selectLabelDepth2[joinform_seq='"+joinform_seq+"']")
+						.append("<option value='"+childs[i]+"'>"+childs[i]+"</option>");
+					}
+				}else{
+					$(".selectsubDepth",selectLabelSetObj).hide();
+				}
+
+
+				$("select.selectLabelDepth2 option[value='"+select2+"']").attr('selected',true);
+
+			}).trigger('change');
+		});
+		<!--{? rute != 'none'}-->
+		$("input[name='passwd_chg']").attr('disabled',true);
+		<!--{/}-->
+	});
+</script>
+<style type="text/css">
+	.pop_area { width:97px;height:33px; padding-top:5px; background-color:#fff; border:1px #636364 solid; }
+	.pop_link { line-height:15px; padding-left:3px; font-size:11px; }
+	.pop_link span { color:#6E6E6E; }
+	.pop_link span:hover { color:#000; }
+	td.member-order-work {border-left:1px solid #dadada; border-bottom:1px solid #dadada; padding:5px 10px 5px 15px; line-height:180%; letter-spacing:0px; text-align:right }
+</style>
+
+<form name="memberForm" id="memberForm" method="post" target="actionFrame" action="/admin/member_process/member_modify">
+<input type="hidden" name="member_seq" value="{member_seq}"/>
+<input type="hidden" name="business_seq" value="{business_seq}"/>
+<input type="hidden" name="query_string" value="{query_string}"/>
+
+<!-- 서브메뉴 바디 : 시작-->
+<div>
+	<table style="width:100%">
+	<tr>
+		<td width="100%" valign="top" style="vertical-align:top;">
+			<!-- <div class="item-title">기본정보 </div> -->
+			<table class="info-table-style" style="width:100%">
+				<colgroup>
+					<col width="20%" />
+					<col />
+				</colgroup>
+				<thead>
+					<tr>
+						<th colspan="2">기본정보</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<th class="its-th-align center">가입일</th>
+						<td class="its-td">{regist_date}</td>
+					</tr>
+					<tr>
+						<th class="its-th-align center">상태</th>
+						<td class="its-td">
+						{? !withdrawal_seq }
+							{?status_nm != '휴면'}
+								<select name="status">
+									<option value="done">승인</option>
+									<option value="hold">미승인</option>
+								</select>
+							{:}
+								휴면
+							{/}
+						{ / }
+						</td>
+					</tr>
+					<tr>
+						<th class="its-th-align center">등급</th>
+						<td class="its-td">
+						{? !withdrawal_seq }
+							<span id="group_icon">{?icon}<img src="../../data/icon/common/{icon}" align="absmiddle">{/}</span>
+							<select name="group_seq">
+							{ @ grade_list }
+								<option value="{.group_seq}" gicon="{.icon}" use_type="{.use_type}" {?group_seq==.group_seq}selected{/}>{.group_name}</option>
+							{ / }
+							</select>
+							<input type="hidden" name="group_name" value="{group_name}"/>
+						{ / }
+						</td>
+					</tr>
+					<tr>
+						<th class="its-th-align center">유형</th>
+						<td class="its-td">
+						{? !withdrawal_seq }
+								<select name="user_type" id="user_type" onchange="userSelect();">
+									<option value="default">개인</option>
+									<option value="business">기업</option>
+								</select>
+						{ / }
+						</td>
+					</tr>
+					{? joinform.user_icon=='Y' }
+					<tr>
+						<th class="its-th-align center">아이콘</th>
+						<td class="its-td">
+						<ul style=" ">
+							{@ memberIcondata } 
+							<li style="float:left; padding:5px 0 5px 20px;width:40px;" >
+								<label>
+									<div style="margin-top:5px;" ><input type="radio" name="user_icon" value="{=(.index_+1)}" {? user_icon == (.index_+1) } checked="checked" {/} /></div> 
+									<img src="/data/icon/member/{.value_}" class="icon_membericon" align="absmiddle" style="vertical-align:middle;" />
+								</label>
+							</li>
+							{/}
+							<li style="float:left; padding:5px 0 5px 10px;width:80px;">
+								<label> 
+									<input type="radio" name="user_icon" value="99" {? user_icon==99 &&  user_icon_file } checked="checked" {/} style="margin-left:17px;" /><br/>
+									<img src="/data/icon/member/{user_icon_file}" id="membericon_img" align="absmiddle" style="margin-left:15px;vertical-align:middle;" {? !user_icon_file } class="hide" {/} />
+								</label>
+								<div  style="margin-top:5px;" ><span class="btn small cyanblue valign-middle"><button type="button" class="black btn" id="membericonUpdate">직접등록</button></span></label></div>
+							</li> 
+						</ul>
+						</td>
+					</tr>
+					{ / } 
+					<tr>
+						<th class="its-th-align center">테스트용</th>
+						<td class="its-td"><label><input type="checkbox" name="mall_t_check" value="Y" {? mall_t_check == 'Y'} checked="checked" {/}> EYE-DESIGN에서 로그인 후의 화면을 디자인할 때 사용하는 회원 계정</label></td>
+					</tr>
+				</tbody>
+				
+			</table>
+			<br style="line-height:20px;" />
+
+			{?status_nm != '휴면'}
+			<table class="info-table-style user_tab" style="width:100%">
+				<colgroup>
+					<col width="20%" />
+					<col />
+				</colgroup>
+				<thead>
+					<tr>
+						<th colspan="2">개인정보 &nbsp;<span class="btn small"><button type="button" class="delivery_address hand" >자주 쓰는 배송지</button></span></th>
+					</tr>
+				</thead>
+				<tbody>
+					<!--{? snslist }-->
+					<tr>
+						<th class="its-th-align center" >사용중인 SNS</th>
+						<td class="its-td">
+							<!--{@ snslist }-->
+								<img src="../images/sns/sns_{=substr(.rute,0,1)}0.gif" align="absmiddle" class="btnsnsdetail hand" snscd="{.rute}" title="{.rute_nm} 정보확인">
+								<div id="snsdetailPopup_{.rute}" class="snsdetailPopup absolute hide"></div>
+								<!--{? .rute && .rute == 'naver' }-->
+									<!--{=conv_sns_n}-->
+								<!--{/}-->
+							<!--{ / }-->
+						</td>
+					</tr>
+					<!--{ / }-->
+					<tr>
+						<th class="its-th-align center">아이디 / 이름</th>
+						<td class="its-td">
+							{? userid==sns_n }{conv_sns_n}{:}{userid}{/} {? !withdrawal_seq }/ <input type="text" name="user_name" value="{user_name}" size="12"/>{ / }
+						</td>
+					</tr>
+					<tr>
+						<th class="its-th-align center">닉네임</th>
+						<td class="its-td">
+							<input type="text" name="nickname" value="{nickname}" maxlength="10" />
+						</td>
+					</tr>
+					<!-- ### PASSWD -->
+					<!--{? rute == 'none' }-->
+					<tr>
+						<th class="its-th-align center">비밀번호 변경 <input type="checkbox" name="passwd_chg"></th>
+						<td class="its-td"><span id="passwd"></span></td>
+					</tr>
+					{?!business_seq}
+					<tr id="manager_passwd_confirm" class="hide">
+						<th class="its-th-align center"><span class="red bold">*</span> 관리자 비밀번호 확인</th>
+						<td class="its-td">
+							<input type="password" name="manager_password" value="" />
+							<span class="helpicon" title="보안을 위하여 '{managerInfo.mname}({managerInfo.manager_id})'의 패스워드를 입력해주세요"></span>
+						</td>
+					</tr>
+					{/}
+					<!--{ / }-->
+					<tr>
+						<th class="its-th-align center">이메일 / 수신여부</th>
+						<td class="its-td">
+						{? !withdrawal_seq }
+							<input type="text" name="email" value="{email}" class="uphonemail"/> /
+							<select name="mailing" class="uphonemail">
+								<option value="y">동의</option>
+								<option value="n">거부</option>
+							</select>
+							<span class="btn small gray"><input type="button" id="email_pop" value="이메일 보내기" /></span>
+						{ / }
+						</td>
+					</tr>
+					<tr>
+						<th class="its-th-align center">핸드폰 / 수신여부</th>
+						<td class="its-td">
+						{? !withdrawal_seq }
+							<input type="text" name="cellphone" value="{cellphone}" /> /
+							<select name="sms">
+								<option value="y">동의</option>
+								<option value="n">거부</option>
+							</select>
+							<span class="btn small gray"><input type="button" id="sms_pop" value="SMS 보내기" /></span>
+						{ / }
+						</td>
+					</tr>
+					<tr>
+						<th class="its-th-align center">전화번호</th>
+						<td class="its-td">
+							{? !withdrawal_seq }
+							<input type="text" name="phone" value="{phone}"/>
+							{ / }
+						</td>
+					</tr>
+					<tr>
+						<th class="its-th-align center">주소</th>
+						<td class="its-td">
+							{? !withdrawal_seq }
+							<input type="hidden" name="address_type" value="{address_type}"/>
+							<div class="pdt3">
+								<input type="text" name="new_zipcode" value="{zipcode}" size="7" readonly/>
+								<span class="btn small gray"><input type="button" onclick="window.open('/popup/zipcode?mtype=member&except_type=1','popup_zipcode','width=500,height=450')" value="우편번호" /></span>
+							</div>
+							<div class="pdt5">
+								<span class="address_title" style="font-weight:{? address_type!="street"}bold{:}nomal{/}">(지번)</span>
+								<input type="text" name="address" value="{address}" size="40"/>
+							</div>
+							<div class="pdt5">
+								<span class="address_title" style="font-weight:{? address_type=="street"}bold{:}nomal{/}">(도로명)</span>
+								<input type="text" name="address_street" value="{address_street}" size="40"/>
+							</div>
+							<div class="pdt5">
+								<span class="address_title">(공통상세)</span>
+								<input type="text" name="address_detail" value="{address_detail}" size="40"/>
+							</div>
+							{ / }
+						</td>
+					</tr>
+					<tr>
+						<th class="its-th-align center">실명확인</th>
+						<td class="its-td">
+							{? !withdrawal_seq }
+								{auth_type}
+							{ / }
+						</td>
+					</tr>
+					<tr>
+						<th class="its-th-align center">추천인</th>
+						<td class="its-td">
+							{? !withdrawal_seq }
+							<input type="text" name="recommend" id="recommend" value="{recommend}" class="uphonemail"/>
+							<span class="btn small gray"><input type="button" onclick="chkRecommend('u');" value="찾기" /></span>
+							<span id="recommend_return_txt" class="small" style="padding-top:5px;color:#d13b00;"></span>
+							{ / }
+						</td>
+					</tr>
+					<tr>
+						<th class="its-th-align center">생일</th>
+						<td class="its-td">
+							{? !withdrawal_seq }
+							<input type="text" name="birthday" class="datepicker line" value="{birthday}" readonly />
+							{ / }
+						</td>
+					</tr>
+					<tr>
+						<th class="its-th-align center">기념일</th>
+						<td class="its-td">
+							{? !withdrawal_seq }
+							<select name="anniversary[]">
+								<option value=""></option>
+							<!--{ @ m_arr }-->
+								<option value="{.value_}" {?substr(anniversary,0,2)==.value_ }selected{/}>{.value_}</option>
+							<!--{ / }-->
+							</select>월
+							<select name="anniversary[]">
+								<option value=""></option>
+							<!--{ @ d_arr }-->
+								<option value="{.value_}" {?substr(anniversary,3,2)==.value_ }selected{/}>{.value_}</option>
+							<!--{ / }-->
+							</select>일
+							{ / }
+						</td>
+					</tr>
+					<tr>
+						<th class="its-th-align center">성별</th>
+						<td class="its-td">
+						{? !withdrawal_seq }
+							<select name="sex">
+								<option value="none">없음</option>
+								<option value="male">남</option>
+								<option value="female">여</option>
+							</select>
+						{ / }
+						</td>
+					</tr>
+				</tbody>
+				{? form_sub}
+					{@ form_sub}
+					{? .used == 'Y' && .join_type=='user' }
+					<tr>
+					<th class="its-th-align center">{.label_title}</th>
+					<td class="its-td">{.label_view}</td>
+					</tr>
+					{/}
+					{/}
+				{/}
+			</table>
+			{:}
+			<table class="info-table-style user_tab" style="width:100%">
+				<colgroup>
+					<col width="20%" />
+					<col />
+				</colgroup>
+				<thead>
+					<tr>
+						<th colspan="2">개인정보</th>
+					</tr>
+				</thead>
+				<tbody>
+					<!--{? snslist }-->
+					<tr>
+						<th class="its-th-align center" >사용중인 SNS</th>
+						<td class="its-td"></td>
+					</tr>
+					<!--{ / }-->
+					<tr>
+						<th class="its-th-align center">아이디 / 이름</th>
+						<td class="its-td"></td>
+					</tr>
+					<tr>
+						<th class="its-th-align center">닉네임</th>
+						<td class="its-td"></td>
+					</tr>
+					<!-- ### PASSWD -->
+					<!--{? rute == 'none' }-->
+					<tr>
+						<th class="its-th-align center">비밀번호 변경 <input type="checkbox" name="passwd_chg"></th>
+						<td class="its-td"></td>
+					</tr>
+					<tr id="manager_passwd_confirm" class="hide">
+						<th class="its-th-align center"><span class="red bold">*</span> 관리자 비밀번호 확인</th>
+						<td class="its-td"></td>
+					</tr>
+					<!--{ / }-->
+					<tr>
+						<th class="its-th-align center">이메일 / 수신여부</th>
+						<td class="its-td"></td>
+					</tr>
+					<tr>
+						<th class="its-th-align center">핸드폰 / 수신여부</th>
+						<td class="its-td"></td>
+					</tr>
+					<tr>
+						<th class="its-th-align center">전화번호</th>
+						<td class="its-td"></td>
+					</tr>
+					<tr>
+						<th class="its-th-align center">주소</th>
+						<td class="its-td"></td>
+					</tr>
+					<tr>
+						<th class="its-th-align center">실명확인</th>
+						<td class="its-td"></td>
+					</tr>
+					<tr>
+						<th class="its-th-align center">추천인</th>
+						<td class="its-td"></td>
+					</tr>
+					<tr>
+						<th class="its-th-align center">Facebook 초대인</th>
+						<td class="its-td"></td>
+					</tr>
+					<tr>
+						<th class="its-th-align center">생일</th>
+						<td class="its-td"></td>
+					</tr>
+					<tr>
+						<th class="its-th-align center">기념일</th>
+						<td class="its-td"></td>
+					</tr>
+					<tr>
+						<th class="its-th-align center">성별</th>
+						<td class="its-td"></td>
+					</tr>
+				</tbody>
+				{? form_sub}
+					{@ form_sub}
+					{? .used == 'Y' && .join_type=='user' }
+					<tr>
+						<th class="its-th-align center">{.label_title}</th>
+						<td class="its-td"></td>
+					</tr>
+					{/}
+					{/}
+				{/}
+			</table>
+			{/}
+
+			{?status_nm != '휴면'}			
+			<table class="info-table-style buss_tab" style="width:100%">
+				<colgroup>
+					<col width="20%" />
+					<col />
+				</colgroup>
+				<thead>
+					<tr>
+						<th colspan="2">기업정보 &nbsp;<span class="btn small"><button type="button" class="delivery_address hand">자주 쓰는 배송지</button></span></th>
+					</tr>
+				</thead>
+				<tbody>
+					<!--{? snslist }-->
+					<tr>
+						<th class="its-th-align center" >사용중인 SNS</th>
+						<td class="its-td">
+							<!--{@ snslist }-->
+								<img src="../images/sns/sns_{=substr(.rute,0,1)}0.gif" align="absmiddle" class="btnsnsdetail hand" snscd="{.rute}" title="{.rute_nm} 정보확인">
+								<div id="snsdetailPopup_{.rute}" class="snsdetailPopup absolute hide"></div>
+							<!--{ / }-->
+						</td>
+					</tr>
+					<!--{ / }-->
+					<tr>
+						<th class="its-th-align center">아이디 </th>
+						<td class="its-td">
+							{? userid==sns_n }{conv_sns_n}{:}{userid}{/} {? !withdrawal_seq }{ / }
+						</td>
+					</tr>
+					<!-- ### PASSWD -->
+					<!--{? rute == 'none' }-->
+					<tr>
+						<th class="its-th-align center">비밀번호 변경 <input type="checkbox" name="busi_passwd_chg"></th>
+						<td class="its-td"><span id="busi_passwd"></span></td>
+					</tr>
+					{?business_seq}
+					<tr id="busi_manager_passwd_confirm" class="hide">
+						<th class="its-th-align center">관리자 비밀번호 확인 <span class="red bold">*</span></th>
+						<td class="its-td" colspan="3">
+							<input type="password" name="manager_password" value="" class="line" />
+							<span class="helpicon" title="보안을 위하여 현재 로그인된 '{managerInfo.mname}({managerInfo.manager_id})'의 패스워드를 입력해주세요"></span>
+						</td>
+					</tr>
+					{/}
+					<!--{ / }-->
+					<tr>
+						<th class="its-th-align center">업체명</th>
+						<td class="its-td">
+							<input type="text" name="bname" value="{bname}"/>
+						</td>
+					</tr>
+					<tr>
+						<th class="its-th-align center">대표자명</th>
+						<td class="its-td">
+							<input type="text" name="bceo" value="{bceo}"/>
+						</td>
+					</tr>
+					<tr>
+						<th class="its-th-align center">사업자 등록번호</th>
+						<td class="its-td">
+							<input type="text" name="bno" value="{bno}"/>
+						</td>
+					</tr>
+					<tr>
+						<th class="its-th-align center">업태/종목</th>
+						<td class="its-td">
+							<input type="text" name="bitem" value="{bitem}"/> /
+							<input type="text" name="bstatus" value="{bstatus}"/>
+						</td>
+					</tr>
+					<tr>
+						<th class="its-th-align center">사업장주소</th>
+						<td class="its-td">
+							<input type="hidden" name="companyAddress_type" value="{baddress_type}" size="60"/>
+							<div class="pdt3">
+								<input type="text" name="companyZipcode[]" value="{bzipcode}" size="7"/> <span class="btn small"><input type="button" id="zipcodeButton2" value="우편번호" /></span>
+							</div>
+							<div class="pdt5">
+								<span class="address_title" style="font-weight:{? baddress_type!="street"}bold{:}nomal{/}">(지번)</span>
+								<input type="text" name="companyAddress" value="{baddress}" size="60"/>
+							</div>
+							<div class="pdt5">
+								<span class="address_title" style="font-weight:{? baddress_type=="street"}bold{:}nomal{/}">(도로명)</span>
+								<input type="text" name="companyAddress_street" value="{baddress_street}" size="58"/>
+							</div>
+							<div class="pdt5">
+								<span class="address_title">(공통상세)</span>
+								<input type="text" name="baddress_detail" value="{baddress_detail}" size="56"/>
+							</div>
+						</td>
+					</tr>
+					<tr>
+						<th class="its-th-align center">담당자 명</th>
+						<td class="its-td">
+							<input type="text" name="bperson" value="{bperson}"/>
+						</td>
+					</tr>
+					<tr>
+						<th class="its-th-align center">담당자 부서명</th>
+						<td class="its-td">
+							<input type="text" name="bpart" value="{bpart}"/>
+						</td>
+					</tr>
+					<tr>
+						<th class="its-th-align center">담당자 전화번호</th>
+						<td class="its-td">
+							<input type="text" name="bphone" value="{bphone}"/>
+						</td>
+					</tr>
+					<tr>
+						<th class="its-th-align center">담당자 핸드폰</th>
+						<td class="its-td">
+							<input type="text" name="bcellphone" value="{bcellphone}" /> /
+							<select name="sms" class="bphonemail">
+								<option value="y">동의</option>
+								<option value="n">거부</option>
+							</select>
+							<span class="btn small gray"><input type="button" id="b_sms_pop" value="SMS 보내기" /></span>
+						</td>
+					</tr>
+					<tr>
+						<th class="its-th-align center">이메일 / 수신여부</th>
+						<td class="its-td">
+						{? !withdrawal_seq }
+							<input type="text" name="email" value="{email}" class="bphonemail"/> /
+							<select name="mailing" class="bphonemail">
+								<option value="y">동의</option>
+								<option value="n">거부</option>
+							</select>
+							<span class="btn small gray"><input type="button" id="b_email_pop" value="이메일 보내기" /></span>
+						{ / }
+						</td>
+					</tr>
+					<tr>
+						<th class="its-th-align center">추천인</th>
+						<td class="its-td">
+							{? !withdrawal_seq }
+							<input type="text" name="recommend" id="brecommend" value="{recommend}" class="bphonemail"/>
+							<span class="btn small gray"><input type="button" onclick="chkRecommend('b');" value="찾기" /></span>
+							<span id="brecommend_return_txt" class="small" style="padding-top:5px;color:#d13b00;"></span>
+							{ / }
+						</td>
+					</tr>
+				</tbody>
+				{? form_sub}
+					{@ form_sub}
+					{? .used == 'Y' && .join_type=='order' }
+					<tr>
+					<th class="its-th-align center">{.label_title}</th>
+					<td class="its-td">{.label_view}</td>
+					</tr>
+					{/}
+					{/}
+				{/}
+			</table>
+			{:}
+			<table class="info-table-style buss_tab" style="width:100%">
+				<colgroup>
+					<col width="20%" />
+					<col />
+				</colgroup>
+				<thead>
+					<tr>
+						<th colspan="2">기업정보</th>
+					</tr>
+				</thead>
+				<tbody>
+					<!--{? snslist }-->
+					<tr>
+						<th class="its-th-align center" >사용중인 SNS</th>
+						<td class="its-td">
+							<!--{@ snslist }-->
+								<img src="../images/sns/sns_{=substr(.rute,0,1)}0.gif" align="absmiddle" class="btnsnsdetail hand" snscd="{.rute}" title="{.rute_nm} 정보확인">
+								<div id="snsdetailPopup_{.rute}" class="snsdetailPopup absolute hide"></div>
+							<!--{ / }-->
+						</td>
+					</tr>
+					<!--{ / }-->
+					<tr>
+						<th class="its-th-align center">아이디 </th>
+						<td class="its-td">{? userid==sns_n }{conv_sns_n}{:}{userid}{/} {? !withdrawal_seq }{ / }</td>
+					</tr>
+					<!-- ### PASSWD -->
+					<!--{? rute == 'none' }-->
+					<tr>
+						<th class="its-th-align center">비밀번호 변경 <input type="checkbox" name="busi_passwd_chg"></th>
+						<td class="its-td"></td>
+					</tr>
+					{?business_seq}
+					<tr id="busi_manager_passwd_confirm" class="hide">
+						<th class="its-th-align center">관리자 비밀번호 확인 <span class="red bold">*</span></th>
+						<td class="its-td"></td>
+					</tr>
+					{/}
+					<!--{ / }-->
+					<tr>
+						<th class="its-th-align center">업체명</th>
+						<td class="its-td"></td>
+					</tr>
+					<tr>
+						<th class="its-th-align center">대표자명</th>
+						<td class="its-td"></td>
+					</tr>
+					<tr>
+						<th class="its-th-align center">사업자 등록번호</th>
+						<td class="its-td"></td>
+					</tr>
+					<tr>
+						<th class="its-th-align center">업태/종목</th>
+						<td class="its-td"></td>
+					</tr>
+					<tr>
+						<th class="its-th-align center">사업장주소</th>
+						<td class="its-td"></td>
+					</tr>
+					<tr>
+						<th class="its-th-align center">담당자 명</th>
+						<td class="its-td"></td>
+					</tr>
+					<tr>
+						<th class="its-th-align center">담당자 부서명</th>
+						<td class="its-td"></td>
+					</tr>
+					<tr>
+						<th class="its-th-align center">담당자 전화번호</th>
+						<td class="its-td"></td>
+					</tr>
+					<tr>
+						<th class="its-th-align center">담당자 핸드폰</th>
+						<td class="its-td"></td>
+					</tr>
+					<tr>
+						<th class="its-th-align center">이메일 / 수신여부</th>
+						<td class="its-td"></td>
+					</tr>
+					<tr>
+						<th class="its-th-align center">추천인</th>
+						<td class="its-td"></td>
+					</tr>
+				</tbody>
+				{? form_sub}
+					{@ form_sub}
+					{? .used == 'Y' && .join_type=='order' }
+					<tr>
+					<th class="its-th-align center">{.label_title}</th>
+					<td class="its-td"></td>
+					</tr>
+					{/}
+					{/}
+				{/}
+			</table>
+			{/}
+		</td>
+	</tr>
+	</table>
+</div>
+<div class="pdt20 center">
+	<span class="btn_crm_search"><button type="submit">저장하기<span class="arrow"></span></button></span>
+<div>
+</form>
+
+<!-- 아이콘 선택 -->
+<div id="deliveryPopup" class="hide"></div>
+<div id="sendPopup" class="hide"></div>
+<div id="emoneyPopup" class="hide"></div>
+<div id="pointPopup" class="hide"></div>
+<div id="cashPopup" class="hide"></div>
+<div id="couponPopup" class="hide"><iframe id="couponiframe" src="" style="width:100%;height:680px"  frameborder="0"></iframe></div>
+<div id="invitePopup" class="hide"><iframe id="inviteiframe" src="" style="width:100%;height:430px;"  frameborder="0"  scrolling="no" allowTransparency="true"></iframe></div>
+<div id="recommendPopup" class="hide"><iframe id="recommendiframe" src="" style="width:100%;height:480px;"  frameborder="0"  scrolling="no" allowTransparency="true"></iframe></div>
+
+<!--성인인증내역-->
+<div id="adultPopup" class="hide">
+	<table class="info-table-style" style="width:100%">
+		<tbody>
+			<tr>
+				<th class="its-th-align center">번호</th>
+				<th class="its-th-align center">인증수단</th>
+				<th class="its-th-align center">인증날짜</th>
+				<th class="its-th-align center" width="420px">접속환경</th>
+			</tr>
+			<!--{@ adult_info.res }-->
+			<tr>
+				<td class="its-td">{.index_+1}</td>
+				<td class="its-td">
+					{?.auth_type=='phone'}휴대폰인증{:.auth_type=='ipin'}아이핀{/}
+				</td>
+				<td class="its-td">{.regist_date}</td>
+				<td class="its-td">{.user_agent}</td>
+			</tr>
+			<!--{ / }-->
+		</tbody>
+	</table>
+</div>
+
+
+<div id="withdrawalPopup" class="hide">
+	<form name="withdrawalForm" id="withdrawalForm" method="post" target="actionFrame" action="../member_process/member_withdrawal">
+	<input type="hidden" name="member_seq" value="{member_seq}"/>
+	<table class="info-table-style" style="width:100%">
+		<tbody>
+			<tr>
+				<th class="its-th-align center" width="80">탈퇴사유</th>
+				<td class="its-td">
+					{@ withdrawal_arr }
+					{?.index_%3==0 && .index_!=0}<br>{/}
+					<label><input type="radio" name="reason" value="{.codecd}"/>{.value}</label>&nbsp;&nbsp;
+					{ / }
+				</td>
+			</tr>
+			<tr>
+				<th class="its-th-align center">내용</th>
+				<td class="its-td">
+					<input type="text" name="memo" class="line" size="40">
+				</td>
+			</tr>
+			<tr>
+				<td class="its-td-align center" colspan="2">
+					<div>회원 탈퇴 시 회원의 모든 정보가 바로 삭제되어집니다!</div>
+					<div>정말로 회원({? userid==sns_n }{conv_sns_n}{:}{userid}{/})을 탈퇴시키시겠습니까?</div>
+				</td>
+			</tr>
+		</tbody>
+	</table>
+	<div style="width:100%;text-align:center;padding-top:10px;">
+		<span class="btn_crm_search"><button type="submit" id="send_submit">확인<span class="arrow"></span></button></span>
+	</div>
+	</form>
+</div>
+
+<div id="minishopPopup" class="hide">
+	<table class="info-table-style" style="width:100%">
+		<colgroup>
+			<col width="30%" />
+			<col />
+			<col />
+		</colgroup>
+		<thead>
+			<tr>
+				<th class="its-th-align center">단골 미니샵 등록일</th>
+				<th class="its-th-align center">업체명</th>
+				<th class="its-th-align center">입점사ID</th>
+			</tr>
+		</thead>
+		<tbody>
+			{ @ minisohp }
+			<tr>
+				<td class="its-td-align center">{ .regist_date }</td>
+				<td class="its-td">{ .provider_name }</td>
+				<td class="its-td">{ .provider_id }</td>
+			</tr>
+			{ / }
+		</tbody>
+	</table>
+</div>
+
+<script type="text/javascript"> 
+	function membericonFileUpload(str){
+		if(str > 0) {
+			alert('로고를 선택해 주세요.');
+			return false;
+		}
+		var frm = $('#membericonRegist');
+		frm.attr("action","../member_process/membericonsave?mseq={_GET.member_seq}");
+		frm.submit();
+	}
+
+	function membericonDisplay(filenm){
+		$("#membericon_img").attr("src",filenm);
+		$("#membericon_img").css("display","block"); 
+		$("#membericonDelete").css("display","block");
+		$('#membericonRegist')[0].reset();
+		$("#membericonUpdatePopup").dialog("close");
+	}
+</script>
+
+<div id="membericonUpdatePopup" class="hide">
+	<form name="membericonRegist" id="membericonRegist" method="post" action="" enctype="multipart/form-data"  target="actionFrame">
+	<div style="height:20px;padding-left:30px;"><span class='desc'>사이즈는 30 × 30 으로 등록해 주세요.</span></div>
+	<div style="height:30px;padding-left:30px;"><input type="file" name="membericonFile" class="line"  id="membericonFile" onChange="membericonFileUpload();" /></div>
+	</form>
+</div>
+
+<script type="text/javascript">
+	$(document).ready(function() {
+		$("button#membericonUpdate").click(function(){
+			$('#membericonRegist')[0].reset();
+			$("input[name='user_icon'][value='99']").attr("checked",true);
+			openDialog("아이콘", "membericonUpdatePopup", {"width":"380","height":"150","show" : "fade","hide" : "fade"});
+		});
+
+		$("select[name='status']").val(['{status}']);
+		$("select[name='sms']").val(['{sms}']);
+		$("select[name='mailing']").val(['{mailing}']);
+		$("select[name='sex']").val(['{sex}']);
+		if(!'{business_seq}'){
+			$("select[name='user_type']").val(['default']);
+		}else{
+			$("select[name='user_type']").val(['business']);
+		}
+		userSelect();
+
+		$("select[name='group_seq']").change(function(){
+			var img		= $("select[name='group_seq'] option:selected").attr("gicon");
+			if(img){
+				var icon = "<img src='../../data/icon/common/"+$("select[name='group_seq'] option:selected").attr("gicon")+"' align='absmiddle'>";
+				$("#group_icon").html(icon);
+			}else{
+				$("#group_icon").html('');
+			}
+			$("input[name='group_name']").val($("select[name='group_seq'] option:selected").text());
+		});
+
+		$("#emoney_history").bind("click",function(event){
+			<!--{? !auth_promotion }-->
+				alert("권한이 없습니다.");
+				return;
+			<!--{ / }-->
+			emoney_pop();
+		});
+
+		$("#adult_history").bind("click",function(event){
+			openDialog("{user_name}님의 인증내역 <span class=desc>해당 회원의 최근10건의 성인인증내역입니다.</span> ", "adultPopup", {"width":"700","height":"600"});
+		});
+
+		$("#point_history").bind("click",function(event){
+			<!--{? !auth_promotion }-->
+				alert("권한이 없습니다.");
+				return;
+			<!--{ / }-->
+			point_pop();
+		});
+
+		$("#cash_history").bind("click",function(event){
+			<!--{? !auth_promotion }-->
+				alert("권한이 없습니다.");
+				return;
+			<!--{ / }-->
+			cash_pop();
+		});
+
+		$("#coupon_history").bind("click",function(event){
+			$("#couponiframe").attr("src","../coupon/member_coupon_list?member_seq={member_seq}");
+			openDialog("쿠폰 보유쿠폰/다운가능쿠폰 <span class=desc>해당 회원의 쿠폰 보유쿠폰과 다운가능쿠폰입니다.</span> ", "couponPopup", {"width":"900","height":"780"});
+		});
+
+		//추천내역
+		$("#recommend_history").bind("click",function(event){
+			$("#recommendiframe").attr("src","./recommend_list?member_seq={member_seq}");
+			openDialog("{user_name}님의 추천내역 <span class=desc>해당 회원의 추천내역입니다.</span> ", "recommendPopup", {"width":"700","height":"550"});
+		});
+
+
+		//초대내역
+		$("#invite_history").bind("click",function(event){
+			$("#inviteiframe").attr("src","./invite_list?member_seq={member_seq}");
+			openDialog("{user_name}님의 초대내역 <span class=desc>해당 회원의 초대내역입니다.</span> ", "invitePopup", {"width":"700","height":"550"});
+		});
+
+		$("#sms_pop").bind("click",function(event){
+			<!--{? !auth_send }-->
+				alert("권한이 없습니다.");
+				return;
+			<!--{ / }-->
+			$.get('/admin/member/sms_pop?member_seq={member_seq}', function(data) {
+				$('#sendPopup').html(data);
+				openDialog("SMS 발송", "sendPopup", {"width":"600","height":"200"});
+			});
+		});
+
+		$("#b_sms_pop").bind("click",function(event){
+			<!--{? !auth_send }-->
+				alert("권한이 없습니다.");
+				return;
+			<!--{ / }-->
+			$.get('/admin/member/sms_pop?member_seq={member_seq}', function(data) {
+				$('#sendPopup').html(data);
+				openDialog("SMS 발송", "sendPopup", {"width":"600","height":"200"});
+			});
+		});
+
+		$("#email_pop").bind("click",function(event){
+			<!--{? !auth_send }-->
+				alert("권한이 없습니다.");
+				return;
+			<!--{ / }-->
+			$.get('/admin/member/email_pop?member_seq={member_seq}', function(data) {
+				$('#sendPopup').html(data);
+				openDialog("EMAIL 발송", "sendPopup", {"width":"600","height":"720"});
+			});
+		});
+
+		$("#b_email_pop").bind("click",function(event){
+			<!--{? !auth_send }-->
+				alert("권한이 없습니다.");
+				return;
+			<!--{ / }-->
+			$.get('/admin/member/email_pop?member_seq={member_seq}', function(data) {
+				$('#sendPopup').html(data);
+				openDialog("EMAIL 발송", "sendPopup", {"width":"600","height":"720"});
+			});
+		});
+
+
+		/* PASSWORD */
+		$("input[name='passwd_chg']").bind("click",function(){
+			var input = "<input type='password' name='password'/>";
+			if($(this).attr("checked")){
+				$("#passwd").html(input);
+				$("#manager_passwd_confirm").show();
+			}else{
+				$("#passwd").html('');
+				$("#manager_passwd_confirm").hide();
+			}
+		});
+
+		/* 기업 PASSWORD */
+		$("input[name='busi_passwd_chg']").bind("click",function(){
+			var input = "<input type='password' name='password'/>";
+			if($(this).attr("checked")){
+				$("#busi_passwd").html(input);
+				$("#busi_manager_passwd_confirm").show();
+			}else{
+				$("#busi_passwd").html('');
+				$("#busi_manager_passwd_confirm").show();
+			}
+		});
+
+
+		$("#zipcodeButton").live("click",function(){
+			openDialogZipcode('');
+		});
+		$("#zipcodeButton2").live("click",function(){
+			openDialogZipcode('company');
+		});
+
+		$(document).bind('keydown', 'Ctrl+s', function(){
+			$("#memberForm").submit();
+			return false;
+		});
+
+		/*
+		$(":text").bind('keydown', 'Ctrl+s', function(){
+			$("#memberForm").submit();
+			return false;
+		});
+		*/
+
+		$(".delivery_address").bind("click", function(){
+			var title ="자주쓰는 배송지"
+				$.get('/admin/member/delivery?tab=1&member_seq={member_seq}', function(data) {
+					$("div#deliveryPopup").html(data);
+				});
+			openDialog(title,'deliveryPopup', {"width":700,"height":400})
+		});
+		
+		// sns 계정 정보 확인
+		$(".btnsnsdetail").bind("click",function(){
+
+			var snscd	= $(this).attr("snscd");
+			var obj		= $("div#snsdetailPopup_"+snscd);
+			var disp	= obj.css("display");
+			$(".snsdetailPopup").hide();
+			if(obj.html() == ''){
+				$.get('sns_detail?snscd='+snscd+'&member_seq={member_seq}', function(data) {
+					obj.html(data);
+				});
+			}
+			if(disp == "none"){ obj.show(); }
+		});
+	});
+
+	// 추천인 확인
+	function chkRecommend(type){
+		var recommend	= $("#recommend").val();
+		if(type=="b")	recommend = $("#brecommend").val();
+		if	(!recommend){
+			openDialogAlert('추천인 ID를 입력하세요', 400, 150);
+			return;
+		}
+		actionFrame.location.href	= '/member/recommend_confirm?recomid='+recommend+'&type='+type;
+	}
+
+	function emoney_pop(){
+		<!--{? !auth_promotion }-->
+			alert("권한이 없습니다.");
+			return;
+		<!--{ / }-->
+		$.get('emoney_detail?member_seq={member_seq}', function(data) {
+			$('#emoneyPopup').html(data);
+			openDialog("마일리지 내역 <span class='desc'>해당 회원의 마일리지 내역 및 수동으로 지급/차감을 하실 수 있습니다.</span>", "emoneyPopup", {"width":"900","height":"820"});
+		});
+	}
+
+	function point_pop(){
+		<!--{? !auth_promotion }-->
+			alert("권한이 없습니다.");
+			return;
+		<!--{ / }-->
+		$.get('point_detail?member_seq={member_seq}', function(data) {
+			$('#pointPopup').html(data);
+			openDialog("포인트 내역 <span class='desc'>해당 회원의 포인트 내역 및 수동 지급/차감을 하실 수 있습니다.</span>", "pointPopup", {"width":"800","height":"820"});
+		});
+	}
+
+	function cash_pop(){
+		<!--{? !auth_promotion }-->
+			alert("권한이 없습니다.");
+			return;
+		<!--{ / }-->
+		$.get('cash_detail?member_seq={member_seq}', function(data) {
+			$('#cashPopup').html(data);
+			openDialog("예치금 내역 <span class='desc'>해당 회원의 예치금 내역.</span>", "cashPopup", {"width":"800","height":"820"});
+		});
+	}
+
+	function with_pop(){
+		<!--{? !auth_act }-->
+			alert("권한이 없습니다.");
+			return;
+		<!--{ / }-->
+		openDialog("회원 탈퇴", "withdrawalPopup", {"width":"500","height":"300"});
+	}
+
+	function userSelect(){
+		var value = '{withdrawal_seq}';
+		if(value){
+			$(".user_tab").show();
+			$(".buss_tab").hide();
+			$(".uphonemail").removeAttr('disabled');
+			$(".bphonemail").attr('disabled', true);
+			return;
+		}
+		if($("#user_type").val()=='default'){
+			$(".user_tab").show();
+			$(".buss_tab").hide();
+			$(".uphonemail").removeAttr('disabled');
+			$(".bphonemail").attr('disabled', true);
+		}else{
+			$(".user_tab").hide();
+			$(".buss_tab").show();
+			$(".bphonemail").removeAttr('disabled');
+			$(".uphonemail").attr('disabled', true);
+
+		}		
+	}
+</script>
+
+{ #layout_footer }

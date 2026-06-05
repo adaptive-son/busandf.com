@@ -1,0 +1,317 @@
+{ #layout_header }
+
+<style type="text/css">
+	/* 간단 데이터 테이블 스타일 */
+	table.salesgoods-table-style {border-collapse:collapse;}
+	table.salesgoods-table-style th {min-height:24px; line-height:24px; border:1px solid #c8c8c8; color:#666; font-weight:normal;}
+	table.salesgoods-table-style td {padding:5px 5px; border:1px solid #d7d7d7; color:#666}
+	table.salesgoods-table-style th.tdLineRight,
+	table.salesgoods-table-style td.tdLineRight {border-right:1px solid #a6a6a6;}
+	table.salesgoods-table-style tr.trLineBottom th,
+	table.salesgoods-table-style tr.trLineBottom td {border-bottom:1px solid #a6a6a6;}
+	table.salesgoods-table-style tr.trLineTop th,
+	table.salesgoods-table-style tr.trLineTop td {border-top:1px solid #a6a6a6;}
+
+	/* 상품 정보 테이블 스타일 */	
+	table.simpledata-table-style .inner_tb td { border:0px; }
+	table.simpledata-table-style thead td.top_title {text-align:center;}
+	table.simpledata-table-style tbody td.ltd {text-align:left;padding-left:5px;background-color:#fff;}
+	table.simpledata-table-style tbody td.rtd {text-align:right;padding-right:5px;background-color:#fff;}
+	table.simpledata-table-style tbody td.nulltd {background-color:#e6e6e6;}
+	table.simpledata-table-style tbody td.ltd.optiontd {padding-left:15px;}
+	table.simpledata-table-style .r_line { border-right:1px solid #a6a6a6; }
+	.linecolor { background-color:#FFFFE8 !important; }
+</style>
+<script>
+	$(function(){
+		/* 카테고리 불러오기 */
+		category_admin_select_load('','category1','',function(){
+			<!--{?sc.category1}-->
+			$("select[name='category1']").val('{_GET.category1}').change();
+			<!--{/}-->
+		});
+		$("select[name='category1']").bind("change",function(){
+			category_admin_select_load('category1','category2',$(this).val(),function(){
+				<!--{?sc.category2}-->
+				$("select[name='category2']").val('{_GET.category2}').change();
+				<!--{/}-->
+			});
+			category_admin_select_load('category2','category3',"");
+			category_admin_select_load('category3','category4',"");
+		});
+		$("select[name='category2']").bind("change",function(){
+			category_admin_select_load('category2','category3',$(this).val(),function(){
+				<!--{?sc.category3}-->
+				$("select[name='category3']").val('{_GET.category3}').change();
+				<!--{/}-->
+			});
+			category_admin_select_load('category3','category4',"");
+		});
+		$("select[name='category3']").bind("change",function(){
+			category_admin_select_load('category3','category4',$(this).val(),function(){
+				<!--{?sc.category4}-->
+				$("select[name='category4']").val('{_GET.category4}').change();
+				<!--{/}-->
+			});
+		});
+
+		/* 브랜드 불러오기 */
+		brand_admin_select_load('','brands1','',function(){
+			<!--{?sc.brands1}-->
+			$("select[name='brands1']").val('{_GET.brands1}').change();
+			<!--{/}-->
+		});
+		$("select[name='brands1']").bind("change",function(){
+			brand_admin_select_load('brands1','brands2',$(this).val(),function(){
+				<!--{?sc.brands2}-->
+				$("select[name='brands2']").val('{_GET.brands2}').change();
+				<!--{/}-->
+			});
+			brand_admin_select_load('brands2','brands3',"");
+			brand_admin_select_load('brands3','brands4',"");
+		});
+		$("select[name='brands2']").bind("change",function(){
+			brand_admin_select_load('brands2','brands3',$(this).val(),function(){
+				<!--{?sc.brands3}-->
+				$("select[name='brands3']").val('{_GET.brands3}').change();
+				<!--{/}-->
+			});
+			brand_admin_select_load('brands3','brands4',"");
+		});
+		$("select[name='brands3']").bind("change",function(){
+			brand_admin_select_load('brands3','brands4',$(this).val(),function(){
+				<!--{?sc.brands4}-->
+				$("select[name='brands1']").val('{_GET.brands1}').change();
+				<!--{/}-->
+			});
+		});
+
+		// 상품 옵션 불러오기 :: 2014-08-06 lwh
+		$(".btn-direct-open").bind("click", function(){
+			var goods_seq	= $(this).attr("goods_seq");
+			var nClass		= $(this).attr('class');
+			var sdate		= $("input[name='sdate']").val();
+			var edate		= $("input[name='edate']").val();
+			var option_name	= "";
+			
+			// 상품 옵션 호출
+			if	(nClass.search(/opened/) == -1){
+				$.ajax({
+					'url'		: './sales_option_ajax',
+					'data'		: {'goods_seq':goods_seq,'sdate':sdate,'edate':edate},
+					'type'		: 'post',
+					'dataType'	: 'json',
+					'success'	: function(data) {
+						var tb_html	= "<table style='margin-left:50px;' width='58%'>";
+						tb_html += "<colgroup><col width='5%' /><col /><col width='10%' /><col width='13%' /><col width='13%' /></colgroup>";
+						tb_html += "<tr><th>순위</th><th>옵션명</th><th>판매 수량</th><th>판매 금액</th><th>재고 / 가용</th></tr>";
+						$.each(data, function(idx,item){						
+							tb_html = tb_html + "<tr>"
+							+ "<td style='background-color:#fff;' align='center'>" + (idx+1) + "</td>"
+							+ "<td class='ltd optiontd'> <img src='../images/common/icon_option.gif' /> " + item.option1 + item.option2 + item.option3 + item.option4 + item.option5 + "</td>"
+							+ "<td class='rtd'>" + item.option_cnt + "개</td>"
+							+ "<td class='rtd'>" + comma(item.option_price) + "원</td>"
+							+ "<td class='rtd'>" + comma(item.stock) + " / "
+							{ ? cfg_order.ableStockStep == 25 }
+							+ comma(item.stock - item.badstock - item.reservation25)
+							{ : }
+							+ comma(item.stock - item.badstock - item.reservation15)
+							{ / }
+							+ "</td>"
+							+ "</tr>";
+						});
+						tb_html += "</table>";
+						
+						$("#option_"+goods_seq).html(tb_html);
+					}
+				});
+
+				$("#goods_area_"+goods_seq).show();
+				$(this).addClass("opened");
+			}else{
+				$("#goods_area_"+goods_seq).hide();
+				$(this).removeClass("opened");
+			}
+		});
+	});
+
+	function excel_download(){
+		$(".goods_link_url").each(function(){
+			var type = $(this).attr('linkType');
+			if(type == 'src')	$(this).hide();
+			if($(this).attr(type).indexOf('http')){
+				$(this).attr(type, 'http://' + document.domain + $(this).attr(type));
+			}
+		});
+		divExcelDownload('교환권별별통계','#goods_cart_list');
+		$(".goods_link_url").show();
+	}
+</script>
+
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar" class="gray-bar">
+
+		<!-- 좌측 버튼 -->
+		<ul class="page-buttons-left">
+
+		</ul>
+
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2>판매 통계</h2>
+		</div>
+
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right">
+
+		</ul>
+
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+<!-- 서브 레이아웃 영역 : 시작 -->
+<div class="sub-layout-container body-height-resizing">
+
+	{#sales_menu}
+
+	<!-- 서브메뉴 바디 : 시작-->
+	<div class='slc-body-wrap'>
+		<div class="slc-body">
+			<div class="item-title">판매 통계 - 면세점용 매출 통계</div>
+			<br style="line-height:10px" />
+
+			<form>
+				<div class="statistic_goods">
+					<div class="search-form-container">
+						<table class="search-form-table">
+							<tr>
+								<td align="center">
+									<label><input type="radio" name="sc_type" value="daily" checked/> 일별</label>
+
+									<input type="text" name="sdate" value="{sdate}" size="10" class="line datepicker" /> ~
+									<input type="text" name="edate" value="{edate}" size="10" class="line datepicker" />
+
+									<span class="helpicon" title="입금완료일 기준입니다"></span>
+								</td>
+							</tr>
+							<tr>
+								<td>
+									<table class="pdt10 pdb10">
+									<tr>
+										<td width="500">
+											<table class="sf-keyword-table">
+											<tr>
+												<td class="sfk-td-txt"><input type="text" name="keyword" value="{_GET.keyword}" title="상품명, 상품코드, 매입용 상품명" /></td>
+												<td class="sfk-td-btn"><button type="submit"><span>검색</span></button></td>
+											</tr>
+											</table>
+										</td>
+									</tr>
+									</table>
+								</td>
+							</tr>
+						</table>
+					</div>
+				</div>
+				
+			</form>
+			<div id="goods_cart_list" style="position:relative;width:100%;over-flow:auto">
+				<table class="simpledata-table-style" style="margin:auto;">
+					<colgroup>
+						<col width="80px" />
+						<col width="120px" />
+						<col width="120px" />
+						<col width="40px" />
+						<col width="40px" />						
+						<col width="100px" />
+						<col width="100px" />
+						<col width="100px" />
+						<col width="100px" />
+						<col width="100px" />
+						<col width="100px" />
+						<col width="100px" />
+						<col width="100px" />
+						<col width="100px" />
+						<col width="100px" />
+						<col width="100px" />
+						<col width="100px" />
+						<col width="100px" />
+						<col width="100px" />
+						<col width="100px" />
+						<col width="100px" />
+					</colgroup>
+					<thead>
+						<tr>
+							<th rowspan="2">날짜</th>
+							<th rowspan="2">주문번호</th>
+							<th rowspan="2">교환권번호</th>
+							<th rowspan="2">거래<br />건수</th>
+							<th rowspan="2">수량</th>
+							<th colspan="8">매출($)</th>
+							<th colspan="8">매출(\)</th>
+						</tr>
+						<tr>
+							<th>총매출</th>
+							<th>할인</th>
+							<th>순매출</th>
+							<th>마일리지사용</th>
+							<th>적립금사용</th>
+							<th>실결제금액</th>
+							<th>가격원가</th>
+							<th>이익액</th>
+							<th>총매출</th>
+							<th>할인</th>
+							<th>순매출</th>
+							<th>마일리지사용</th>
+							<th>적립금사용</th>
+							<th>실결제금액</th>
+							<th>가격원가</th>
+							<th>이익액</th>
+						</tr>
+					</thead>
+					<tbody>
+					<!-- { ? statlist } -->
+						<!-- { @ statlist } -->
+						<tr>
+							<td style="text-align:center">{=substr(.order_seq,0,8)}</td>
+							<td style="text-align:center">{.order_seq}</td>
+							<td style="text-align:center">
+								<!--{@ array_unique(.items)}-->
+									{..exchangeNo}
+								<!--{ / }-->
+							</td>
+							<td style="text-align:center">{.count}</td>
+							<td style="text-align:center">{.total_ea}</td>
+							<td style="text-align:center">{.total_amount}</td>
+							<td style="text-align:center">{.total_member_sale}</td>
+							<td style="text-align:center">{=(.total_amount - .total_member_sale)}</td>
+							<td style="text-align:center">{.emoney}</td>
+							<td style="text-align:center">{.emoney}</td>
+							<td style="text-align:center">{.settleprice}</td>
+							<td style="text-align:center">{.supply_price}</td>
+							<td style="text-align:center">{=(.settleprice - .supply_price)}</td>
+							<td style="text-align:center">{=number_format(.total_amount * exchange)}</td>
+							<td style="text-align:center">{=number_format(.total_member_sale * exchange)}</td>
+							<td style="text-align:center">{=number_format((.total_amount - .total_member_sale) * exchange)}</td>
+							<td style="text-align:center">{=number_format(.emoney * exchange)}</td>
+							<td style="text-align:center">{=number_format(.emoney * exchange)}</td>
+							<td style="text-align:center">{=number_format(.settleprice * exchange)}</td>
+							<td style="text-align:center">{=number_format(.supply_price * exchange)}</td>
+							<td style="text-align:center">{=number_format((.settleprice - .supply_price) * exchange)}</td>
+						</tr>
+						<!-- { / } -->
+					<!-- { : } -->
+						<tr>
+							<td colspan="21" align="center">검색된 통계가 없습니다.</td>
+						</tr>
+					<!-- { / } -->
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</div>
+</div>
+
+{ #layout_footer }

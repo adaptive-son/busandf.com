@@ -1,0 +1,191 @@
+{ #layout_header }
+
+<div id="tmpLay"></div>
+<style type="text/css">
+	table.simpledata-table-style .toptitle {padding:5px 0;}
+	table.simpledata-table-style .subtit { text-align:center; font-weight:bold; background-color:#FDEADA; }
+	table.simpledata-table-style td { line-height:25px;font-size:11px;word-break:break-all; }
+	table.simpledata-table-style tfoot.lft td.total {font-weight:bold;background-color:#FFFFE8;} 
+	
+	/* 기본검색설정 글자 */
+	#search_set, #btn_search_detail {color:#636363;font-size:12px;text-decoration: underline;}
+</style>
+<script type="text/javascript">var QUERY_STRING	= '{_SERVER.QUERY_STRING}';</script>
+<script type="text/javascript" src="/app/javascript/js/scm.common.js"></script>
+<script type="text/javascript">
+	/* default search */
+	var default_search_pageid	= "traderaccount";
+	var default_obj_width		= 970;
+	var default_obj_height		= 470;
+</script>
+
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar">
+
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2>거래처 정산</h2>
+		</div>
+
+		<!-- 좌측 버튼 -->
+		<ul class="page-buttons-left">
+			<li></li>
+		</ul>
+
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right">
+			<li><span class="btn large black"><button type="button" onclick="openAddAccount();">지급 등록</button></span></li>
+		</ul>
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+<!-- 리스트검색폼 : 시작 -->
+<form name="listSrcForm" method="get" action="">
+<input type="hidden" name="actionURL" value="../scm_process/traderaccount_excel" />
+<div class="search-form-container">
+	<table class="search-form-table">
+		<tr>
+			<td>
+				<table id="search_detail_table" class="sf-option-table">
+					<colgroup>
+						<col width="70" />
+						<col width="357"/>
+						<col />
+					</colgroup>
+					<tr>
+						<th>거래처</th>
+						<td>
+							<select name="sc_trader_group" class="simple" style="width:100px;" onchange="get_trader_to_group(this);">
+								<option value="">전체</option>
+								<!--{ @ tradersGroup }-->
+								<option value="{.value_}" {?_GET.sc_trader_group==.value_}selected{/}>{.value_}</option>
+								<!--{ / }-->
+							</select>
+							<select name="sc_trader" class="simple" style="width:100px;">
+								<option value="">전체</option>
+								<!--{ @ childTrader }-->
+								<option value="{.trader_seq}" {?_GET.sc_trader==.trader_seq}selected{/}>{.trader_name} {.currency_unit}</option>
+								<!--{ / }-->
+							</select>
+						</td>
+						<td>
+							<!-- <span class="src-keyword-button"><button type="submit">검색</button></span> &nbsp; -->
+							<span id="set_default_button"><button type="button" id="search_set" class="ml10" title="기본검색설정"></button></span>
+							<button type="button" id="get_default_button" onclick="set_search_form('traderaccount', 'scm')" title="기본검색적용"></button>
+						</td>
+					</tr>
+					<tr>
+						<th>기준일자</th>
+						<td colspan="2">
+							<input type="hidden" name="date_selected" value="{?_GET.date_selected}{_GET.date_selected}{:}today{/}" />
+							<input type="text" name="sc_sdate" value="{?_GET.sc_sdate}{_GET.sc_sdate}{:}{=date('Y-m-d')}{/}" class="datepicker line" maxlength="10" style="width:100px;" default_none/>
+							&nbsp;<span class="gray">-</span>&nbsp;
+							<input type="text" name="sc_edate" value="{?_GET.sc_edate}{_GET.sc_edate}{:}{=date('Y-m-d')}{/}" class="datepicker line" maxlength="10" style="width:100px;" default_none/>
+							&nbsp;&nbsp;
+							<span class="btn-list">
+								<span class="btn small {?!_GET.date_selected || _GET.date_selected == 'today'}lightblue{/}"><input type="button" onclick="set_date(this, 'today');" id="today" class="select_date" value="오늘"/></span>
+								<span class="btn small {?_GET.date_selected == 'yesterday'}lightblue{/}"><input type="button" onclick="set_date(this, 'yesterday');" id="yesterday" class="select_date" value="전일"/></span>
+								<span class="btn small {?_GET.date_selected == 'work_thisweek'}lightblue{/}"><input type="button" onclick="set_date(this, 'work_thisweek');" id="work_thisweek" class="select_date" value="금주"/></span>
+								<span class="btn small {?_GET.date_selected == 'work_lastweek'}lightblue{/}"><input type="button" onclick="set_date(this, 'work_lastweek');" id="work_lastweek" class="select_date" value="전주"/></span>
+								<span class="btn small {?_GET.date_selected == 'thismonth'}lightblue{/}"><input type="button" onclick="set_date(this, 'thismonth');" id="thismonth" class="select_date" value="금월"/></span>
+								<span class="btn small {?_GET.date_selected == 'lastmonth'}lightblue{/}"><input type="button" onclick="set_date(this, 'lastmonth');" id="lastmonth" class="select_date" value="전월"/></span>
+							</span>
+						</td>
+					</tr>
+				</table>
+			</td>
+		</tr>
+		<tr>
+			<td class="pdt5 center">
+				<span class="src-keyword-button"><button type="submit">검색</button></span>
+			</td>
+		</tr>
+	</table>
+</div>
+
+<div class="clearbox">
+	<ul class="left-btns clearbox">
+		<li>
+			<span class="btn small"><button type="button" onclick="excel_download('');"><img src="../images/common/btn_img_ex.gif" align="absmiddle" /> 검색 다운로드</button></span>
+			<span class="btn small cyanblue"><button type="button" onclick="openTraderAccountPrint('');">거래명세서 인쇄</button></span>
+		</li>
+	</ul>
+	<ul class="right-btns clearbox">
+		<li>
+			<!--{ ? _GET.sc_sdate && _GET.sc_edate }-->
+			{_GET.sc_sdate} ~ {_GET.sc_edate} 기간의
+			<!--{ / }-->
+			거래처별 정산 (부가세 포함)
+			<select class="custom-select-box-multi" name="orderby" onchange="list_src_form_submit();">
+				<option value="trader_name" {?_GET['orderby']=='trader_name'}selected{/}>거래처명↑</option>
+				<option value="trader_name desc" {?_GET['orderby']=='trader_name desc'}selected{/}>거래처명↓</option>
+				<option value="trader_group" {?_GET['orderby']=='trader_group'}selected{/}>거래처그룹↑</option>
+				<option value="trader_group desc" {?_GET['orderby']=='trader_group desc'}selected{/}>거래처그룹↓</option>
+				<option value="balance" {?_GET['orderby']=='act_balance'}selected{/}>미지급 잔액↑</option>
+				<option value="balance desc" {?_GET['orderby']=='act_balance desc'}selected{/}>미지급 잔액↓</option>
+			</select>
+		</li>
+	</ul>
+</div>
+</form>
+
+<!-- 리스트 테이블 : 시작 -->
+<table class="simpledata-table-style" width="100%" border="0" cellspacing="0">
+	<colgroup>
+		<col width="150" />
+		<col width="100" />
+		<col />
+		<col width="120" />
+		<col width="120" />
+		<col width="120" />
+		<col width="150" />
+	</colgroup>
+	<thead class="lth">
+		<tr>
+			<th class="toptitle">그룹</th>
+			<th class="toptitle">거래처코드</th>
+			<th class="toptitle">거래처명 (거래명세서)</th>
+			<th class="toptitle">기초정산</th>
+			<th class="toptitle">매입</th>
+			<th class="toptitle">지급</th>
+			<th class="toptitle">미지급 잔액</th>
+		</tr>
+		</thead>
+		<tbody class="ltb">
+			<!--{ @ account }-->
+			<tr class="list-row" style="height:25px;">
+				<td class="left pdl5">{.trader_group}</td>
+				<td class="left pdl5">{.trader_seq}</td>
+				<td class="left pdl5 click-lay" onclick="openTraderAccountPrint('{.trader_seq}');">{.trader_name}({.currency_unit})</td>
+				<td class="right pdr5">{=number_format(.carriedover)}</td>
+				<td class="right pdr5">{=number_format(.act_in_price)}</td>
+				<td class="right pdr5">{=number_format(.act_out_price)}</td>
+				<td class="right pdr5">{=number_format(.balance)}</td>
+			</tr>
+			<!--{ / }-->
+			</tbody>
+			<tfoot class="lft">
+			<!--{ @ total }-->
+			<tr class="list-row" style="height:25px;">
+				<td class="total center" colspan="3">{.key_} 합계</td>
+				<td class="total right pdr5">{=number_format(.value_.carriedover)}</td>
+				<td class="total right pdr5">{=number_format(.value_.in_price)}</td>
+				<td class="total right pdr5">{=number_format(.value_.out_price)}</td>
+				<td class="total right pdr5">{=number_format(.value_.balance)}</td>
+			</tr>
+			<!--{ / }-->
+	</tfoot>
+</table>
+<br style="line-height:10px;" />
+
+<div id="traderaccount_add"></div>
+<!-- 기본검색설정 -->
+<script type="text/javascript" src="/app/javascript/js/admin-searchDefaultConfig.js"></script>
+<script type="text/javascript">
+$(document).ready(function(){
+	$('.select_date').unbind('click');
+});
+</script>
+{ #layout_footer }

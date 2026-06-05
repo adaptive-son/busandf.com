@@ -1,0 +1,1990 @@
+{ #layout_header }
+
+<script type="text/javascript">
+	var auth_arr = new Array();
+	var auth_flag = {? !auth_limit }true{:}false{/};
+	var auth_limit = {? auth_limit && auth.manager_yn=='Y'}true{:}false{/};
+
+	$(document).ready(function() {
+
+		<!--{ ? managerInfo.manager_yn != 'Y' }-->
+		// 관리자 설정
+		$(".auth").hide();
+		$("input.authboard").hide();
+		<!--{ / }-->
+
+
+		$(".auth").each(function(i){
+			auth_arr[i] = $(this).attr('name');
+		});
+
+		$("#id_chk").click(function(){
+			var id = $("input[name='manager_id']").val();
+			if(!id){
+				$("input[name='manager_id']").focus();
+				return;
+			}
+			$.post("../setting_process/id_chk", { manager_id : id }, function(response){
+				alert(response.return_result);
+			},'json');
+		});
+
+		$("#allClick").click(function(){
+			if($(this).attr("gb")=="none"){
+				$(".auth").attr("checked",true);
+				$("input.authboard").attr("checked",true);
+				$("#click_text").html("전체해제");
+				$(this).attr("gb","click");
+				$("input.board_view_pw").attr("disabled",false);
+				$("input.board_act").attr("disabled",false);
+			}else{
+				$(".auth").attr("checked",false);
+				$("input.authboard").attr("checked",false);
+				$("#click_text").html("전체선택");
+				$(this).attr("gb","none");
+				$("input.board_view_pw").attr("disabled",true);
+				$("input.board_act").attr("disabled",true);
+			}
+			init_auth();
+		});
+
+		$(".board_view").click(function() {
+			if($(this).attr("checked")){
+				$(this).parent().parent().find(".board_view_pw").attr("checked",true);
+				$(this).parent().parent().find(".board_act").attr("checked",true);
+				$(this).parent().parent().find(".board_view_pw").attr("disabled",false);
+				$(this).parent().parent().find(".board_act").attr("disabled",false);
+			}else{
+				$(this).parent().parent().find(".board_view_pw").attr("checked",false);
+				$(this).parent().parent().find(".board_act").attr("checked",false);
+				$(this).parent().parent().find(".board_view_pw").attr("disabled",true);
+				$(this).parent().parent().find(".board_act").attr("disabled",true);
+			}
+		});
+
+		$("input[name='modify_passwd']").click(function(){
+			if($(this).attr("checked")){
+				$("#manager_passwd_confirm").show();
+				$("input[name='mpasswd']").attr("disabled",false);
+				$("input[name='mpasswd_re']").attr("disabled",false);
+			}else{
+				$("#manager_passwd_confirm").hide();
+				$("input[name='mpasswd']").attr("disabled",true);
+				$("input[name='mpasswd_re']").attr("disabled",true);
+			}
+		});
+
+	<!--{ ? manager_seq }-->
+		<!--{? auth.manager_yn=='Y' }-->
+			$(".auth").attr("checked",true);
+		<!--{ : }-->
+			<!--{@ auth }-->
+				if('{.value_}'=='Y' && !auth_flag) $("input[name='{.key_}']").attr("checked",true);
+				if(auth_flag && '{.value_}'!='Y'){
+					$("input[name='{.key_}']").closest("label").css('color','#b6b6b6');
+				}
+			<!--{ / }-->
+			<!--{ @ boardmanagerlist }-->
+				if(auth_flag && '{.board_view}' == 0){
+					$("input[name='board_view[{.id}]']").closest("label").css('color','#b6b6b6');
+				}
+				if(auth_flag && '{.board_view_pw}' == 0){
+					$("input[name='board_view_pw[{.id}]']").closest("label").css('color','#b6b6b6');
+				}
+				if(auth_flag && '{.board_act}' == 0){
+					$("input[name='board_act[{.id}]']").closest("label").css('color','#b6b6b6');
+				}
+			<!--{ / }-->
+		<!--{ / }-->
+	<!--{ / }-->
+
+		if(auth_flag || auth_limit){
+			$('.auth,.authboard').closest("label").css({'cursor':'default'});
+			$('.auth,.authboard').remove();
+		}
+
+		$("input[name='member_download'], input[name='member_view']").bind('click',function(){
+			if($("input[name='member_view']").attr("checked") && $("input[name='member_download']").attr("checked")){
+				openDialog('회원정보 다운로드 기능 사용 시 개인정보 보호 주의사항','admin_member_download', {'width':550,'height':380});
+			}
+		});
+
+		$("input[name='list_member_down']").bind('click',function(){
+			if(!$("#manager_alert_dialog").length){
+				$("<div id='manager_alert_dialog'></div>").appendTo('body');
+			}
+	<!--{ ? auth.manager_yn=='Y' }-->
+			$("#manager_alert_dialog").load('/admin/common/manager_alert_history');
+	<!--{ : }-->
+			$("#manager_alert_dialog").load('/admin/common/manager_alert_history?keyword={manager_id}');
+	<!--{ / }-->
+			openDialog("중요행위발생을 알려 드립니다!", "manager_alert_dialog", {"width":800});
+		});
+
+		$(".auth").bind('click',function(){
+			var tmp = $(this).attr("name").split("_");
+			if(tmp[tmp.length-1]=='view'){
+				if($(this).attr("checked")){
+					for(var i=0;i<auth_arr.length;i++){
+						if(tmp[0]=='setting'){
+							var tmp_text = tmp[0]+"_"+tmp[1];
+							if(tmp_text==auth_arr[i].substring(0,tmp_text.length)){
+								if($(this).attr("name")!=auth_arr[i]) $("input[name='"+auth_arr[i]+"']").attr("disabled",false);
+							}
+						}else{
+							if(tmp[0]==auth_arr[i].substring(0,tmp[0].length)){
+								if($(this).attr("name")!=auth_arr[i]) $("input[name='"+auth_arr[i]+"']").attr("disabled",false);
+							}
+						}
+					}
+				}else{
+					for(var i=0;i<auth_arr.length;i++){
+						if(tmp[0]=='setting'){
+							var tmp_text = tmp[0]+"_"+tmp[1];
+							if(tmp_text==auth_arr[i].substring(0,tmp_text.length)){
+								if($(this).attr("name")!=auth_arr[i]){
+									$("input[name='"+auth_arr[i]+"']").attr("checked",false);
+									$("input[name='"+auth_arr[i]+"']").attr("disabled",true);
+								}
+							}
+						}else if(tmp[0]==auth_arr[i].substring(0,tmp[0].length) && tmp[0]!='setting'){
+							if($(this).attr("name")!=auth_arr[i]){
+								$("input[name='"+auth_arr[i]+"']").attr("checked",false);
+								$("input[name='"+auth_arr[i]+"']").attr("disabled",true);
+							}
+						}
+					}
+				}
+			}
+		});
+
+		// ICON
+		$("button#iconBtn").live("click",function(){
+			openDialog("아이콘 선택  <span class='desc'>아이콘으로 사용할 이미지를 등록해 주세요.</span>", "iconPopup", {"width":"350","height":"250","show" : "fade","hide" : "fade"});
+		});
+
+		$(".icons").live("click",function(){
+			var img = $(this).attr("filenm");
+			var html = "<img src=\""+$(this).attr('src')+"\" align='absmiddle'>";
+			$("#imgHtml").html(html);
+			$("input[name='mphoto']").val(img);
+			closeDialog("iconPopup");
+		});
+
+		$("input[name='ip_chk']").click(function(){
+			init_func();
+		});
+
+		$("input[name='hp_chk']").click(function(){
+			init_hp();
+		});
+
+
+		/******** 티켓사용 확인코드 관련 **********/
+
+		//SMS보내기
+		$(".manager_sms_send").live("click",function(event){
+			if( $(this).parent().parent().find("input[name='certify_code[]']").val() == $(this).parent().parent().find("input[name='certify_code[]']").attr('title') ){
+				openDialogAlert("확인코드를 입력해주세요.", 300, 150, function(){$(parent).find("input[name='certify_code[]']").focus()});
+				return false;
+			}
+			if(  $(this).parent().parent().find("input[name='certify_code_chk[]']").val() != 'ok' ){
+				openDialogAlert("사용가능한 확인코드인지 [인증]해 주세요!", 350, 150, function(){});
+				return false;
+			}
+
+			var certify_code = $(this).parent().parent().find("input[name='certify_code[]']").val();
+			$.get('../member/sms_pop?certify_code='+certify_code, function(data) {
+				$('#sendPopup').html(data);
+				openDialog("SMS 발송 <span class='desc'></span>", "sendPopup", {"width":"600","height":"200"});
+			});
+		});
+
+		// 직원추가
+		$("#addManager").bind("click", function(){
+			var addHTML	= '';
+			addHTML	+= '<div>'+"\n";
+			addHTML	+= '<input type="hidden" name="certify_seq[]" value="" size="10" class="line" />'+"\n";
+			addHTML	+= '<input type="text" name="manager_name[]" value="" size="45" class="line" title="해당 확인코드를 사용하는 매장 정보를 입력하세요." />'+"\n";
+			addHTML	+= '<input type="hidden" name="certify_code_chk[]" value="" /><input type="text" name="certify_code[]" value="" size="50" class="line" title="확인코드 (6자리 이상. 16자리 이하 영문 또는 숫자)" />'+"\n";
+			addHTML	+= '<span class="btn small black"><button type="button" class="certify_btn">인증</button></span>'+"\n";
+			addHTML	+= '<span class="btn-minus btnplusminus"><button type="button" class="delManager"></button></span>'+"\n";
+			addHTML	+= '<span class="btn small cyanblue"><button type="button" class="manager_sms_send">매장 담당자에게 SMS 보내기</button></span></div>'+"\n";
+
+			$("#cerfify_manager").append(addHTML);
+			setDefaultText();
+		});
+
+		// 직원 삭제
+		$(".delManager").live('click', function(){
+			$(this).parent().parent().remove();
+		});
+
+		// 인증
+		$(".certify_btn").live('click', function(){
+			var parent			= $(this).parent().parent();
+			$(parent).find("input[name='certify_code_chk[]']").val('');//초기화
+			var certify_seq		= $(parent).find("input[name='certify_seq[]']").val();
+			var certify_code	= $(parent).find("input[name='certify_code[]']").val();
+			var titles			= $(parent).find("input[name='certify_code[]']").attr('title');
+			certify_code		= certify_code.replace(titles, '');
+
+			if	(!certify_code){
+				openDialogAlert("확인코드를 입력해주세요.", 300, 150, function(){$(parent).find("input[name='certify_code[]']").focus()});
+				return;
+			}
+			if	(certify_code.length < 6 || certify_code.length > 16){
+				openDialogAlert("확인코드는 6자리 이상 16자리 이하로 입력해주세요.", 400, 150, function(){$(parent).find("input[name='certify_code[]']").focus()});
+				return;
+			}
+			if	(certify_code.search(/[^0-9a-zA-Z]/) != -1){
+				openDialogAlert("확인코드는 영문 또는 숫자로 입력해주세요.", 300, 150, function(){$(parent).find("input[name='certify_code[]']").focus()});
+				return;
+			}
+
+			var dup = false;
+			var $inp = $("input[name='certify_code[]']");
+			var certify_code_idx = $(".certify_btn").index(this);
+			$inp.each(function() {
+				var selidx = $("input[name='certify_code[]']").index(this);
+				var codenew = $(this).val();
+				var codetitle = $(this).attr('title');
+				codenew = codenew.replace(codetitle, '');
+				if( certify_code == codenew && certify_code_idx != selidx ) {
+					dup = true;
+					return false;
+				}
+			});
+
+			if(dup){
+				openDialogAlert("중복된 확인코드입니다.", 300, 150, function(){$(parent).find("input[name='certify_code[]']").focus()});
+				return false;
+			}
+
+			$.ajax({
+				type: "get",
+				url: "../provider/chk_certify_code",
+				data: "certify_code="+certify_code+"&certify_seq="+certify_seq,
+				success: function(result){
+					if	(result == 'ok')
+						openDialogAlert("사용 가능한 확인코드입니다.", 300, 150, function(){$(parent).find("input[name='certify_code_chk[]']").val('ok')});
+					else if	(result == 'duple')
+						openDialogAlert("중복된 확인코드입니다.", 300, 150, function(){$(parent).find("input[name='certify_code[]']").focus()});
+					else if	(result == 'error_1')
+						openDialogAlert("확인코드를 입력해주세요.", 300, 150, function(){$(parent).find("input[name='certify_code[]']").focus()});
+					else if	(result == 'error_2')
+						openDialogAlert("확인코드는 6자리 이상 16자리 이하로 입력해주세요.", 400, 150, function(){$(parent).find("input[name='certify_code[]']").focus()});
+					else if	(result == 'error_3')
+						openDialogAlert("확인코드는 영문 또는 숫자로 입력해주세요.", 300, 150, function(){$(parent).find("input[name='certify_code[]']").focus()});
+					else
+						openDialogAlert("확인코드 인증에 실패하였습니다.", 400, 150, function(){$(parent).find("input[name='certify_code[]']").focus()});
+				}
+			});
+		});
+
+		/******** /티켓사용 확인코드 관련 **********/
+
+		$("input[name='passwd_chg']").bind("click",function(){
+			if($(this).attr("checked")){
+				$("#r_pass").show();
+				$("#manager_passwd_confirm").show();
+			}else{
+				$("#r_pass").hide();
+				$("#manager_passwd_confirm").hide();
+			}
+		});
+
+
+		/* 아이피 추가 */
+		$("#ipViewTable button#ipAdd").bind("click",function(){
+			var html="";
+			html = '<tr>';
+			html += '	<td>';
+			html += '	<input type="text" name="limit_ip1[]" value="" class="line limit_ip" size=4 maxlength=3 />.';
+			html += '	<input type="text" name="limit_ip2[]" value="" class="line limit_ip" size=4 maxlength=3 />.';
+			html += '	<input type="text" name="limit_ip3[]" value="" class="line limit_ip" size=4 maxlength=3 />.';
+			html += '	<input type="text" name="limit_ip4[]" value="" class="line limit_ip" size=4 maxlength=3 />';
+			html += '	<span class="btn-minus"><button type="button" id="ipDel" onclick="del_ip(this)"></button></span>';
+			html += '	</td>';
+			html += '</tr>';
+
+			$("#ipViewTable").append(html);
+			init_func();
+		});
+
+		/* 아이피 추가 */
+		$("#adminIpAdd").bind("click",function(){
+			var html		= '';
+			var disabled	= '';
+			if	(!$(this).closest('td').find("input[name='admin_ip_chk']").attr('checked')){
+				disabled	= 'disabled="disabled"';
+			}
+			html += '	<div>';
+			html += '	<input type="text" name="admin_limit_ip1[]" value="" class="line admin_limit_ip" size="4" maxlength="3" ' + disabled + ' />.';
+			html += '	<input type="text" name="admin_limit_ip2[]" value="" class="line admin_limit_ip" size="4" maxlength="3" ' + disabled + ' />.';
+			html += '	<input type="text" name="admin_limit_ip3[]" value="" class="line admin_limit_ip" size="4" maxlength="3" ' + disabled + ' />.';
+			html += '	<input type="text" name="admin_limit_ip4[]" value="" class="line admin_limit_ip" size="4" maxlength="3" ' + disabled + ' />';
+			html += '	<span class="btn-minus"><button type="button" id="adminIpDel" onclick="del_admin_ip(this)"></button></span>';
+			html += '	</div>';
+			$("#adminIpCell").append(html);
+		});
+		
+		/* 포토 */
+		$("#manager_icon").change(function (e) {
+			if(this.disabled) return alert('File upload not supported!');
+			var F = this.files;
+			if(F && F[0]) for(var i=0; i<F.length; i++) readImage( F[i] );		
+		});
+		
+		$("#cancle_btn").bind("click",function(){
+			if ($.browser.msie) { 				
+				$("#manager_icon").replaceWith( $("#manager_icon").clone(true) ); 
+			} else { 				
+				$("#manager_icon").val(""); 
+			}
+
+			$("#iconBtn").text("찾아보기");
+			$("#manager_icon").css("width", "52px");
+			$("#preview").attr("src", "/admin/skin/default/images/common/noimage_list.gif");
+			$("#mphoto").val("");
+		});
+
+		init_func();
+		init_auth();
+		init_hp();
+		admin_init_func();
+	});
+
+	function readImage(file) {
+		var reader = new FileReader();
+		var image  = new Image();
+
+		reader.readAsDataURL(file);
+
+		reader.onload = function(_file) {
+			image.src    = _file.target.result;
+			image.onload = function() {
+				var w = this.width,
+					h = this.height,
+					t = file.type,
+					n = file.name,
+					s = ~~(file.size/1024) +'KB';
+
+				if(w > 100||h > 100)
+				{
+					openDialogAlert("이미지 크기는 가로 세로 100pixel 이하로 등록 가능합니다.", 400, 150);
+					$("#file").val("");				
+				}else{
+					
+					$("#iconBtn").text("변경");
+					$("#manager_icon").css("width", "34px");
+					$("#preview").attr("src", image.src);
+				}					
+			};
+
+			image.onerror= function() {
+				alert('Invalid file type: '+ file.type);
+			};
+		};
+	}
+
+
+	function del_ip(obj){
+		var bobj = $(obj);
+		bobj.closest("tr").remove();
+	}
+
+	function del_admin_ip(obj){
+		var bobj = $(obj);
+		bobj.closest("div").remove();
+	}
+
+	function init_func(){
+
+		if($("input[name='ip_chk']").attr("checked")){
+			$(".limit_ip").attr("disabled",false);
+		}else{
+			$(".limit_ip").val('');
+			$(".limit_ip").attr("disabled",true);
+		}
+	}
+
+	function admin_init_func(){
+		if($("input[name='admin_ip_chk']").attr("checked")){
+			$(".admin_limit_ip").attr("disabled",false);
+		}else{
+			$(".admin_limit_ip").val('');
+			$(".admin_limit_ip").attr("disabled",true);
+		}
+	}
+
+
+	function init_hp(){
+		if($("input[name='hp_chk']").attr("checked")){
+			$(".auth_hp").attr("disabled",false);
+		}else{
+			$("input[name='auth_hp']").val('');
+			$(".auth_hp").attr("disabled",true);
+		}
+	}
+
+
+	function init_auth(){
+		for(var z=0;z<auth_arr.length;z++){
+			if(auth_arr[z]=='event_view' || auth_arr[z]=='setting_manager_view'){
+			}else{
+				var tmp = auth_arr[z].split("_");
+				if(tmp[tmp.length-1]=='view'){
+					if(!$("input[name='"+auth_arr[z]+"']").attr("checked")){
+						for(var i=0;i<auth_arr.length;i++){
+							if(tmp[0]=='setting'){
+								var tmp_text = tmp[0]+"_"+tmp[1];
+								if(tmp_text==auth_arr[i].substring(0,tmp_text.length)){
+									if(auth_arr[z]!=auth_arr[i]) $("input[name='"+auth_arr[i]+"']").attr("disabled",true);
+								}
+							}else{
+								if(tmp[0]==auth_arr[i].substring(0,tmp[0].length)){
+									if($("input[name='"+auth_arr[z]+"']").attr("name")!=auth_arr[i]) $("input[name='"+auth_arr[i]+"']").attr("disabled",true);
+								}
+							}
+						}
+					}else{
+						for(var i=0;i<auth_arr.length;i++){
+							if(tmp[0]!='setting'){
+								if(tmp[0]==auth_arr[i].substring(0,tmp[0].length)){
+									if($("input[name='"+auth_arr[z]+"']").attr("name")!=auth_arr[i]) $("input[name='"+auth_arr[i]+"']").attr("disabled",false);
+								}
+							}else{
+								if(tmp[0]==auth_arr[i].substring(0,tmp[0].length)){
+									if($("input[name='"+auth_arr[z]+"']").attr("name")!=auth_arr[i]) $("input[name='"+auth_arr[i]+"']").attr("disabled",false);
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+
+	function iconFileUpload(str){
+		if(str > 0) {
+			alert('아이콘을 선택해 주세요.');
+			return false;
+		}
+		//파일전송
+		var frm = $('#iconRegist');
+		frm.attr("action","../setting_process/iconUpload");
+		frm.submit();
+	}
+
+	function iconDisplay(filenm){
+		//alert(filenm);
+		var html = "<img src=\"../../data/icon/manager/"+filenm+"\" class=\"hand icons\" filenm=\""+filenm+"\">";
+		$("#iconDisplay").html(html);
+	}
+
+	function info_policy(){
+		openDialog('안내) 개인정보 보호 법률','admin_policy_info',{'width':800,'height':380});
+	}
+
+	// IP 필수 입력 확인
+	function check_vaild_ip(){
+
+		var ip1	= ip2 = ip3 = '';
+		var chkStatus		= true;
+		var errMsg			= '아이피 대역이 잘못되었습니다.<br />아이피 대역은 0~255 사이의 숫자만 입력해주세요.<br />아이피 3번째 자리까지는 필수 입력하셔야 합니다.';
+		if	($("input[name='ip_chk']").attr('checked')){
+			$("input[name='limit_ip1[]']").each(function(idx){
+				ip1		= $(this).val();
+				ip2		= $("input[name='limit_ip2[]']").eq(idx).val();
+				ip3		= $("input[name='limit_ip3[]']").eq(idx).val();
+				if	( !( ( ip1 > 0 && ip1 < 255 ) && ( ip2 > 0 && ip2 < 255 ) && ( ip3 > 0 && ip3 < 255 ) ) ){
+					chkStatus	= false;
+				}
+			});
+			if	(!chkStatus){
+				openDialogAlert(errMsg, 400,180, function(){});
+				return false;
+			}
+		}
+		if	($("input[name='admin_ip_chk']").attr('checked')){
+			$("input[name='admin_limit_ip1[]']").each(function(idx){
+				ip1		= $(this).val();
+				ip2		= $("input[name='admin_limit_ip2[]']").eq(idx).val();
+				ip3		= $("input[name='admin_limit_ip3[]']").eq(idx).val();
+				if	( !( ( ip1 > 0 && ip1 < 255 ) && ( ip2 > 0 && ip2 < 255 ) && ( ip3 > 0 && ip3 < 255 ) ) ){
+					chkStatus	= false;
+				}
+			});
+			if	(!chkStatus){
+				openDialogAlert(errMsg, 400, 180, function(){});
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	// 자신의 아이피를 허용하지 않았을 경우 경고 메시지처리
+	function check_self_ip(){
+		var self_ip = '{_SERVER.REMOTE_ADDR}';
+		var apply_exist = false;
+		var self_apply = false;
+		var apply_exist_login = false;
+		var self_apply_login = false;
+		var ip = '';
+		var patt = '';
+		var result = '';
+		var ips = '';
+		var ips_login = '';
+		var ip_num = 0;
+		var ip_num_login = 0;
+
+		if	(!check_vaild_ip())	return false;
+		$("input[name='limit_ip1[]']").each(function(idx){
+			if( $(this).val() ){
+				apply_exist = true;
+				ip = $(this).val();
+				if( $("input[name='limit_ip2[]']").eq(idx).val() ){
+					ip += '.'+$("input[name='limit_ip2[]']").eq(idx).val();
+				}
+				if( $("input[name='limit_ip3[]']").eq(idx).val() ){
+					ip += '.'+$("input[name='limit_ip3[]']").eq(idx).val();
+				}
+				if( $("input[name='limit_ip4[]']").eq(idx).val() ){
+					ip += '.'+$("input[name='limit_ip4[]']").eq(idx).val();
+				}
+				eval('patt = /^'+ip+'/i;');
+				result =  patt.test(self_ip);
+				if( result ){
+					self_apply = true;
+				}
+				if( $("input[name='limit_ip4[]']").eq(idx).val() == '' ){
+					ips += ip+'.1 ~ '+ip+'.255<br>';
+				}else{
+					ips += ip+'<br>';
+				}
+				ip_num++;
+			}
+		});
+		$("input[name='admin_limit_ip1[]']").each(function(idx){
+			if( $(this).val() ){
+				apply_exist_login = true;
+				ip = $(this).val();
+				if( $("input[name='admin_limit_ip2[]']").eq(idx).val() ){
+					ip += '.'+$("input[name='admin_limit_ip2[]']").eq(idx).val();
+				}
+				if( $("input[name='admin_limit_ip3[]']").eq(idx).val() ){
+					ip += '.'+$("input[name='admin_limit_ip3[]']").eq(idx).val();
+				}
+				if( $("input[name='admin_limit_ip4[]']").eq(idx).val() ){
+					ip += '.'+$("input[name='admin_limit_ip4[]']").eq(idx).val();
+				}
+				eval('patt = /^'+ip+'/i;');
+				result =  patt.test(self_ip);
+				if( result ){
+					self_apply_login = true;
+				}
+				if( $("input[name='admin_limit_ip4[]']").eq(idx).val() == '' ){
+					ips_login += ip+'.1 ~ '+ip+'.255<br>';
+				}else{
+					ips_login += ip+'<br>';
+				}
+				ip_num_login++;
+			}
+		});
+
+		var height = 0;
+		if( (!self_apply && apply_exist) || ( !self_apply_login && apply_exist_login ) ){
+			var msg = '<div class="left">';
+			if( !self_apply && apply_exist ){
+				msg += '<b>[관리환경 관리페이지]</b><br>아래는 입력하신 접속허용 IP입니다.<br>'+ips+'<br>현재 접속 IP는 입력하신 접속허용 IP에는 포함되어 있지 않습니다.';
+				msg += '<br>계속 진행하시면 현재 접속 IP에서는';
+				msg += " 관리페이지";
+				msg += '를 접속할 수 없게 됩니다.<br>';
+				height += 6 + ip_num;
+			}
+			if( !self_apply_login && apply_exist_login ){
+				if( !self_apply && apply_exist ){
+					msg += '<br>';
+				}
+				msg += '<b>[관리환경 로그인페이지]</b><br>아래는 입력하신 접속허용 IP입니다.<br>'+ips_login+'<br>현재 접속 IP는 입력하신 접속허용 IP에는 포함되어 있지 않습니다.';
+				msg += '<br>계속 진행하시면 현재 접속 IP에서는';
+				msg += " 로그인페이지";
+				msg += '를 접속할 수 없게 됩니다.';
+				height += 7 + ip_num_login;
+			}
+			msg += '</div>';
+
+			height = height * 20 + 100;
+			openDialogConfirm(msg,550,height,function(){
+				settingForm.submit();
+				return true;
+			},function(){
+				return false;
+			});
+		}else{
+			settingForm.submit();
+		}
+	}
+</script>
+<style>
+	table.change_password tr th {font-weight:normal;padding-right:10px;text-align:right;}
+	<!--{ ? !auth_limit || auth.manager_yn=='Y' }-->
+	table#authority_tbl tr td { color:#747474; background:#f9fbfc; }
+	table#authority_tbl tr th { color:#747474; }
+	table#authority_tbl tr td input[type='checkbox'] {display:none;}
+	<!--{ / }-->
+</style>
+
+<!--{ ? manager_seq }-->
+<form name="settingForm" method="post" enctype="multipart/form-data" action="../setting_process/manager_modify" target="actionFrame">
+<input type="hidden" name="manager_seq" value="{manager_seq}"/>
+<input type="hidden" name="manager_yn" value="{auth.manager_yn}" />
+<!--{ : }-->
+<form name="settingForm" method="post" enctype="multipart/form-data" action="../setting_process/manager_reg" target="actionFrame">
+<!--{ / }-->
+
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar" class="gray-bar">
+
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2><span class="darkgray">설정 →</span> 관리자</h2>
+		</div>
+
+		<!-- 좌측 버튼 -->
+		<ul class="page-buttons-left">
+			<li><span class="btn large white"><button type="button" onclick="document.location.href='manager';">관리자 리스트<span class="arrowright"></span></button></span></li>
+		</ul>
+
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right">
+<!--{ ? (managerInfo.manager_yn=='Y' && managerInfo.manager_seq == manager_seq) || isdemo.isdemo }-->
+			<li><span class="btn large black"><button type="button" {? isdemo.isdemo }{isdemo.isdemojs1}{ : } onclick="check_self_ip();"{ / }>저장하기<span class="arrowright"></span></button></span></li>
+<!--{ : }-->
+			<li><span class="btn large black"><button type="submit">저장하기<span class="arrowright"></span></button></span></li>
+<!--{ / }-->
+		</ul>
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+<!-- 서브 레이아웃 영역 : 시작 -->
+<div class="sub-layout-container body-height-resizing">
+
+	<!-- 서브메뉴 탭 : 시작 -->
+	{ #setting_menu }
+	<!-- 서브메뉴 탭 : 끝 -->
+
+	<!-- 서브메뉴 바디 : 시작-->
+	<div class='slc-body-wrap body-height-resizing'>
+		<div class="slc-body">
+
+			<div class="item-title">관리자 정보</div>
+
+	<table width="100%" class="info-table-style">
+	<col width="15%" /><col width="35%" /><col width="15%" /><col width="35%" />
+<!--{ ? manager_seq }-->
+	<tr>
+		<th class="its-th">최근 접속일</th>
+		<td class="its-td">{lastlogin_date}</td>
+		<th class="its-th">등록일</th>
+		<td class="its-td">{mregdate}</td>
+	</tr>
+	<tr>
+		<th class="its-th">관리자 구분</th>
+		<td class="its-td" colspan="3"><b>{? auth.manager_yn=='Y' }대표운영자{ : }부운영자{ / }</b></td>
+	</tr>
+<!--{ / }-->
+	<tr>
+		<th class="its-th">관리자ID</th>
+		<td class="its-td">
+<!--{ ? manager_seq }-->
+			<b>{manager_id}</b>
+<!--{ : }-->
+			<input type="text" name="manager_id" value="{manager_id}" class="line"/> <span class="btn small gray"><button type="button" id="id_chk">중복확인</button></span>
+			<div class="description">4-16자, 첫 글자 영문, 영문 대소문자 또는 숫자</div>
+<!--{ / }-->
+		</td>
+		<th class="its-th">포토</th>
+		<td class="its-td">
+			<style>
+				.iconBox {height:56px;}
+				.iconBox > li {padding-right:10px; float:left;}
+				.iconBox > li:nth-child(n+2) {padding-top:14px;}
+				#manager_icon {opacity:0; position:relative; overflow:hidden;}
+				{?mphoto}#manager_icon {width:34px}{:}	#manager_icon {width:52px}{/}
+			</style>
+			<ul class="iconBox">
+				<li>
+					<span id="imgHtml"><img id="preview" width="54px" height="54px" src="{?mphoto}../../data/icon/manager/{mphoto}{:}/admin/skin/default/images/common/noimage_list.gif{/}" align="absmiddle"></span>
+				</li>
+				<li>					
+					<span class="btn small" style="position:absolute;" ><button type="button" id="iconBtn" >{?mphoto}변경{:}찾아보기{/}</button></span>
+					<input type="file" id="manager_icon" name="manager_icon" accept="image/gif, image/jpeg, image/png">					
+				</li>
+				<li>
+					<span class="btn small"><button type="button" id="cancle_btn" >삭제</button></span>
+				</li>			
+			</ul>
+			<div class="darkgray" >※ jpg, gif, png 확장자를 가진 이미지만 등록 가능 (이미지사이즈 54x54 pixel)</div>	
+			<input type="hidden" id="mphoto" name="mphoto" class="line" value="{mphoto}"/>
+		</td>
+	</tr>
+
+	<tr>
+		<th class="its-th">
+			비밀번호
+<!--{ ? manager_seq }-->
+			<label><input type="checkbox" name="passwd_chg" value="Y" /> 변경</label>
+<!--{ / }-->
+			<div style="height:3px;"></div>
+			<span class="btn small orange"><button type="button" onclick="info_policy();">안내) 정보보호 법률</button></span>
+
+		</th>
+		<td class="its-td" colspan="5">
+<!--{ ? manager_seq }-->
+			<span id="r_pass" {? manager_seq }style="display:none;"{ : }style="display:block;"{ / }>
+			<table class="change_password">
+				<tr>
+					<th class="left">현재 비밀번호</td>
+					<td colspan="2">
+						<input type="password" name="manager_password" value="" class="line" />
+						<span class="helpicon" title="보안을 위하여 현재 로그인된 '{managerInfo.mname}({managerInfo.manager_id})'의 패스워드를 입력해주세요"></span>
+					</td>
+				</tr>
+				<tr>
+					<th class="left">비밀번호 변경</td>
+					<td><input type="password" name="mpasswd" class="line" /></td>
+					<td rowspan="2" id="msg_passwd" class="pdl5">
+						<span class="desc">
+						* 10-20자, 영문 대소문자 또는 숫자, 특수문자 중 2가지 이상 조합<br>
+						* 사용 가능 특수문자 : ! # $ % & ( ) * + - / : < = > ? @ [ ＼ ] ^ _ { | } ~
+						</span>
+					</td>
+				</tr>
+				<tr>
+					<th  class="left">비밀번호 변경 확인</td>
+					<td><input type="password" name="mpasswd_re" class="line" /></td>
+				</tr>
+			</table>
+			</span>
+<!--{ : }-->
+			<table class="change_password">
+				<tr>
+					<th  class="left">비밀번호</td>
+					<td><input type="password" name="mpasswd" class="line" /></td>
+					<td rowspan="2" id="msg_passwd" class="pdl5">
+						<span class="desc">
+						* 10-20자, 영문 대소문자 또는 숫자, 특수문자 중 2가지 이상 조합<br>
+						* 사용 가능 특수문자 : ! # $ % & ( ) * + - / : < = > ? @ [ ＼ ] ^ _ { | } ~
+						</span>
+					</td>
+				</tr>
+				<tr>
+					<th  class="left">비밀번호 확인</td>
+					<td ><input type="password" name="mpasswd_re" class="line" /></td>
+				</tr>
+			</table>
+<!--{ / }-->
+		</td>
+	</tr>
+	<tr>
+		<th class="its-th">관리자명</th>
+		<td class="its-td">
+			<input type="text" name="mname" value="{mname}" class="line"/>
+		</td>
+		<th class="its-th">전화번호</th>
+		<td class="its-td">
+			<input type="text" name="mphone" value="{mphone}" class="line"/>
+		</td>
+	</tr>
+	<tr>
+		<th class="its-th">핸드폰</th>
+		<td class="its-td">
+			<input type="text" name="mcellphone" value="{mcellphone}" class="line"/>
+		</td>
+		<th class="its-th">이메일</th>
+		<td class="its-td">
+			<input type="text" name="memail" value="{memail}" class="line"/>
+		</td>
+	</tr>
+	</table>
+
+	<div class="clearbox"></div>
+	<div class="item-title">
+		관리자 로그인 보안
+	</div>
+
+	<table width="100%" class="info-table-style">
+	<col width="15%" /><col width="35%" /><col width="15%" /><col width="35%" />
+	<tr>
+		<th class="its-th">비밀번호 변경</th>
+		<td class="its-td">
+			비밀번호 변경 후 90일 경과 시 비밀번호 변경 자동 안내
+		</td>
+		<th class="its-th">자동 로그아웃</th>
+		<td class="its-td">
+<!--{ ? autoLogout.auto_logout == "Y" }-->
+				{? autoLogout.until_time == "0.01"}36초{:}{autoLogout.until_time}시간{/} 동안 액션이 없으면 자동 로그아웃
+<!--{ : }-->
+				미사용
+				<div class="desc">관리자 리스트에 있는 자동로그아웃 설정 버튼을 클릭하여 설정 가능</div>
+<!--{ / }-->
+		</td>
+	</tr>
+	<tr>
+		<th class="its-th">관리환경 관리페이지<br/>접속허용 IP</th>
+		<td class="its-td">
+<!--{ ? managerInfo.manager_yn=='Y' }-->
+			<label>
+				<input type="checkbox" name="ip_chk" value="Y" {? limit_ip }checked{ / }/>
+				해당 관리자는 아래의 IP에서만 관리페이지 접속 허용
+			</label>
+			<br>
+			<table id="ipViewTable">
+	<!--{ ? !limit_ip }-->
+				<tr>
+					<td>
+					<input type="text" name="limit_ip1[]" value="" class="line limit_ip" size=4 maxlength=3/>.
+					<input type="text" name="limit_ip2[]" value="" class="line limit_ip" size=4 maxlength=3/>.
+					<input type="text" name="limit_ip3[]" value="" class="line limit_ip" size=4 maxlength=3/>.
+					<input type="text" name="limit_ip4[]" value="" class="line limit_ip" size=4 maxlength=3/>
+					<span class="btn-plus"><button type="button" id="ipAdd"></button></span>
+					</td>
+				</tr>
+
+	<!--{ : }-->
+		<!--{ @limit_ip }-->
+				<tr>
+					<td>
+					<input type="text" name="limit_ip1[]" value="{.value_[0]}" class="line limit_ip" size=4 maxlength=3/>.
+					<input type="text" name="limit_ip2[]" value="{.value_[1]}" class="line limit_ip" size=4 maxlength=3/>.
+					<input type="text" name="limit_ip3[]" value="{.value_[2]}" class="line limit_ip" size=4 maxlength=3/>.
+					<input type="text" name="limit_ip4[]" value="{.value_[3]}" class="line limit_ip" size=4 maxlength=3/>
+			<!--{ ? .index_ == 0 }-->
+					<span class="btn-plus"><button type="button" id="ipAdd"></button></span>
+			<!--{ : }-->
+					<span class="btn-minus"><button type="button" id="ipDel"  onclick="del_ip(this)"></button></span>
+			<!--{ / }-->
+					</td>
+				</tr>
+		<!--{ / }-->
+	<!--{ / }-->
+			</table>
+<!--{ : }-->
+	<!--{ ? !limit_ip }-->
+			관리환경 관리페이지 접속 제한 없음
+	<!--{ : }-->
+			해당 관리자는 아래의 IP에서만 관리페이지 접속 허용<br>
+		<!--{ @ limit_ip }-->
+				{.value_[0]}.{.value_[1]}.{.value_[2]}{? .value_[3]}.{.value_[3]}{:}.1 ~ {.value_[0]}.{.value_[1]}.{.value_[2]}.255{/}
+				<br>
+		<!--{ / }-->
+	<!--{ / }-->
+<!--{ / }-->
+		</td>
+		<th class="its-th">관리환경 관리페이지<br/>접속허용 휴대폰인증</th>
+		<td class="its-td">
+<!--{ ? managerInfo.manager_yn=='Y' }-->
+			<!--{ ? sms_st == '1' }-->
+			<div class="red bold">SMS 발송 보안키가 없습니다.<br>먼저 보안키를 등록해 주세요. <a href="/admin/member/sms_auth"><span class="highlight-link hand">등록하기></span></a></div>
+			<!--{ : sms_st == '2' }-->
+			<div class="red bold">SMS 발신번호 인증이 완료되지 않았습니다.<br>먼저 발신번호를 인증해주세요. <a href="http://firstmall.kr/myshop/index.php" target="_blank"><span class="highlight-link hand">인증하기></span></a></div>
+			<!--{ / }-->
+			<label>
+				<input type="checkbox" name="hp_chk" value="Y" {? auth_hp }checked{ / }/>
+				해당 관리자는 아래의 휴대폰번호로 인증 시 관리페이지 접속 허용
+			</label>
+			<br>
+			<input type="text" name="auth_hp" value="{auth_hp}" class="line auth_hp"/>
+			<!--{ ? sms_st != 'Y' }-->
+			<script>$("input[name='hp_chk']").attr('disabled',true);</script>
+			<!--{ / }-->
+<!--{ : }-->
+	<!--{? !auth_hp }-->
+				관리환경 관리페이지 접속 제한 없음
+	<!--{ : }-->
+				해당 관리자는 아래의 휴대폰번호로 인증 시 관리페이지 접속 허용<br>
+				{auth_hp}
+	<!--{ / }-->
+<!--{ / }-->
+			<div class="desc">1일 1회 1기기에 한해 인증 필요, 문자 잔여건수가 없을 경우 미동작</div>
+		</td>
+	</tr>
+	<tr>
+		<th class="its-th">관리환경 로그인페이지<br/>접속허용 IP</th>
+		<td class="its-td" colspan="3" id="adminIpCell">
+<!--{? auth.manager_yn=='Y' }-->
+			<div>
+				<label>
+					<input type="checkbox" name="admin_ip_chk" value="Y" {? admin_limit_ip }checked{ / } onclick="admin_init_func();" />
+					<span class="red">모든 관리자</span>는 아래의 IP에서만 관리환경 로그인페이지 접속 허용 (접속 허용 IP가 아닐 경우 에러페이지로 이동됨)
+				</label>
+			</div>
+	<!--{ ? !admin_limit_ip }-->
+			<div>
+				<input type="text" name="admin_limit_ip1[]" value="" class="line admin_limit_ip" size="4" maxlength="3" />.
+				<input type="text" name="admin_limit_ip2[]" value="" class="line admin_limit_ip" size="4" maxlength="3" />.
+				<input type="text" name="admin_limit_ip3[]" value="" class="line admin_limit_ip" size="4" maxlength="3" />.
+				<input type="text" name="admin_limit_ip4[]" value="" class="line admin_limit_ip" size="4" maxlength="3" />
+				<span class="btn-plus"><button type="button" id="adminIpAdd"></button></span>
+			</div>
+	<!--{ : }-->
+		<!--{ @ admin_limit_ip }-->
+			<div>
+				<input type="text" name="admin_limit_ip1[]" value="{.value_[0]}" class="line admin_limit_ip" size="4" maxlength="3" />.
+				<input type="text" name="admin_limit_ip2[]" value="{.value_[1]}" class="line admin_limit_ip" size="4" maxlength="3" />.
+				<input type="text" name="admin_limit_ip3[]" value="{.value_[2]}" class="line admin_limit_ip" size="4" maxlength="3" />.
+				<input type="text" name="admin_limit_ip4[]" value="{.value_[3]}" class="line admin_limit_ip" size="4" maxlength="3" />
+			<!--{ ? .index_ == 0 }-->
+				<span class="btn-plus"><button type="button" id="adminIpAdd"></button></span>
+			<!--{ : }-->
+				<span class="btn-minus"><button type="button" id="adminIpDel" onclick="del_admin_ip(this)"></button></span>
+			<!--{ / }-->
+			</div>
+		<!--{ / }-->
+	<!--{ / }-->
+<!--{ : }-->
+	<!--{ ? !admin_limit_ip_msg }-->
+			<div>
+				관리환경 로그인페이지 접속 제한 없음
+			</div>
+	<!--{ : }-->
+			<div>아래의 IP에서만 관리환경 로그인페이지 관리환경 관리페이지 접속 제한 없음</div>
+		<!--{ @ admin_limit_ip_msg }-->
+			<div>
+				{.value_}
+			</div>
+		<!--{ / }-->
+	<!--{ / }-->
+<!--{ / }-->
+		</td>
+	</tr>
+	</table>
+
+
+	<div class="clearbox"></div>
+	<div class="item-title">
+		메뉴 상단 처리 건수 표기
+	</div>
+
+	<table width="100%" class="info-table-style">
+	<col width="15%" /><col width="35%" /><col width="15%" /><col width="35%" />
+<!--{ ? managerInfo.manager_yn=='Y' || managerInfo.manager_id == manager_id  }-->
+	<tr>
+		<th class="its-th">주문
+			<span class="helpicon2 detailDescriptionLayerBtn" title="메뉴 상단 처리 건수 표기 - 주문"></span>
+			<div class="detailDescriptionLayer hide">
+				<table class='info-table-style' cellpadding=0 cellspacing=0 width="680">
+				<col width="20%" /><col width="80%" />
+				<tr><th class="its-th">통합 주문리스트</th><td class="its-td">해당 기간 동안의 입금확인이 안된 주문건수 = '주문접수' 주문건수<br/>해당 기간 동안의 출고처리해야 하는 주문건수 = '결제확인' 주문건수</td></tr>
+				<tr><th class="its-th">출고리스트</th><td class="its-td">해당 기간 동안의 배송완료해야 하는 출고건수 = '출고준비' + '출고완료' + '배송중' 출고건수</td></tr>
+				<tr><th class="its-th">반품리스트</th><td class="its-td">해당 기간 동안의 반품처리해야 하는 반품건수 = '반품신청' + '반품처리중' 반품건수</td></tr>
+				<tr><th class="its-th">환불리스트</th><td class="its-td">해당 기간 동안의 환불처리해야 하는 주문건수 = '환불신청' + '환불처리중' 환불건수</td></tr>
+				</table>
+			</div>
+		</th>
+		<td class="its-td">
+			최근
+			<select name="noti_count_priod_order">
+				<option value="1주일" {?noti_acount_priod.order=='1주일'}selected{/}>1주일</option>
+				<option value="2주일" {?noti_acount_priod.order=='2주일'}selected{/}>2주일</option>
+				<option value="1개월" {?noti_acount_priod.order=='1개월'}selected{/}>1개월</option>
+				<option value="3개월" {?noti_acount_priod.order=='3개월'}selected{/}>3개월</option>
+				<option value="6개월" {?noti_acount_priod.order=='6개월'}selected{/}>6개월</option>
+			</select>
+			동안 처리해야 할 주문 건수 표시
+		</td>
+		<th class="its-th">회원</th>
+		<td class="its-td">
+			오늘 신규 회원수 표기
+		</td>
+	</tr>
+	<tr>
+		<th class="its-th">게시판</th>
+		<td class="its-td">
+			최근
+			<select name="noti_count_priod_board">
+				<option value="1주일" {?noti_acount_priod.board=='1주일'}selected{/}>1주일</option>
+				<option value="2주일" {?noti_acount_priod.board=='2주일'}selected{/}>2주일</option>
+				<option value="1개월" {?noti_acount_priod.board=='1개월'}selected{/}>1개월</option>
+				<option value="3개월" {?noti_acount_priod.board=='3개월'}selected{/}>3개월</option>
+				<option value="6개월" {?noti_acount_priod.board=='6개월'}selected{/}>6개월</option>
+			</select>
+			동안 처리해야 할 게시물 건수 표시
+			<div>
+				<span class="desc-reference-mark">※</span>
+				<span class="desc">1:1문의, 상품문의</span>
+			</div>
+		</td>
+		<th class="its-th">프로모션/쿠폰</th>
+		<td class="its-td">
+			현재 진행 중인 할인 이벤트, 사은품 이벤트 표기
+		</td>
+	</tr>
+	<!--{ ? num_menu_count > 0 }-->
+	<tr>
+		<!--{ ? is_provider_solution }-->
+		<th class="its-th">정산</th>
+		<td class="its-td" colspan="{colspan_menu_count}">
+			최근
+			<select name="noti_count_priod_account">
+				<option value="1주일" {?noti_acount_priod.account=='1주일'}selected{/}>1주일</option>
+				<option value="2주일" {?noti_acount_priod.account=='2주일'}selected{/}>2주일</option>
+				<option value="1개월" {?noti_acount_priod.account=='1개월'}selected{/}>1개월</option>
+				<option value="3개월" {?noti_acount_priod.account=='3개월'}selected{/}>3개월</option>
+				<option value="6개월" {?noti_acount_priod.account=='6개월'}selected{/}>6개월</option>
+			</select>
+			동안 처리해야 할 정산 건수 표시
+		</td>
+		<!--{ / }-->
+		<!--{ ? scm_cfg['use'] == 'Y' }-->
+		<th class="its-th">발주/입고</th>
+		<td class="its-td" colspan="{colspan_menu_count}">
+			최근
+			<select name="noti_count_priod_warehousing">
+				<option value="1주일" {?noti_acount_priod.warehousing=='1주일'}selected{/}>1주일</option>
+				<option value="2주일" {?noti_acount_priod.warehousing=='2주일'}selected{/}>2주일</option>
+				<option value="1개월" {?noti_acount_priod.warehousing=='1개월'}selected{/}>1개월</option>
+				<option value="3개월" {?noti_acount_priod.warehousing=='3개월'}selected{/}>3개월</option>
+				<option value="6개월" {?noti_acount_priod.warehousing=='6개월'}selected{/}>6개월</option>
+			</select>
+			동안 처리해야 할 주문 건수 표시
+		</td>
+		<!--{ / }-->
+	</tr>
+	<!--{ / }-->
+<!--{ : }-->
+	<tr>
+		<th class="its-th">주문</th>
+		<td class="its-td">
+			최근
+			{noti_acount_priod.order}
+			동안 처리해야 할 주문 건수 표시
+		</td>
+		<th class="its-th">회원</th>
+		<td class="its-td">
+			오늘 신규 회원수 표기
+		</td>
+	</tr>
+	<tr>
+		<th class="its-th">게시판</th>
+		<td class="its-td">
+			최근
+			{noti_acount_priod.board}
+			동안 처리해야 할 게시물 건수 표시
+			<div>
+				<span class="desc-reference-mark">※</span>
+				<span class="desc">1:1문의, 상품문의</span>
+			</div>
+		</td>
+		<th class="its-th">프로모션/쿠폰</th>
+		<td class="its-td">
+			현재 진행 중인 할인 이벤트, 사은품 이벤트 표기
+		</td>
+	</tr>
+	<!--{ ? num_menu_count > 0 }-->
+	<tr>
+		<!--{ ? is_provider_solution }-->
+		<th class="its-th">정산</th>
+		<td class="its-td" colspan="{colspan_menu_count}">
+			최근
+			{noti_acount_priod.account}
+			동안 처리해야 할 정산 건수 표시
+		</td>
+		<!--{ / }-->
+		<!--{ ? scm_cfg['use'] == 'Y' }-->
+		<th class="its-th">발주/입고</th>
+		<td class="its-td" colspan="{colspan_menu_count}">
+			최근
+			{noti_acount_priod.warehousing}
+			동안 처리해야 할 주문 건수 표시
+		</td>
+		<!--{ / }-->
+	</tr>
+	<!--{ / }-->
+<!--{ / }-->
+</table>
+
+	<div class="clearbox"></div>
+	<div class="item-title">
+		판매 처리
+	</div>
+	<table width="100%" class="info-table-style">
+	<colgroup>
+		<col width="15%" />
+		<col />
+	</colgroup>
+	<tr>
+		<th class="its-th center" style="padding:0;">
+			티켓상품 - 사용 확인코드
+		</th>
+		<td class="its-td" id="cerfify_manager">
+			<div>
+				<span>매장 직원이 티켓상품을 확인할 때 반드시 입력해야 하는 확인코드입니다. </span>
+				<span class="red">외부에 유출되지 않도록 유의하십시오.</span>
+			</div>
+<!--{ ? certify }-->
+	<!--{ @ certify }-->
+				<div>
+					<input type="hidden" name="certify_seq[]" value="{.seq}" size="10" class="line" />
+					<input type="text" name="manager_name[]" value="{.manager_name}" size="45" class="line" title="해당 확인코드를 사용하는 매장 정보를 입력하세요." />
+					<input type="hidden" name="certify_code_chk[]" value="ok" />
+					<input type="text" name="certify_code[]" value="{.certify_code}" size="50"    class="line" title="확인코드 (6자리 이상. 16자리 이하 영문 또는 숫자)" />
+					<span class="btn small black"><button type="button" class="certify_btn">인증</button></span>
+		<!--{ ? .index_ > 0 }-->
+					<span class="btn-minus btnplusminus"><button type="button" class="delManager"></button></span>
+		<!--{ : }-->
+					<span class="btn-plus btnplusminus"><button type="button" id="addManager"></button></span>
+		<!--{ / }-->
+					<span class="btn small cyanblue"><button type="button" class="manager_sms_send">매장 담당자에게 SMS 보내기</button></span>
+				</div>
+	<!--{ / }-->
+<!--{ : }-->
+			<div>
+				<input type="hidden" name="certify_seq[]" value="" size="10" class="line" />
+				<input type="text" name="manager_name[]" value="" size="45" class="line" title="해당 확인코드를 사용하는 매장 정보를 입력하세요." />
+				<input type="hidden" name="certify_code_chk[]" value="" />
+				<input type="text" name="certify_code[]" value="" size="50" class="line" title="확인코드 (6자리 이상. 16자리 이하 영문 또는 숫자)" />
+				<span class="btn small black"><button type="button" class="certify_btn">인증</button></span>
+				<span class="btn-plus btnplusminus"><button type="button" id="addManager"></button></span>
+				<span class="btn small cyanblue"><button type="button" class="manager_sms_send">매장 담당자에게 SMS 보내기</button></span>
+			</div>
+<!--{ / }-->
+		</td>
+	</tr>
+
+	<tr>
+		<th class="its-th center" style="padding:0;">안내</th>
+		<td class="its-td">
+			<table width="100%"  class="center  desc" >
+			<tr>
+				<td width="150"><img src="/admin/skin/default/images/design/coupon_code_help_buyers.jpg" />
+				<div class="desc"> 스마트폰 or 티켓번호 제시</div>
+				</td>
+				<td   ><img src="/admin/skin/default/images/design/coupon_code_depth.jpg" /></td>
+				<td width="150" ><img src="/admin/skin/default/images/design/coupon_code_help_burial.jpg" />
+				<div class="desc"> 확인코드로 티켓 사용 확인</div>
+				</td>
+				<td  ><img src="/admin/skin/default/images/design/coupon_code_depth.jpg" /></td>
+				<td width="100"  valign="bottom"  class="left desc" >
+				<ul style="list-style:disc;" >
+					<li> 확인코드</li>
+					<li> 사용 매장(장소)</li>
+					<li> 사용 횟수(금액)</li>
+					<li> 사용 일시</li>
+					<li> 메모</li>
+				</ul>
+				사용 내역 자동 저장
+				</td>
+				<td ><img src="/admin/skin/default/images/design/coupon_code_depth.jpg" /></td>
+				<td width="150" valign="bottom" class="left  desc" >
+				<div class="info-table-style">
+					판매 상품에 정의된<br/>
+					해당 매장의 수수료를 <br/>
+					차감한 금액을 정산
+				</div><br/>
+				판매자-매장간 정산
+				</td>
+			</tr>
+			</table><!--
+			<div>티켓상품 사용 확인 방법 안내</div>
+			<div>1. 구매자의 스마트폰(모바일)에서 바로 티켓 사용을 확인할 수 있습니다.</div>
+			<div>2. 직원이 판매 관리자로 로그인하여 티켓 사용을 확인 할 수 있습니다.</div> -->
+		</td>
+	</tr>
+	</table>
+
+
+	<br style="line-height:20px;" />
+	<div align="center" class="gray-title">
+<!--{ ? auth_limit && auth.manager_yn!='Y' }-->
+		<span style="padding-left:72px;"><b>{manager_id}</b> 관리자의 권한은 ↓ 아래와 같습니다.</span>
+		<!--{ ? managerInfo.manager_yn == 'Y' }-->
+		<span style="float:right;padding-right:8px;">
+			<span class="btn small black">
+				<button type="button" id="allClick" gb="none">
+					<span id="click_text">전체체크</span>
+				</button>
+			</span>
+		</span>
+		<!--{ / }-->
+<!--{ : }-->
+		<span><b>{manager_id}</b> 관리자의 권한은 ↓ 아래와 같습니다.</span>
+<!--{ / }-->
+	</div>
+	<table width="100%" class="info-table-style" id="authority_tbl">
+	<col width="15%" /><col width="42%" /><col width="43%" />
+<!--{ ? auth_limit && auth.manager_yn=='Y' }-->
+	<tr>
+		<th class="its-th red bold">슈퍼 권한</th>
+		<td class="its-td" colspan="3">
+			슈퍼관리자만이 모든 관리자에 대하여 보기, 삭제, 생성, 변경(권한)이 가능합니다.<br />
+			슈퍼관리자 정보는 본인 외 누설을 절대 금지하십시오.
+		</td>
+	</tr>
+<!--{ / }-->
+
+<!--{ ? scm_cfg['use'] == 'Y' }-->
+	<!--{ @ code_load('auth_scmstore') }-->
+		<!--{ ? .index_ == 0 }-->
+	<tr>
+		<th class="its-th" rowspan="2">재고기초</th>
+		<td class="its-td">
+			<!-- 쇼핑몰별 창고 보기 -->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		<!--{ / }-->
+		<!--{ ? .index_ == 1 }-->
+			<!-- 쇼핑몰별 창고 수정 -->
+			<label>→ <input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		</td>
+		<td class="its-td">
+		<!--{ / }-->
+		<!--{ ? .index_ == 2 }-->
+			<!-- 거래처(매입처) 보기 -->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		<!--{ / }-->
+		<!--{ ? .index_ == 3 }-->
+			<!-- 거래처 등록 및 수정  -->
+			<label>→ <input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		</td>
+	</tr>
+	<tr>
+		<td class="its-td">
+		<!--{ / }-->
+		<!--{ ? .index_ == 4 }-->
+			<!-- 창고 보기 -->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		<!--{ / }-->
+		<!--{ ? .index_ == 5 }-->
+			<!-- 창고 등록 및 수정 -->
+			<label>→ <input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		</td>
+		<td class="its-td"></td>
+	</tr>
+		<!--{ / }-->
+	<!--{ / }-->
+	<!--{ @ code_load('auth_scmgoods') }-->
+		<!--{ ? .index_ == 0 }-->
+	<tr>
+		<th class="its-th" rowspan="3">재고관리</th>
+		<td class="its-td">
+			<!-- 상품관리 보기 -->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		<!--{ / }-->
+		<!--{ ? .index_ == 1 }-->
+			<!-- 상품관리 등록 및 수정 -->
+			<label>→ <input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		</td>
+		<td class="its-td">
+		<!--{ / }-->
+		<!--{ ? .index_ == 2 }-->
+			<!-- 재고조정 보기 -->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		<!--{ / }-->
+		<!--{ ? .index_ == 3 }-->
+			<!-- 재고조정 등록 -->
+			<label>→ <input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		</td>
+	</tr>
+	<tr>
+		<td class="its-td">
+		<!--{ / }-->
+		<!--{ ? .index_ == 4 }-->
+			<!-- 재고이동 보기 -->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		<!--{ / }-->
+		<!--{ ? .index_ == 5 }-->
+			<!-- 재고이동 등록	 -->
+			<label>→ <input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		</td>
+		<td class="its-td">
+		<!--{ / }-->
+		<!--{ ? .index_ == 6 }-->
+			<!-- 재고수불부 보기 -->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		</td>
+	</tr>
+	<tr>
+		<td class="its-td">
+		<!--{ / }-->
+		<!--{ ? .index_ == 7 }-->
+			<!-- 재고자산명세서 보기 -->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		</td>
+		<td class="its-td"></td>
+	</tr>
+		<!--{ / }-->
+	<!--{ / }-->
+	<!--{ @ code_load('auth_scmautoorder') }-->
+		<!--{ ? .index_ == 0 }-->
+	<tr>
+		<th class="its-th" rowspan="4">발주/입고</th>
+		<td class="its-td">
+			<!-- 자동발주 보기 -->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		<!--{ / }-->
+		<!--{ ? .index_ == 1 }-->
+			<!-- 자동발주 등록 및 수정 -->
+			<label>→ <input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		</td>
+		<td class="its-td">
+		<!--{ / }-->
+		<!--{ ? .index_ == 2 }-->
+			<!-- 발주 보기 -->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		<!--{ / }-->
+		<!--{ ? .index_ == 3 }-->
+			<!-- 발주 처리 -->
+			<label>→ <input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		</td>
+	</tr>
+	<tr>
+		<td class="its-td">
+		<!--{ / }-->
+		<!--{ ? .index_ == 4 }-->
+			<!-- 입고 보기 -->
+ 			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+ 		<!--{ / }-->
+		<!--{ ? .index_ == 5 }-->
+			<!-- 입고 처리 -->
+			<label>→ <input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		</td>
+		<td class="its-td">
+		<!--{ / }-->
+		<!--{ ? .index_ == 6 }-->
+			<!-- 반출 보기 -->
+ 			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+ 		<!--{ / }-->
+		<!--{ ? .index_ == 7 }-->
+			<!-- 반출 처리 -->
+			<label>→ <input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		</td>
+	</tr>
+	<tr>
+		<td class="its-td">
+		<!--{ / }-->
+		<!--{ ? .index_ == 8 }-->
+			<!-- 발주입고현황 보기 -->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		</td>
+		<td class="its-td">
+		<!--{ / }-->
+		<!--{ ? .index_ == 9 }-->
+			<!-- 발주대비 입고현황 보기 -->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		</td>
+	</tr>
+	<tr>
+		<td class="its-td">
+		<!--{ / }-->
+		<!--{ ? .index_ == 10 }-->
+			<!-- 거래처별 정산 보기 -->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		</td>
+		<td class="its-td"></td>
+	</tr>
+		<!--{ / }-->
+	<!--{ / }-->
+<!--{ / }-->
+<!--{ @ code_load('auth_order') }-->
+	<!--{ ? .index_ == 0 }-->
+	<tr>
+		<th class="its-th" rowspan="4">주문</th>
+		<td class="its-td">
+			<!-- 주문 보기 -->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+	<!--{ / }-->
+	<!--{ ? .index_ == 1 }-->
+			<!-- 입금확인 처리 -->
+			<label>→ <input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+	<!--{ / }-->
+	<!--{ ? .index_ == 2 }-->
+			<!-- 출고/배송 처리 -->
+			<label>→ <input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		</td>
+		<td class="its-td">
+	<!--{ / }-->
+	<!--{ ? .index_ == 3 }-->
+			<!-- 개인결제 만들기 -->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		</td>
+	</tr>
+	<tr>
+		<td class="its-td">
+	<!--{ / }-->
+	<!--{ ? .index_ == 4 }-->
+			<!-- 개인결제 만들기 -->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+	<!--{ / }-->
+	<!--{ ? .index_ == 5 }-->
+			<!-- 수동 실행 권한 -->
+			<label>→ <input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		</td>
+		<td class="its-td"></td>
+	</tr>
+	<tr>
+		<td class="its-td">
+	<!--{ / }-->
+	<!--{ ? .index_ == 6 }-->
+			<!-- 반품/환불 보기 -->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+	<!--{ / }-->
+	<!--{ ? .index_ == 7 }-->
+			<!-- 반품/환불 정보 처리 -->
+			<label>→ <input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		</td>
+		<td class="its-td">
+		</td>
+	</tr>
+	<tr>
+		<td class="its-td">
+	<!--{ / }-->
+	<!--{ ? .index_ == 8 }-->
+			<!-- 삭제리스트 보기 -->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		</td>
+		<td class="its-td">
+	<!--{ / }-->
+	<!--{ ? .index_ == 9 }-->
+			<!-- 매출증빙자료 보기 -->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		</td>
+	</tr>
+	<!--{ / }-->
+<!--{ / }-->
+
+	<tr>
+		<th class="its-th">오픈마켓</th>
+		<!--{ @ code_load('auth_openmarket') }-->		
+			<td class="its-td"><label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label></td>
+		<!--{ / }-->			
+	</tr>
+
+
+	<tr>
+		<th class="its-th">상품</th>
+		<td class="its-td" colspan="2">
+<!--{ @ code_load('auth_goods') }-->
+			<!-- 판매상품 보기/등록/수정/삭제 -->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+<!--{ / }-->
+		</td>
+	</tr>
+<!--{ @ code_load('auth_member') }-->
+	<!--{ ? .index_ == 0 }-->
+	<tr>
+		<th class="its-th" rowspan="5">회원</th>
+		<td class="its-td" colspan="2">
+			<!-- 회원 보기 -->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+	<!--{ / }-->
+	<!--{ ? .index_ == 1 }-->
+			<!-- 회원 정보 수정 -->
+			<label>→ <input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+	<!--{ / }-->
+	<!--{ ? .index_ == 2 }-->
+			<!-- 마일리지/포인트 지급 -->
+			<label>→ <input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+	<!--{ / }-->
+	<!--{ ? .index_ == 3 }-->
+			<!-- 회원정보 다운로드 -->
+			<label>→ <input type="checkbox" name="{.codecd}" id="member_download" value="Y" {? !isplusfreenot } disabled='disabled' class='gray readonly'{:}class="auth"{/} /> {.value}</label>
+		<!--{ ? !isplusfreenot }-->
+			<img src="../images/common/btn_upgrade.gif" class="hand" onclick="serviceUpgrade();" align="absmiddle" />
+		<!--{ / }-->
+		</td>
+	</tr>
+	<tr>
+		<td class="its-td" colspan="2">
+	<!--{ / }-->
+	<!--{ ? .index_ == 4 }-->
+			<!-- 휴면처리리스트 -->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		</td>
+	</tr>
+	<tr>
+		<td class="its-td" colspan="2">
+	<!--{ / }-->
+	<!--{ ? .index_ == 5 }-->
+			<!-- 탈퇴리스트 보기 -->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+	<!--{ / }-->
+	<!--{ ? .index_ == 6 }-->
+			<!-- 회원탈퇴 처리 -->
+			<label>→ <input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		</td>
+	</tr>
+	<tr>
+		<td class="its-td">
+	<!--{ / }-->
+	<!--{ ? .index_ == 7 }-->
+			<!-- SMS 및 메일발송 -->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		</td>
+		<td class="its-td">
+		</td>
+	</tr>
+	<!--{ / }-->
+	<!--{ ? .index_ == 8 // 카카오 알림톡 보기 }-->
+	<tr>
+		<td class="its-td" colspan="2">
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+	<!--{ / }-->
+	<!--{ ? .index_ == 9 // 카카오 알림톡 설정 }-->
+			<label>→ <input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		</td>
+	</tr>
+	<!--{ / }-->
+<!--{ / }-->
+<!--{ @ code_load('auth_promotion') }-->
+	<!--{ ? .index_ == 0 }-->
+	<tr>
+		<th class="its-th" rowspan="3">프로모션/쿠폰</th>
+		<td class="its-td" colspan="2">
+			<!-- 쿠폰 보기 -->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+	<!--{ / }-->
+	<!--{ ? .index_ == 1 }-->
+			<!-- 쿠폰/코드 등록 및 발급 -->
+			<label>→ <input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		</td>
+	</tr>
+	<tr>
+		<td class="its-td">
+	<!--{ / }-->
+	<!--{ ? .index_ == 2 }-->
+			<!-- 할인 이벤트 보기 -->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+	<!--{ / }-->
+	<!--{ ? .index_ == 3 }-->
+			<!-- 할인 이벤트 등록 및 수정 -->
+			<label>→ <input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		</td>
+		<td class="its-td">
+	<!--{ / }-->
+	<!--{ ? .index_ == 4 }-->
+			<!-- 사은품 이벤트 보기 -->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+	<!--{ / }-->
+	<!--{ ? .index_ == 5 }-->
+			<!-- 사은품 이벤트 등록 및 수정 -->
+			<label>→ <input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		</td>
+	</tr>
+	<tr>
+		<td class="its-td">
+	<!--{ / }-->
+	<!--{ ? .index_ == 6 }-->
+			<!-- 유입 경로 할인 보기 -->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+	<!--{ / }-->
+	<!--{ ? .index_ == 7 }-->
+			<!-- 유입경로 할인 등록 및 수정 -->
+			<label>→ <input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		</td>
+		<td class="its-td">
+	<!--{ / }-->
+	<!--{ ? .index_ == 8 }-->
+			<!-- 출석 이벤트 보기 -->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+	<!--{ / }-->
+	<!--{ ? .index_ == 9 }-->
+			<!-- 출석 이벤트 등록 및 수정 -->
+			<label>→ <input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		</td>
+	</tr>
+	<!--{ / }-->
+<!--{ / }-->
+	<tr>
+		<th class="its-th">마케팅</th>
+		<td class="its-td" colspan="2">
+<!--{ @ code_load('auth_marketplace') }-->
+			<!-- 입점마케팅설정 -->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+<!--{ / }-->
+		</td>
+	</tr>
+	<tr>
+		<th class="its-th">통계</th>
+		<td class="its-td" colspan="2">
+<!--{ @ code_load('auth_statistic') }-->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+			&nbsp;&nbsp;&nbsp;
+<!--{ / }-->
+		</td>
+	</tr>
+<!--{ ? serviceLimit('H_AD') }-->
+	<!--{ @ code_load('auth_provider') }-->
+		<!--{ ? .index_ == 0 }-->
+	<tr>
+		<th class="its-th">입점사</th>
+		<td class="its-td" colspan="2">
+			<!-- 입점사 보기 -->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		<!--{ / }-->
+		<!--{ ? .index_ == 1 }-->
+			<!-- 입점사 등록 및 수정 -->
+			<label>→ <input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		</td>
+	</tr>
+		<!--{ / }-->
+	<!--{ / }-->
+	<tr>
+		<th class="its-th">정산</th>
+		<td class="its-td" colspan="2">
+	<!--{ @ code_load('auth_account') }-->
+			<!-- 정산리스트 보기 -->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+	<!--{ / }-->
+		</td>
+	</tr>
+<!--{ / }-->
+
+	<tr>
+		<th class="its-th">디자인</th>
+		<td class="its-td" colspan="2">
+<!--{ @ code_load('auth_design') }-->
+			<!-- 디자인 권한 -->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+<!--{ / }-->
+		</td>
+	</tr>
+<!--{ @ code_load('auth_setting') }-->
+	<!--{ ? .index_ == 0 }-->
+	<tr>
+		<th class="its-th" rowspan="8">설정</th>
+		<td class="its-td">
+			<!-- 일반정보 보기 -->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		</td>
+		<td class="its-td">
+	<!--{ / }-->
+	<!--{ ? .index_ == 1 }-->
+			<!-- SEO 보기 -->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+	<!--{ / }-->
+	<!--{ ? .index_ == 2 }-->
+			<!-- SEO 설정 -->
+			<label>→ <input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		</td>
+	</tr>
+	<tr>
+		<td class="its-td">
+	<!--{ / }-->
+	<!--{ ? .index_ == 3 }-->
+			<!-- SNS/외부연동 보기 -->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+	<!--{ / }-->
+	<!--{ ? .index_ == 4 }-->
+			<!-- SNS/외부연동 설정 -->
+			<label>→ <input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		</td>
+		<td class="its-td">
+	<!--{ / }-->
+	<!--{ ? .index_ == 5 }-->
+			<!-- 운영방식 보기 -->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+	<!--{ / }-->
+	<!--{ ? .index_ == 6 }-->
+			<!-- 운영방식 설정 -->
+			<label>→ <input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		</td>
+	</tr>
+	<tr>
+		<td class="its-td">
+	<!--{ / }-->
+	<!--{ ? .index_ == 7 }-->
+		<!--{ ? auth.manager_yn=='Y' }-->
+			전자결제 보기
+		<!--{ : }-->
+			<!-- 전자결제 보기 -->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		<!--{ / }-->
+		</td>
+		<td class="its-td">
+	<!--{ / }-->
+	<!--{ ? .index_ == 8 }-->
+		<!--{ ? auth.manager_yn=='Y' }-->
+			무통장 계좌 보기
+		<!--{ : }-->
+			<!-- 무통장 보기 -->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		<!--{ / }-->
+		</td>
+	</tr>
+	<tr>
+		<td class="its-td">
+	<!--{ / }-->
+	<!--{ ? .index_ == 9 }-->
+			<!-- 회원 보기 -->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+	<!--{ / }-->
+	<!--{ ? .index_ == 10 }-->
+			<!-- 회원 설정 -->
+			<label>→ <input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		</td>
+		<td class="its-td">
+	<!--{ / }-->
+	<!--{ ? .index_ == 11}-->
+			<!-- 상품/코드 보기 -->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+	<!--{ / }-->
+	<!--{ ? .index_ == 12 }-->
+			<!-- 상품/코드 설정 -->
+			<label>→ <input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		</td>
+	</tr>
+	<tr>
+		<td class="its-td">
+	<!--{ / }-->
+	<!--{ ? .index_ == 13}-->
+			<!-- 주소/검색 보기 -->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+	<!--{ / }-->
+	<!--{ ? .index_ == 14 }-->
+			<!-- 주소/검색 설정 -->
+			<label>→ <input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		</td>
+		<td class="its-td">
+	<!--{ / }-->
+	<!--{ ? .index_ == 15 }-->
+			<!-- 주문 보기 -->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+	<!--{ / }-->
+	<!--{ ? .index_ == 16 }-->
+			<!-- 주문 설정 -->
+			<label>→ <input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		</td>
+	</tr>
+	<tr>
+		<td class="its-td">
+	<!--{ / }-->
+	<!--{ ? .index_ == 17 }-->
+			<!-- 매출증빙 보기 -->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+	<!--{ / }-->
+	<!--{ ? .index_ == 18 }-->
+			<!-- 매출증빙 설정 -->
+			<label>→ <input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		</td>
+		<td class="its-td">
+	<!--{ / }-->
+	<!--{ ? .index_ == 19 }-->
+			<!-- 마일리지/예치금 보기 -->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+	<!--{ / }-->
+	<!--{ ? .index_ ==20 }-->
+			<!-- 마일리지/예치금 설정 -->
+			<label>→ <input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		</td>
+	</tr>
+	<tr>
+		<td class="its-td">
+	<!--{ / }-->
+	<!--{ ? .index_ == 21 }-->
+			<!-- 배송 설정 보기 -->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+	<!--{ / }-->
+	<!--{ ? .index_ == 22 }-->
+			<!-- 배송 설정 보기 -->
+			<label>→ <input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		</td>
+		<td class="its-td">
+	<!--{ / }-->
+	<!--{ ? .index_ == 23 }-->
+			<!-- 택배사 보기 -->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+	<!--{ / }-->
+	<!--{ ? .index_ == 24 }-->
+			<!-- 택배사 설정 -->
+			<label>→ <input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		</td>
+	</tr>
+	<tr>
+		<td class="its-td">
+	<!--{ / }-->
+	<!--{ ? .index_ == 25 }-->
+			<!-- 보안 보기 -->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+	<!--{ / }-->
+	<!--{ ? .index_ == 26 }-->
+			<!-- 보안 설정 권한 -->
+			<label>→ <input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		</td>
+		<td class="its-td">
+	<!--{ / }-->
+	<!--{ ? .index_ == 27 }-->
+			<!-- 보안 보기 -->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth"/> {.value}</label>
+		</td>
+	</tr>
+	<!--{ / }-->
+<!--{ / }-->
+<!--{ @ boardmanagerlist }-->
+	<tr>
+	<!--{ ? .index_ == 0 }-->
+		<th class="its-th" rowspan="{=(count(boardmanagerlist)+1)}">게시판</th>
+	<!--{ / }-->
+		<td class="its-td">
+			<input type="hidden" name="boardid[{.id}]" value="1"  />
+			<label><input type="checkbox" name="board_view[{.id}]" value="1" {? .board_view } checked="checked" {/}  class="authboard board_view" /> {=getstrcut(.name, 20)} 보기</label>
+			<label>(<input type="checkbox" name="board_view_pw[{.id}]" value="2" {? .board_view_pw } checked="checked" {:  !.board_view } disabled="disabled" {/} class="authboard board_view_pw" />비밀글 포함)</label>
+			<label>→ <input type="checkbox" name="board_act[{.id}]" value="1"   {? .board_act } checked="checked" {: !.board_view } disabled="disabled" {/} class="authboard board_act" />게시물 등록/답변/삭제</label>
+		</td>
+	<!--{ ? .index_ == 0 }-->
+		<td class="its-td"  rowspan="{=(count(boardmanagerlist)+1)}">
+		<!--{ @ code_load('auth_board') }-->
+			<!-- 게시판 관리 (생성,수정,삭제) -->
+			<label><input type="checkbox" name="{..codecd}" value="Y" class="auth"/> {..value}</label>
+		<!--{ / }-->
+		</td>
+	<!--{ / }-->
+	</tr>
+<!--{ / }-->
+<!--{ @ code_load('auth_counsel') }-->
+	<!--{ ? .index_ == 0 }-->
+	<tr>
+		<td class="its-td">
+			<!--고객상담 통합게시판 보기-->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth" /> {.value}</label>
+	<!--{ / }-->
+	<!--{ ? .index_ == 1 }-->
+			<!--고객상담 통합게시판 관리-->
+			<label>→ <input type="checkbox" name="{.codecd}" value="Y" class="auth" /> {.value}</label>
+		</td>
+	</tr>
+	<!--{ / }-->
+<!--{ / }-->
+	<!--모바일 앱 관리-->
+	<tr>
+		<th class="its-th">모바일앱</th>
+		<td class="its-td" colspan="2">
+<!--{ @ code_load('auth_mobileapp') }-->
+			<label><input type="checkbox" name="{.codecd}" value="Y" class="auth" /> {.value}</label> &nbsp;&nbsp;&nbsp;
+<!--{ / }-->
+		</td>
+	</tr>
+	</table>
+
+	<div style="padding:10px;"></div>
+
+	<div align="center" class="gray-title">
+		<span>처리 내역</span>
+	</div>
+	<table width="100%" class="info-table-style">
+	<col width="15%" /><col width="85%" />
+	<tr>
+		<th class="its-th">로그</th>
+		<td class="its-td">
+			<div style="overflow:auto;height:60px;width:98%;border:1px solid #cccccc;padding: 10px 5px;background:#f7f7f7">{manager_log}</div>
+			<textarea name="manager_log" style="display:none;">{manager_log}</textarea>
+		</td>
+	</tr>
+<!--{ ? manager_seq }-->
+	<tr>
+		<th class="its-th">중요행위 발생 로그{? managerInfo.manager_yn=='Y' }<br/><span class="btn small gray"><input type="button" name="list_member_down" value="전체조회" /></span>{/}</th>
+		<td class="its-td">
+			<div style="overflow:auto;height:60px;width:98%;border:1px solid #cccccc;padding: 10px 5px;background:#f7f7f7">
+	<!--{ @action_history_data }-->
+					{.regist_date} {.mname}({.manager_id}) - {.action_message}<br />
+	<!--{ / }-->
+			</div>
+		</td>
+	</tr>
+<!--{ / }-->
+	</table>
+
+
+		</div>
+	</div>
+	<!-- 서브메뉴 바디 : 끝 -->
+</div>
+<!-- 서브 레이아웃 영역 : 끝 -->
+</form>
+
+
+
+<!-- 아이콘 선택 -->
+<div id="iconPopup" style="display:none;">
+	<form name="iconRegist" id="iconRegist" method="post" action="" enctype="multipart/form-data"  target="actionFrame">
+	<ul>
+		<li>
+<!--{ @ icons }-->
+		<img src="../../data/icon/manager/{.value_}" class="hand icons" filenm="{.value_}">
+<!--{ / }-->
+		<span id="iconDisplay"></span>
+		</li>
+		<li style="float:left;width:100px;height:30px;text-align:center" ><input type="file" name="manager_icon" id="manager_icon" onChange="iconFileUpload();" /></li>
+	</ul>
+	</form>
+</div>
+
+<div id="admin_limit_info" class="hide">
+[관리자 설정 권한]을 부여 받은 관리자가 할 수 있는 업무<br/>
+<br/>
+<div class="red">
+1. 관리자 목록 확인 가능<br/>
+2. 관리자 삭제 가능<br/>
+3. 관리자 생성 가능<br/>
+4. 관리자 정보 변경 가능<br/>
+5. 관리자 권한 부여 가능
+</div>
+<br/>
+[관리자 설정 권한]은 모든 권한을 제어할 수 있는 <strong class="red">가장 강력한 권한</strong>입니다.<br/>
+권한 부여 시 각별히 주의하십시오.
+<br/>
+<br/>
+	<div align="center">
+	<span class="btn large"><button onclick="closeDialog('admin_limit_info');">확인</button></span>
+	</div>
+<br/>
+</div>
+
+<div id="admin_member_download" class="hide">
+회원정보 다운로드 기능 사용 시 개인정보 보호 주의사항<br/>
+<br/>
+<div class="red">관련 법령에 의거한 귀사의 개인정보처리방침으로 개인정보를 보호 하십시오.</div>
+<br/>
+<p>회원정보 다운로드 기능 사용 시 더욱 엄격히 개인정보를 보호하셔야 합니다.</p><br/>
+<p style="padding-bottom:5px;">개인정보 보호 주의사항</p>
+<p style="padding-bottom:5px;">- 개인정보 취급 직원을 최소화 하십시오.</p>
+<p style="padding-bottom:5px;">- 개인정보의 다운로드 비밀번호를 정기적으로 갱신하십시오.</p>
+<p style="padding-bottom:5px;">- 개인정보를 일정기간 저장 후 파기하십시오.</p>
+<p style="padding-bottom:5px;">- 종이에 출력된 개인정보는 분쇄하거나 소각하여 파기하십시오.</p>
+<p style="padding-bottom:5px;">- 파일 형태로 저장된 개인정보는 재생할 수 없는 기술적 방법으로 파기하십시오.</p>
+<br/>
+<br/>
+	<div align="center">
+	<span class="btn large"><button onclick="closeDialog('admin_member_download');">확인</button></span>
+	</div>
+<br/>
+</div>
+
+<div id="sendPopup" class="hide"></div>
+<div id="admin_policy_info" class="hide">
+	개인정보의 기술적, 관리적 보호조치 기준에 의거(「정보통신망 이용촉진 및 정보보호 등에 관한 법률」(이하 “법”이라 한다) <br>
+	제28조제1항 및 같은 법 시행령 제15조제6항)에 따른 방통위 고시 제2012-50호<br>
+	<br>
+	다음 각 목의 문자 종류 중 2종류 이상을 조합하여 최소 10자리 이상 또는 3종류 이상을 조합하여 최소 8자리 이상의 길이로 구성<br>
+	가. 영문 대문자(26개)<br>
+	나. 영문 소문자(26개)<br>
+	다. 숫자(10개)<br>
+	라. 특수문자(32개)<br>
+	<br>
+	<hr>
+	<br>
+	상기 정보통신망 이용촉진 및 정보보호 등에 관한 법률에 따른 방통위 시행령에 따라 <br>
+	개인정보 보호 책임자의 비밀번호는 10자 이상의 영문 대소문자 또는 숫자, 특수문자 중 <br>
+	2가지 이상을 조합해서 만들어야 하며 주기적(90일)으로 변경을 하셔야 합니다.
+	<br><br>
+	<div class="center">
+		<span class="btn large black"><button type="button" onclick="closeDialog('admin_policy_info');">확인</button></span>
+	</div>
+</div>
+
+{ #layout_footer }

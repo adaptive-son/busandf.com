@@ -1,0 +1,103 @@
+<script type="text/javascript">
+var onInterestSettingButtonIndex = 0;
+
+$(document).ready(function() {
+
+	payco_sync_height();
+
+	<!--{ @ payco_payment }-->
+	$("input[name='payco_payment[]'][value='{.value_}']").attr('checked',true);
+	<!--{ / }-->
+
+	<!--{ @ payco_mobilePayment }-->
+	$("input[name='payco_mobilePayment[]'][value='{.value_}']").attr('checked',true);
+	<!--{ / }-->
+
+});
+
+// 모바일/pc플랫폼 테이블간의 높의 조절
+function payco_sync_height(){
+	var h = $("div.paycoinputPgSetting").eq(0).height() ;
+	$("div.paycoinputPgSetting table.info-table-style").eq(1).height( $("div.paycoinputPgSetting table.info-table-style").eq(0).height()  +1 );
+}
+
+
+</script>
+
+<div class="clearbox paycoinputPgSetting">
+	<div style="float:left;width:50%;">
+	<table width="100%" class="info-table-style">
+		<col width="10%" /><col width="10%" /><col width="80%" />
+		<tr>
+			<th class="its-th center bold" colspan="3"  height="20">PC (Facebook쇼핑몰 포함)</th>
+		</tr>
+		<tr>
+			<th class="its-th" style="min-width:100px;">결제통화</th>
+			<td class="its-td" style="min-width:100px;">통화설정</td>
+			<td class="its-td">결제수단 공통 설정
+				<div style="float:right;padding-right:10px;"><input type="text" class="line" name="payco_currency" value="{=payco_currency}" style="width:50px;text-align:right;" readonly></div>
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th" rowspan="4">일반</th>
+			<td class="its-td">세팅 정보 등록</td>
+			<td class="its-td">
+				<table cellpadding="0" cellspacing="0" border="0" width="100%">
+				<col width="30%" /><col width="70%" />
+				<tr>
+					<td>UserName :</td>
+					<td>
+						<input type="text" name="payco_username" class="line" value="{payco_username}" title="UserName" style="width:92%;" />
+					</td>
+				</tr>
+				</table>
+			</td>
+		</tr>
+		<tr>
+			<td class="its-td">신용카드</td>
+			<td class="its-td"><label><input type="checkbox" name="payco_payment[]" value="card" /> 사용</label></td>
+		</tr>
+		<tr>
+			<td class="its-td">계좌이체</td>
+			<td class="its-td"><label><input type="checkbox" name="payco_payment[]" value="account" /> 사용</label></td>
+		</tr>
+		<tr>
+			<td class="its-td">가상계좌</td>
+			<td class="its-td"><label><input type="checkbox" name="payco_payment[]" value="virtual" /> 사용</label></td>
+		</tr>
+	</table>
+	</div>
+	<div style="float:left;width:50%;" class="paycoinputPgSetting">
+	<table width="100%" height="100%" class="info-table-style">
+		<col width="10%" /><col width="10%" /><col width="30%" />
+		<tr>
+			<th class="its-th center bold" colspan="3" height="20">Mobile/Tablet (Facebook쇼핑몰 포함)</th>
+		</tr>
+		<tr>
+			<th class="its-th" style="min-width:100px;">결제통화</th>
+			<td class="its-td" style="min-width:120px;">통화설정</td>
+			<td class="its-td">PC와 동일</td>
+		</tr>
+		<tr>
+			<th class="its-th" rowspan="4">일반</th>
+			<td class="its-td">세팅 정보 등록</td>
+			<td class="its-td" valign="middle">
+				PC플랫폼과 동일
+			</td>
+		</tr>
+		<tr>
+			<td class="its-td">신용카드</td>
+			<td class="its-td"><label><input type="checkbox" name="payco_mobilePayment[]" value="card" /> 사용</label></td>
+		</tr>
+		<tr>
+			<td class="its-td">계좌이체</td>
+			<td class="its-td"><label><input type="checkbox" name="payco_mobilePayment[]" value="account" /> 사용</label></td>
+		</tr>
+		<tr>
+			<td class="its-td">가상계좌</td>
+			<td class="its-td"><label><input type="checkbox" name="payco_mobilePayment[]" value="virtual" /> 사용</label></td>
+		</tr>
+	</table>
+	</div>
+</div>
+</form>

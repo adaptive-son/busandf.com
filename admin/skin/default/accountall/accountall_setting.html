@@ -1,0 +1,215 @@
+{ #layout_header }
+
+<script type="text/javascript" >
+	$(document).ready(function() {
+		// 정산마감일 세팅
+		$("button[name='settingpop']").bind("click",function(){
+			var seller_acc_cycle = {seller_acc_cycle};
+			var seller_acc_cycle = 0;
+			if(seller_acc_cycle > 0){
+				openDialogAlert('정산 마감일 변경은 모든 입점사의 정산 주기가 모두 월1회 일 때만 가능합니다.', 400, 150);
+			}else{
+				openDialog("정산 마감일 변경", "accountSettingDiv", {"width":"570","height":"250"});
+			}
+		});
+		$("button[name='settinglist']").bind("click",function(){
+			var wheres		= $("input[name='wheres']").val();
+			openDialog("정산 마감일 변경 이력", "accountSettingListDiv", {"width":"570","height":"400"});
+			if($("#accountSettingListDiv").html() == "") getSettingList(wheres);
+		});
+		
+		$("body").append('<div id="accountSettingListDiv" class="hide"></div>');
+	});
+
+//변경 이력
+function getSettingList(query_string){
+	$.ajax({
+		type: "get",
+		url: "/admin/accountall/accountall_setting_catalog",
+		data: query_string,
+		contentType: "application/x-www-form-urlencoded; charset=UTF-8", 
+		success: function(result){
+			$("#accountSettingListDiv").html(result);
+		}
+	});
+}
+function settingPaging(query_string){
+	var serialize = $("#accountSettingListForm").serialize() + query_string;
+	getSettingList(serialize);
+}
+</script>
+<style type="text/css">
+	div .aes-body {padding:25px 0 10px 0; margin-bottom:0;}
+	.aes-body .aes-text {color:#FF0000; font-size:14px; font-weight:bold;}
+	.aes-body .info-table-style {text-align:center;}
+	.aes-body .info-table-style .tl {text-align:left;}
+	.aes-body .info-table-style .its-th{text-align:center; padding:8px 0px 8px 0px;}
+	.aes-body .info-table-style .its-td{text-align:left; padding:5px 0 5px 15px;}
+	.aes-body .info-table-style .its-td-nodata{text-align:center; padding:5px 0 5px 0; border-left:1px solid #dadada; border-bottom:1px solid #dadada; line-height:180%; letter-spacing:0px;}
+	
+	.aes-body .confirm-selected {background-color:#FFE400;font-weight:bold;}
+	.info-table-style ul{list-style-type: disc;}
+	#accountSettingDiv .info-table-style {text-align:center;}
+	#accountSettingDiv .info-table-style .tl {text-align:left;}
+	#accountSettingDiv .info-table-style .its-th{text-align:center; padding:8px 0px 8px 0px;}
+	#accountSettingDiv .info-table-style .its-td{text-align:left; padding:5px 0 5px 15px;}
+	#accountSettingDiv .asd-center{width:100%; text-align:center; padding:5px 0 5px 0;}
+	#accountSettingDiv .explain-text{color:red; padding-bottom:3px;}
+	#accountSettingDiv .info-table-style .its-td-nodata{text-align:center; padding:5px 0 5px 0; border-left:1px solid #dadada; border-bottom:1px solid #dadada; line-height:180%; letter-spacing:0px;}
+</style>
+
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar">
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2><span class="darkgray">정산마감일 설정</span></h2>
+		</div>
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right">
+			<li><span class="btn large"><button type="button" name="settinglist">변경이력<span class="arrowright"></span></button></span></li>
+			<li><span class="btn large black"><button type="button" name="settingpop">변경설정<span class="arrowright"></span></button></span></li>
+		</ul>
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+<!-- 서브 레이아웃 영역 : 시작 -->
+<div class="aes-body">
+	<div class="aes-text">
+		&#8251; 정산마감일은 재설정시 다음달 매출 건부터 처리됩니다. 신중히 선택하여 주시기 바랍니다.<BR />
+		&#8251; 입점사마다 정산주기가 매월 1회가 아닌 경우 정산마감일은 말일로 고정되어야 합니다.<BR />
+		&#8251; 정산마감일을 익월 7일이나 10일로 설정하고 싶으신 경우 전체 입점사의 정산주기를 매월 1회로 고정해주셔야 합니다.
+	</div>
+	<div class="clearbox"></div>
+
+	<div class="mt20"></div>
+	<table width="100%" class="info-table-style">
+		<col width="40%" />
+		<col width="20%" />
+		<col width="20%" />
+		<col width="20%" />
+		<tr>
+			<th class="its-th">입점사 정산 주기</th>
+			<th colspan="3" class="its-th"><span style="color:red">{acc_now_confirm.month}월</span> 정산 마감일</th>
+		</tr>
+		<tr>
+			<th class="its-th">모든 입점사의 정산 주기가 모두 월1회 일 때</th>
+			<td rowspan="2" class="its-td {? acc_now_confirm.accountall_confirm == 1}confirm-selected{/}">
+				<ul>
+					<li>정산 마감일 : 말일까지의 매출 중 구매확정 주문</li>
+					<li>정산 마감 실행 : 익월1일 새벽</li>
+				</ul>
+			</td>
+			<td class="its-td {? acc_now_confirm.accountall_confirm == 8}confirm-selected{/}">
+				<ul>
+					<li>정산 마감일 : 말일까지의 매출 중 익월 7일까지의 구매확정</li>
+					<li>정산 마감 실행 : 익월8일 새벽</li>
+				</ul>
+			</td>
+			<td class="its-td {? acc_now_confirm.accountall_confirm == 11}confirm-selected{/}">
+				<ul>
+					<li>정산 마감일 : 말일까지의 매출 중 익월 10일까지의 구매확정</li>
+					<li>정산 마감 실행 : 익월11일 새벽</li>
+				</ul>
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th">모든 입점사의 정산 주기가 모두 월1회 아닐 때</th>
+			<td class="its-td-nodata">
+				-
+			</td>
+			<td class="its-td-nodata">
+				-
+			</td>
+		</tr>
+	</table>
+	<div class="clearbox"></div>
+
+	<!--{? acc_next_confirm}-->
+	<div class="mt20"></div>
+	<table width="100%" class="info-table-style">
+		<col width="40%" />
+		<col width="20%" />
+		<col width="20%" />
+		<col width="20%" />
+		<tr>
+			<th class="its-th">입점사 정산 주기</th>
+			<th colspan="3" class="its-th"><span style="color:red">{acc_next_confirm.month}월부터</span> 정산 마감일</th>
+		</tr>
+		<tr>
+			<th class="its-th">모든 입점사의 정산 주기가 모두 월1회 일 때</th>
+			<td rowspan="2" class="its-td {? acc_next_confirm.accountall_confirm == 1}confirm-selected{/}">
+				<ul>
+					<li>정산 마감일 : 말일까지의 매출 중 구매확정 주문</li>
+					<li>정산 마감 실행 : 익월1일 새벽</li>
+				</ul>
+			</td>
+			<td class="its-td {? acc_next_confirm.accountall_confirm == 8}confirm-selected{/}">
+				<ul>
+					<li>정산 마감일 : 말일까지의 매출 중 익월 7일까지의 구매확정</li>
+					<li>정산 마감 실행 : 익월8일 새벽</li>
+				</ul>
+			</td>
+			<td class="its-td {? acc_next_confirm.accountall_confirm == 11}confirm-selected{/}">
+				<ul>
+					<li>정산 마감일 : 말일까지의 매출 중 익월 10일까지의 구매확정</li>
+					<li>정산 마감 실행 : 익월11일 새벽</li>
+				</ul>
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th">모든 입점사의 정산 주기가 모두 월1회 아닐 때</th>
+			<td class="its-td-nodata">
+				-
+			</td>
+			<td class="its-td-nodata">
+				-
+			</td>
+		</tr>
+	</table>
+	<div class="clearbox"></div>
+	<!--{ / }-->
+</div>
+<!-- 서브 레이아웃 영역 : 끝 -->
+
+<!-- 레이어 팝업 영역 : 시작 -->
+
+<!-- 정산 마감일 변경 영역 : 시작 -->
+<div id="accountSettingDiv" class="hide">
+<form name="accountSettingForm" method="post" action="../accountall_process/accountall_setting" target="actionFrame">
+	<div class="explain-text"> ※ 정산 대상 :당월 1일 부터 말일까지의 주문 중 정산 마감일까지 구매확정된 주문 </div>
+	<table width="100%" class="info-table-style">
+		<col width="50%" />
+		<col width="50%" />
+		<tr>
+			<th colspan="2" class="its-th">정산 마감일</th>
+		</tr>
+		<tr>
+			<td class="its-td-nodata">{acc_now_confirm.settingmonth}월</th>
+			<td class="its-td-nodata">{acc_now_confirm.nextmonth}월부터</th>
+		</tr>
+		<tr>
+			<td class="its-td">
+				<ul>
+					<li>정산 마감 실행 : {? acc_now_confirm.accountall_confirm == 1}익월 1{: acc_now_confirm.accountall_confirm == 8}익월 8{:}익월 11{/}일 새벽 마감</li>
+				</ul>
+			</td>
+			<td class="its-td">
+				<select name="accountall_confirm" id="accountall_confirm" style="vertical-align:middle;width:80%;">
+					<option value="1" {? acc_next_confirm.accountall_confirm == 1 }selected{ / }>익월 1일 새벽 정산 마감</option>
+					<option value="8" {? acc_next_confirm.accountall_confirm == 8 }selected{ / }>익월 8일 새벽 정산 마감</option>
+					<option value="11" {? acc_next_confirm.accountall_confirm == 11 }selected{ / }>익월 11일 새벽 정산 마감</option>
+				</select>
+			</td>
+		</tr>
+	</table>
+	<div class="asd-center"></div>
+	<div class="asd-center"><span class="btn large black"><button type="submit">변경</button></span></div>
+</form>
+</div>
+<!-- 정산 마감일 변경 영역 : 끝 -->
+
+<!-- 레이어 팝업 영역 : 끝 -->
+
+{ #layout_footer }

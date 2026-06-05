@@ -1,0 +1,857 @@
+{ #layout_header }
+
+<script type="text/javascript">
+	$(document).ready(function() {
+		$("#robots_set").click(function(){
+			openDialog("검색엔진 정보수집 제어 - 작성방법 안내", "robots_set_pop", {"width":"750","height":"420","show" : "fade","hide" : "fade"});
+		});
+
+		$("#sitemap_set").click(function(){
+			openDialog("검색엔진 정보수집 - 사이트맵", "sitemap_set_pop", {"width":"750","height":"500","show" : "fade","hide" : "fade"});
+		});
+		
+		$(".meta_set_btn").click(function(){
+			var mode	= $(this).attr('meta_type');
+			set_meta_info(mode);
+		});
+
+		$("#alt_set_btn").click(function(){
+			$('.code_page_name').text('상품');
+			$('.image_alt_value').val($('input[name="image_alt"]').val());
+			openDialog("검색엔진 수집정보 - 상품 이미지", "image_alt_set_pop", {"width":"750","height":400,"show" : "fade","hide" : "fade"});
+		});
+
+		$(".check_allow").change(function(){
+			if(!this.checked){
+				var page_title	= $(this).attr('page');
+				var target		= $(this).attr('name');
+				openDialogConfirm(page_title + "의 검색엔진 수집정보를 사용하지 않으시겠습니까?",500,170,function(){
+				},function(){
+					$('input[name='+target+']').attr('checked',true);
+				});
+			}
+		});
+
+		$("#meta_save_btn").click(function(){save_meta_info()});
+		$("#image_alt_save_btn").click(function(){save_image_alt_info()});
+	});
+
+	function view_search_engine_content(mode){
+		var params	= {};
+		params.mode	= mode;
+		$.get('/admin/setting_process/get_search_engine_content', params, function(response){
+			$('#' + mode + '_content_view').html("<xmp>" + response.content + "</xmp>");
+		},'json');
+		//robots_txt_view
+		openDialog("검색엔진 정보수집", mode + "_view_pop", {"width":"750","height":"420","show" : "fade","hide" : "fade"});
+	}
+
+
+	function set_meta_info(mode){
+		
+		var replace_code	= 'show';
+		var height			= 530;
+
+		switch(mode){
+			case	'others' :
+				var title		= '메인페이지 및 기타 페이지';
+				replace_code	= 'hide';
+				height			= 420;
+				break;
+			
+			case	'goods_view' :
+				var title		= '상품상세 페이지';
+				var type_txt	= '상품';
+				height			= 600;
+				break;
+			
+			case	'category' :
+				var title		= '카테고리 페이지';
+				var type_txt	= '카테고리';
+				break;
+
+			case	'brand' :
+				var title		= '브랜드 페이지';
+				var type_txt	= '브랜드';
+				height			= 600;
+				break;
+			
+			case	'location' :
+				var title		= '지역 페이지';
+				var type_txt	= '지역';
+				break;
+
+			case	'board' :
+				var title		= '게시판 페이지';
+				var type_txt	= '게시판';
+				break;
+			
+			case	'event' :
+				var title		= '이벤트 페이지';
+				var type_txt	= '이벤트';
+				break;
+		}
+		
+		$('.meta_title_pop').html(title);
+		
+		if(replace_code == 'hide')	$('.replace_code_ctl').hide();
+		else						$('.replace_code_ctl').show();
+		
+		
+		$('.replace_code').hide();
+		$('.' + mode + '_code').show();
+		$('.code_page_name').text(type_txt);
+		$('#meta_mode_code').val(mode);
+		
+		$('.meta_info_value').each(function(){
+			this.value	= $('input[name="' + mode + '[' + this.name + ']"]').val();
+		});
+
+		openDialog("검색엔진 수집정보 - 페이지별 상세정보", "meta_set_pop", {"width":"750","height":height,"show" : "fade","hide" : "fade"});
+	}
+
+
+	function save_meta_info(){
+		var mode	= $('#meta_mode_code').val();
+		
+		switch(mode){
+			case	'others' :	
+			case	'goods_view' :
+			case	'category' :
+			case	'brand' :
+			case	'location' :
+			case	'board' :
+			case	'event' :
+			break;
+			default :
+				closeDialog('meta_set_pop');
+				return false;
+				break;
+		}
+
+		var target	= '';
+		var _inpit	= '';
+
+
+		if($.trim($('.meta_info_value[name="title"]').val()) == ''){
+			openDialogAlert("타이틀을 입력하세요",300,155,'parent');
+			return false;
+		}
+
+		if($.trim($('.meta_info_value[name="description"]').val()) == ''){
+			openDialogAlert("설명을 입력하세요",300,155,'parent');
+			return false;
+		}
+
+		if($.trim($('.meta_info_value[name="keywords"]').val()) == ''){
+			openDialogAlert("키워드를 입력하세요",300,155,'parent');
+			return false;
+		}
+
+
+		$('.meta_info_value').each(function(){
+			target		= this.name;
+			_input_dom	= $('input[name="' + mode + '[' + target + ']"]');
+			_input_dom.val(this.value);
+			_input_dom.next('span').html(this.value);
+		});
+
+		$('#meta_mode_code').val('');
+		$('.code_page_name').text('');
+		$('.meta_info_value').val('');
+		closeDialog('meta_set_pop');
+	}
+
+	function save_image_alt_info(){
+		var value	= $('.image_alt_value').val();
+		_input_dom	= $('input[name="image_alt"]');
+		_input_dom.val(value);
+		_input_dom.next('span').html(value);
+		closeDialog('image_alt_set_pop');
+	}
+</script>
+<style>
+	.file-info li{float:left; padding-left:10px; text-align:center;}
+	.file-info li:after {content: "|";}
+	.file-info li.none:after {content: ''}
+	#robots_set_pop	p{padding:5px 0 ;line-height: 110%;}
+	#robots_set_pop .title{padding-bottom: 5px;}
+	th.its-th.meta-title {font-weight: bold;text-align:center}
+</style>
+
+<form name="settingForm" method="post" enctype="multipart/form-data" action="../setting_process/seo" target="actionFrame">
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar" class="gray-bar">
+		{#require_info}
+
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2><span class="darkgray">설정 →</span> SEO</h2>
+		</div>
+
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right">
+			<li><span class="btn large black"><button type="submit">저장하기<span class="arrowright"></span></button></span></li>
+		</ul>
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+<!-- 서브 레이아웃 영역 : 시작 -->
+<div class="sub-layout-container body-height-resizing">
+
+	<!-- 서브메뉴 탭 : 시작 -->
+	{ #setting_menu }
+	<!-- 서브메뉴 탭 : 끝 -->
+
+	<!-- 서브메뉴 바디 : 시작-->
+	<div class='slc-body-wrap'>		
+		<div class="slc-body">
+			
+			<div class="item-title"> 검색 엔진 최적화(Search Engine Optimization)란?</div>
+			<div class="center" style="width:100%;text-align:center;">
+				<div style="border:2px #dddddd solid;padding:10px;line-height:20px;">
+					<table width="100%">
+						<tr>
+							<td align="left">
+								구글, 네이버, 다음 등의 검색 엔진이 귀사 사이트에서 수집해가는 정보를 최적화 함으로써 검색사이트에서 귀사 사이트의 가시성이 향상됩니다.<br/>
+								결론적으로 검색 엔진 최적화(SEO) 작업은  귀사 사이트의 방문율을 높일 수 있는 효과적인 방법입니다.
+							</td>
+						</tr>
+					</table>
+				</div>
+			</div>
+
+			<div class="item-title">
+				검색엔진 정보수집 제어
+				<span class="null desc" style="font-weight:normal">검색엔진에 대하여 사이트의 정보수집을 허용 또는 제한할 수 있습니다.</span>
+				<span class="btn small orange"><button type="button" id="robots_set">작성방법 안내</button></span>
+			</div>
+			<table width="100%" class="info-table-style">
+				<col width="250" /<col width="" />
+				<tr>
+					<th class="its-th">PC / Mobile</th>
+					<td class="its-td">
+						<ul class="file-info">
+							<!--{? robots.size > 0}-->
+							<li><div style="width:150px;float:left"><a href="javascript:view_search_engine_content('robots');" />robots.txt</a></div></li>
+							<li><div style="width:100px;float:left">{robots.size} bytes</div></li>
+							<li><div style="width:150px;float:left">{robots.time}</div></li>
+							<!--{:}-->
+							<li class="none" style="width:440px"><div>&nbsp;</div></li>
+							<!--{/}-->
+							<li class="none" style="width:200px"><input type="file" name="rebots_file" size="20" class="line" style="height:20px;" /></li>
+						</ul>
+					</td>
+				</tr>
+			</table>
+
+			<div class="item-title">
+				검색엔진 수집정보 - 사이트맵
+				<span class="null desc" style="font-weight:normal">검색엔진이 사이트의 사이트맵 정보를 수집하도록 할 수 있습니다.</span>
+				<span class="btn small orange"><button type="button" id="sitemap_set">작성방법 안내</button></span>
+			</div>
+			<table width="100%" class="info-table-style">
+				<col width="250" /><col width="" />
+				<tr>
+					<th class="its-th">PC / Mobile</th>
+					<td class="its-td">
+						<ul class="file-info">
+							<!--{? sitemap.size > 0}-->
+							<li><div style="width:150px;float:left"><a href="javascript:view_search_engine_content('sitemap');" />sitemap.xml</a></div></li>
+							<li><div style="width:100px;float:left">{sitemap.size} bytes</div></li>
+							<li><div style="width:150px;float:left">{sitemap.time}</div></li>
+							<!--{:}-->
+							<li class="none" style="width:440px"><div>&nbsp;</div></li>
+							<!--{/}-->
+							<li class="none" style="width:200px"><input type="file" name="sitemap_file" size="20" class="line" style="height:20px;" /></li>
+						</ul>
+					</td>
+				</tr>
+			</table>
+			
+			<div class="item-title">
+				검색엔진 수집정보 - 페이지별 정보
+				<span class="null desc" style="font-weight:normal">검색엔진이 사이트의 페이지 정보를 수집하도록 할 수 있습니다.</span>
+			</div>
+			<table width="100%" class="info-table-style">
+				<col width="250" /<col width="" />
+				<tr>
+					<th class="its-th meta-title" colspan="2">샘플</th>
+				</tr>
+
+				<tr>
+					<th class="its-th">타이틀 : meta태그 title 및 title태그</th>
+					<td class="its-td">
+						<span>퍼스트몰 - 대한민국 No.1 쇼핑몰솔루션, 퍼스트몰</span>
+					</td>
+				</tr>
+				
+				<tr>
+					<th class="its-th">설명 : meta태그 description</th>
+					<td class="its-td">
+						<span>퍼스트몰은 온라인 쇼핑몰을 운영할 수 있는 무료형, 임대형, 독립형, 입점형의 다양한 솔류션이 있으며,<br/> 재고관리가 필요한 쇼핑몰을 위해 재고관리 기능이 탑재된 올인원 쇼핑몰을 제공합니다.</span>
+					</td>
+				</tr>
+			</table>
+			<br/>
+
+			<table width="100%" class="info-table-style">
+				<col width="250" /<col width="" />
+				<tr>
+					<th class="its-th meta-title" colspan="2">
+						메인페이지 및 기타 페이지 (상품상세, 카테고리, 브랜드, 지역, 게시판, 이벤트 페이지를 제외한 모든 페이지)
+						<span class="btn small gray"><button type="button" class="meta_set_btn" meta_type="others">설정</button></span>
+					</th>
+				</tr>
+				<tr>
+					<th class="its-th">타이틀 : meta태그 title 및 title태그</th>
+					<td class="its-td">
+						<input type="hidden" name="others[title]" value="{others.title}"/>
+						<span>{others.title}</span>
+					</td>
+				</tr>
+				<tr>
+					<th class="its-th">제작자 : meta태그 author</th>
+					<td class="its-td">
+						<input type="hidden" name="others[author]" value="{others.author}"/>
+						<span>{others.author}</span>
+					</td>
+				</tr>
+				<tr>
+					<th class="its-th">설명 : meta태그 description</th>
+					<td class="its-td">
+						<input type="hidden" name="others[description]" value="{others.description}"/>
+						<span>{others.description}</span>
+					</td>
+				</tr>
+				<tr>
+					<th class="its-th">키워드 : meta태그 Keyword</th>
+					<td class="its-td">
+						<input type="hidden" name="others[keywords]" value="{others.keywords}"/>
+						<span>{others.keywords}</span>
+					</td>
+				</tr>
+			</table>
+			<br/>
+
+			<table width="100%" class="info-table-style">
+				<col width="250" /<col width="" />
+				<tr>
+					<th class="its-th meta-title" colspan="2">
+						<label>
+						<input type="checkbox" class="check_allow" name="goods_view_allow" value="allow" page="상품상세 페이지" {? goods_view_allow=='allow'}checked{/} />
+						상품상세 페이지
+						<span class="btn small gray"><button type="button" class="meta_set_btn" meta_type="goods_view">설정</button></span>
+						</label>
+					</th>
+				</tr>
+				<tr>
+					<th class="its-th">타이틀 : meta태그 title 및 title태그</th>
+					<td class="its-td">
+						<input type="hidden" name="goods_view[title]" value="{goods_view.title}"/>
+						<span>{goods_view.title}</span>
+					</td>
+				</tr>
+				<tr>
+					<th class="its-th">제작자 : meta태그 author</th>
+					<td class="its-td">
+						<input type="hidden" name="goods_view[author]" value="{goods_view.author}"/>
+						<span>{goods_view.author}</span>
+					</td>
+				</tr>
+				<tr>
+					<th class="its-th">설명 : meta태그 description</th>
+					<td class="its-td">
+						<input type="hidden" name="goods_view[description]" value="{goods_view.description}"/>
+						<span>{goods_view.description}</span>
+					</td>
+				</tr>
+				<tr>
+					<th class="its-th">키워드 : meta태그 Keyword</th>
+					<td class="its-td">
+						<input type="hidden" name="goods_view[keywords]" value="{goods_view.keywords}"/>
+						<span>{goods_view.keywords}</span>
+					</td>
+				</tr>
+			</table>
+			<br/>
+
+			<table width="100%" class="info-table-style">
+				<col width="250" /<col width="" />
+				<tr>
+					<th class="its-th meta-title" colspan="2">
+						<label>
+						<input type="checkbox" class="check_allow" name="category_allow" value="allow" page="카테고리 페이지" {? category_allow=='allow'}checked{/} />
+						카테고리 페이지
+						<span class="btn small gray"><button type="button" class="meta_set_btn" meta_type="category">설정</button></span>
+						</label>
+					</th>
+				</tr>
+				<tr>
+					<th class="its-th">타이틀 : meta태그 title 및 title태그</th>
+					<td class="its-td">
+						<input type="hidden" name="category[title]" value="{category.title}"/>
+						<span>{category.title}</span>
+					</td>
+				</tr>
+				<tr>
+					<th class="its-th">제작자 : meta태그 author</th>
+					<td class="its-td">
+						<input type="hidden" name="category[author]" value="{category.author}"/>
+						<span>{category.author}</span>
+					</td>
+				</tr>
+				<tr>
+					<th class="its-th">설명 : meta태그 description</th>
+					<td class="its-td">
+						<input type="hidden" name="category[description]" value="{category.description}"/>
+						<span>{category.description}</span>
+					</td>
+				</tr>
+				<tr>
+					<th class="its-th">키워드 : meta태그 Keyword</th>
+					<td class="its-td">
+						<input type="hidden" name="category[keywords]" value="{category.keywords}"/>
+						<span>{category.keywords}</span>
+					</td>
+				</tr>
+			</table>
+			<br/>
+
+			<table width="100%" class="info-table-style">
+				<col width="250" /<col width="" />
+				<tr>
+					<th class="its-th meta-title" colspan="2">
+						<label>
+						<input type="checkbox" class="check_allow" name="brand_allow" value="allow" page="브랜드 페이지" {? brand_allow=='allow'}checked{/} />
+						브랜드 페이지
+						<span class="btn small gray"><button type="button" class="meta_set_btn" meta_type="brand">설정</button></span>
+						</label>
+					</th>
+				</tr>
+				<tr>
+					<th class="its-th">타이틀 : meta태그 title 및 title태그</th>
+					<td class="its-td">
+						<input type="hidden" name="brand[title]" value="{brand.title}"/>
+						<span>{brand.title}</span>
+					</td>
+				</tr>
+				<tr>
+					<th class="its-th">제작자 : meta태그 author</th>
+					<td class="its-td">
+						<input type="hidden" name="brand[author]" value="{brand.author}"/>
+						<span>{brand.author}</span>
+					</td>
+				</tr>
+				<tr>
+					<th class="its-th">설명 : meta태그 description</th>
+					<td class="its-td">
+						<input type="hidden" name="brand[description]" value="{brand.description}"/>
+						<span>{brand.description}</span>
+					</td>
+				</tr>
+				<tr>
+					<th class="its-th">키워드 : meta태그 Keyword</th>
+					<td class="its-td">
+						<input type="hidden" name="brand[keywords]" value="{brand.keywords}"/>
+						<span>{brand.keywords}</span>
+					</td>
+				</tr>
+			</table>
+			<br/>
+
+			<table width="100%" class="info-table-style">
+				<col width="250" /<col width="" />
+				<tr>
+					<th class="its-th meta-title" colspan="2">
+						<label>
+						<input type="checkbox" class="check_allow" name="location_allow" value="allow" page="지역 페이지" {? location_allow=='allow'}checked{/} />
+						지역 페이지
+						</label>
+						<span class="btn small gray"><button type="button" class="meta_set_btn" meta_type="location">설정</button></span>
+					</th>
+				</tr>
+				<tr>
+					<th class="its-th">타이틀 : meta태그 title 및 title태그</th>
+					<td class="its-td">
+						<input type="hidden" name="location[title]" value="{location.title}"/>
+						<span>{location.title}</span>
+					</td>
+				</tr>
+				<tr>
+					<th class="its-th">제작자 : meta태그 author</th>
+					<td class="its-td">
+						<input type="hidden" name="location[author]" value="{location.author}"/>
+						<span>{location.author}</span>
+					</td>
+				</tr>
+				<tr>
+					<th class="its-th">설명 : meta태그 description</th>
+					<td class="its-td">
+						<input type="hidden" name="location[description]" value="{location.description}"/>
+						<span>{location.description}</span>
+					</td>
+				</tr>
+				<tr>
+					<th class="its-th">키워드 : meta태그 Keyword</th>
+					<td class="its-td">
+						<input type="hidden" name="location[keywords]" value="{location.keywords}"/>
+						<span>{location.keywords}</span>
+					</td>
+				</tr>
+			</table>
+			<br/>
+
+			<table width="100%" class="info-table-style">
+				<col width="250" /<col width="" />
+				<tr>
+					<th class="its-th meta-title" colspan="2">
+						<label>
+						<input type="checkbox" class="check_allow" name="board_allow" value="allow" page="게시판 페이지" {? board_allow=='allow'}checked{/} />
+						게시판 페이지
+						</label>
+						<span class="btn small gray"><button type="button" class="meta_set_btn" meta_type="board">설정</button></span>
+					</th>
+				</tr>
+				<tr>
+					<th class="its-th">타이틀 : meta태그 title 및 title태그</th>
+					<td class="its-td">
+						<input type="hidden" name="board[title]" pae value="{board.title}"/>
+						<span>{board.title}</span>
+					</td>
+				</tr>
+				<tr>
+					<th class="its-th">제작자 : meta태그 author</th>
+					<td class="its-td">
+						<input type="hidden" name="board[author]" value="{board.author}"/>
+						<span>{board.author}</span>
+					</td>
+				</tr>
+				<tr>
+					<th class="its-th">설명 : meta태그 description</th>
+					<td class="its-td">
+						<input type="hidden" name="board[description]" value="{board.description}"/>
+						<span>{board.description}</span>
+					</td>
+				</tr>
+				<tr>
+					<th class="its-th">키워드 : meta태그 Keyword</th>
+					<td class="its-td">
+						<input type="hidden" name="board[keywords]" value="{board.keywords}"/>
+						<span>{board.keywords}</span>
+					</td>
+				</tr>
+			</table>
+			<br/>
+
+			<table width="100%" class="info-table-style">
+				<col width="250" /<col width="" />
+				<tr>
+					<th class="its-th meta-title" colspan="2">
+						<label>
+						<input type="checkbox" class="check_allow" name="event_allow" page="이벤트 페이지" value="allow" {? event_allow=='allow'}checked{/} />
+						이벤트 페이지
+						</label>
+						<span class="btn small gray"><button type="button" class="meta_set_btn" meta_type="event">설정</button></span>
+					</th>
+				</tr>
+				<tr>
+					<th class="its-th">타이틀 : meta태그 title 및 title태그</th>
+					<td class="its-td">
+						<input type="hidden" name="event[title]" value="{event.title}"/>
+						<span>{event.title}</span>
+					</td>
+				</tr>
+				<tr>
+					<th class="its-th">제작자 : meta태그 author</th>
+					<td class="its-td">
+						<input type="hidden" name="event[author]" value="{event.author}"/>
+						<span>{event.author}</span>
+					</td>
+				</tr>
+				<tr>
+					<th class="its-th">설명 : meta태그 description</th>
+					<td class="its-td">
+						<input type="hidden" name="event[description]" value="{event.description}"/>
+						<span>{event.description}</span>
+					</td>
+				</tr>
+				<tr>
+					<th class="its-th">키워드 : meta태그 Keyword</th>
+					<td class="its-td">
+						<input type="hidden" name="event[keywords]" value="{event.keywords}"/>
+						<span>{event.keywords}</span>
+					</td>
+				</tr>
+			</table>
+
+			<div class="item-title">
+				검색엔진 수집정보
+				<span class="null desc" style="font-weight:normal">상품이미지</span>
+			</div>
+			<table width="100%" class="info-table-style">
+				<col width="250" /<col width="" />
+				<tr>
+					<th class="its-th">이미지 설명 : alt 태그</th>
+					<td class="its-td">
+						<ul class="file-info">
+							<li class="none" style="width:400px">
+								<div>
+								<input type="hidden" name="image_alt" value="{image_alt}" />
+								<span class="image_alt">{image_alt}</span>&nbsp;
+								</div>
+							</li>
+							<li class="none" style="width:100px">
+								<span class="btn small gray"><button type="button" id="alt_set_btn">설정</button></span>
+							</li>
+						</ul>
+					</td>
+				</tr>
+			</table>
+		</div>
+	</div>
+	<!-- 서브메뉴 바디 : 끝 -->
+</div>
+<!-- 서브 레이아웃 영역 : 끝 -->
+</form>
+
+<div id="robots_set_pop" class="hide">
+	<div style="font-weight: bold;padding-bottom:20px;">검색엔진의 정보수집을 제어하는 표준규약 파일이 <b>robots.txt</b> 입니다.</div>
+	<div style="background:#efefef;padding:10px;">
+	<table width="100%" cellpadding="0" cellspacing="0">
+	<tr><td height="15"><b>1. 작성 예시</b></td></tr>
+	<tr>
+		<td style="padding-left:10px">
+			<p>
+				<div class="title">모든 검색엔진에 대하여 사이트 전체 접근 허용</div>
+				<b>User-agent: *<br/>
+				Allow: /</b>
+			</p>
+			<p>
+				<div class="title">모든 검색엔진에 대하여 사이트 전체 접근 차단</div>
+				<b>User-agent: *<br/>
+				Disallow: /</b>
+			</p>
+			<p>
+				<div class="title">모든 검색엔진에 대하여 사이트 admin디렉토리 접근 차단</div>
+				<b>User-agent: *<br/>
+				Disallow: /admin/</b>
+			</p>
+			<p>
+				<div class="title">특정 검색엔진에 대하여 사이트 전체 접근 차단</div>
+				<b>User-agent: Googlebot<br/>
+				Disallow: /</b>
+			</p>
+			<p>
+				<div class="title">검색엔진에게 사이트맵 제공</div>
+				<b>Sitemap: http://도메인/sitemap.xml
+			</p>
+		</td>
+	</tr>
+	<tr><td height="15" style="padding-top:15px"><b>2. 대표 검색엔진명</b></td></tr>
+	<tr>
+		<td style="padding-left:10px">
+			<p style="line-height: 150%;">
+				구글 : <b>Googlebot</b><br/>
+				구글이미지 : <b>Googlebot-image</b><br/>
+				구글모바일 : <b>Googelbot-mobile</b><br/>
+				야후 : <b>yahoo-slurp</b><br/>
+				네이버 : <b>naverbot</b><br/>
+				다음 : <b>daumos</b><br/>
+			</p>
+		</td>
+	</tr>
+	</table>
+	</div>
+</div>
+
+<div id="sitemap_set_pop" class="hide">
+	<div style="font-weight: bold;padding-bottom:20px;">검색엔진의 사이트맵 정보수집 파일이 <b>sitemap.xml</b> 입니다.</div>
+	<div style="background:#efefef;padding:10px;">
+	<table width="100%" cellpadding="0" cellspacing="0">
+	<tr><td height="15"><b>1. 작성 예시</b></td></tr>
+	<tr>
+		<td style="padding-left:10px">
+			<p>
+<xmp>
+<{"?"}xml version="1.0" encoding="UTF-8"{"?"}>
+<urlset xmlns="http://www.google.com/schemas/sitemap/0.90">
+  <url>
+    <loc>http://www.sitemappro.com/</loc>
+    <lastmod>2016-02-27T23:55:42+01:00</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>http://www.sitemappro.com/download.html</loc>
+    <lastmod>2016-02-26T17:24:27+01:00</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>http://www.sitemappro.com/kb02.html</loc>
+    <lastmod>2016-02-15T15:48:47+00:00</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.5</priority>
+  </url>
+</urlset>
+</xmp>
+			</p>
+		</td>
+	</tr>
+	</table>
+	</div>
+</div>
+
+<div id="robots_view_pop" class="hide">
+	<div style="font-weight: bold;padding-bottom:20px;">현재 설정된 검색엔진의 정보수집을 제어하는 <b>robots.txt</b>파일 내용입니다.</div>
+	<div style="background:#efefef;padding:10px;min-height:260px;" id="robots_content_view"></div>
+</div>
+
+<div id="sitemap_view_pop" class="hide">
+	<div style="font-weight: bold;padding-bottom:20px;">현재 설정된 검색엔진의 사이트맵 정보수집 파일 <b>sitemap.xml</b>파일 내용입니다.</div>
+	<div style="background:#efefef;padding:10px;min-height:260px;" id="sitemap_content_view"></div>
+</div>
+
+<div id="meta_set_pop" class="hide">
+	<table width="100%" class="info-table-style">
+	<col width="250" /><col width="" />
+	<tr><th class="its-th meta-title meta_title_pop" colspan="2"></th></tr>
+	<tr>
+		<th class="its-th">타이틀 : Title</th>
+		<td class="its-td">
+			<span class="null desc" style="font-weight:normal;line-height:150%;">해당 페이지의 타이틀입니다.<br/>검색 사이트의 검색결과페이지에서 타이틀로 노출되며, 브라우저 상단의 타이틀로도 노출됩니다.<br/>간단명료하게 타이틀을 작성함을 권장 드립니다.</span><br/>
+			<input type="text" class="meta_info_value" name="title" value="" size="60"/>
+		</td>
+	</tr>
+	<tr>
+		<th class="its-th">제작자 : Author</th>
+		<td class="its-td">
+			<span class="null desc" style="font-weight:normal">해당 페이지(또는 사이트)의 제작자명입니다.</span><br/>
+			<input type="text" class="meta_info_value" name="author" value="" size="60"/>
+		</td>
+	</tr>
+	<tr>
+		<th class="its-th">설명 : Description</th>
+		<td class="its-td">
+			<span class="null desc" style="font-weight:normal">해당 페이지의 설명입니다. 검색 사이트 검색 결과 페이지에서 페이지 설명으로 노출됩니다.</span><br/>
+			<input type="text" class="meta_info_value" name="description" value="" size="60"/>
+		</td>
+	</tr>
+	<tr>
+		<th class="its-th">키워드 : Keywords</th>
+		<td class="its-td">
+			<span class="null desc" style="font-weight:normal">유저가 많이 찾는 검색어를 ,(콤마)로 구분하여 입력하세요.</span><br/>
+			<input type="text" class="meta_info_value" name="keywords" value="" size="60"/>
+		</td>
+	</tr>
+	</table>
+	<div class="center" style="padding:10px;">
+		<input type="hidden" id="meta_mode_code" value="" />
+		<span class="btn large black"><button type="button" id="meta_save_btn">저장</button></span>
+	</div>
+
+	<table width="100%" class="info-table-style replace_code_ctl" style="padding-top:20px">
+	<col width="200" /><col width="" />
+	<tr>
+		<th class="its-th center">치환코드</th>
+		<th class="its-th center">설명</th>
+	</tr>
+	<tr>
+		<td class="its-td">{{"쇼핑몰명"}}</td>
+		<td class="its-td">쇼핑몰 이름</td>
+	</tr>
+	<tr class="replace_code goods_view_code">
+		<td class="its-td">{{"상품명"}}</td>
+		<td class="its-td">해당 <span class="code_page_name"></span>의 상품명</td>
+	</tr>
+	<tr class="replace_code goods_view_code">
+		<td class="its-td">{{"간략설명"}}</td>
+		<td class="its-td">해당 <span class="code_page_name"></span>의 간략설명</td>
+	</tr>
+	<tr class="replace_code goods_view_code brand_code">
+		<td class="its-td">{{"브랜드명"}}</td>
+		<td class="its-td">해당 <span class="code_page_name"></span>의 대표 브랜드명 예시) 나이키</td>
+	</tr>
+	<tr class="replace_code brand_code">
+		<td class="its-td">{{"브랜드영문명"}}</td>
+		<td class="its-td">해당 <span class="code_page_name"></span>의 영문명 예시) NIKE</td>
+	</tr>
+	<tr class="replace_code brand_code">
+		<td class="its-td">{{"브랜드국가"}}</td>
+		<td class="its-td">해당 <span class="code_page_name"></span>의 국가 예시) 미국</td>
+	</tr>
+	<tr class="replace_code goods_view_code category_code">
+		<td class="its-td">{{"카테고리명"}}</td>
+		<td class="its-td">해당 <span class="code_page_name"></span>의 대표 카테고리명 예) 패션 > 스포츠 > 아웃도어</td>
+	</tr>
+	<tr class="replace_code goods_view_code">
+		<td class="its-td">{{"검색어"}}</td>
+		<td class="its-td">해당 <span class="code_page_name"></span>의 검색어</td>
+	</tr>
+	<tr class="replace_code location_code">
+		<td class="its-td">{{"지역"}}</td>
+		<td class="its-td">해당 <span class="code_page_name"></span>명 예시) 수도권 > 강남 > 가로수길</td>
+	</tr>
+	<tr class="replace_code board_code">
+		<td class="its-td">{{"게시판"}}</td>
+		<td class="its-td">해당 <span class="code_page_name"></span>명</td>
+	</tr>
+	<tr class="replace_code board_code">
+		<td class="its-td">{{"게시글제목"}}</td>
+		<td class="its-td">해당 <span class="code_page_name"></span> 게시글 제목</td>
+	</tr>
+	<tr class="replace_code event_code">
+		<td class="its-td">{{"이벤트"}}</td>
+		<td class="its-td">해당 <span class="code_page_name"></span>명</td>
+	</tr>
+	</table>
+</div>
+
+<div id="image_alt_set_pop" class="hide">
+	<table width="100%" class="info-table-style">
+	<col width="200" /><col width="" />
+	<tr>
+		<th class="its-th">이미지 설정 : alt 태그</th>
+		<td class="its-td">
+			<input type="text" class="image_alt_value" name="title" value="" size="60"/>
+		</td>
+	</tr>
+	</table>
+	<div class="center" style="padding:10px;">
+		<span class="btn large black"><button type="button" id="image_alt_save_btn">저장</button></span>
+	</div>
+
+	<table width="100%" class="info-table-style replace_code_ctl" style="padding-top:20px">
+	<col width="200" /><col width="" />
+	<tr>
+		<th class="its-th center">치환코드</th>
+		<th class="its-th center">설명</th>
+	</tr>
+	<tr>
+		<td class="its-td">{{"쇼핑몰명"}}</td>
+		<td class="its-td">쇼핑몰 이름</td>
+	</tr>
+	<tr>
+		<td class="its-td">{{"상품명"}}</td>
+		<td class="its-td">해당 <span class="code_page_name"></span>의 상품명</td>
+	</tr>
+	<tr>
+		<td class="its-td">{{"간략설명"}}</td>
+		<td class="its-td">해당 <span class="code_page_name"></span>의 간략설명</td>
+	</tr>
+	<tr>
+		<td class="its-td">{{"브랜드명"}}</td>
+		<td class="its-td">해당 <span class="code_page_name"></span>의 대표 브랜드명 예시) 나이키</td>
+	</tr>
+	
+	<tr>
+		<td class="its-td">{{"카테고리명"}}</td>
+		<td class="its-td">해당 <span class="code_page_name"></span>의 대표 카테고리명 예) 패션 > 스포츠 > 아웃도어</td>
+	</tr>
+	</table>
+</div>
+
+{ #layout_footer }

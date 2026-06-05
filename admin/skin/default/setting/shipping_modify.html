@@ -1,0 +1,766 @@
+<style>
+.descDeliveryCodePolicy {line-height:18px; font-size:12px; font-weight:bold;}
+.descDeliveryCodePolicyGray,
+.descDeliveryCodePolicyGray * {color:#999 !important; font-weight:Normal;}
+</style>
+<script type="text/javascript">
+function openDialogSido(sidoFlag,idx){
+	if(! $(this).is("#"+sidoFlag+"Id") ){
+		$("body").append("<div id='"+sidoFlag+"Id'></div>");
+		$.get('../popup/sido',{'sidoFlag':sidoFlag,'sido':'','idx':idx}, function(data) {
+			$("#"+sidoFlag+"Id").html(data);
+		});
+		openDialog("시/군/구/읍/면/동/리 검색",sidoFlag+"Id", {"width":800,"height":300});
+	}
+}
+
+function changeAddDeliveryTypeAgree(){
+	openDialog("추가 배송비 기준 주소 변경","changeAddDeliveryTypeInfo", {"width":800,"height":630});
+}
+
+function changeAddDeliveryType(){
+	
+	flag = confirm('추가 배송비 판단을\n도로명 주소로 변경하시겠습니까?');
+
+	if(flag){
+		if(!$("input[name='agree1']").is(":checked")){
+			openDialogAlert('추가 배송비 도로명 주소 기준에 동의하셔야합니다.',400,140);
+			return;
+		}
+
+		if(!$("input[name='agree2']").is(":checked")){
+			openDialogAlert('변경 후 신규 주문건부터 적용 여부에 동의하셔야합니다',400,140);
+			return;
+		}
+		if(!$("input[name='agree3']").is(":checked")){
+			openDialogAlert('변경 후 지번주소로 재변경 불가에 동의하셔야합니다',400,140);
+			return;
+		}
+
+		$.ajax({
+			type: "get",
+			url: "../setting_process/change_adddelivery_type",
+			data: "",
+			success: function(result){
+				msg = '변경되었습니다.';
+				if(result == 'fail'){
+					msg = '권한이 없습니다.<br/>대표관리자에게 문의해 주십시오.';
+				}
+				openDialogAlert(msg,400,140,function(){location.reload();});
+			}
+		});	
+	}
+}
+
+function check_deliveryCostPolicy()
+{
+	$(".descDeliveryCodePolicy").addClass("descDeliveryCodePolicyGray");
+
+	$("input[name='deliveryCostPolicy']").each(function(i){
+		$(this).parent().parent().find("div").attr('disabled',true);
+		if( $(this).val() == $("input[name='deliveryCostPolicy']:checked").val() ){
+			$(this).parent().parent().find("div").attr('disabled',false);
+
+			$(".descDeliveryCodePolicy").eq(i).removeClass("descDeliveryCodePolicyGray");
+		}
+	});
+}
+
+function check_postpaidDeliveryCostYn()
+{
+	var obj = $("input[name='postpaidDeliveryCostYn']");
+	obj.parent().parent().find("input[type='text']").attr("disabled",true);
+	if( obj.attr("checked") ){
+		obj.parent().parent().find("input[type='text']").attr("disabled",false);
+	}
+}
+
+function check_ifpostpaidDeliveryCostYn()
+{
+	var obj = $("input[name='ifpostpaidDeliveryCostYn']");
+	obj.parent().parent().find("input[type='text']").attr("disabled",true);
+	if( obj.attr("checked") ){
+		obj.parent().parent().find("input[type='text']").attr("disabled",false);
+	}
+}
+
+function orderDeliveryFree(){
+	var obj = $("input[name='orderDeliveryFree']");
+	if( obj.attr('checked') == false ){
+		obj.parent().next().next().attr("disabled",true);
+	}else{
+		obj.parent().next().next().attr("disabled",false);
+	}
+}
+
+$(document).ready(function() {
+
+	{ ? use_yn }
+	$("input[name='useYn'][value='{use_yn}']").attr("checked",true);
+	{ / }
+	{ ? delivery_cost_policy }
+	$("input[name='deliveryCostPolicy'][value='{delivery_cost_policy}']").attr("checked",true);
+	{ / }	
+	{ ? ifpostpaid_delivery_cost_yn == 'y' }
+	$("input[name='ifpostpaidDeliveryCostYn']").attr("checked",true);
+	{ / }
+	{ ? multi_delivery_use_yn }
+	$("input[name='multiDeliveryUseYn']").attr("checked",true);
+	{ / }
+	$("input[name='deliveryCostPolicy']").bind("click",function(){
+		check_deliveryCostPolicy();
+	});
+	$("input[name='postpaidDeliveryCostYn']").bind("click",function(){
+		check_postpaidDeliveryCostYn();
+	});
+	$("input[name='ifpostpaidDeliveryCostYn']").bind("click",function(){
+		check_ifpostpaidDeliveryCostYn();
+	});
+	check_deliveryCostPolicy();
+	check_postpaidDeliveryCostYn();
+	check_ifpostpaidDeliveryCostYn();
+
+	/* 카테고리 불러오기 */
+	category_admin_select_load('','category1','');
+	$("select[name='category1']").bind("change",function(){
+		category_admin_select_load('category1','category2',$(this).val());
+		category_admin_select_load('category2','category3',"");
+		category_admin_select_load('category3','category4',"");
+	});
+	$("select[name='category2']").bind("change",function(){
+		category_admin_select_load('category2','category3',$(this).val());
+		category_admin_select_load('category3','category4',"");
+	});
+	$("select[name='category3']").bind("change",function(){
+		category_admin_select_load('category3','category4',$(this).val());
+	});
+
+	$("button#issueCategoryButton").bind("click",function(){
+		var obj;
+		var category;
+		var categoryCode;
+
+		obj = $("select[name='category1']");
+		if(obj.val()){
+			category = $("select[name='category1'] option[value='"+obj.val()+"']").html();
+			categoryCode = obj.val();
+		}
+		obj = $("select[name='category2']");
+		if(obj.val()){
+			category += " > " + $("select[name='category2'] option[value='"+obj.val()+"']").html();
+			categoryCode = obj.val();
+		}
+		obj = $("select[name='category3']");
+		if(obj.val()){
+			category += " > " + $("select[name='category3'] option[value='"+obj.val()+"']").html();
+			categoryCode = obj.val();
+		}
+		obj = $("select[name='category4']");
+		if(obj.val()){
+			category += " > " + $("select[name='category4'] option[value='"+obj.val()+"']").html();
+			categoryCode = obj.val();
+		}
+
+		if(category){
+			if($("input[name='issueCategoryCode[]'][value='"+categoryCode+"']").length == 0){
+				var tag = "<div style='padding:5px;'><span style='display:inline-block;width:95%'>"+category+"</span>";
+				tag += "<span class='btn-minus'><button type='button' class='delCategory'></button></span>";
+				tag += "<input type='hidden' name='issueCategoryCode[]' value='"+categoryCode+"' /></div>";
+				$("div#issueCategory").append(tag);
+			}
+		}
+	});
+
+	/* 브랜드 불러오기 */
+	brand_admin_select_load('','brand1','');
+	$("select[name='brand1']").bind("change",function(){
+		category_admin_select_load('brand1','brand2',$(this).val());
+		category_admin_select_load('brand2','brand3',"");
+		category_admin_select_load('brand3','brand4',"");
+	});
+	$("select[name='brand2']").bind("change",function(){
+		brand_admin_select_load('brand2','brand3',$(this).val());
+		brand_admin_select_load('brand3','brand4',"");
+	});
+	$("select[name='brand3']").bind("change",function(){
+		brand_admin_select_load('brand3','brand4',$(this).val());
+	});
+
+	$("button#issueBrandButton").bind("click",function(){
+		var obj;
+		var brand;
+		var brandCode;
+
+		obj = $("select[name='brand1']");
+		if(obj.val()){
+			brand = $("select[name='brand1'] option[value='"+obj.val()+"']").html();
+			brandCode = obj.val();
+		}
+		obj = $("select[name='brand2']");
+		if(obj.val()){
+			brand += " > " + $("select[name='brand2'] option[value='"+obj.val()+"']").html();
+			brandCode = obj.val();
+		}
+		obj = $("select[name='brand3']");
+		if(obj.val()){
+			brand += " > " + $("select[name='brand3'] option[value='"+obj.val()+"']").html();
+			brandCode = obj.val();
+		}
+		obj = $("select[name='brand4']");
+		if(obj.val()){
+			brand += " > " + $("select[name='brand4'] option[value='"+obj.val()+"']").html();
+			brandCode = obj.val();
+		}
+
+		if(brand){
+			if($("input[name='issuebrandCode[]'][value='"+brandCode+"']").length == 0){
+				var tag = "<div style='padding:5px;'><span style='display:inline-block;width:95%'>"+brand+"</span>";
+				tag += "<span class='btn-minus'><button type='button' class='delBrand'></button></span>";
+				tag += "<input type='hidden' name='issueBrandCode[]' value='"+brandCode+"' /></div>";
+				$("div#issueBrand").append(tag);
+			}
+		}
+	});
+
+	$("button#issueGoodsButton").bind("click",function(){
+		set_goods_list("issueGoodsSelect","issueGoods");
+	});
+
+	$("#issueGoods").sortable();
+	$("#issueGoods").disableSelection();
+
+	$("button#exceptIssueGoodsButton").bind("click",function(){
+		set_goods_list("exceptIssueGoodsSelect","exceptIssueGoods");
+	});
+	$("#exceptIssueGoods").sortable();
+	$("#exceptIssueGoods").disableSelection();
+
+	$('img.goodsThumbView').each(function() {
+		if (!this.complete ) {// image was broken, replace with your new image
+			// this.src = '/data/icon/error/noimage_list.gif';
+		}
+	});
+
+	$("input[name='orderDeliveryFree']").live("click",function(){
+		orderDeliveryFree();
+	});
+	orderDeliveryFree();
+
+
+	$(".default_add_area").bind("click",function(){
+		$.ajax({
+			type: "get",
+			url: "../setting/default_add_delivery",
+			data: "",
+			success: function(result){
+				$("#default_add_delivery").html(result);
+			}
+		});
+		openDialog("기본 도서지역 리스트", "default_add_delivery", {"width":"1000","height":"700","show" : "fade","hide" : "fade"});
+	});
+});
+
+
+function default_add_delivery_set(){
+	var trObj, overlap;
+
+	for(var i=0; i<$("input[name='default_add_seq[]'").length; i++){
+		if($("input[name='default_add_seq[]'").eq(i).is(":checked")){
+			//alert($("input[name='default_sigungu[]'").val());
+			//alert($("input[name='default_sigungu_street[]'").val());
+			//alert($("input[name='default_addDeliveryCost[]'").val());
+			overlap = true;
+			for(var j=0; j<$("input[name='sigungu[]'").length; j++){
+				if($("input[name='sigungu[]'").eq(j).val() == $("input[name='default_sigungu[]'").eq(i).val()){
+					overlap = false;
+				}
+			}
+			if($("table#addDeliveryCostTable tbody tr").length == 0){
+				trObj = '<tr><td class="its-td"><span class="btn small gray"><button class="searchArea" type="button">검색</button></span> <span class="sigungu" style="padding-left: 10px;">'+$("input[name='default_sigungu[]'").eq(i).val()+'</span><input name="sigungu[]" type="hidden" value="'+$("input[name='default_sigungu[]'").eq(i).val()+'"></td>	<td class="its-td"><span class="sigungu_street" style="padding-left: 10px;">'+$("input[name='default_sigungu_street[]'").eq(i).val()+'</span><input name="sigungu_street[]" type="hidden" value="'+$("input[name='default_sigungu_street[]'").eq(i).val()+'"></td>	<td class="its-td">	<input name="addDeliveryCost[]" class="line onlynumber" type="text" size="5" value="'+$("input[name='default_addDeliveryCost[]'").eq(i).val()+'">원	</td>	<td class="its-td-align center"><span class="btn small gray"><button class="delDeliveryCost" type="button">-</button></span></td></tr>';
+				$("table#addDeliveryCostTable tbody").append(trObj);
+			}else{
+				if(overlap){
+					trObj = $("table#addDeliveryCostTable tbody tr").eq(0).clone();
+					trObj.find(".sigungu").html($("input[name='default_sigungu[]'").eq(i).val());
+					trObj.find(".sigungu_street").html($("input[name='default_sigungu_street[]'").eq(i).val());
+					trObj.find("input[name='sigungu[]']").val($("input[name='default_sigungu[]'").eq(i).val());
+					trObj.find("input[name='sigungu_street[]']").val($("input[name='default_sigungu_street[]'").eq(i).val());
+					trObj.find("input[name='addDeliveryCost[]']").val($("input[name='default_addDeliveryCost[]'").eq(i).val());
+					$("table#addDeliveryCostTable tbody").append(trObj);
+				}
+			}
+		}
+	}
+	closeDialog("#default_add_delivery");
+}
+
+function set_goods_list(displayId,inputGoods){
+	$('#'+displayId).dialog('close');//초기화
+	$.ajax({
+		type: "get",
+		url: "../goods/select_for_provider",
+		data: "page=1&inputGoods="+inputGoods+"&displayId="+displayId+"&provider_seq={?_GET.provider_seq}{_GET.provider_seq}{:}1{/}",
+		success: function(result){
+			$("div#"+displayId).html(result);
+		}
+	});
+	openDialog("상품 검색", displayId, {"width":"1000","height":"700","show" : "fade","hide" : "fade"});
+}
+</script>
+<form name="shippingFrm" method="post" target="actionFrame" action="../setting_process/shipping">
+<input type="hidden" name="shipping" value="{_GET.code}" />
+
+<input type="hidden" name="provider_seq" value="{_GET.provider_seq}" />
+
+{ ? _GET.code != 'add_delivery' && _GET.code != 'address' && _GET.code != 'postpaid' }
+<table width="100%" class="info-table-style">
+<colgroup>
+	<col width="15%" />
+	<col />
+</colgroup>
+<tbody>
+<tr>
+	<th class="its-th-align center">사용설정</th>
+	<td class="its-td">
+
+	<label style="padding-right:30px;"><input type="radio" name="useYn" value="y" />사용</label>
+	<label><input type="radio" name="useYn" value="n" checked="checked" />미사용</label>
+
+	</td>
+</tr>
+
+<tr>
+	<th class="its-th-align center">설명</th>
+	<td class="its-td">
+	{ ? _GET.code == 'delivery' }
+	<input type="text" name="summary" value="{delivery_summary_msg}" class="line" size="70" />
+	{ : _GET.code == 'quick' }
+	<input type="text" name="summary" value="{quick_summary_msg}" class="line" size="70" />
+	{ : _GET.code == 'direct' }
+	<input type="text" name="summary" value="{direct_summary_msg}" class="line" size="70" />
+	{ / }
+	</td>
+</tr>
+{ ? _GET.code == 'delivery' }
+<tr>
+	<th class="its-th-align center">사용택배사</th>
+	<td class="its-td">
+		<div style="float:left;padding-right:5px;">
+		<select name="deliveryCompany" size="22" style="width:250px;border:1px solid #ccc;">
+			<!--{ @ config_load('delivery_url') }-->
+			<!--{ ? !in_array(.key_, array('code22','code23','code24')) }-->
+			<option value='{.key_}'>{.company}</option>
+			<!--{ / }-->
+			<!--{ / }-->
+		</select>
+		<span class="btn small gray"><button type="button" id="addDeliveryCompany">></button></span>
+		</div>
+
+		<div style="float:left;width:250px;height:323px;border-collapse:collapse;border:1px solid #ccc;padding-left:3px;overflow:auto">
+		<ul>
+		<!--{ @ deliveryCompanyCode }-->
+		<!--{ ? substr(.value_,0,5)=='auto_' }-->
+			{ ? _GET.provider_seq == 1}
+		<li code='{.value_}' style="background-color:yellow"><span style='display:inline-block; width:225px;'>{deliveryCompany[.value_]}</span></li>
+			{ / }
+		<!--{ : .value_ }-->
+		<li code='{.value_}'><input type='hidden' name='deliveryCompanyCode[]' value='{.value_}'><span style='display:inline-block; width:225px;'>{deliveryCompany[.value_]}</span><span class="btn small gray"><button type="button" class="removeDeliveryCompany">-</button></span></li>
+		<!--{ / }-->
+		<!--{ / }-->
+		</ul>
+		</div>
+		<div class="clearbox" style="padding:5px;"></div>
+		<div class="desc">※ 배송추적URL 변경요청은 <a href="http://firstmall.kr/ec_hosting/customer/1to1.php" target="_blank">마이가비아 > 1:1문의게시판</a>을 통해 접수해 주시면 확인 후 처리되어집니다.</div>
+	</td>
+</tr>
+<tr>
+	<th class="its-th-align center">
+	구매상품<br />
+	조건 기준<br />
+	배송비 무료화
+	</th>
+	<td style="border-left:1px solid #dadada;">
+		<div style="padding:5px 5px 5px 15px;border-bottom:1px solid #dadada;">
+		<label><input type="checkbox" name="orderDeliveryFree" value="free" {?order_delivery_free=='free'}checked{ / }> 아래의 조건을 만족하는 상품 구매 시 해당 주문의 배송비 → 무료(0원)</label>
+		<div style="height:5px;"></div>
+		<table width="100%" class="info-table-style">
+			<tr>
+			<th class="its-th-align center">
+			적용상품
+			</th>
+			<td class="its-td-align" style="width:700px">
+
+				<div id="issuescategorylay" style="width:100%" >
+					<div style="margin:10px;">
+						<div>
+							<select class="line" name="category1">
+								<option value="">1차 카테고리</option>
+							</select>
+							<select class="line" name="category2">
+								<option value="">2차 카테고리</option>
+							</select>
+							<select class="line" name="category3">
+								<option value="">3차 카테고리</option>
+							</select>
+							<select class="line" name="category4">
+								<option value="">4차 카테고리</option>
+							</select>
+							<span class="btn small gray"><button type="button" id="issueCategoryButton">선택</button></span>
+						</div>
+
+						<div id="issueCategory" >
+						<!--{ @ data_issue_category }-->
+						<div style='padding:5px;'>
+						<span style='display:inline-block;width:95%'>{.name}</span>
+						<span class='btn-minus'><button type='button' class='delCategory'></button></span>
+						<input type="hidden" name='issueCategoryCode[]' value='{.key_}' />
+						</div>
+						<!--{ / }-->
+
+						</div>
+					</div>
+				</div>
+				<div style="clear: both"></div>
+				<div id="issuesbrandlay" style="width:100%">
+					<div  style="margin:10px;">
+						<div>
+							<select class="line" name="brand1">
+								<option value="">1차 브랜드</option>
+							</select>
+							<select class="line" name="brand2">
+								<option value="">2차 브랜드</option>
+							</select>
+							<select class="line" name="brand3">
+								<option value="">3차 브랜드</option>
+							</select>
+							<select class="line" name="brand4">
+								<option value="">4차 브랜드</option>
+							</select>
+							<span class="btn small gray"><button type="button" id="issueBrandButton">선택</button></span>
+						</div>
+
+						<div id="issueBrand">
+						<!--{ @ data_issue_brand }-->
+						<div style='padding:5px;'>
+						<span style='display:inline-block;width:width:95%'>{.name}</span>
+						<span class='btn-minus'><button type='button' class='delBrand'></button></span>
+						<input type="hidden" name='issueBrandCode[]' value='{.key_}' />
+						</div>
+						<!--{ / }-->
+						</div>
+					</div>
+				</div>
+				<div style="clear: both"></div>
+				<div id="issuesgoodslay">
+					<div style="margin:10px;" >
+						<div>
+							<span class="btn small gray"><button type="button" id="issueGoodsButton">상품선택</button></span>
+							<span class="desc">노출순서변경</span> <span class="helpicon" title="상품을 마우스로 드래그&드랍해서 조정합니다."></span>
+						</div>
+						<div class="clearbox" style="height:5px;"></div>
+						<div id="issueGoods" >
+						<!--{ @ data_issue_goods }-->
+						<div class='goods fl move'>
+						<div align='center' class='image'>
+
+							<img class="goodsThumbView" alt="" src="{.image}" width="50" height="50">
+						</div>
+						<div align='center' class='name' style='width:70px;overflow:hidden;white-space:nowrap;'>{.goods_name}</div>
+						<div align='center' class='price'>{=number_format(.price)}</div>
+						<input type="hidden" name='issueGoods[]' value='{.goods_seq}' />
+						</div>
+						<!--{ / }-->
+						</div>
+						<div id="issueGoodsSelect"></div>
+					</div>
+				</div>
+
+			</td>
+			</tr>
+			<tr>
+			<th class="its-th-align center">
+			예외
+			</th>
+			<td class="its-td-align">
+
+				<div id="exceptgoodslay">
+					<div style="margin:10px;">
+						<div>
+							<span class="btn small gray"><button type="button" id="exceptIssueGoodsButton">상품선택</button></span>
+							<span class="desc">노출순서변경</span> <span class="helpicon" title="상품을 마우스로 드래그&드랍해서 조정합니다."></span>
+						</div>
+						<div class="clearbox" style="height:5px;"></div>
+						<div id="exceptIssueGoods">
+						<!--{ @ data_except_goods }-->
+						<div class='goods fl move'>
+						<div align='center' class='image'>
+							<img class="goodsThumbView" alt="" src="{.image}" width="50" height="50">
+						</div>
+						<div align='center' class='name' style='width:70px;overflow:hidden;white-space:nowrap;'>{.goods_name}</div>
+						<div align='center' class='price'>{=number_format(.price)}</div>
+						<input type="hidden" name='exceptIssueGoods[]' value='{.goods_seq}' />
+						</div>
+						<!--{ / }-->
+						</div>
+						<div id="exceptIssueGoodsSelect"></div>
+					</div>
+				</div>
+
+			</td>
+			</tr>
+		</table>
+		</div>
+	</td>
+</tr>
+<tr>
+	<th class="its-th-align center">
+	실 결제금액<br/>
+	조건 기준<br/>
+	배송비
+	</th>
+	<td style="border-left:1px solid #dadada;">
+		<div style="padding:5px 5px 5px 15px;border-bottom:1px solid #dadada;">
+		<label><input type="radio" name="deliveryCostPolicy" value="free"> 무료</label>
+		</div>
+		<div style="padding:5px 5px 5px 15px;border-bottom:1px solid #dadada;">
+		<label><input type="radio" name="deliveryCostPolicy" value="pay"> 유료</label>
+		<div style="padding-left:10px" disabled="disabled">선불 → 유료 <input type="text" name="payDeliveryCost" class="line onlynumber" size="5" value="{pay_delivery_cost}" />원</div>		
+		</div>
+		<div style="padding:5px 5px 5px 15px;border-bottom:1px solid #dadada;">
+		<label><input type="radio" name="deliveryCostPolicy" value="ifpay" checked="checked"> 주문금액 기준 조건부 무료</label>
+		<div style="padding-left:10px">할인적용가의 합이 <input type="text" name="ifpayFreePrice" class="line onlynumber" size="6" value="{ifpay_free_price}" />원 이상이면 무료, 미만이면
+		선불 → 유료 <input type="text" name="ifpayDeliveryCost" class="line onlynumber" size="5" value="{ifpay_delivery_cost}" />원</div>
+		<div class="desc" style="padding-left:10px;">할인적용가란? 상품 판매가에서 각종 할인혜택(이벤트,복수구매,모바일,회원등급,좋아요,쿠폰,프로모션코드)이 적용된 금액입니다.</div>		
+		</div>
+
+	</td>
+</tr>
+<!--{ / }-->
+</tbody>
+</table>
+<!--{ / }-->
+<!--{ ? _GET.code == 'add_delivery' }-->
+<div class="item-title" style="width:97%">
+	<table width="100%" border="0" cellspacing="0" cellpadding="0">
+		<tr>
+			<td width="70%">지역별 추가 배송비 <span class="helpicon" title="지역별 추가 배송비를 설정합니다."></span></td>
+			<td width="30%" align="right"><span class="btn small"><button type="button" class="default_add_area">기본도서지역</button></span></td>
+		</tr>
+	</table>
+</div>
+<table width="100%" class="info-table-style" id="addDeliveryCostTable">
+<colgroup>
+	<col width="41%"/>
+	<col width="41%"/>
+	<col width="13%" />
+	<col width="5%"/>
+</colgroup>
+<thead>
+<!--{ ? _GET.code == 'add_delivery' }-->
+<tr>
+	<th class="its-th-align center" colspan="2">지역</th>
+	<th class="its-th-align center" rowspan="2">추가 배송비</th>
+	<th class="its-th-align center" rowspan="2"><span class="btn small gray"><button type="button" id="addDeliveryCost">+</button></span></th>
+</tr>
+<tr>
+	<th class="its-th-align center">지번{? addDeliveryType != "street" } <span class="red bold">(추가 배송비 과금 기준 주소)</span>{/}</th>
+	<th class="its-th-align center">도로명{? addDeliveryType == "street" } <span class="red bold">(추가 배송비 과금 기준 주소)</span>{:} <span class="btn small red"><button type="button" onclick="changeAddDeliveryTypeAgree();">도로명 주소 기준으로 추가배송비 변경</button></span>{/}</th>
+</tr>
+<!--{ / }-->
+</thead>
+<tbody>
+<!--{ ? !sigungu }-->
+<tr>
+	<td class="its-td"><span class="btn small gray"><button type="button" class="searchArea">검색</button></span> <span style="padding-left:10px;" class="sigungu"></span><input type="hidden" name="sigungu[]" value="" /></td>
+	<td class="its-td">
+	<input type="text" name="addDeliveryCost[]" class="line onlynumber" size="5" value="" />원
+	</td>
+	<td class="its-td-align center"><span class="btn small gray"><button type="button" class="delDeliveryCost">-</button></span></td>
+</tr>
+<!--{ / }-->
+<!--{ @ sigungu }-->
+<tr>
+	<td class="its-td"><span class="btn small gray"><button type="button" class="searchArea">검색</button></span> <span style="padding-left:10px;" class="sigungu {? addDeliveryType != "street" }red{/}">{.value_}</span><input type="hidden" name="sigungu[]" value="{.value_}" /></td>
+	<td class="its-td"><span style="padding-left:10px;" class="sigungu_street {? addDeliveryType == "street" }red{/}">{sigungu_street[.key_]}</span><input type="hidden" name="sigungu_street[]" value="{sigungu_street[.key_]}" /></td>
+	<td class="its-td">
+	<input type="text" name="addDeliveryCost[]" class="line onlynumber" size="5" value="{addDeliveryCost[.key_]}" />원
+	</td>
+	<td class="its-td-align center"><span class="btn small gray"><button type="button" class="delDeliveryCost">-</button></span></td>
+</tr>
+<!--{ / }-->
+</tbody>
+</table>
+<!--{ / }-->
+
+<!--{ ? _GET.code == 'address' }-->
+
+<div class="item-title" style="width:92%"><span style="display:inline-block;"></span>보내는 곳 주소 및 반송 주소</div>
+<table width="100%" class="info-table-style">
+<col width="200" /><col width="" /><col width="200" /><col width="" />
+<tr>
+	<th class="its-th">보내는 곳 주소</th>
+	<td class="its-td">
+		<input type="text" name="senderAddress_type" value="{sendding_address_type}" size="40" class="line hide" />
+		<table border="0">
+			<col width="80" /><col />
+			<tr>
+				<td colspan="2">
+					<input type="text" name="senderZipcode[]" value="{sendding_zipcode}" size="7" class="line" /> 
+					<span class="btn small"><input type="button" id="senderZipcodeButton" value="주소찾기" /></span>
+				</td>
+			</tr>
+			<tr>
+				<td>(지번)</td>
+				<td><input type="text" name="senderAddress" value="{sendding_address}" size="60" class="line" /></td>
+			</tr>
+			<tr>
+				<td>(도로명)</td>
+				<td><input type="text" name="senderAddress_street" value="{sendding_address_street}" size="60" class="line " /></td>
+			</tr>
+			<tr>
+				<td>(공통상세)</td>
+				<td><input type="text" name="senderAddressDetail" value="{sendding_address_detail}" size="60" class="line" /></td>
+			</tr>
+		</table>
+	</td>
+</tr>
+<tr>
+	<th class="its-th">반송 주소</th>
+	<td class="its-td">
+		<input type="text" name="returnAddress_type" value="{return_address_type}" size="40" class="line hide" />
+		<table border="0">
+			<col width="80" /><col />
+			<tr>
+				<td colspan="2">
+					<input type="text" name="returnZipcode[]" value="{return_zipcode}" size="7" class="line" /> 
+					<span class="btn small"><input type="button" id="returnZipcodeButton" value="주소찾기" /></span>
+				</td>
+			</tr>
+			<tr>
+				<td>(지번)</td>
+				<td><input type="text" name="returnAddress" value="{return_address}" size="60" class="line" /></td>
+			</tr>
+			<tr>
+				<td>(도로명)</td>
+				<td><input type="text" name="returnAddress_street" value="{return_address_street}" size="60" class="line " /></td>
+			</tr>
+			<tr>
+				<td>(공통상세)</td>
+				<td><input type="text" name="returnAddressDetail" value="{return_address_detail}" size="60" class="line" /></td>
+			</tr>
+		</table>
+	</td>
+</tr>
+</table>
+<!--{ / }-->
+
+<!--{ ? _GET.code == 'postpaid' }-->
+<table width="100%" class="info-table-style">
+<colgroup>
+	<col width="15%" />
+	<col />
+</colgroup>
+<tbody>
+<tr>
+	<th class="its-th">
+	착불 배송
+	</th>
+	<td class="its-td">
+		<div style="padding-left:10px">
+			<label><input type="radio" name="postpaidDeliveryCostYn" value="y" {? postpaid_delivery_cost_yn == 'y'}checked{/}> 사용</label>
+			
+			<span>
+			<input type="text" name="postpaidDeliveryCost" class="line onlynumber" size="5" value="{postpaid_delivery_cost}" disabled="disabled" />원 
+
+			<label><input type="radio" name="postpaidDeliveryCostYn" value="n" {? postpaid_delivery_cost_yn != 'y'}checked{/} > 미사용</label>
+
+			<div class="desc">(주문 시 배송비를 포함하지 않고 결제됨. 단 개별 배송비 상품은 선불로만 배송이 가능함)
+			</div>
+		</div>
+		
+	</td>
+</tr>
+
+<tr>
+	<th class="its-th">
+	설명
+	</th>
+	<td class="its-td">		
+		<div style="padding-left:10px">
+			<input type="text" name="postpaid_delivery_summary" value="{postpaid_delivery_summary}" class="line" size="70" />
+		</div>
+	</td>
+</tr>
+</table>
+<!--{ / }-->
+<div style="padding:10px;" class="center">
+<span class="btn large black"><button type="submit" class="addDeliveryCost">저장하기</button></span>
+</div>
+</form>
+<div id="default_add_delivery" class="hide"></div>
+
+<div id="changeAddDeliveryTypeInfo" class="hide">
+	<div class="fx14 bold pdb5">[변경 사유]</div>
+	<div>
+		아래 예시와 같이 세밀하지 않은 지번 주소 체계로 추가배송비를 판단할 경우<br />
+		도로명 주소 기준으로는 추가 배송비 지역이 아님에도 불구하고 추가 배송비가 발생하게 됩니다.
+	</div>
+	<div class="pdt10 red">
+		그러나 세밀한 도로명 주소 체계로 추가 배송비를 판단하게 되면<br />
+		구매자의 배송지 주소를 정확하게 판단하여 추가배송비를 발생시킬 수 있습니다.
+	</div>
+	<div class="pdt10">
+		<table width="60%" class="info-table-style">
+		<col width="50%" /><col width="50%" />
+		<tr>
+			<th class="its-th-align center">(예시) 지번 주소</th>
+			<th class="its-th-align center">(예시) 도로명 주소</th>
+		</tr>
+		<tr>
+			<td class="its-td-align center">충청남도 보령시 오천면</td>
+			<td class="its-td-align center">충청남도 보령시 도미항로</td>
+		</tr>
+		<tr>
+			<td class="its-td-align center">충청남도 보령시 오천면</td>
+			<td class="its-td-align center">충청남도 보령시 녹도1길</td>
+		</tr>
+		<tr>
+			<td class="its-td-align center">충청남도 보령시 오천면</td>
+			<td class="its-td-align center">충청남도 보령시 녹도2길</td>
+		</tr>
+		</table>
+	</div>
+
+	<div class="fx14 bold pdt20 pdb5">[변경 내용]</div>
+	<div>
+		<table width="100%" class="info-table-style">
+		<col width="50%" /><col width="50%" />
+		<tr>
+			<th class="its-th-align center">현재</th>
+			<th class="its-th-align center">변경</th>
+		</tr>
+		<tr>
+			<td class="its-td">
+				구매자의 배송지 주소가<br />
+				추가 배송비 주소로 등록된 <span class="red bold">지번 주소</span>와 같으면<br />
+				추가 배송비 발생
+			</td>
+			<td class="its-td">
+				구매자의 배송지 주소가<br />
+				추가 배송비 주소로 등록된 <span class="red bold">도로명 주소</span>와 같으면<br />
+				추가 배송비 발생<br />
+				※ 구매자의 배송지 주소가 지번 주소이면<br />
+				<span style="padding-left:20px;"></span>해당 지번 주소의 도로명 주소로 변환하여 판단합니다.
+			</td>
+		</tr>
+		</table>
+	</div>
+	
+	<div class="pdt10">
+		<div class="pdb3"><label><input type="checkbox" name="agree1" value="y" >[동의] 추가배송비를 도로명 주소 기준으로 변경합니다.</label></div>
+		<div class="pdb3"><label><input type="checkbox" name="agree2" value="y" >[동의] 변경 후 신규 주문건부터 도로명 주소로 추가 배송비를 판단합니다.</label></div>
+		<div><label><input type="checkbox" name="agree3" value="y" >[동의] 변경 후 다시 지번 주소로 추가 배송비를 판단하도록 되돌릴 수 없습니다.</label></div>
+	</div>
+
+	<div style="padding-top:20px; text-align:center;"><span class="btn large red"><button type="button" onclick="changeAddDeliveryType();">변경</button></span></div>
+</div>

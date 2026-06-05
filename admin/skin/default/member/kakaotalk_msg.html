@@ -1,0 +1,254 @@
+{ #layout_header }
+
+<link rel="stylesheet" type="text/css" href="../css/massage.css" />
+<script type="text/javascript">
+$(document).ready(function() {
+	$('#kakaotalk_charge').on('click', function (){
+		$.get('kakaotalk_payment', function(data) {
+			$('#kakaotalkPopup').html(data);
+			openDialog("SMS/카카오 알림톡 충전 <span class='desc'>&nbsp;</span>", "kakaotalkPopup", {"width":"1200","height":"800"});
+		});
+	});
+});
+
+// 종류 tab 메뉴
+function tabmenu(no){
+	var i=1;
+	$(".tab-item").each(function(){
+		$(this).removeClass("current");
+		if(no == i){
+			var change_idx	= "5";
+			$(".sms_message_group_lay").hide();
+			$(this).addClass("current");
+			if($(this).attr("value") == change_idx){
+				$("#sms_restriction").show();
+			}else{
+				$("#sms_restriction").hide();
+				$("#sms_message_group_lay_"+$(this).attr('value')).show();
+			}
+		}
+		i = i+1;
+	});
+}
+
+// 거절사유 확인
+function confirm_reject(obj){
+	var kkoBizCode = $(obj).closest('.kakao_message').attr('kkoBizCode');
+	$.ajax({
+		type		: 'post',
+		url			: './kakaotalk_template_ajax',
+		dataType	: 'json',
+		data		: {	'kkoBizCode' : kkoBizCode },
+		success: function(result){
+			$("#rejectPopup").find('table > tbody').html('');
+			$.each(result.comments_arr, function(k,info){
+				if(info.content == 'null')	info.content = '-';
+				add_tr = '<tr><td class="its-td-align center">' + info.createdAt + '</td><td class="its-td-align left">' + info.content + '</td></tr>';
+				$("#rejectPopup").find('table > tbody').append(add_tr);
+			});
+			$("#reject_kkoBizCode").val(kkoBizCode);
+			openDialog("거절 사유 확인", "rejectPopup", {"width":"800","height":"500","show" : "fade","hide" : "fade"});
+		}
+	});
+}
+
+// 거절사유에 대한 문의하기
+function template_comment(){
+	$("#comment_frm").submit();
+}
+
+// 사용/미사용 설정
+function msg_use(obj){
+	var msg_yn		= $(obj).is(':checked');
+	var msg_code	= $(obj).closest('.kakao_message').attr('msg_code');
+	$.ajax({
+		type		: 'post',
+		url			: '../member_process/kakaotalk_msg_use_modify',
+		dataType	: 'text',
+		data		: {	'msg_code' : msg_code, 'msg_yn' : msg_yn },
+		success: function(result){
+			if(result){
+				openDialogAlert('알림톡 사용여부 설정이 수정되었습니다.',400,150);
+			}else{
+				openDialogAlert('오류가 발생하였습니다.<br/>잠시 후 다시 시도해주세요.',400,150);
+			}
+		}
+	});
+}
+
+// 메세지수정
+function modify_msg(obj){
+	var msg_code = $(obj).closest('.kakao_message').attr('msg_code');
+	$.ajax({
+		type		: 'post',
+		url			: './kakaotalk_template_modify',
+		dataType	: 'html',
+		data		: { 'msg_code' : msg_code },
+		success: function(result){
+			$("#kakaotalkPopup").html(result);
+			openDialog("알림톡 메시지 수정", "kakaotalkPopup", {"width":"1000","height":"700","show" : "fade","hide" : "fade"});
+		}
+	});
+}
+</script>
+
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar">
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2>카카오 알림톡</h2>
+		</div>
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+{#top_menu}
+
+<!-- 서브 레이아웃 영역 : 시작 -->
+
+<!-- 알림톡 자동발송 메세지 영역 :: START -->
+<table cellpadding="0" cellspacing="0" border="0">
+	<tr>
+		<td>
+		<div class="item-title mt20">알림톡 자동발송 메시지</div>
+		</td>
+		<td class="pdl10" style="vertical-align:bottom;"></td>
+	</tr>
+</table>
+<!-- 종류 TAB 메뉴 -->
+<div class="left sms-group-tab-lay">
+	<table class="sms-group-tab" cellpadding="0" cellspacing="0">
+		<tr>
+			<td class="tab-start"></td>
+			<td class="tab-item current" onclick="tabmenu(1)" value="1">공통 <span class="current-arrow"></span></td>
+			<td class="tab-item" onclick="tabmenu(2)" value="2">실물 발송 상품 <span class="current-arrow"></span></td>
+			<td class="tab-item" onclick="tabmenu(3)" value="3">티켓 발송 상품 <span class="current-arrow"></span></td>
+			<td class="tab-item" onclick="tabmenu(4)" value="4">고객리마인드 <span class="current-arrow"></span></td>
+			<td class="tab-end"></td>
+		</tr>
+	</table>
+</div>
+<!-- //종류 TAB 메뉴 -->
+
+<!--{ @ msg_type }-->
+<div id="sms_message_group_lay_{=.key_+1}" class="sms_message_group_lay {?.key_>0}hide{/}">
+	<div class="kakao_wrap">
+		<ul class="clearbox">
+		<!--{ ? msg_list[.value_] }-->
+			<!--{ @ msg_list[.value_] }-->
+			<li>
+				<div class="kakao_message num{=count(..kkoLinkType_arr)}" msg_code="{..msg_code}" kkoBizCode="{..kkoBizCode}">
+					<div class="stit">
+						<label>
+						<input type="checkbox" name="" {?..msg_yn=='Y'}checked{/} onclick="msg_use(this);" />
+						{..msg_txt}
+						</label>
+					</div>
+					<div class="cont">
+						<textarea readonly>{..templateContents}</textarea>
+					</div>
+					<div class="btns">
+						<div class="btn_area link">
+							<ul class="clearbox">
+							<!--{ ? ..kkoLinkType_arr }-->
+								<!--{ @ ..kkoLinkType_arr }-->
+								<li><a href="#">{?...value_=='DS'}배송조회{:}{=..kkoLinkName_arr[...key_]}{/}</a></li>
+								<!--{ / }-->
+							<!--{ : }-->
+								<li></li>
+							<!--{ / }-->
+							</ul>
+						</div>
+						<!--{ ? ..approval == 'R' }-->
+						<ul class="reject clearbox">
+							<li><a class="refuse hand" onclick="confirm_reject(this);"><span>아이콘</span>거절사유 확인</a></li>
+							<li><a class="mod mod-left-non hand" onclick="modify_msg(this);"><span>아이콘</span>메시지 수정</a></li>
+						</ul>
+						<!--{ : }-->
+						<div class="useyn clearbox">
+							<a class="mod hand" onclick="modify_msg(this);"><span>아이콘</span>메시지 수정</a>
+						</div>
+						<!--{ / }-->
+						<!--{ ? ..approval == 'N' || ..approval == 'I' || ..approval == 'Y' || ..approval == 'M' }-->
+						<div class="approval stay">
+							<p><span>아이콘</span>승인 대기중(3~5일 소요)</p>
+						</div>
+						<!--{ / }-->
+					</div>
+				</div>
+				<div class="icon_wrap">
+				<!--{ ? ..sms_use == 'Y' }-->
+					<img src="../images/design/ico_sms_on.gif" alt="문자 ON" />
+				<!--{ : }-->
+					<img src="../images/design/ico_sms_off.gif" alt="문자 OFF" />
+				<!--{ / }-->
+				</div>
+			</li>
+			<!--{ / }-->
+		<!--{ / }-->
+		</ul>
+		<div class="kakao_guide">
+			<div class="stit">기능 안내</div>
+			<ul class="cont">
+				<li>알림톡 발송은 알림톡 충전 후 이용 가능합니다. &nbsp;<a href="/admin/member/kakaotalk_charge">바로가기 &gt;</a></li>
+				<li>상황별 알림톡 메시지 제목 좌측 체크박스를 선택(체크)하여 발송여부를 설정합니다.</li>
+				<li>카카오톡 미설치 등 알림톡을 발송할 수 없는 경우 발송 실패 처리됩니다. 발송 실패 시, 해당 메시지는 SMS 로 대체 발송됩니다.</li>
+				<li>SMS 대체 발송은 <strong>[회원 &gt; SMS 자동발송]</strong> 기준으로 발송됩니다. &nbsp;<a href="/admin/member/">바로가기 &gt;</a></li>
+				<li>승인대기중(또는 승인거절) 상태 시, 승인완료 전까지 퍼스트몰 기본 제공 메시지로 알림톡이 발송되며 승인완료 후 자동으로 변경된 메시지로 발송됩니다.</li>
+				<li>승인대기중(또는 승인거절) 상태 시, 퍼스트몰 기본 알림톡 메시지 발송을 원치 않으실 경우 해당 메시지 발송 설정을 체크 해제하시면 됩니다.</li>
+				<li>고객 리마인드 상황별 알림톡 메시지는 <strong>[회원 &gt; SMS/EMAIL 고객리마인드]</strong> 설정에 따라 발송됩니다.&nbsp;<a href="/admin/member/curation">바로가기 &gt;</a></li>
+				<li>알림톡은 고객에게만 발송됩니다. 관리자는 SMS로 받을 수 있습니다.</li>
+			</ul>
+		</div>
+	</div>
+</div>
+<!--{ / }-->
+
+<!-- 알림톡 자동발송 메세지 :: END -->
+
+<!-- 서브 레이아웃 영역 : 끝 -->
+
+<!-- 카카오 알림톡 부결사유 POPUP -->
+<div id="rejectPopup" class="hide">
+	<form name="comment_frm" id="comment_frm" action="../member_process/kakaotalk_template_comment" method="POST" target="actionFrame">
+	<input type="hidden" name="reject_kkoBizCode" id="reject_kkoBizCode" value="" />
+	<div class="bold">거절 사유 확인</div>
+	<div class="desc pdt5 pdb10">알림톡 승인거절 사유 확인 후 해당 메시지 수정 및 재검수 요청하시기 바랍니다.</div>
+	<table class="info-table-style" style="width:100%">
+	<colgroup>
+		<col width="200px" />
+		<col width="" />
+	</colgroup>
+	<thead>
+	<tr>
+		<th class="its-th-align center">일시</th>
+		<th class="its-th-align center">내용</th>
+	</tr>
+	</thead>
+	<tbody>
+	</tbody>
+	</table>
+	<br/><br/>
+	<div class="bold">답변 제출</div>
+	<div class="desc pdt5 pdb10">승인거절 사유로 카카오 측에서 답변을 요구한 경우, 아래에 내용 입력 후 제출하시기 바랍니다.</div>
+	<div>
+		<textarea name="reject_comment" id="reject_comment" style="width:99%;height:50px;" maxlength="1000"></textarea>
+	</div>
+	<div class="center pdt10">
+		<span class="btn large cyanblue"><button type="button" onclick="template_comment();">제출하기</button></span>
+	</div>
+	</form>
+</div>
+
+<!-- 카카오 알림톡 메세지 수정 POPUP -->
+<div id="kakaotalkPopup" class="kakao_popup hide">
+</div>
+
+<!--{ ? _GET.no }-->
+<script type="text/javascript">
+tabmenu({=_GET.no});
+</script>
+<!--{ / }-->
+
+{ #layout_footer }

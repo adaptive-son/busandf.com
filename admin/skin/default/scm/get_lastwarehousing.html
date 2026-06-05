@@ -1,0 +1,58 @@
+<style type="text/css">
+div.exchange-info-lay {position:absolute;top:15px;left:0;width:150px;line-height:27px;border:1px solid #4d4d4d;background-color:#fff;text-align:center;color:#000;display:none;z-index:3344;}
+</style>
+<div style="line-height:30px;">{goods.goods_name}</div>
+<table width="100%" class="info-table-style" cellspacing="0">
+<colgroup>
+	<col width="120" />
+	<col />
+	<col />
+	<col width="120" />
+	<col width="50" />
+</colgroup>
+<thead>
+<tr>
+	<th class="its-th-align center">입고완료</th>
+	<th class="its-th-align center">거래처</th>
+	<th class="its-th-align center">입고창고</th>
+	<th class="its-th-align center">단가</th>
+	<!--{ ? returnFunc }-->
+	<th class="its-th-align center">선택</th>
+	<!--{ / }-->
+</tr>
+</thead>
+<tbody>
+<!--{ @ lastwarehousing }-->
+<tr>
+	<td class="its-td-align left">{.complete_date}</td>
+	<td class="its-td-align left">{.trader_name}</td>
+	<td class="its-td-align left">{.wh_name}</td>
+	<td class="its-td-align right">
+		<!--{ ? .supply_price_type == 'KRW' }-->
+		{=number_format(.krw_supply_price)}
+		<!--{ : }-->
+		<div style="position:relative;color:#06c" onmouseover="onoffExchangeinfo(this);" onmouseout="onoffExchangeinfo(this);">
+			{=number_format(.krw_supply_price)}
+			<div class="exchange-info-lay">
+				{.supply_price_type} {=number_format(.supply_price, 2)} &nbsp;&nbsp;
+				환율 {=number_format(.exchange_price, 2)}
+			</div>
+		</div>
+		<!--{ / }-->
+	</td>
+	<!--{ ? returnFunc }-->
+	<td class="its-td-align center">
+		<input type="hidden" class="target-id" value="{targetID}" />
+		<input type="hidden" class="goods-seq" value="{.goods_seq}" />
+		<input type="hidden" class="option-type" value="{.option_type}" />
+		<input type="hidden" class="option-seq" value="{.option_seq}" />
+		<input type="hidden" class="supply-type" value="{.supply_price_type}" />
+		<input type="hidden" class="krw-supply-price" value="{.krw_supply_price}" />
+		<input type="hidden" class="supply-price" value="{.supply_price}" />
+		<span class="btn small cyanblue"><button type="button" onclick="{returnFunc}(this);">선택</button></span>
+	</td>
+	<!--{ / }-->
+<tr>
+<!--{ / }-->
+</tbody>
+</table>

@@ -1,0 +1,281 @@
+{ #layout_header }
+
+<script type="text/javascript" src="/app/javascript/js/admin-shipping.js?dummy={=date('YmdHis')}"></script>
+<script type="text/javascript">
+	$(document).ready(function() {
+		$(".custom-select-box-multi").bind('click',function(){
+			var layer = $(".custom-select-box-layer").css('left');
+			alert(layer);
+		});
+
+		$("#chkAll").click(function(){
+			if($(this).attr("checked")){
+				$(".chk").attr("checked",true).change();
+			}else{
+				$(".chk").attr("checked",false).change();
+			}
+		});
+	});
+
+	// sort 변경시
+	function searchformchange(){
+		$("form[name='grpForm']").submit();
+	}
+
+	// 그룹삭제 버튼
+	function del_group(){
+		var grp_seq = new Array();
+		$("input[name='shipping_group_seq[]']:checked").each(function(idx){
+			grp_seq[idx] = 'grp_seq[]=' + $(this).val();
+		});
+
+		if(grp_seq.length > 0){
+			openDialogConfirm('선택한 배송그룹이 적용된 상품은 기본 배송그룹으로 자동 적용됩니다.<br/>선택한 배송그룹을 정말 삭제하시겠습니까?',500,170,
+			function(){
+				var str = grp_seq.join('&');
+				$.ajax({
+					type: "POST",
+					url: "../setting_process/rm_shipping_group",
+					dataType : 'json',
+					data: str,
+					success: function(data){
+						openDialogAlert(data.msg,400,140,function(){location.reload();});
+					}
+				});
+			},function(){});
+		}else{
+			openDialogAlert('삭제할 배송그룹을 선택해주세요.',400,140,'','');
+		}
+	}
+
+	// 연결상품 보기
+	function view_rel_goods(seq){
+		window.open('../goods/catalog?ship_grp_seq=' + seq);
+	}
+</script>
+<style type="text/css">
+	table.info-table-style .its-th { padding:5px 0 !important; text-align:center; }
+	table.info-table-style .nonpd { padding:0; line-height:15px; }
+	table.grp-list tbody tr:nth-child(even) td.ship-bg { background-color:#ffffe8; }
+</style>
+
+<!-- 페이지 타이틀 바 : START -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar" class="gray-bar">
+		<!--{ ? !view }-->
+		{#require_info}
+		<!--{ / }-->
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<!--{ ? view.provider_seq }-->
+			<h2><span class="darkgray">{=view.provider_name} →</span> 배송그룹리스트</h2>
+			<!--{ : }-->
+			<h2><span class="darkgray">설정 →</span> 배송그룹리스트</h2>
+			<!--{ / }-->
+		</div>
+
+		<!--{ ? _GET.provider_seq }-->
+		<ul class="page-buttons-left">
+			<li>
+				<span class="btn large white"><button type="button" onclick="document.location.href='/admin/provider/catalog'">입점사 리스트<span class="arrowright"></span></button></span>
+			</li>
+		</ul>
+		<!--{ / }-->
+
+		<!--{ ? !view }-->
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right">
+			<li><a {? serviceLimit('H_FR') && count(grp_list) > 2 }onclick="{=serviceLimit('A2')}"{:}href="./shipping_group_regist"{/}><span class="btn large black"><button type="button">등록<span class="arrowright"></span></button></span></a></li>
+		</ul>
+		<!--{ / }-->
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : END -->
+
+<!-- 서브 레이아웃 영역 : START -->
+<div class="sub-layout-container">
+	<!--{ ? !view }-->
+	<!-- 서브메뉴 탭 : START -->
+	{ #setting_menu }
+	<!-- 서브메뉴 탭 : END -->
+	<!--{ / }-->
+
+	<!-- 서브메뉴 바디 : START -->
+	<div class='slc-body-wrap'>
+		<div class="slc-body">
+		<form name="grpForm" id="grpForm">
+		<input type="hidden" name="provider_seq" value="{=view.provider_seq}"/>
+		<input type="hidden" name="provider_name" value="{=view.provider_name}"/>
+		<input type="hidden" name="query_string" value="" />
+		<input type="hidden" name="no" />
+		<!-- 검색폼 : START -->
+		{ #shipping_search_form }
+		<!-- 검색폼 : END -->
+
+		<!-- 리스트 : START -->
+		<div class="clearbox">
+		<!--{ ? !view }-->
+		<ul class="left-btns">
+			<li>
+				<span class="btn small gray"><button type="button" onclick="del_group();">삭제</button></span>
+			</li>
+		</ul>
+		<!--{ / }-->
+		<ul class="right-btns clearbox">
+			<li>
+				<select class="custom-select-box-multi" name="orderby" onchange="searchformchange();" width="80px">
+					<option value="desc_regist_date" {?sc.orderby=='desc_regist_date'}selected{/}>등록일↓</option>
+					<option value="asc_regist_date" {?sc.orderby=='asc_regist_date'}selected{/}>등록일↑</option>
+					<option value="desc_update_date" {?sc.orderby=='desc_update_date'}selected{/}>수정일↓</option>
+					<option value="asc_update_date" {?sc.orderby=='asc_update_date'}selected{/}>수정일↑</option>
+					<option value="desc_shipping_group_name" {?sc.orderby=='desc_shipping_group_name'}selected{/}>배송그룹명↓</option>
+					<option value="asc_shipping_group_name" {?sc.orderby=='asc_shipping_group_name'}selected{/}>배송그룹명↑</option>
+					<option value="desc_total_rel_cnt" {?sc.orderby=='desc_total_rel_cnt'}selected{/}>적용상품↓</option>
+					<option value="asc_total_rel_cnt" {?sc.orderby=='asc_total_rel_cnt'}selected{/}>적용상품↑</option>
+				</select>
+			</li>
+		</ul>
+
+		<!-- LIST GROUP -->
+		<table class="info-table-style grp-list" cellspacing="0" cellpadding="0" width="100%">
+			<colgroup>
+				<col width="40px" /><!-- chk box -->
+				<col width="40px" /><!-- 번호 -->
+				<col width="" /><!-- 배송그룹명 -->
+				<col width="80px" /><!-- 배송비계산 -->
+				<col width="80px" /><!-- 배송가능국가 -->
+				<col width="" /><!-- 배송방법 -->
+				<col width="80px" /><!-- 상품상세안내 -->
+				<col width="80px" /><!-- 기본 -->
+				<col width="80px" /><!-- 추가 -->
+				<col width="80px" /><!-- 희망 -->
+				<col width="80px" /><!-- 수령 -->
+				<col width="80px" /><!-- 지불방법 -->
+				<col width="100px" /><!-- 관리 -->
+			</colgroup>
+			<thead>
+				<tr>
+					<th class="its-th" rowspan="2"><input type="checkbox" id="chkAll" /></th>
+					<th class="its-th" rowspan="2">번호</th>
+					<th class="its-th" rowspan="2">배송그룹명<br/>(그룹번호)</th>
+					<th class="its-th" rowspan="2">배송비계산</th>
+					<th class="its-th" rowspan="2">배송가능국가</th>
+					<th class="its-th" rowspan="2">배송방법</th>
+					<th class="its-th" rowspan="2">상품상세</th>
+					<th class="its-th" colspan="4">배송비</th>
+					<th class="its-th" rowspan="2">지불</th>
+					<th class="its-th" rowspan="2">관리</th>
+				</tr>
+				<tr>
+					<th class="its-th" width="80px">기본</th>
+					<th class="its-th" width="80px">추가</th>
+					<th class="its-th" width="80px">희망배송일</th>
+					<th class="its-th" width="80px">수령매장</th>
+				</tr>
+			</thead>
+			<tbody>
+				<!--{ ? grp_list }-->
+					<!--{ @ grp_list }-->
+				<tr>
+					<td class="its-td nonpd center" {?.setting_cnt}rowspan="{.setting_cnt}"{/}>
+						<!--{ ? .default_yn == 'Y' }-->
+						-
+						<!--{ : }-->
+						<input type="checkbox" class="chk" name="shipping_group_seq[]" value="{.shipping_group_seq}" />
+						<!--{ / }-->
+					</td>
+					<td class="its-td nonpd center" {?.setting_cnt}rowspan="{.setting_cnt}"{/}>{._rno}</td>
+					<td class="its-td nonpd center" {?.setting_cnt}rowspan="{.setting_cnt}"{/}>
+						{=.shipping_group_name} ({=.shipping_group_seq})
+						<!--{ ? .default_yn == 'Y' }-->
+						<span class="basic_black_box">기본</span>
+						<!--{ / }-->
+					</td>
+					<td class="its-td nonpd center" {?.setting_cnt}rowspan="{.setting_cnt}"{/}>
+						{=.calcul_type_txt}계산
+						<!--{ ? .shipping_calcul_free_yn == 'Y' }-->
+						<br/>(무료화)
+						<!--{ / }-->
+					</td>
+						<!--{ @ .setting }-->
+					<td class="its-td nonpd center"  rowspan="{=count(..value_)}">
+								<!--{?..key_=='korea'}-->대한민국<!--{ : }-->해외국가<!--{ / }-->
+					</td>
+							<!--{ @ ..value_ }-->
+								<!--{ ? ...index_ > 0 }-->
+				<tr>
+								<!--{ / }-->
+					<td class="its-td ship-bg" height="45px">
+						{=...shipping_set_name}
+								<!--{ ? ...set_code_txt }-->
+						({=...set_code_txt})
+								<!--{ / }-->
+								<!--{ ? ...default_yn == 'Y' }-->
+						<span class="basic_black_box">기본</span>
+								<!--{ / }-->
+					</td>
+					<td class="its-td-align center ship-bg">
+								<!--{ ? ...shipping_set_code != 'direct_store' }-->
+						<span class="highlight-link hand" onclick="ship_desc_pop('{...shipping_set_seq}');">배송안내</span>
+								<!--{ : }-->
+						<span class="gray">배송안내</span>
+								<!--{ / }-->
+					</td>
+					<td class="its-td ship-bg">{=...stdtxt}</td>
+					<td class="its-td ship-bg">{=...addtxt}</td>
+					<td class="its-td ship-bg">{=...hoptxt}</td>
+					<td class="its-td ship-bg">{=...storetxt}</td>
+					<td class="its-td ship-bg">{=...prepay_info_txt}</td>
+								<!--{ ? ..index_ == 0 && ...index_ == 0 }-->
+					<td class="its-td nonpd center pdt5 pdb5" rowspan="{=(count(.setting['korea']) + count(.setting['global']))}">
+						<span class="btn small valign-middle"><input name="modify_btn" onclick="location.href='../goods/package_catalog?ship_grp_seq={=.shipping_group_seq}';" type="button" value="패키지 : {=.package_cnt}개" style="width:85px;"></span>
+						<div style="height:5px;"></div>
+						<span class="btn small valign-middle"><input name="modify_btn" onclick="location.href='../goods/catalog?ship_grp_seq={=.shipping_group_seq}';" type="button" value="실물상품 : {=.goods_cnt}개" style="width:85px;"></span>
+						<div style="height:5px;"></div>
+
+						{? sc.provider_seq > 1}
+						<span class="btn small valign-middle"><input name="modify_btn" onclick="location.href='./shipping_group_regist?provider_seq={=sc.provider_seq}&provider_name={sc.provider_name}&shipping_group_seq={=.shipping_group_seq}';" type="button" value="상세" style="width:85px;"></span>
+						{ : }
+						<span class="btn small valign-middle"><input name="modify_btn" onclick="location.href='./shipping_group_regist?shipping_group_seq={=.shipping_group_seq}';" type="button" value="상세" style="width:85px;"></span>
+						{ / }
+					</td>
+								<!--{ / }-->
+				</tr>
+							<!--{ / }-->
+						<!--{ / }-->
+				</tr>
+					<!--{ / }-->
+				<!--{ : }-->
+				<tr>
+					<td class="its-td center" height="45px" colspan="14">
+						<!--{ ? sc.keyword }-->
+							'{sc.keyword}' 검색된 배송그룹이 없습니다.
+						<!--{ : }-->
+							설정된 배송그룹이 없습니다.
+						<!--{ / }-->
+					</td>
+				</tr>
+				<!--{ / }-->
+			</tbody>
+		</table>
+		<!-- 리스트 : END -->
+
+		<!-- 페이징 : START -->
+		<div class="paging_navigation" style="padding-top:20px; margin:auto;">{grp_pagin.html}</div>
+		<!-- 페이징 : END -->
+		</div>
+		</form>
+	</div>
+	<!-- 서브메뉴 바디 : END -->
+</div>
+<!-- 서브 레이아웃 영역 : END -->
+
+<!-- 기본검색설정 : 시작 -->
+<div class="hide" id="search_detail_dialog">{ #set_search_default }</div>
+<!-- 기본검색설정 : 끝 -->
+
+<!-- 배송안내 : 시작 -->
+<div id="shipDescPopup" style="display:none;"></div>
+<!-- 배송안내 : 끝 -->
+
+{ #layout_footer }

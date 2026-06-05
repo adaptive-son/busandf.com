@@ -1,0 +1,650 @@
+<!--{ ? displayMmode == 'popup' }-->
+{ #layout_header_popup}
+<link rel="stylesheet" type="text/css" href="/admin/skin/default/css/market_connector.css?dummy={=date('YmdHis')}" />
+<!--{ /}-->
+
+<script type="text/javascript" src="/app/javascript/js/admin-addInfoRegist.js"></script>
+
+<script>
+	var	mode			= '{mode}';
+	var	modeText		= (mode == 'renew' || mode == 'marketRenew') ? '수정' : '등록';
+	var seller_id		= '{seller_id}';
+	var market			= '{market}';
+	var outboundAddress	= {};
+	var addInfo			= {addInfo};
+	
+	//객체동결(변경금지)
+	Object.freeze(addInfo);
+
+	var reloaded = false;
+
+	$(document).ready(function() {
+
+		if (reloaded === true)
+			return;
+
+		reloaded = true;
+
+		// 필수정보 기본셋팅
+		setAddInfoRegist();
+
+		$('#deliveryChargeType').change(function(){
+			variableCheck(this, 'FREE_DELIVERY_OVER_9800|NOT_FREE');
+			
+			var freeShipOverAmount		= 0;
+			var chargeOnReturn			= true;
+
+			switch (this.value) {
+				case	'FREE_DELIVERY_OVER_9800' :
+					freeShipOverAmount	= 9800;
+					break;
+				
+				case	'FREE' :
+					chargeOnReturn		= false;
+					break;
+			}
+
+			$('#deliveryChargeOnReturn').attr('disabled', chargeOnReturn);
+			$('#freeShipOverAmount').val(freeShipOverAmount);
+		});
+
+		$('#outboundShippingPlaceCode').change(function() {
+			$('#deliveryCompanyCode > option').attr('disabled', true);
+			var outboundShippingPlaceCode	= this.value;
+			if (outboundShippingPlaceCode == 'AUTO') {
+				$('#deliveryCompanyCode > option').attr('disabled', false);
+				return;
+			} else {
+				$('#deliveryCompanyCode > option[value="AUTO"]').attr('disabled', true);
+			}
+
+			var addressInfo	= outboundAddress[outboundShippingPlaceCode];
+			var selectFirst	= false;
+
+			for (cnt = addressInfo.remoteInfos.length, i = 0; i < cnt; i++) {
+				var nowRemoteInfo	= addressInfo.remoteInfos[i];
+				if (nowRemoteInfo.usable !== true)
+					continue;
+
+				if (selectFirst === false) 
+					selectFirst	= nowRemoteInfo.deliveryCode;
+
+				$('#deliveryCompanyCode > option[value="' + nowRemoteInfo.deliveryCode + '"]').attr('disabled', false);				
+			}
+
+			if ($('#deliveryCompanyCode').val() == 'AUTO' || $('#deliveryCompanyCode > option:selected').attr('disabled') == 'disabled')
+				$('#deliveryCompanyCode > option[value="' + selectFirst + '"]').attr('selected', true);
+		});
+
+		$('#saleStartSet, #saleEndSet').change(function(){ variableCheck(this, 'SETDATE'); });
+
+		if(mode == 'renew' || mode == 'marketRenew') {
+			callConnector('categoryMoreInfo', setCategoryDesc, {cagrgoryCode:addInfo.category_code});
+			$('#saleStartSet, #saleEndSet, #deliveryChargeType').trigger('change');
+		}
+
+		
+	});
+
+	function resetCategoryDesc() {
+		$('#optionNoti').hide();
+		$('#optionNoti > tbody').children().remove()
+	}
+
+	function setCategoryDesc(response) {
+		if (response.success == 'Y') {
+			var resultData	= response.resultData;
+
+			if (resultData.hasOwnProperty('attributes') === true) {
+				var attributes	= resultData.attributes;
+				var attrCount	= attributes.length;
+				var $notiObj	= $('#optionNoti > tbody');
+				$notiObj.children().remove();
+				
+				if (attrCount < 1) {
+					$notiObj.append('<tr><td class="its-td center" colspan="5">해당 카테고리의 옵션 필수정보가 없습니다.</td></tr>');
+					$('#optionNoti').show();
+					return;
+				}
+
+				var baseTr		= "<tr><td class='its-td pd10 center'></td>";
+				baseTr			+= "<td class='its-td pdl10 left'></td>";
+				baseTr			+= "<td class='its-td pdl10	left'></td>";
+				baseTr			+= "<td class='its-td pdl10 left'></td>";
+				baseTr			+= "<td class='its-td pdl10 left'></td></tr>";
+				
+				var $baseTrObj	= $(baseTr);
+
+				var setArrtTr	= function(required, nowAttr) {
+					var $nowObj	= $baseTrObj.clone();
+
+					if (required === true) {
+						$nowObj.find('td:eq(0)').html('<span class="bold blue">필수</span>');
+						$nowObj.find('td:eq(1)').html('<span class="bold">' + nowAttr.attributeTypeName + '</span>');
+					} else {
+						$nowObj.find('td:eq(0)').html('선택');
+						$nowObj.find('td:eq(1)').html(nowAttr.attributeTypeName);
+					}
+
+					
+					$nowObj.find('td:eq(2)').html(nowAttr.dataType);
+					$nowObj.find('td:eq(3)').html(nowAttr.basicUnit);
+
+					if (nowAttr.usableUnits.length > 0)
+						$nowObj.find('td:eq(4)').html(nowAttr.usableUnits.join(', '));
+					else
+						$nowObj.find('td:eq(4)').html('없음');
+					
+					$notiObj.append($nowObj);
+				}
+				
+				var mandatoryList	= [];
+				var optionalList	= [];
+				for (i = 0; i < attrCount; i++) {
+					var nowAttr	= attributes[i];
+					if (nowAttr.required == 'MANDATORY')
+						mandatoryList.push(nowAttr);
+					else
+						optionalList.push(nowAttr);
+				}
+
+				optionalCnt		= attrCount - mandatoryList.length;
+
+
+				for (i = 0; i < mandatoryList.length; i++)
+					setArrtTr(true, mandatoryList[i])
+
+				
+				for (i = 0; i < optionalCnt; i++)
+					setArrtTr(false, optionalList[i])
+
+								
+				$('#optionNoti').show();
+			}
+
+		} else if(response.hasOwnProperty('message') == true){
+			openDialogAlert(response.message);
+		} else {
+			openDialogAlert("카테고리 필수정보 수집 실패");
+		}
+	}
+	
+	function setAddress() {
+
+		var setOutboundAddress	= function (addressList) {
+			
+			$('#outboundShippingPlaceCode > option').remove();
+			$('#outboundShippingPlaceCode').append("<option value='AUTO'>출고지 정보 자동매칭</option>");
+			
+			for (cnt = addressList.length, i = 0; i < cnt; i++) {
+				var nowVal		= addressList[i];
+				if (nowVal.usable !== true)
+					continue;
+
+				outboundAddress[nowVal.outboundShippingPlaceCode]	= nowVal;
+
+				var address		= nowVal.placeAddresses[0].returnAddress + ' ' + nowVal.placeAddresses[0].returnAddressDetail;
+				var nowOption	= '<option value="' + nowVal.outboundShippingPlaceCode + '">' + nowVal.shippingPlaceName + ' - ' + address + '</option>';
+				$('#outboundShippingPlaceCode').append(nowOption);
+			}
+
+			if(mode == 'renew' || mode == 'marketRenew') {
+				$('#outboundShippingPlaceCode').val(addInfo.outboundShippingPlaceCode);
+				$('#outboundShippingPlaceCode').trigger('change');
+			}
+
+		}
+
+		var setReturnAddress	= function (addressList) {
+			$('#returnCenterCode > option').remove();
+			$('#returnCenterCode').append("<option value='AUTO'>반품지 정보 자동매칭</option>");
+
+			for (cnt = addressList.length, i = 0; i < cnt; i++) {
+				var nowVal		= addressList[i];
+				var address		= nowVal.returnAddress + ' ' + nowVal.returnAddressDetail;
+				var nowOption	= '<option value="' + nowVal.returnCenterCode + '">' + nowVal.returnChargeName + ' - ' + address + '</option>';
+				$('#returnCenterCode').append(nowOption);
+			}
+
+			if(mode == 'renew' || mode == 'marketRenew') {
+				$('#returnCenterCode').val(addInfo.returnCenterCode);
+			}
+		}
+
+		var callBack	= function (response) {
+
+			if (response.success != 'Y') {
+				
+				if(response.hasOwnProperty('message') == true)
+					openDialogAlert(response.message);
+				else
+					openDialogAlert("주소 조회 실패");
+
+				return;
+			}
+
+			var addressList		= response.resultData;
+
+			if (addressList[0].hasOwnProperty('outboundShippingPlaceCode') == true)
+				setOutboundAddress(addressList);
+			else if (addressList[0].hasOwnProperty('returnCenterCode') == true)
+				setReturnAddress(addressList);
+		}
+
+		callConnector('shippingAddress', callBack);
+		callConnector('returnAddress', callBack);
+
+	}
+</script>
+
+<!-- 페이지 타이틀 바 : 시작 -->
+<!--{ ? displayMmode == 'popup' }-->
+<div id="page-title-bar-area">
+	<div id="page-title-bar">
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2>
+				<!--{? mode != 'marketRenew'}-->
+				쿠팡 필수 정보
+				<!--{ : }-->
+				쿠팡 등록 필수 정보
+				<!--{ / }-->
+			</h2>
+		</div>
+
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right">
+			<!--li><span class="helpicon" title=""></span></li-->
+			<li>
+				<span class="btn large black"><button onClick="addInfoSave();" id="addInfoActionBtn"></button></span>
+			</li>
+		</ul>
+
+	</div>
+</div>
+<div class="pop_setting">
+<!--{ : }-->
+<div class="th-setting">필수정보 설정 &gt; {? mode == 'renew' || mode == 'marketRenew'}필수정보 수정{ : }새 필수정보{ / }</div>
+<div class="market_setting">
+<!--{ / }-->
+<!-- 페이지 타이틀 바 : 끝 -->
+
+	<input type="hidden" name="displayMmode" id="displayMmode" value="{displayMmode}"/>
+	<input type="hidden" name="market" id="market" value="{market}" toBeSaved="Y" required/>
+	<input type="hidden" name="seller_id" id="seller_id" value='{seller_id}' toBeSaved="Y" required/>
+	<input type="hidden" name="add_info_seq" id="add_info_seq" value='{add_info_seq}' toBeSaved="Y"/>
+	<input type="hidden" name="fmMarketProduceSeq" id="fmMarketProduceSeq", value='{fmMarketProduceSeq}' toBeSaved="Y"/>
+
+	<div style="padding:5px 10px 30px 10px;">
+		<div class="item-title">템플릿</div>
+		<table class="info-table-style" style="width:100%">
+			<!--{? mode != 'marketRenew'}-->
+			<colgroup>
+				<col width="160" />
+				<col width="" />
+			</colgroup>
+			<thead>
+				<tr>
+					<th class="its-th-align bold center">쿠팡 ID <span class="goods_required"/></th>
+					<th class="its-th-align bold center">타이틀  <span class="goods_required"/></th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td class="its-td bold center">{seller_id}</td>
+					<td class="its-td">
+						<input type="text" name="add_info_title" value="" maxlength="100" class="width-90per" toBeSaved="Y" required itemName='필수 정보 타이틀'/>
+					</td>
+				</tr>
+			</tbody>
+			<!--{ : }-->
+			<input type="hidden" name="mode" value="marketRenew" toBeSaved="Y"/>
+			<input type="hidden" class="_add_info_title" name="add_info_title" value="" toBeSaved="Y"/>
+
+			<colgroup>
+				<col width="160" />
+				<col width="160" />
+				<col width="" />
+			</colgroup>
+			<thead>
+				<tr>
+					<th class="its-th-align bold center">쿠팡 ID <span class="goods_required"/></th>
+					<th class="its-th-align bold center">마켓 상품코드</th>
+					<th class="its-th-align bold center">마켓 상품명</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td class="its-td bold center">{seller_id}</td>
+					<td class="its-td blue bold center">{marketProductCode}</td>
+					<td class="its-td bold center">{marketProductName}</td>
+				</tr>
+			</tbody>
+			<!--{ / }-->
+
+		</table>
+
+		<div class="item-title">카테고리 정보{? mode != 'marketRenew'} - <span class="desc normal">매칭 카테고리 사용시 필수정보의 카테고리값은 무시됩니다</span>{ / }</div>
+		<table class="info-table-style" style="width:100%">
+			<colgroup>
+				<col width="160" />
+				<col width="*" />
+				<col width="*" />
+				<col width="*" />
+				<col width="*" />
+				<col width="*" />
+			</colgroup>
+			<thead>
+				<tr>
+					<th class="its-th-align bold center">구분</th>
+					<th class="its-th-align bold center">1차 카테고리</th>
+					<th class="its-th-align bold center">2차 카테고리</th>
+					<th class="its-th-align bold center">3차 카테고리</th>
+					<th class="its-th-align bold center">4차 카테고리</th>
+					<th class="its-th-align bold center">5차 카테고리</th>
+					<th class="its-th-align bold center">6차 카테고리</th>
+				</tr>
+			</thead>
+			<tbody>
+				<!--{? mode != 'marketRenew'}-->
+				<tr>
+					<th class="its-th-align left pdl20">쿠팡 카테고리</th>
+					<td class="its-td">
+						<select id="dep1_category_sel" class="width-90per line" onChange="getCategory('dep2_category', this.value)"></select>
+					</td>
+					<td class="its-td">
+						<select id="dep2_category_sel" class="width-90per line" onChange="getCategory('dep3_category', this.value)"></select>
+					</td>
+					<td class="its-td">
+						<select id="dep3_category_sel" class="width-90per line" onChange="getCategory('dep4_category', this.value)"></select>
+					</td>
+					<td class="its-td">
+						<select id="dep4_category_sel" class="width-90per line" onChange="getCategory('dep5_category', this.value)"></select>
+					</td>
+					<td class="its-td">
+						<select id="dep5_category_sel" class="width-90per line" onChange="getCategory('dep6_category', this.value)"></select>
+					</td>
+					<td class="its-td">
+						<select id="dep6_category_sel" class="width-90per line" onChange="sel_category('dep6_category', this.value)"></select>
+					</td>
+				</tr>
+				<!--{ / }-->
+				<tr>
+					<th class="its-th-align left pdl20">선택 카테고리 <span class="goods_required"/></th>
+					<td class="its-td">
+						<input type="text" name="dep1_category_name" id="dep1_category_name" value="" class="width-80per" toBeSaved="Y" readonly>
+						<input type="hidden" name="dep1_category_code" id="dep1_category_code" value="" toBeSaved="Y">
+					</td>
+					<td class="its-td">
+						<input type="text" name="dep2_category_name" id="dep2_category_name" value="" class="width-80per" toBeSaved="Y" readonly>
+						<input type="hidden" name="dep2_category_code" id="dep2_category_code" value="" toBeSaved="Y">
+					</td>
+					<td class="its-td">
+						<input type="text" name="dep3_category_name" id="dep3_category_name" value="" class="width-80per" toBeSaved="Y" readonly>
+						<input type="hidden" name="dep3_category_code" id="dep3_category_code" value="" toBeSaved="Y">
+					</td>
+					<td class="its-td">
+						<input type="text" name="dep4_category_name" id="dep4_category_name" value=""  class="width-80per" toBeSaved="Y" readonly>
+						<input type="hidden" name="dep4_category_code" id="dep4_category_code" value="" toBeSaved="Y" saveType="text">
+					</td>
+					<td class="its-td">
+						<input type="text" name="dep5_category_name" id="dep5_category_name" value=""  class="width-80per" toBeSaved="Y" readonly>
+						<input type="hidden" name="dep5_category_code" id="dep5_category_code" value="" toBeSaved="Y" saveType="text">
+					</td>
+					<td class="its-td">
+						<input type="text" name="dep6_category_name" id="dep6_category_name" value=""  class="width-80per" toBeSaved="Y" readonly>
+						<input type="hidden" name="dep6_category_code" id="dep6_category_code" value="" toBeSaved="Y" saveType="text">
+						<input type="hidden" name="category_code" id="category_code" value="" toBeSaved="Y" saveType="text" itemName="선택 카테고리" required>
+					</td>
+				</tr>
+				<tr>
+					<th class="its-th-align left pdl20">사용가능<br/>옵션정보</th>
+					<td class="its-td pd10" colspan="6">
+						<table id="optionNoti" class="info-table-style hide" style="width:100%">
+							<colgroup>
+								<col width="50" />
+								<col width="170" />
+								<col width="70" />
+								<col width="70" />
+								<col width="*" />
+							</colgroup>
+							<thead>
+								<tr>
+									<th class="its-th-align bold center">구분</th>
+									<th class="its-th-align bold center">옵션명</th>
+									<th class="its-th-align bold center">타입</th>
+									<th class="its-th-align bold center">기본단위</th>
+									<th class="its-th-align bold center">사용 가능한 단위</th>
+								</tr>
+							</thead>
+							<tbody>
+
+							</tbody>
+							<tfoot>
+								<tr>
+									<td colspan="5" class="its-td pdl20 bold left">
+										※ <span class="blue">‘필수’</span> 항목이 내 쇼핑몰 상품의 필수옵션명과 동일하게 설정되어 있어야 정상적으로 쿠팡으로 전송됩니다.
+									</td>
+								</tr>
+							</tfoot>
+						</table>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+
+		<div class="item-title">상품 필수정보</div>
+		<table class="info-table-style" style="width:100%">
+			<colgroup>
+				<col width="160" />
+				<col width="170" />
+				<col width="120" />
+				<col width="" />
+			</colgroup>
+			<tbody>
+				<tr>
+					<th class="its-th left pdl20">승인요청 <span class="goods_required"/></th>
+					<td class="its-td">
+						<label><input type="radio" name="requested" value="FALSE" toBeSaved="Y" checked> 수동요청</label>&nbsp;
+						<label><input type="radio" name="requested" value="TRUE" toBeSaved="Y"> 자동요청</label>
+					</td>
+					<th class="its-th-align right pdr10">판매기간 <span class="goods_required"/></th>
+					<td class="its-td">
+						시작일 :
+						<select name="saleStartSet" class="line" id="saleStartSet" toBeSaved="Y">
+							<option value='TODAY'>즉시판매</option>
+							<option value='SETDATE'>직접입력</option>
+						</select>
+						<input type="text" name="saleStartedAt" id="saleStartedAt" value="" class="saleStartSet datepicker line" size="10" toBeSaved="Y" itemName="판매 시작일" readonly disabled> ~
+
+						종료일 :
+						<select name="saleEndSet" class="line" id="saleEndSet" toBeSaved="Y">
+							<option value='INFINITE'>영구판매</option>
+							<option value='SETDATE'>직접입력</option>
+						</select>
+						<input type="text" name="saleEndedAt" id="saleEndedAt" value="" class="saleEndSet datepicker line" size="10" toBeSaved="Y" itemName="판매 종료일" readonly disabled>
+					</td>
+				</tr>
+				<tr>
+					<th class="its-th left pdl20">A/S전화번호 <span class="goods_required"/></th>
+					<td class="its-td pdr10">
+						<input type="text" name="afterServiceContactNumber" id="afterServiceContactNumber" class="width-90per" value="" toBeSaved="Y"  itemName="A/S전화번호" required/>
+					</td>
+					<th class="its-th-align right pdr10">A/S안내 <span class="goods_required"/></th>
+					<td class="its-td">
+						<input type="text" name="afterServiceInformation" id="afterServiceInformation" class="width-90per" value="" toBeSaved="Y"  itemName="A/S안내" required/>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+
+		<div class="item-title">배송정보</div>
+		<table class="info-table-style" style="width:100%">
+			<colgroup>
+				<col width="160" />
+				<col width="170" />
+				<col width="160" />
+				<col width="170" >
+				<col width="125" />
+				<col width="" />
+			</colgroup>
+			<tbody>
+				<tr>
+					<td class="its-th left pdl20">출고지 선택 <span class="goods_required"/></td>
+					<td class="its-td" colspan="3">
+						<select name="outboundShippingPlaceCode" id="outboundShippingPlaceCode" class="width-95per line" toBeSaved="Y"></select>
+						<br/><span class="desc">※ <b>오픈마켓 관리자 > 출고지관리</b>에 등록된 정보를 자동으로 불러와 표시합니다.</span>
+					</td>
+					<td class="its-th right pdr10">기준 출고일 <span class="goods_required"/></td>
+					<td class="its-td">
+						<input type="text" name="outboundShippingTimeDay" id="outboundShippingTimeDay" class="onlynumber right" style="width:70px"  value="1" toBeSaved="Y"  itemName="기준 출고일" required/> (일)
+					</td>
+				</tr>
+				<tr>
+					<td class="its-th left pdl20">배송방법 <span class="goods_required"/></td>
+					<td class="its-td">
+						<select name="deliveryMethod" id="deliveryMethod" class="width-90per line" toBeSaved="Y">
+							<option value='SEQUENCIAL'>순차배송</option>
+							<option value='VENDOR_DIRECT'>업체직송</option>
+							<option value='MAKE_ORDER'>주문제작</option>
+							<option value='INSTRUCTURE'>설치배송</option>
+							<option value='AGENT_BUY'>구매대행</option>
+							<option value='COLD_FRESH'>신선냉동</option>
+							<option value='MAKE_ORDER_DIRECT'>주문제작(업체직송)</option>
+						</select>
+					</td>
+					<td class="its-th right pdr10">	묶음 배송 <span class="goods_required"/></td>
+					<td class="its-td">
+						<label><input type="radio" name="unionDeliveryType" value="UNION_DELIVERY" toBeSaved="Y" checked> 가능</label>&nbsp;
+						<label><input type="radio" name="unionDeliveryType" value="NOT_UNION_DELIVERY" toBeSaved="Y"> 불가능
+					</td>
+					<td class="its-th right pdr10">	택배사 <span class="goods_required"/></td>
+					<td class="its-td">
+						<select name="deliveryCompanyCode" id="deliveryCompanyCode" class="width-90per line" toBeSaved="Y">
+							<option value="AUTO">자동선택</option>
+							<option value="CJGLS">CJ대한통운</option>
+							<option value="EPOST">우체국</option>
+							<option value="KGB">로젠택배</option>
+							<option value="HANJIN">한진택배</option>
+							<option value="HYUNDAI">롯데택배</option>
+							<option value="COUPANG">쿠팡자체배송</option>
+							<option value="KOREX">대한통운</option>
+							<option value="LOGEN">로젠택배</option>
+							<option value="KGBLS">KGB택배</option>
+							<option value="KDEXP">경동택배</option>
+							<option value="DONGBU">KG로지스</option>
+							<option value="INNOGIS">GTX로지스</option>
+							<option value="KYUNGDONG">경동택배</option>
+							<option value="ILYANG">일양택배</option>
+							<option value="CHUNIL">천일택배</option>
+							<option value="AJOU">아주택배</option>
+							<option value="CSLOGIS">SC로지스</option>
+							<option value="DAESIN">대신택배</option>
+							<option value="CVS">CVS택배</option>
+							<option value="HDEXP">합동택배</option>
+							<option value="DADREAM">다드림</option>
+							<option value="DHL">DHL</option>
+							<option value="UPS">UPS</option>
+							<option value="FEDEX">FEDEX</option>
+							<option value="REGISTPOST">우편등기</option>
+							<option value="DIRECT">업체직송</option>
+							<option value="IQS">굿스포스트</option>
+							<option value="EMS">우체국 EMS</option>
+							<option value="TNT">TNT</option>
+							<option value="USPS">USPS</option>
+							<option value="IPARCEL">i-parcel</option>
+							<option value="GSMNTON">GSM NtoN</option>
+							<option value="SWGEXP">성원글로벌</option>
+							<option value="PANTOS">범한판토스</option>
+							<option value="ACIEXPRESS">ACI Express</option>
+							<option value="DAEWOON">대운글로벌</option>
+							<option value="AIRBOY">에어보이익스프레스</option>
+							<option value="KGLNET">KGL네트웍스</option>
+							<option value="KUNYOUNG">건영택배</option>
+							<option value="SLX">SLX택배</option>
+							<option value="HONAM">호남택배</option>
+							<option value="LINEEXPRESS">LineExpress</option>
+							<option value="SFEXPRESS">순풍택배</option>
+							<option value="TWOFASTEXP">2FastsExpress</option>
+						</select>
+					</td>
+				</tr>
+				<tr>
+					<td class="its-th left pdl20">배송비 종류 <span class="goods_required"/></td>
+					<td class="its-td">
+						<select name="deliveryChargeType" id="deliveryChargeType" class="width-90per line" toBeSaved="Y">
+							<option value='FREE'>무료배송</option>
+							<option value='FREE_DELIVERY_OVER_9800'>9800이상 무료배송</option>
+							<option value='NOT_FREE'>유료배송</option>
+							<option value='CHARGE_RECEIVED'>착불배송</option>
+						</select>
+					</td>
+					<td class="its-th right pdr10">기본 배송비</td>
+					<td class="its-td">
+						<input type="text" name="deliveryCharge" id="deliveryCharge" class="deliveryChargeType onlynumber right width-80per"  value="" toBeSaved="Y"  itemName="배송비" disabled/>
+					</td>
+					<td class="its-td" colspan="2">
+						<label><input type="radio" name="remoteAreaDeliverable" value="Y" toBeSaved="Y" checked> 도서산간 배송</label>&nbsp;
+						<label><input type="radio" name="remoteAreaDeliverable" value="N" toBeSaved="Y"> 도서산간 배송안함</label>
+					</td>
+				</tr>
+				<tr>
+					<td class="its-th left pdl20">무료배송 조건금액 <span class="goods_required"/></td>
+					<td class="its-td">
+						<input type="text" name="freeShipOverAmount" id="freeShipOverAmount" class="onlynumber right width-80per"  value="0" toBeSaved="Y"  itemName="초도 반품 배송비" readonly/>
+					</td>
+					<td class="its-th right pdr10">초도 반품 배송비 <span class="goods_required"/></td>
+					<td class="its-td">
+						<input type="text" name="deliveryChargeOnReturn" id="deliveryChargeOnReturn" class="onlynumber right width-50per"  value="0" toBeSaved="Y"  itemName="초도 반품 배송비"/> (편도)
+					</td>
+					<td class="its-td" colspan="2">
+
+					</td>
+				</tr>
+			</tbody>
+		</table>
+
+		<div class="item-title">반품정보</div>
+		<table class="info-table-style" style="width:100%">
+			<colgroup>
+				<col width="160" />
+				<col width="170" />
+				<col width="160" />
+				<col width="170" >
+				<col width="" />
+			</colgroup>
+			<tbody>
+				<tr>
+					<td class="its-th left pdl20">반품배송지 선택 <span class="goods_required"/></td>
+					<td class="its-td" colspan="3">
+						<select name="returnCenterCode" id="returnCenterCode" class="width-95per line" toBeSaved="Y"></select>
+						<br/><span class="desc">※ <b>오픈마켓 관리자 > 반품지관리</b>에 등록된 정보를 자동으로 불러와 표시합니다.</span>
+					</td>
+					<td class="its-td">
+
+					</td>
+				</tr>
+				<tr>
+					<td class="its-th left pdl20">반품 배송비 <span class="goods_required"/></td>
+					<td class="its-td">
+						<input type="text" name="returnCharge" id="returnCharge" class="onlynumber right width-80per"  value="" toBeSaved="Y"  itemName="반품 배송비"/>
+					</td>
+					<td class="its-th right pdr10">착불여부 <span class="goods_required"/></td>
+					<td class="its-td">
+						<label><input type="radio" name="returnChargeVendor" value="N" toBeSaved="Y" checked> 선불</label>&nbsp;
+						<label><input type="radio" name="returnChargeVendor" value="Y" toBeSaved="Y"> 착불</label>
+					</td>
+					<td class="its-td"></td>
+				</tr>
+			</tbody>
+		</table>
+		<br/>
+		<!--{? displayMmode != 'popup'}-->
+			<hr/>
+			<div class="market-btn">
+				<span class="btn large black"><button onClick="addInfoSave();" id="addInfoActionBtn"></button></span>
+			</div>
+		<!--{ / }-->
+	</div>
+</div>
+{? displayMmode == 'popup'}{ #layout_footer }{ / }

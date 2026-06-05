@@ -1,0 +1,202 @@
+{ #layout_header }
+
+<link rel="stylesheet" type="text/css"  href="/app/javascript/plugin/jsGrid/css/jsgrid.css" />
+<link rel="stylesheet" type="text/css"  href="/app/javascript/plugin/jsGrid/css/theme.css" />
+<link rel="stylesheet" type="text/css" href="/admin/skin/default/css/multiple-select.css" />
+<link rel="stylesheet" type="text/css" href="/admin/skin/default/css/market_connector.css" />
+<script src="/app/javascript/plugin/jsGrid/src/jsgrid.core.js"></script>
+<script src="/app/javascript/plugin/jsGrid/src/jsgrid.load-indicator.js"></script>
+<script src="/app/javascript/plugin/jsGrid/src/jsgrid.load-strategies.js"></script>
+<script src="/app/javascript/plugin/jsGrid/src/jsgrid.sort-strategies.js"></script>
+<script src="/app/javascript/plugin/jsGrid/src/jsgrid.field.js"></script>
+<script src="/app/javascript/plugin/jsGrid/src/i18n/kr.js"></script>
+<script src="/app/javascript/plugin/jsGrid/jsGridCommon.js"></script>
+<script src="/app/javascript/plugin/multiple-select.js"></script>
+<script type="text/javascript" src="/app/javascript/js/admin-connectorCommon.js?dummy={=date('YmdHis')}"></script>
+<script type="text/javascript" src="/app/javascript/js/admin-marketOrderList.js?dummy={=date('YmdHis')}"></script>
+<script>
+	var shopName	= '{=strip_tags(config_basic.shopName)}';
+	var marketObj	= {marketsObj};
+	var searchObj	= {search};
+
+	//객체동결(변경금지)
+	Object.freeze(marketObj);
+	Object.freeze(searchObj);
+</script>
+
+<div id="page-title-bar-area" style="position:relative">
+	<div id="page-title-bar">
+		<!-- 타이틀 -->
+		<!-- {? MarketLinkage.shopCode == 'shoplinker'} -->
+		{#scm_login}
+		<!-- { / } -->			
+		<div class="page-title">
+			<h2>주문 수집/등록</h2>
+		</div>
+	</div>
+</div>
+<!-- //페이지 타이틀 바 -->
+
+<div id="distTop" class="search-form-container">
+	<div class="market_search">
+		<table class="sf-option-table" width="100%">
+			<colgroup>
+				<col width="130"/>
+				<col width="290"/>
+				<col width="220"/>
+				<col />
+			</colgroup>
+			<tr>
+				<th class="its-th">마켓 주문</td>
+				<td>
+					<input type="text" name="collectBeginDate" id="collectBeginDate" value="" class="datepicker line" maxlength="10" size="12" />
+					<span class="gray" style="margin:0 5px;">-</span>
+					<input type="text" name="collectEndDate" id="collectEndDate" value="" class="datepicker line" maxlength="10" size="12" />
+				</td>
+				<td>
+					<select name="marketSeller" id="marketSeller" class="marketSeller" style="width:240px;;"></select>
+				</td>
+				<td>
+					<span class="btn medium deepblue"><button type="button" onClick="getOrderCollect();">지금바로 수집</button></span>
+				</td>
+			</tr>
+		</table>
+	</div>
+	<div class="market_search2">
+		<form id="marketOrderForm">
+		<input type="hidden" name="totalCount" id="totalCount" value="0" />
+		<input type="hidden" name="limit" id="limit" value="50" />
+		<input type="hidden" name="page" id="page" value="1" />
+		<table class="sf-option-table" width="100%">
+			<colgroup>
+				<col width="130"/>
+				<col width="140"/>
+				<col width="10" />
+				<col width="140"/>
+				<col width="200"/>
+			</colgroup>
+			<tr>
+				<td class="its-td">
+					<select name="dateType" class="width-95per">
+						<option value="registeredTime">수집일</option>
+						<option value="fmOrderSaveTime">퍼스트몰 주문 등록일</option>
+						<option value="settleTime">결제일</option>
+					</select>
+				</td>
+				<td colspan="4">
+					<input type="text" name="searchBeginDate" id="searchBeginDate" value="" class="datepicker line" maxlength="10" size="12" />
+					<span class="gray" style="margin:0 5px;">-</span>
+					<input type="text" name="searchEndDate" id="searchEndDate" value="" class="datepicker line" maxlength="10" size="12" />
+				</td>
+				<td rowspan="3" class="pdl20">
+					<span class="btn medium cyanblue"><button type="button" class="market_btn" onclick="movePage(1)"><span>검색</span></button> </span>
+				</td>
+			</tr>
+			<tr>
+				<td class="its-td">
+					<select name="market[]" id="selMarket" multiple="multiple" style="width:154px" class="selMarketClass variableCheck"></select>
+				</td>
+				<td>
+					<select name="sellerId" id="selMarketUserId" style="width:135px" class="selMarketUserId line">
+						<option value="">관리자아이디</option>
+					</select>
+				</td>
+				<td class="its-td left">|</td>
+				<td class="its-td">
+					<select name="searchType" style="width:135px">
+						<option value="fmOrderSeq">퍼스트몰 주문번호</option>
+						<option value="marketOrderNo">마켓주문번호</option>
+					</select>
+				</td>
+				<td><input type="text" name="keyword" style="width:100%" value="" title="" /></td>
+			</tr>
+			<tr>
+				<th class="its-th">주문 상태</th>
+				<td colspan="4">
+					<label class="mr10"><input type="checkbox" name="status[]" value="ORD10"> 결제완료</label>
+					<label class="mr10"><input type="checkbox" name="status[]" value="ORD20"> 배송준비</label>
+					<label class="mr10"><input type="checkbox" name="status[]" value="ORD40"> 배송완료</label>
+					<label class="mr10"><input type="checkbox" name="status[]" value="CAN10"> 취소완료</label>
+				</td>
+			</tr>
+		</table>
+		</form>
+	</div>
+</div>
+<!-- //검색폼 -->
+
+
+
+<div id="container" style="widht:100%">
+	<div id="orderList" class="grid-wrap-lay-one">
+		<div class="action-buttions">
+			<ul class="buttons-left">
+				<li>
+					<span class="btn small black" id="distStart" onClick="orderMoveToFm();" ><button type="button">주문 등록</button></span>
+				</li>
+			</ul>
+		</div>
+		<div id="orderListGrid" class="grid-lay"></div>
+		<div class="message-lay">
+			<div id="message" class="order-message" style="overflow: auto;"></div>
+		</div>
+		<div id="pagingNavigation" class="paging_navigation"></div>
+	</div>
+</div>
+<!-- //검색 리스트 -->
+
+<input type="hidden" id="selectedGridIdx" value=""/>
+<div id="manualMatch" class="hide">
+	<div class="fx14 pdb10">
+		수동 매칭할 상품코드를 입력해주세요.
+	</div>
+	<table width="100%" class="info-table-style">
+		<thead>
+			<tr>
+				<th class="its-th pd10 center">마켓 상품</th>
+				<th width="170" class="its-th pd10 center">{=strip_tags(config_basic.shopName)} 상품코드</th>
+				<th width="70" class="its-th pd10 center">매칭</th>
+			</tr>		
+		</thead>
+		<tbody>
+			<tr>
+				<td class="its-td pd5 left">
+					<div id="marketProductInfo" style="padding-left:10px"></div>
+				</td>
+				<td class="its-td pd5 center"><input type="text" class="onlynumber" id="fmGoodsSeq" style="width:70px"/></td>
+				<td class="its-td pd5 center">
+					<span class="btn small black"><button onClick="doManualMatch()" type="button"> 수동매칭 </button></span>
+				</td>
+
+			</tr>
+		</tbody>
+	</table>
+</div>
+<div id="optionMatch" class="hide">
+	<div class="fx14 pdb10">
+		수동 매칭할 옵션명을 입력해주세요.
+	</div>
+	<table width="100%" class="info-table-style">
+		<thead>
+			<tr>
+				<th width="40%" class="its-th pd10 center">마켓 주문 옵션명</th>
+				<th width="40%" class="its-th pd10 center">{=strip_tags(config_basic.shopName)} 옵션명</th>
+				<th width="20%" class="its-th pd10 center">매칭</th>
+			</tr>		
+		</thead>
+		<tbody>
+			<tr>
+				<td class="its-td pd5 left">
+					<div id="marketOrderOptionInfo" style="padding-left:10px"></div>
+				</td>
+				<td class="its-td pd5 center"><input type="text" class="line width-90per" id="fmOptionName" /></td>
+				<td class="its-td pd5 center">
+					<span class="btn small black"><button onClick="doOptionNameMatch()" type="button"> 옵션매칭 </button></span>
+				</td>
+
+			</tr>
+		</tbody>
+	</table>
+</div>
+
+{ #layout_footer }

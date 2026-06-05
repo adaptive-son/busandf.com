@@ -1,0 +1,321 @@
+<br class="table-gap" />
+
+<style type="text/css">
+table.pay-table td {padding:5px;}
+</style>
+<script type="text/javascript" src="/app/javascript/js/goods-display.js?dummy={=date('YmdHis')}"></script>
+<script type="text/javascript" src="/app/javascript/js/admin-shipping.js?dummy={=date('YmdHis')}"></script>
+<script type="text/javascript" src="/app/javascript/js/admin-goodsReady.js"></script>
+<script type="text/javascript" src="/app/javascript/js/admin-goodsRegist.js"></script>
+<script type="text/javascript">
+	var gl_amout_list					= new Array();
+	var gl_default_charge				= false;
+	var socialcpuse_flag				= false;
+	var gl_option_exist_val				= false;
+	var gl_goods_seq					= 0;
+	var gl_tax							= 0;
+	var gl_ableStockLimit				= 0;
+	var gl_ableStockLimit_org			= 0;
+	var goodsObj						= [];
+	var gl_service_code					= '';
+	var gl_runout						= '';
+	var gl_default_reserve_percent		= '';
+	var gl_package_yn					= '';
+	var gl_provider_seq					= '';
+	var gl_provider_name				= '';
+	var gl_adminSessionType				= '';
+	var gl_scm_use						= '';
+	var gl_reservetitle					= '';
+	var gl_pointtitle					= '';
+	var gl_reserve_policy				= '';
+	var gl_runtout_policy				= '';
+	var gl_able_stock_limit				= '';
+	var gl_first_goods_date				= '';
+	var gl_basic_currency				= '';
+	var gl_krw_exchange_rate			= '';
+	var gl_suboption_layout_group		= '';
+	var gl_suboption_layout_position	= '';
+	var gl_inputoption_layout_group		= '';
+	var gl_inputoption_layout_position	= '';
+
+	$(document).ready(function(){
+		$("select[name='possible_pay_type']").change(function(){
+			if	($(this).val() == 'goods'){
+				$('table.pay-table').find("input[name='possible_pay[]']").attr('disabled', false);
+			}else{
+				$('table.pay-table').find("input[name='possible_pay[]']").attr('disabled', true).attr('checked', false);
+			}
+		});
+	});
+</script>
+
+<table class="list-table-style" cellspacing="0">
+	<colgroup>
+		<col width="15%" /><!--대상 상품-->
+		<col /><!--아래와 같이 업데이트-->
+	</colgroup>
+	<thead class="lth">
+		<tr>
+			<th>대상 상품</th>
+			<th>아래와 같이 업데이트</th>
+		</tr>
+	</thead>
+	<tbody class="ltb ">
+		<tr  style="height:70px;">
+			<td class="list-row" align="center" style="border-bottom:1px solid #e3e3e3;">
+				검색된 상품에서  →
+				<select name="modify_list"  class="line">
+					<option value="choice">선택 </option>
+					<option value="all">전체 </option>
+				</select>
+			</td>
+			<td class="list-row" style="border-bottom:1px solid #e3e3e3;">
+				<div class="mt10 ml10">
+					<span>①결제수단</span>
+					<select name="possible_pay_type">
+						<option value="shop">통합</option>
+						<option value="goods">개별세팅</option>
+					</select>
+					<div style="margin-top:10px;margin-left:20px;">
+						<table class="pay-table" cellpadding="0" cellspacing="0">
+						<tr>
+							<td><label><input type="checkbox" name="possible_pay[]" value="bank" { ? !payment.bank }disabled{ : }class="able"{ / } { ? payment_check.bank }checked{ / } disabled /> 무통장 입금</label></td>
+							<td><label><input type="checkbox" name="possible_pay[]" value="card" { ? !payment.card }disabled{ : }class="able"{ / } { ? payment_check.card }checked{ / } disabled /> 신용카드</label></td>
+							<td><label><input type="checkbox" name="possible_pay[]" value="account" { ? !payment.account }disabled{ : }class="able"{ / } { ? payment_check.account }checked{ / } disabled /> 계좌이체</label></td>
+							<td><label><input type="checkbox" name="possible_pay[]" value="virtual" { ? !payment.virtual }disabled{ : }class="able"{ / } { ? payment_check.virtual }checked{ / } disabled /> 가상계좌</label></td>
+							<td><label><input type="checkbox" name="possible_pay[]" value="cellphone" { ? !payment.cellphone }disabled{ : }class="able"{ / } { ? payment_check.cellphone }checked{ / } disabled /> 핸드폰</label></td>
+						</tr>
+						<tr>
+							<td><label><input type="checkbox" name="possible_pay[]" value="escrow_account" { ? !escrow.account }disabled{ : }class="able"{ / } { ? escrow_check.account }checked{ / } disabled /> (에스크로) 계좌이체</label></td>
+							<td><label><input type="checkbox" name="possible_pay[]" value="escrow_virtual" { ? !escrow.virtual }disabled{ : }class="able"{ / } { ? escrow_check.virtual }checked{ / } disabled /> (에스크로) 가상계좌</label></td>
+							<td><label><input type="checkbox" name="possible_pay[]" value="kakaopay" { ? config_system.not_use_kakao != 'y' }disabled{ : }class="able"{ / } { ? payment_check.kakaopay }checked{ / } disabled /> 카카오페이</label></td>
+							<td><label><input type="checkbox" name="possible_pay[]" value="payco" { ? config_system.not_use_payco != 'y' }disabled{ : }class="able"{ / } { ? payment_check.kakaopay }checked{ / } disabled /> 페이코</label></td>
+							<td><label><input type="checkbox" name="possible_pay[]" value="paypal" { ? config_system.not_use_paypal != 'y' }disabled{ : }class="able"{ / } { ? payment_check.paypal }checked{ / } disabled /> 페이팔</label></td>
+						</tr>
+						<tr>
+							<td><label><input type="checkbox" name="possible_pay[]" value="alipay" { ?  config_system.not_use_alipay != 'y' }disabled{ : }class="able"{ / } { ? payment_check.alipay }checked{ / } disabled /> 알리페이</label></td>
+							<td><label><input type="checkbox" name="possible_pay[]" value="axes" { ? !config_system.not_use_axes != 'y' }disabled{ : }class="able"{ / } { ? payment_check.axes }checked{ / } disabled /> 엑시즈</label></td>
+							<td colspan="3"><label><input type="checkbox" name="possible_pay[]" value="eximbay" { ? config_system.not_use_eximbay }disbled{ : }class="able"{ / } { ? payment_check.eximbay }checked{ / } disabled /> 엑심베이</label>
+							로 변경 합니다</td>
+						</tr>
+						</table>
+					</div>
+				</div>
+				<div class="mt10 ml10 mb10">
+					<span>②가격대체문구 및 버튼대체문구를 ↓아래의 내용으로 변경합니다.</span>
+					<span class="btn small cyanblue"><button type="button" id="popStringPriceBtn">설정</button></span>
+					<div id="frmStringPrice" class="hide">
+						string_price_use<input type="text" name="string_price_use" /><br/>
+						string_price<input type="text" name="string_price" /><br/>
+						string_price_color<input type="text" name="string_price_color" /><br/>
+						string_price_link<input type="text" name="string_price_link" /><br/>
+						string_price_link_url<input type="text" name="string_price_link_url" /><br/>
+						string_price_link_target<input type="text" name="string_price_link_target" /><br/>
+
+						member_string_price_use<input type="text" name="member_string_price_use" /><br/>
+						member_string_price<input type="text" name="member_string_price" /><br/>
+						member_string_price_color<input type="text" name="member_string_price_color" /><br/>
+						member_string_price_link<input type="text" name="member_string_price_link" /><br/>
+						member_string_price_link_url<input type="text" name="member_string_price_link_url" /><br/>
+						member_string_price_link_target<input type="text" name="member_string_price_link_target" /><br/>
+
+						allmember_string_price_use<input type="text" name="allmember_string_price_use" /><br/>
+						allmember_string_price<input type="text" name="allmember_string_price" /><br/>
+						allmember_string_price_color<input type="text" name="allmember_string_price_color" /><br/>
+						allmember_string_price_link<input type="text" name="allmember_string_price_link" /><br/>
+						allmember_string_price_link_url<input type="text" name="allmember_string_price_link_url" /allmember_string_price_link_url}" >
+						allmember_string_price_link_target<input type="text" name="allmember_string_price_link_target" /><br/>
+
+						string_button_use<input type="text" name="string_button_use" /><br/>
+						string_button<input type="text" name="string_button" /><br/>
+						string_button_color<input type="text" name="string_button_color" /><br/>
+						string_button_link<input type="text" name="string_button_link" /><br/>
+						string_button_link_url<input type="text" name="string_button_link_url" /><br/>
+						string_button_link_target<input type="text" name="string_button_link_target" /><br/>
+
+						member_string_button_use<input type="text" name="member_string_button_use" /><br/>
+						member_string_button<input type="text" name="member_string_button" /><br/>
+						member_string_button_color<input type="text" name="member_string_button_color" /><br/>
+						member_string_button_link<input type="text" name="member_string_button_link" /><br/>
+						member_string_button_link_url<input type="text" name="member_string_button_link_url" /><br/>
+						member_string_button_link_target<input type="text" name="member_string_button_link_target" /><br/>
+
+						allmember_string_button_use<input type="text" name="allmember_string_button_use" /><br/>
+						allmember_string_button<input type="text" name="allmember_string_button" /><br/>
+						allmember_string_button_color<input type="text" name="allmember_string_button_color" /><br/>
+						allmember_string_button_link<input type="text" name="allmember_string_button_link" /><br/>
+						allmember_string_button_link_url<input type="text" name="allmember_string_button_link_url" /allmember_string_button_link_url}" >
+						allmember_string_button_link_target<input type="text" name="allmember_string_button_link_target" /><br/>
+					</div>
+					<div style="margin-left:20px;">
+						<table class="info-table-style" style="width:600px;">
+							<colgroup>
+								<col />
+								<col width="38%" />
+								<col width="38%" />
+							</colgroup>
+							<tbody>
+								<tr>
+									<th class="its-th-align center bold">구매 대상자</th>
+									<th class="its-th-align center bold">가격노출 제어</th>
+									<th class="its-th-align center bold">버튼노출 제어</th>
+								</tr>
+
+								<tr>
+									<td class="its-td">비회원(로그아웃)</td>
+									<td class="its-td"><div id="string_price_msg"></div></td>
+									<td class="its-td center"><div id="string_button_msg"></div></td>
+								</tr>
+								<tr>
+									<td class="its-td">일반등급</td>
+									<td class="its-td"><div id="member_string_price_msg"></div></td>
+									<td class="its-td center"><div id="member_string_button_msg"></div></td>
+								</tr>
+								<tr>
+									<td class="its-td">상위등급</td>
+									<td class="its-td"><div id="allmember_string_price_msg"></div></td>
+									<td class="its-td center"><div id="allmember_string_button_msg"></div></td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</td>
+		</tr>
+	</tbody>
+</table>
+
+<div class="clearbox">
+	<ul class="left-btns">
+		<li class="left-btns-txt desc">※ 이용방법 : [검색하기] 버튼으로 검색 후 상품정보를 조건 업데이트 하세요!</li>
+	</ul>
+	<ul class="right-btns">
+		<li>
+			<select class="custom-select-box-multi" name="orderby">
+				<option value="goods_seq" {?orderby=='goods_seq'}selected{/}>최근등록순</option>
+				<option value="goods_name" {?orderby=='goods_name'}selected{/}>상품명순</option>
+				<option value="page_view" {?orderby=='page_view'}selected{/}>페이지뷰순</option>
+			</select>
+		</li>
+		<li>
+			<select  class="custom-select-box-multi" name="perpage">
+				<option id="dp_qty10" value="10" {? perpage == 10 } selected{/} >10개씩</option>
+				<option id="dp_qty50" value="50" {? perpage == 50 } selected{/} >50개씩</option>
+				<option id="dp_qty100" value="100" {? perpage == 100 } selected{/} >100개씩</option>
+				<option id="dp_qty200" value="200" {? perpage == 200 } selected{/} >200개씩</option>
+			</select>
+		</li>
+	</ul>
+</div>
+
+<table class="list-table-style" cellspacing="0">
+	<!-- 테이블 헤더 : 시작 -->
+	<colgroup>
+		<col width="50" /><!--체크-->
+		{ ? serviceLimit('H_AD') }<col width="100" /><!--입점-->{ / }
+		<col width="60" /><!--상품이미지-->
+		<col  /><!--상품명-->
+		<col width="150" /><!--결제수단-->
+		<col width="100" /><!--구매 대상자-->
+		<col width="150" /><!--가격대체문구-->
+		<col width="150" /><!--버튼대체문구-->
+		<col width="200" /><!--구매 가능여부-->
+	</colgroup>
+	<thead class="lth">
+	<tr>
+		<th><input type="checkbox" id="chkAll" /></th>
+		{ ? serviceLimit('H_AD') }<th>입점</th>{ / }
+		<th colspan="2">상품명</th>
+		<th>결제수단</th>
+		<th>구매 대상자</th>
+		<th>가격대체문구</th>
+		<th>버튼대체문구</th>
+		<th>구매 가능여부</th>
+	</tr>
+	</thead>
+	<!-- 테이블 헤더 : 끝 -->
+
+	<!-- 리스트 : 시작 -->
+	<tbody class="ltb">
+	<!--{? loop }-->
+	<!--{@ loop }-->
+		<tr class="list-row">
+			<td class="center" rowspan="3"><input type="checkbox" class="chk" name="goods_seq[]" value="{.goods_seq}" /></td>
+			<!--{ ? serviceLimit('H_AD') }-->
+			{?.provider_seq=='1'}
+			<td class="bg-blue white bold center" rowspan="3">
+				{?.lastest_supplier_name}
+				매입 - {.lastest_supplier_name}
+				{:}
+				매입
+				{/}
+			</td>
+			{:}
+			<td class="bg-red white bold center" rowspan="3">{.provider_name}</td>
+			{/}
+			<!--{ / }-->
+			<td class="center" rowspan="3"><a href="/goods/view?no={.goods_seq}" target="_blank"><img src="{=viewImg(.goods_seq,'thumbView')}" width="50"></a></td>
+			<td class="left" style="padding-left:10px;" rowspan="3"><a href="../goods/regist?no={.goods_seq}" target="_blank">{=getstrcut(.goods_name,80)}</a> <div style="padding-top:5px;">{.catename}</div>
+			{? .tax=='exempt' }<div style="color:red;">[비과세]</div>{ / }</td>
+			<td class="center" rowspan="3" style="padding:2px 0;">
+			{?.possible_pay_type == 'goods'}
+				{=str_replace(',', '<br/>', .possible_pay_str)}
+			{:}
+				통합 정책
+			{/}
+			</td>
+			<td class="left" style="height:20px;border-bottom:none;">비회원 → </td>
+			<td class="left" style="height:20px;border-bottom:none;">
+				{ ? .string_price_use }{ .string_price }{ : }판매가격{ / }
+			</td>
+			<td class="left" style="height:20px;border-bottom:none;">
+				{ ? .string_button_use }{ .string_button }{ : }판매가격{ / }
+			</td>
+			<td class="left" style="height:20px;border-bottom:none;">
+				{ ? .string_price_use || .string_button_use }구매 불가{ : }상품상태에 따라 구매 가능{ / }
+			</td>
+		</tr>
+		<tr>
+			<td class="left" style="height:20px;">일반등급 → </td>
+			<td class="left" style="height:20px;">
+				{ ? .member_string_price_use }{ .member_string_price }{ : }판매가격{ / }
+			</td>
+			<td class="left" style="height:20px;">
+				{ ? .member_string_button_use }{ .member_string_button }{ : }판매가격{ / }
+			</td>
+			<td class="left" style="height:20px;">
+				{ ? .member_string_price_use || .member_string_button_use }구매 불가{ : }상품상태에 따라 구매 가능{ / }
+			</td>
+		</tr>
+		<tr>
+			<td class="left" style="height:20px;border-bottom:1px solid #e3e3e3;">상위등급 → </td>
+			<td class="left" style="height:20px;border-bottom:1px solid #e3e3e3;">
+				{ ? .allmember_string_price_use }{ .allmember_string_price }{ : }판매가격{ / }
+			</td>
+			<td class="left" style="height:20px;border-bottom:1px solid #e3e3e3;">
+				{ ? .allmember_string_button_use }{ .allmember_string_button }{ : }판매가격{ / }
+			</td>
+			<td class="left" style="height:20px;border-bottom:1px solid #e3e3e3;">
+				{ ? .allmember_string_price_use || .allmember_string_button_use }구매 불가{ : }상품상태에 따라 구매 가능{ / }
+			</td>
+		</tr>
+		<tr class="order-list-summary-row hide">
+			<td colspan="7" class="order-list-summary-row-td"><div class="option_info"></div></td>
+		</tr>
+	<!--{ / }-->
+	<!--{ : }-->
+	<tr class="list-row">
+		<td class="center" colspan="7">
+			<!--{ ? search_text }-->
+				'{search_text}' 검색된 상품이 없습니다.
+			<!--{:}-->
+				등록된 상품이 없습니다.
+			<!--{/}-->
+		</td>
+	</tr>
+	<!--{ / }-->
+	</tbody>
+	<!-- 리스트 : 끝 -->
+</table>
+
+<div id="popStringPrice" class="hide"></div>

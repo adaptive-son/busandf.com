@@ -1,0 +1,308 @@
+{ #layout_header }
+<link rel="stylesheet" type="text/css" href="/admin/skin/default/css/market_connector.css" />
+<script type="text/javascript" src="/app/javascript/js/admin-connectorCommon.js?dummy={=date('YmdHis')}"></script>
+<script type="text/javascript">
+	function addNewAccount(market) {
+		if (typeof market == 'undefined' || market == '')
+			window.open('./account_add_popup','accountAdd','toolbar=no, scrollbars=yes, resizable=yes, width=800, height=600');
+		else
+			window.open('./account_add_popup?market=' + market,'accountAdd','toolbar=no, scrollbars=yes, resizable=yes, width=800, height=600');
+	}
+
+	function moveMenu(target) {window.location.href = target}
+	
+	$('document').ready(function(){
+		$('.slc-body').resize(function(){
+			alert('dd');
+		});	
+		
+		$('input[name*=targetLinkage]').click(function(){
+			var openTarget = $(this).val();
+			setLinkageInfo(openTarget);
+		});
+		
+		//연동 정보 설정
+		function setLinkageInfo(linkageTarget){
+			if(linkageTarget == 'firstmall'){
+				
+				//퍼스트몰 영역 제어
+				$('#firstmall_info').removeClass('unselect-area').addClass('select-area');
+							
+				//샵링커 영역 제어
+				$('#shoplinker_info').removeClass('select-area').addClass('unselect-area');
+				$('#shoplinker_addinfo1').removeClass('select-area').addClass('unselect-area');
+				$('#shoplinker_addinfo2').removeClass('select-area').addClass('unselect-area');
+			}else{
+				
+				//퍼스트몰 영역 제어
+				$('#firstmall_info').removeClass('select-area').addClass('unselect-area');
+									
+				//샵링커 영역 제어
+				$('#shoplinker_info').removeClass('unselect-area').addClass('select-area');
+				$('#shoplinker_addinfo1').removeClass('unselect-area').addClass('select-area');
+				$('#shoplinker_addinfo2').removeClass('unselect-area').addClass('select-area');				
+			}		
+		}		
+		
+		$("#outSubmitBtn").click(function(){
+			var nowShopCode = $('#nowShopcode').val();
+			var openTarget = '';
+			$('input[name*=targetLinkage]').each(function(){
+				if($(this).prop('checked')){
+					openTarget = $(this).val();
+				}
+			});
+
+			var params	= $( '#marketLinkageForm' ).serialize();
+			
+			if(!$('#clauseAgree').prop('checked')){
+				openDialogAlert('이용 약관에 동의 하여 주시기 바랍니다.', 0, 0);
+				return false;			
+			}
+			
+			if(openTarget == 'shoplinker'){
+				if($('input[name=shoplinker_id]').val() == ''){
+					
+					openDialogAlert('샵링커 아이디를 입력해주세요.', 0, 0);
+					return false;
+				}
+				
+				if($('input[name=shoplinker_code]').val() == ''){
+					
+					openDialogAlert('샵링커 고객사 코드를 입력해주세요.', 0, 0);	
+					return false;				
+				}			
+			}
+			
+			<!-- {? MarketConnectorClause != 'NOT_YET'} -->
+				if(nowShopCode != openTarget){
+					msg = '연동방법을 변경 시, 30일동안 연동방법을 다시 변경할 수 없습니다.또한 기존에 수집된 연동데이터(주문/취소/반품/교환)는 삭제됩니다.계속 진행하시겠습니까?';
+					h = 180;
+				}else{
+					msg = '연동방법이 동일합니다. 계속 진행 하시겠습니까?';
+					h = 150;
+				}
+			
+				openDialogConfirm(msg,410,h,function(){		
+					$.post('../market_connector_process/doSetLinkageTarget', params, function(response){
+						
+						if (response.success == 'FY') {
+							openDialogAlert(response.agreeDate + ' 오픈마켓 연동 서비스<br/>이용약관에 동의하셨습니다.', 0, 0, function(){
+								window.location.reload();
+							});
+							
+						}else if(response.success == 'CY'){
+							openDialogAlert('설정이 변경되었습니다.<br/>서비스 변경은 ' + response.changeAgreeDate + ' 이후 변경 가능합니다.', 0, 0, function(){
+								window.location.reload();
+							});				
+						}else if(response.success == 'CN'){
+							openDialogAlert('설정이 변경되었습니다.', 0, 0, function(){
+								window.location.reload();
+							});				
+						}else{
+							openDialogAlert('이용 약관에 동의 하여 주시기 바랍니다.', 0, 0);
+							return false;				
+						}
+						
+					}, 'json');	
+				},function(){
+				});
+				
+			<!-- { : } -->
+				$.post('../market_connector_process/doSetLinkageTarget', params, function(response){
+					
+					if (response.success == 'FY') {
+						openDialogAlert(response.agreeDate + ' 오픈마켓 연동 서비스<br/>이용약관에 동의하셨습니다.', 0, 0, function(){
+							window.location.reload();
+						});
+						
+					}else if(response.success == 'CY'){
+						openDialogAlert('설정이 변경되었습니다.<br/>서비스 변경은 ' + response.changeAgreeDate + ' 이후 변경 가능합니다.', 0, 0, function(){
+							window.location.reload();
+						});				
+					}else{
+						openDialogAlert('이용 약관에 동의 하여 주시기 바랍니다.', 0, 0);
+						return false;				
+					}
+					
+				}, 'json');			
+			<!-- { / } -->
+		});		
+		
+		//$('#rightContentLay').height($('.slc-body').height() - 90);
+	});
+	
+	
+	function link(url){
+		 window.open(url, '_blank');
+	}
+</script>
+<style>
+	.imgcheck-va {vertical-align:middle}
+	.setting-li {margin-bottom:5px;}
+	.info-area {margin:10px 20px 0px 0 ; border:1px solid #dadada; padding:10px 10px 0px 5px; background-color:#f1f1f1;}
+	.between-br {line-height: 20px;}
+	.select-area {display:;}
+	.unselect-area {display:none}
+	.out-submit-btn {width:100%;text-align:center;}
+	.td-center {text-align:center;}
+	.td-center-pd10 {text-align:center;padding-top:10px;}
+	.infoLinkage{color:#C8C8C8;padding-left:10px;font-weight:normal;}
+	.garayText {color:#C8C8C8;}
+	.titleBold {font-weight:bold;}
+	.infoTitle {font-weight:bold;font-size:10pt;}
+	.infoText {font-size:9pt;}
+	.topPd20 {padding-top:20px;}
+</style>
+
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar" class="gray-bar">
+		<!-- 타이틀 -->
+		<!-- {? MarketLinkage.shopCode == 'shoplinker'} -->
+		{#scm_login}	
+		<!-- { / } -->
+				
+		<div class="page-title">
+			<h2>연동 설정</h2>
+		</div>
+	</div>
+</div>
+<div class="sub-layout-container body-height-resizing" style="min-height:0 !important;">
+	<div class='slc-body-wrap'>
+		<div class="slc-body pd20">
+			<ul class="sst-skin-wrap">
+				<li class="item-title">연동 설정 <span class="desc" style="font-weight: normal;">연동 방법은 서비스 변경일로부터 30일 후 다시 변경 가능합니다. 변경시 유의 하시기 바랍니다</span></li>
+				<li style="clear: none;"><span class="btn large orange" style="margin-bottom:5px;"><input type="button" value="연동안내" class="linkageInfoBtn"/></span></li>
+			</ul>
+
+						
+			<form name="marketLinkageForm" id="marketLinkageForm" method="post">
+			<input type="hidden" id="nowShopcode" name="nowShopcode" value="{MarketLinkage.shopCode}"/>
+			<table width="100%" class="joinform-user-table info-table-style">
+				<col width="200" /><col />
+				<tr>
+					<th class="its-th">오픈마켓 연동방법</th>
+					<td class="its-td">
+						<input type="radio" name="targetLinkage" id="dir" value="firstmall" {? MarketLinkage.shopCode == "firstmall" || MarketLinkage.shopCode == "" } checked="checked" { / } {? MarketLinkage.shopChangeDate >= date("Y-m-d")} disabled="disabled" {/}/><label for="dir">직접 연동&nbsp;(무료)</label>&nbsp;&nbsp;&nbsp;
+						<input type="radio" name="targetLinkage" id="sl" value="shoplinker" {? MarketLinkage.shopCode == "shoplinker"} checked="checked" { / } {? MarketLinkage.shopChangeDate >= date("Y-m-d")} disabled="disabled" {/}/><label for="sl">샵링커 연동&nbsp;(유료)</label>
+	
+						<span class="btn small black" style="padding-left:10px;"><button type="button" onclick="link('http://www.shoplinker.co.kr/member/join?local=firstmall_v3')">샵링커 신청하기</button></span>
+					</td>
+				</tr>
+				<tr id="shoplinker_addinfo1" class="{? MarketLinkage.shopCode == "shoplinker"}select-area{:}unselect-area{/}">
+					<th class="its-th">샵링커 아이디</th>
+					<td class="its-td"><input type="text" name="shoplinker_id" class="line" value="{MarketLinkage.shoplinkerId}" /></td>
+				</tr>
+				<tr id="shoplinker_addinfo2" class="{? MarketLinkage.shopCode == "shoplinker"}select-area{:}unselect-area{/}">
+					<th class="its-th">샵링커 고객사코드</th>
+					<td class="its-td"><input type="text" name="shoplinker_code" class="line" value="{MarketLinkage.shoplinkerCode}" /></td>				
+				</tr>				
+			</table>
+			
+			
+			<br class="between-br"/>
+			
+			{# CLAUSE}	
+			</form>
+			
+			<!-- {? MarketConnectorClause == 'NOT_YET' }  -->
+			<div class="out-submit-btn"><span class="btn large cyanblue"><button type="button" id="outSubmitBtn">서비스 신청</button></span></div>
+			<!-- { : } -->
+				<!-- {? MarketLinkage.shopChangeDate >= date("Y-m-d")} -->
+				<div class="out-submit-btn">
+					<span class="btn large gray"><button type="button">서비스 변경</button></span>
+					<span style="font-weight: bold;color:#000000">(연동 방법은 {MarketLinkage.shopChangeDate} 이후 다시 변경 가능합니다.)</span>
+				</div>
+				<!-- { : } -->
+				<div class="out-submit-btn">
+					<span class="btn large cyanblue"><button type="button" id="outSubmitBtn">서비스 변경</button></span>
+				</div>
+				<!-- { / } -->
+			<!-- { / } -->	
+
+                    <!-- //배너 영역 -->
+                    {=getGabiaOpenMarketBanner('multi')}
+                    <!-- //배너 영역 -->
+
+		</div>
+	</div>
+</div>
+
+<div id="linkageInfoDiv" class="hide market_setting" >
+	<table class="info-table-style" style="width:100%;">
+		<colgroup>
+			<col width="10%">
+			<col width="10%">
+			<col width="40%">
+			<col width="40%">
+		</colgroup>
+		<thead>
+			<tr>
+				<th class="its-th bold pd10 center" rowspan="2" colspan="2">&nbsp;</th>
+				<th class="its-th bold pd10 center">직접 연동</th>
+				<th class="its-th bold pd10 center">샵링커 연동</th>
+			</tr>
+			<tr>
+				<th class="its-th bold pd10 center">퍼스트몰 솔루션에서 해당 오픈마켓으로 직접 연동하는 방식</th>
+				<th class="its-th bold pd10 center">퍼스트몰 관리자에서 샵링커 서비스를 통하여 연동하는 방식</th>
+			</tr>			
+		</thead>
+		<tbody>
+			<tr>
+				<td class="its-td titleBold" colspan="2">연동 비용</td>
+				<td class="its-td">무료</td>
+				<td class="its-td">유료</td>
+			</tr>
+			<tr>
+				<td class="its-td titleBold" colspan="2">연동 마켓</td>
+				<td class="its-td">11번가, 네이버 스토어팜, 쿠팡</td>
+				<td class="its-td">오픈마켓, 종합몰, 전문몰, 소셜커머스 등 140여개 쇼핑몰</td>
+			</tr>		
+			<tr>
+				<td class="its-td titleBold" rowspan="5">연동 범위</td>
+				<td class="its-td titleBold">상품</td>
+				<td class="its-td">상품 등록(실시간), 상품 수정(실시간)</td>
+				<td class="its-td">상품 등록(실시간), 상품 수정(실시간)</td>
+			</tr>	
+			<tr>
+				<td class="its-td titleBold">주문</td>
+				<td class="its-td">주문 수집(자동/수동), 송장 전송(실시간)</td>
+				<td class="its-td">주문 수집(자동/수동), 송장 전송(실시간)</td>
+			</tr>		
+			<tr>
+				<td class="its-td titleBold">취소</td>
+				<td class="its-td">취소 수집(자동/수동), 취소 처리(실시간)</td>
+				<td class="its-td">취소 수집(자동/수동)</td>
+			</tr>	
+			<tr>
+				<td class="its-td titleBold">반품</td>
+				<td class="its-td">반품 수집(자동/수동), 반품 처리(실시간)</td>
+				<td class="its-td">반품 수집(자동/수동)</td>
+			</tr>		
+			<tr>
+				<td class="its-td titleBold">교환</td>
+				<td class="its-td">교환 수집(자동/수동)</td>
+				<td class="its-td">교환 수집(자동/수동)</td>
+			</tr>		
+			<tr>
+				<td class="its-td titleBold" colspan="2">연동 안내</td>
+				<td class="its-td" colspan="2">
+					<div class="infoTitle">1. 샵링커 연동 안내</div>
+					<div class="infoText">- 샵링커 연동은 <b>샵링커 서비스 신청 및 결제 후 이용 가능</b>합니다. <span class="btn small black" style="padding-left:10px;"><button type="button" onclick="link('http://www.shoplinker.co.kr/member/join?local=firstmall_v3')">샵링커 신청하기</button></span></div>
+					<div class="infoText">- 서비스 결제 후 샵링커에서 발급받은 <b>샵링커아이디, 샵링커고객사코드</b>를 입력하셔야 정상적으로 서비스 이용이 가능합니다.</div>
+						
+					<div class="infoTitle topPd20">2. 직접 연동 ↔ 샵링커 연동방법 변경 안내</div>
+					<div class="infoText">- 변경하신 날로부터 <b>30일 후</b> 서비스 변경 가능합니다.</div>
+					<div class="infoText">- 기존에 오픈마켓에 등록한 상품을 <b>모두 삭제 후 재전송(권장)</b> 하시거나 주문 수집 후 상품 수동매칭을 진행하셔야 매칭된 상품으로 재고가 차감됩니다.</div>
+					<div class="infoText">- 처리 대기 중인 <b>모든 주문건을 완료하신 후 전환</b>하시기 바랍니다. (전환후 처리시 연동 불가)</div>
+					<div class="infoText">- 기존에 수집된 주문/취소/반품/교환 내역은 삭제됩니다. (단, 상품, 설정은 유지)</div>	
+					
+					<div class="infoTitle topPd20">3. 수동매칭 안내</div>	
+					<div class="infoText">- 쇼핑몰에서 전송하지 않은 상품의 주문/취소/반품/교환접수 시, <b>수동매칭</b>(상품번호 또는 옵션명 입력)을 진행하시기 자랍니다.</div>											
+				</td>
+			</tr>															
+		</tbody>
+	</table>	
+</div>
+{ #layout_footer }

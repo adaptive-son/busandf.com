@@ -1,0 +1,102 @@
+{ #layout_header }
+
+<link type="text/css" rel="stylesheet" href="/app/javascript/plugin/jsGrid/css/jsgrid.css" />
+<link type="text/css" rel="stylesheet" href="/app/javascript/plugin/jsGrid/css/theme.css" />
+<link rel="stylesheet" type="text/css" href="/admin/skin/default/css/market_connector.css" />
+<script src="/app/javascript/plugin/jsGrid/src/jsgrid.core.js"></script>
+<script src="/app/javascript/plugin/jsGrid/src/jsgrid.load-indicator.js"></script>
+<script src="/app/javascript/plugin/jsGrid/src/jsgrid.load-strategies.js"></script>
+<script src="/app/javascript/plugin/jsGrid/src/jsgrid.sort-strategies.js"></script>
+<script src="/app/javascript/plugin/jsGrid/src/jsgrid.field.js"></script>
+<script src="/app/javascript/plugin/jsGrid/src/i18n/kr.js"></script>
+<script src="/app/javascript/plugin/jsGrid/jsGridCommon.js"></script>
+<script type="text/javascript" src="/app/javascript/js/admin-marketDistributor.js?dummy={=date('YmdHis')}"></script>
+<script type="text/javascript">
+	var seller_id	= '';
+	var marketObj	= {marketsObj};
+	var shopName	= '{=strip_tags(config_basic.shopName)}';
+
+	//객체동결(변경금지)
+	Object.freeze(marketObj);
+</script>
+<form name="processFrom" id="processFrom" method="get" action="/admin/market_connector/market_setting">
+	<input type="hidden" name="pageMode" value="{pageMode}" />
+	<input type="hidden" name="searchMarket" value="" />
+	<input type="hidden" name="detailMarket" value="" />
+	<input type="hidden" name="accountSeq" value="" />
+	<input type="hidden" name="chkSeq" value="" />
+	<input type="hidden" name="linkMode" value="" />
+	<input type="hidden" name="groupId" value="" />				
+</form>
+
+<div id="page-title-bar-area" style="position:relative">
+	<div id="page-title-bar">
+		<!--ul class="page-buttons-left">
+			<li>
+				<span class="btn large red"><button onclick="location.href='event_view?mode=sale_event';">전체 이벤트 페이지 설정</button></span>
+			</li>
+		</ul-->
+		
+		<!-- {? MarketLinkage.shopCode == 'shoplinker'} -->
+		{#scm_login}
+		<!-- { / } -->		
+
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2>상품 등록</h2>
+		</div>
+
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right">
+			<!--li><span class="helpicon" title=""></span></li-->
+		</ul>
+
+	</div>
+</div>
+<!-- //페이지 타이틀 바 -->
+
+<!--div id="distTop" class="search-form-container" style=""></div-->
+<!-- //검색폼 -->
+<div id="container" class="mt30">
+	<input type="hidden" name="page" id="page" value="{params.page}"/>
+	<input type="hidden" name="limit" id="limit" value="100" />
+	<input type="hidden" name="totalCount" id="totalCount" value="0" />
+	<div id="standByList"  class="grid-wrap-lay">		
+		<div class="action-buttions clearbox">			
+			<ul class="buttons-left">
+				<li class="item-title">등록 대기 리스트</li>
+				<li class="ml10">
+					<span class="btn small black" id="distProductAdd"><button type="button">상품추가</button></span>
+				</li>
+				<li>
+					<span class="btn small"><button type="button" onclick="distDelete()">삭제</button></span>
+				</li>
+			</ul>
+			<ul class="buttons-right">
+				<!--li><span class="btn medium red"><button type="button" id="distStop">정지</button></span></li-->
+				<li><span class="btn small black" id="distStart" onClick="distStart();"><button type="button">배포시작</button></span></li>
+			</ul>
+		</div>
+		<div id="standByGrid" class="grid-lay"></div>
+		<div id="pagingNavigation" class="paging_navigation"></div>
+	</div>	
+	<div id="distributeList"  class="grid-wrap-lay">		
+		<div class="action-buttions clearbox">
+			<ul class="buttons-left">
+				<li class="item-title">등록 결과</li>
+			</ul>
+			<ul class="buttons-right">
+				<li><span class="btn small"><button type="button" id="distPause" onClick="distPause();">일시중지</button></span></li>
+				<li class="mr5"><span class="btn small"><button type="button" id="distStop" onClick="distStop();">배포중지</button></span></li>
+			</ul>
+		</div>
+		<div class="message-lay"><div id="message" class='distributor-message'></div></div>
+		<div id="resultGrid" class="grid-lay mt15"></div>
+	</div>
+</div>
+<div style="clear:both"></div>
+<!--div id="distBottom" class="grid-lay"></div-->
+
+{# distributor}
+
+{ #layout_footer }

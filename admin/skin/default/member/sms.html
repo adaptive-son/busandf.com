@@ -1,0 +1,1211 @@
+{ #layout_header }
+
+<style type="text/css">
+	/* sms 종류 Tab 메뉴 CSS */
+	div.sms-group-tab-lay {width:100%;border-bottom:1px solid #727b99;}
+	table.sms-group-tab {width:750px;}
+	table.sms-group-tab td {font-size:13px;text-align:center;height:26px;font-weight:normal;}
+	table.sms-group-tab td.tab-start {width:1px;background:url('../images/common/tab_bg.gif') no-repeat;background-position:0;}
+	table.sms-group-tab td.tab-end {width:0px;background:url('../images/common/tab_bg.gif') no-repeat;background-position:-598px 0;}
+	table.sms-group-tab td.tab-item {min-width:100px; cursor:pointer;padding:0 0 0 10px;color:#7b7b7b;background-color:#ffffff;border-top:1px solid #727b99;border-right:1px solid #727b99;}
+	table.sms-group-tab td.nolinknone {cursor:pointer;padding:0 0 0 10px;color:#7b7b7b;background-color:#ffffff;border-top:1px solid #727b99;border-right:1px solid #727b99;}
+	table.sms-group-tab td.tab-item span.current-arrow {padding:0 5px;margin-left:12px;}
+	table.sms-group-tab td.tab-item:hover {color:#727b99;background-color:#e8e9ee;}
+	table.sms-group-tab td.tab-item.current {color:#ffffff;font-weight:bold;background-color:#727b99;}
+	table.sms-group-tab td.tab-item.current:hover {color:#ffffff;font-weight:bold;background-color:#727b99;}
+	table.sms-group-tab td.tab-item.current span.current-arrow {padding:0 5px;margin-left:5px;background:url('../images/common/icon_arw.gif') no-repeat;background-position:0 5px;}
+	/* --- sms 종류 Tab 메뉴 CSS */
+
+	/* 알림톡 사용 상태 */
+	.kakao_alrim {margin:30px 5px 0 5px; border:1px solid #e0e0e0; background:#f9e94e; line-height:50px; text-indent:20px;}
+	.kakao_alrim .icon {display:inline-block; vertical-align:middle; width:17px; height:18px; margin:-4px 7px 0 0; background:url('../images/design/k_icon01.png') no-repeat; text-indent:-9999px;}
+	.kakao_alrim a {font-weight:bold; color:#333;}
+	.kakao_alrim a:hover {text-decoration:underline;}
+
+	/* 아이콘 */
+	.icon_wrap {padding:10px;}
+	.ico_kakao_on {border:1px solid #fe9b00; background:#fff; padding:1px 3px; font-size:11px; color:#fe7800;}
+	.ico_kakao_off, .ico_kakao_x, .ico_sms_off {border:1px solid #b2b3b3; background:#c1c1c2; padding:1px 3px; font-size:11px; color:#fff;}
+</style>
+<script type="text/javascript">
+	$(document).ready(function() {
+		//
+		$(".sms_contents").live("keydown",function(){
+			str = $(this).val();
+			$(this).parent().parent().parent().find(".sms_byte").html(chkByte(str));
+		});
+		$(".sms_contents").live("keyup",function(){
+			str = $(this).val();
+			$(this).parent().parent().parent().find(".sms_byte").html(chkByte(str));
+		}).trigger('keyup');
+		$('.del_message').click(function(){
+			$(this).parent().parent().parent().find('textarea').val('');
+			$(this).parent().parent().parent().find(".sms_byte").html(chkByte(''));
+		});
+
+		//
+		$("#addNum").bind("click",function(){
+			var cnt		= $(".admins_num1").length + 1;
+			var idx		= cnt - 1;
+			var addHtml	= "<tr><td>";
+			addHtml += "관리자("+cnt+") <input type=\"text\" name=\"admins_num1[]\" size=\"5\" maxlength=\"4\" class='admins_num1'> - <input type=\"text\" name=\"admins_num2[]\" size=\"5\" maxlength=\"4\"> - <input type=\"text\" name=\"admins_num3[]\" size=\"5\" maxlength=\"4\">";
+			addHtml += " <span class=\"btn-minus\"><button type=\"button\" id=\"delNum\" idx=\""+idx+"\"></button>";
+			addHtml += "</td></tr>";
+			$('#add_plus_phone').append(addHtml);
+
+			var disabled	= '';
+			var name		= '';
+			var ynHtml		= '';
+			$(".admin_yn_lay").each(function(){
+				name		= $(this).attr('area');
+				disabled	= $(this).attr('dis');
+				ynHtml	= '<div id="admins_yn_label_'+idx+'"><label><input type="checkbox" name="'+name+'_admins_yn_'+idx+'" value="Y" '+disabled+' /> 관리자('+cnt+')</label></div>';
+				$(this).append(ynHtml);
+			});
+		});
+		$("#delNum").live("click",function(){
+			$("div#admins_yn_label_"+$(this).attr('idx')).remove();
+			$(this).parent().parent().remove();
+		});
+
+
+		/* ### */
+		$(".info_code").click(function(){
+			$("#s_title").html($(this).attr("title"));
+			setSmsInfo($(this).attr("name"));
+			openDialog("사용 가능한 치환코드", "infoPopup", {"width":"500","height":"300"});
+		});
+
+		$(".default_msg").click(function(){
+			var type	= $(this).attr("name");
+			$.getJSON('./default_sms_msg?type='+type, function(data){
+
+				if	(data.user){
+					$("textarea[name='"+type+"_user']").val(data.user);
+					$("textarea[name='"+type+"_user']").parent().parent().parent().find(".sms_byte").html(chkByte(data.user));
+				}
+				if	(data.admin){
+					$("textarea[name='"+type+"_admin']").val(data.admin);
+					$("textarea[name='"+type+"_admin']").parent().parent().parent().find(".sms_byte").html(chkByte(data.user));
+				}
+			});
+		});
+
+		$(".notice_criteria").click(function(){
+			openDialog("안내 기준","noticeCriteriaPopup_"+$(this).attr("name"),{"width":"400"});
+		});
+
+		 $(".btnRestriction").on("click",function(){
+		   $.get('./sms_restriction?first=1', function(data) {
+				$('#restrictionPopup').html(data);
+				{? serviceLimit('H_FR') && serviceLimit('H_PR') }
+				var h = "520";
+				{ : }
+				var h = "590";
+				{ / }
+				openDialog("발송시간 제한 설정","restrictionPopup",{"width":"700","height":h});
+		   });
+		});
+
+		$(".btnSmsReceptionGuide").on("click",function(){
+			openDialog("[안내] 문자수신대상","receptionGuidePopup",{"width":"400","height":"320"});
+		});
+
+		// EMAIL
+		$("#email_form").click(function(){
+			<!--{? !auth_send }-->
+			alert("권한이 없습니다.");
+			return;
+			<!--{ / }-->
+			var screenWidth;
+			var screenHeight;
+
+			screenWidth = screen.width;
+			screenHeight = screen.height;
+
+			if(screenWidth > 1250) screenWidth = "1250";
+			if(screenHeight > 1024) screenHeight = "1024";
+
+
+			window.open('../batch/email_form',"send_email","menubar=no, toolbar=no, location=yes, status=no, resizble=yes, scrollbars=yes,width=" + screenWidth + ", height=" + screenHeight);
+		});
+
+		// SMS
+		$("#sms_form").click(function(){
+			<!--{? !auth_send }-->
+			alert("권한이 없습니다.");
+			return;
+			<!--{ : }-->
+			var screenWidth;
+			var screenHeight;
+
+			screenWidth = screen.width;
+			screenHeight = screen.height;
+
+			if(screenWidth > 1250) screenWidth = "1250";
+			if(screenHeight > 1024) screenHeight = "1024";
+
+
+			window.open('../batch/sms_form',"sms_form","menubar=no, toolbar=no, location=yes, status=no, resizble=yes, scrollbars=yes,width=" + screenWidth + ", height=" + screenHeight);
+			<!--{ / }-->
+		});
+
+		// EMONEY
+		$("#emoney_form").click(function(){
+			<!--{? !auth_promotion }-->
+			alert("권한이 없습니다.");
+			return;
+			<!--{ : }-->
+			var screenWidth;
+			var screenHeight;
+
+			screenWidth = screen.width;
+			screenHeight = screen.height;
+
+			if(screenWidth > 1250) screenWidth = "1250";
+			if(screenHeight > 1024) screenHeight = "1024";
+
+
+			window.open('../batch/emoney_form',"emoney_form","menubar=no, toolbar=no, location=yes, status=no, resizble=yes, scrollbars=yes,width=" + screenWidth + ", height=" + screenHeight);
+			<!--{ / }-->
+
+		});
+
+		// POINT
+		$("#point_form").click(function(){
+			<!--{? !auth_promotion }-->
+			alert("권한이 없습니다.");
+			return;
+			<!--{ : }-->
+			var screenWidth;
+			var screenHeight;
+
+			screenWidth = screen.width;
+			screenHeight = screen.height;
+
+			if(screenWidth > 1250) screenWidth = "1250";
+			if(screenHeight > 1024) screenHeight = "1024";
+
+
+			window.open('../batch/point_form',"point_form","menubar=no, toolbar=no, location=yes, status=no, resizble=yes, scrollbars=yes,width=" + screenWidth + ", height=" + screenHeight);
+			<!--{ / }-->
+		});
+
+
+		chkSMSDialog();
+
+		$('.essential').click(function(){
+			if(!$(this).is(':checked')){
+				ess_txt = '비밀번호';
+				if($(this).prop('name') == 'findid_user_yn') ess_txt = '아이디';
+				$('.ess_txt').text(ess_txt);
+				$('.essential_ck').removeClass('essential_ck');
+				$(this).prop('checked',true).addClass('essential_ck');
+				openDialog('알림', 'essential', {'width':430,'height':190});
+			}
+		});
+	});
+
+	function batchInfo(kind){
+
+		var title, reciveName;
+		
+		if(kind == "released" || kind == "coupon_released2"){
+			title="출고완료";
+			reciveName = "주문자";
+		}else if(kind == "released2" || kind == "coupon_released"){
+			title="출고완료";
+			reciveName = "받는분";
+		}else if(kind == "delivery" || kind == "coupon_delivery2"){
+			title="배송완료";
+			reciveName = "주문자";
+		}else if(kind == "delivery2" || kind == "coupon_delivery"){
+			title="배송완료";
+			reciveName = "받는분";
+		}else{
+			title="결제확인";
+			reciveName = "주문자";
+		}
+		$("#batch_info_title").html(title);
+		$("#batch_info_reciveName").html(reciveName);
+		openDialog("수동 일괄 "+title+"시", "batch_info", {"width":"380","height":"210"});
+
+	}
+
+	// 상품명 길이 제한 선택
+	function goodsname_limit(obj){
+
+		if($("select[name='"+obj+"_use']").val() == 'y'){
+			$("."+obj+"_limit").show();
+			$("select[name='"+obj+"_use']").css("width","70");
+		}else{
+			$("."+obj+"_limit").hide();
+			$("select[name='"+obj+"_use']").css("width","145");
+		}
+	}
+
+	// 종류 tab 메뉴
+	function tabmenu(no){
+		var i=1;
+		$(".tab-item").each(function(){
+			$(this).removeClass("current");
+			if(no == i){
+				var change_idx	= "{? scm_use_chk == 'Y'}5{:}4{/}";
+				$(".sms_message_group_lay").hide();
+				$(this).addClass("current");
+				if($(this).attr("value") == change_idx){
+					$("#sms_restriction").show();
+				}else{
+					$("#sms_restriction").hide();
+					$("#sms_message_group_lay_"+$(this).attr('value')).show();
+				}
+			}
+			i = i+1;
+		});
+	}
+
+	function setSmsInfo(type){
+		$(".s_info").hide();
+		switch (type){
+			case 'deposit':
+				$('#re_{=implode(",#re_",use_replace_code["deposit"])}').show();
+			case 'join':	//회원가입 시
+				$('#re_{=implode(",#re_",use_replace_code["join"])}').show();
+			break;
+			case 'withdrawal':
+				$('#re_{=implode(",#re_",use_replace_code["withdrawal"])}').show();
+			break;
+			case 'order':
+				$('#re_{=implode(",#re_",use_replace_code["order"])}').show();
+			break;
+			case 'settle':
+				$('#re_{=implode(",#re_",use_replace_code["settle"])}').show();
+			break;
+			case 'sms_charge':
+				$('#re_{=implode(",#re_",use_replace_code["sms_charge"])}').show();
+			break;
+			case 'autodeposit_charge':
+				$('#re_{=implode(",#re_",use_replace_code["autodeposit_charge"])}').show();
+			break;
+			case 'goodsflow_charge':
+				$('#re_{=implode(",#re_",use_replace_code["goodsflow_charge"])}').show();
+			break;
+			case 'released':
+				$('#re_{=implode(",#re_",use_replace_code["released"])}').show();
+			break;
+			case 'released2':
+				$('#re_{=implode(",#re_",use_replace_code["released"])}').show();
+			break;
+			case 'delivery':
+				$('#re_{=implode(",#re_",use_replace_code["delivery"])}').show();
+			break;
+			case 'delivery2':
+				$('#re_{=implode(",#re_",use_replace_code["delivery"])}').show();
+			break;
+			case 'cancel':
+				$('#re_{=implode(",#re_",use_replace_code["cancel"])}').show();
+			break;
+			case 'refund':
+				$('#re_{=implode(",#re_",use_replace_code["refund"])}').show();
+			break;
+			case 'findid':
+				$('#re_{=implode(",#re_",use_replace_code["findid"])}').show();
+			break;
+			case 'findpwd':
+				$('#re_{=implode(",#re_",use_replace_code["findpwd"])}').show();
+			break;
+			case 'coupon_released':
+				$('#re_{=implode(",#re_",use_replace_code["coupon_released"])}').show();
+			break;
+			case 'coupon_released2':
+				$('#re_{=implode(",#re_",use_replace_code["coupon_released"])}').show();
+			break;
+			case 'coupon_cancel':
+				$('#re_{=implode(",#re_",use_replace_code["coupon_cancel"])}').show();
+			break;
+			case 'coupon_delivery':
+				$('#re_{=implode(",#re_",use_replace_code["coupon_delivery"])}').show();
+			break;
+			case 'coupon_delivery2':
+				$('#re_{=implode(",#re_",use_replace_code["coupon_delivery"])}').show();
+			break;
+			case 'coupon_refund':
+				$('#re_{=implode(",#re_",use_replace_code["coupon_refund"])}').show();
+			break;
+			case 'dormancy':
+				$('#re_{=implode(",#re_",use_replace_code["dormancy"])}').show();
+			break;
+			case 'sorder_draft':
+				$('#re_{=implode(",#re_",use_replace_code["sorder_draft"])}').show();
+			break;
+			case 'sorder_cancel_draft':
+				$('#re_{=implode(",#re_",use_replace_code["sorder_cancel_draft"])}').show();
+			break;
+			case 'sorder_modify_draft':
+				$('#re_{=implode(",#re_",use_replace_code["sorder_modify_draft"])}').show();
+			break;
+		}
+	}
+
+	function chkSMSDialog(){
+		if ( ("{chk}" == '' || "{sms_auth}" == '') && "{send_phone}" == "" ){
+			$.get('../member_process/getAuthSendPopup', function(data) {
+				$('#authPopup').html(data);
+				openDialog("SMS 발송 안내 <span class='desc'>&nbsp;</span>", "authPopup", {"width":"800","height":"550"});
+			});
+			return;
+		}else if("{chk}" == '' || "{sms_auth}" == ''){
+			$.get('../member_process/getAuthPopup', function(data) {
+				$('#authPopup').html(data);
+				openDialog("SMS 발송 보안키 및 발신 번호 등록 안내 <span class='desc'>&nbsp;</span>", "authPopup", {"width":"800","height":"300"});
+			});
+			return;
+		}else if("{send_phone}" == ""){
+			$.get('../member_process/getSendPopup', function(data) {
+				$('#authPopup').html(data);
+				openDialog("SMS 발송 안내2 <span class='desc'>&nbsp;</span>", "authPopup", {"width":"800","height":"300"});
+			});
+		}
+	}
+
+	function openSafeKeyInfo(){
+		openDialog('보안키 확인 방법','safekey_input_info', {'width':772,'height':635});
+	}
+
+	function dialog_linkage_sms_mail_info(){
+		openDialog('외부 판매마켓 주문 문자/이메일 발송','linkage_sms_mail_info', {'width':772,'height':185});
+	}
+</script>
+
+<form name="memberForm" id="memberForm" method="post" target="actionFrame" action="../member_process/sms">
+
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar">
+		<ul class="page-buttons-left" style="z-index:1;">
+			<li><span class="btn large orange"><button type="button" id="email_form">이메일 수동발송</button></span></li>
+			<li><span class="btn large orange"><button type="button" id="sms_form">SMS 수동발송</button></span></li>
+			<li><span class="btn large orange"><button type="button" id="emoney_form">적립금</button></span></li>
+			<li>
+				<!--{ ? serviceLimit('H_FR') }-->
+				<span class="btn large {=serviceLimit('C1')}
+				"><button type="button" onclick="{=serviceLimit('A1')}">포인트</button></span></li>
+				<!--{ : }-->
+				<span class="btn large orange"><button type="button" id="point_form">포인트</button></span></li>
+				<!--{ / }-->
+		</ul>
+
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2>SMS 발송 관리</h2>
+		</div>
+
+		<!-- 좌측 버튼
+		<ul class="page-buttons-left">
+			<li><span class="btn large icon"><button><span class="arrowleft"></span>이동버튼</button></span></li>
+			<li><span class="btn large icon"><button><span class="arrowleft"></span>이동버튼</button></span></li>
+		</ul> -->
+
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right">
+			<li><span class="btn large black"><button  {? isdemo.isdemo }  type="button" {isdemo.isdemojs1} {:} type="submit" {/} >저장하기<span class="arrowright"></span></button></span></li>
+		</ul>
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+<!--{ ? kakaouse == 'Y' }-->
+<div class="kakao_alrim">
+	<span class="icon"></span>현재 귀하의 쇼핑몰은 "카카오 알림톡" 자동 발송을 사용중입니다. &nbsp;<a href="/admin/member/kakaotalk_msg" target="_blank">설정방법 &gt; </a>
+</div>
+<!--{ / }-->
+
+{#top_menu}
+
+<!-- 서브 레이아웃 영역 : 시작 -->
+<table cellpadding="0" cellspacing="0" border="0">
+	<tr>
+		<td>
+		<div class="item-title mt20">
+		SMS 자동발송 <span class="helpicon" title="각 상황이 일어나면 설정된 SMS가 자동으로 발송됩니다."></span>
+		</div>
+		</td>
+		<td class="pdl10" style="vertical-align:bottom;"></td>
+	</tr>
+</table>
+<div class="clearbox">
+	<table class="info-table-style" style="width:100%">
+		<colgroup>
+			<col width="15%" />
+			<col width="45%" />
+			<col width="40%" />
+		</colgroup>
+		<tbody>
+		<tr>
+			<th class="its-th-align center">발신 번호</th>
+			<td class="its-td-align left"  style="padding-left:10px;" colspan="2">
+				{? send_phone}{send_phone}{:}등록된 발신 번호가 없습니다.{/}
+				<input type="hidden" name="send_num[]" size="5" maxlength="4" value="{send_num[0]}"><input type="hidden" name="send_num[]" size="5" maxlength="4" value="{send_num[1]}"><input type="hidden" name="send_num[]" size="5" maxlength="4" value="{send_num[2]}">
+			</td>
+		</tr>
+
+		<tr>
+			<th class="its-th-align center">관리자 수신 번호</th>
+			<td class="its-td-align left"  style="padding-left:10px;" colspan="2">
+				<!--{ ? serviceLimit('H_AD') }-->
+				<div style="position:relative;">
+				<div style="position:absolute;left:270px;">※ 입점사 물류 담당자에게도 결제확인/배송완료 시 SMS 발송할 수 있습니다.</div>
+				</div>
+				<!--{ / }-->
+				<table border="0" cellpadding="0" cellspacing="0" width="100%">
+				<tbody id="add_plus_phone">
+				{? admins_arr }
+					{@ admins_arr }
+					<tr>
+						<td {? .key_ > 0}style="padding-top:1px;line-height:25px;"{/}>관리자({.index_+1}) <input type="text" name="admins_num1[]" size="5" maxlength="4" value="{.number[0]}" class="admins_num1"  {? isdemo.isdemo } {isdemo.isdemodisabled} {/}  > - <input type="text" name="admins_num2[]" size="5" maxlength="4" value="{.number[1]}"  {? isdemo.isdemo } {isdemo.isdemodisabled} {/}  > - <input type="text" name="admins_num3[]" size="5" maxlength="4" value="{.number[2]}"  {? isdemo.isdemo } {isdemo.isdemodisabled} {/}  >{?.index_==0} <span class="btn-plus"><button type="button" id="addNum"></button>{ : } <span class="btn-minus"><button type="button" id="delNum" idx="{.index_}"></button>{ / }</td>
+					</tr>
+					{ / }
+				{ : }
+				<tr>
+					<td>관리자(1) <input type="text" name="admins_num1[]" size="5" maxlength="4" class="admins_num1"  {? isdemo.isdemo } {isdemo.isdemodisabled} {/}  > - <input type="text" name="admins_num2[]" size="5" maxlength="4"  {? isdemo.isdemo } {isdemo.isdemodisabled} {/}  > - <input type="text" name="admins_num3[]" size="5" maxlength="4"  {? isdemo.isdemo } {isdemo.isdemodisabled} {/}  > <span class="btn-plus"><button type="button" id="addNum"></button></td>
+				</tr>
+				{ / }
+				</tbody>
+				</table>
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th-align center">SMS 또는 LMS</th>
+			<td class="its-td-align left"  style="padding-left:10px;" colspan="2">
+			90bytes 이하는 SMS로 발송되며, 90bytes 초과 시 LMS로 발송됩니다.
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th-align center" rowspan="2">상품명<br />치환코드 길이</th>
+			<td class="its-td-align left"  style="padding-left:10px;">
+				<div style="float:left;width:200px;">&#123;ord_item&#125;</pre> 주문상품</div>
+				<div style="float:left;"><span class="ord_item_limit"><input type="text" name="ord_item_limit" value="{ord_item_limit}" id="" size="5" style="text-align:right;">자로 </span>
+				<select name="ord_item_use" style="width:70px;height:23px;" onchange="goodsname_limit('ord_item')">
+					<option value="y" {? ord_item_use == 'y'}selected{/}>제한함</option>
+					<option value="n" {? ord_item_use == 'n'}selected{/}>제한하지 않음</option>
+				</select>
+				</div>
+			</td>
+			<td class="its-td-align left"  style="padding-left:10px;">
+				<div style="float:left;width:220px;">&#123;repay_item&#125; 취소/반품→환불완료 상품 </div>
+				<div style="float:left;"><span class="repay_item_limit"><input type="text" name="repay_item_limit" value="{repay_item_limit}" id="" size="5" style="text-align:right;">자로 </span>
+				<select name="repay_item_use" style="width:70px;height:23px;" onchange="goodsname_limit('repay_item')">
+					<option value="y" {? repay_item_use == 'y'}selected{/}>제한함</option>
+					<option value="n" {? repay_item_use == 'n'}selected{/}>제한하지 않음</option>
+				</select>
+				</div>
+			</td>
+		</tr>
+		<tr>
+			<td class="its-td-align left"  style="padding-left:10px;">
+				<div style="float:left;width:200px;">&#123;go_item&#125;</pre> 출고완료/배송완료 상품 </div>
+				<div style="float:left;"><span class="go_item_limit"><input type="text" name="go_item_limit" value="{go_item_limit}" id="" size="5" style="text-align:right;">자로 </span>
+				<select name="go_item_use" style="width:70px;height:23px;" onchange="goodsname_limit('go_item')">
+					<option value="y" {? go_item_use == 'y'}selected{/}>제한함</option>
+					<option value="n" {? go_item_use == 'n'}selected{/}>제한하지 않음</option>
+				</select>
+				</div>
+			</td>
+			<td class="its-td-align left"  style="padding-left:10px;">
+				<div style="float:left;width:220px;">&#123;goods_item&#125; 티켓 상품 </div>
+				<div style="float:left;"><span class="goods_item_limit"><input type="text" name="goods_item_limit" value="{goods_item_limit}" id="" size="5" style="text-align:right;">자로 </span>
+				<select name="goods_item_use" style="width:70px;height:23px;" onchange="goodsname_limit('goods_item')">
+					<option value="y" {? goods_item_use == 'y'}selected{/}>제한함</option>
+					<option value="n" {? goods_item_use == 'n'}selected{/}>제한하지 않음</option>
+				</select>
+				</div>
+			</td>
+		</tr>
+		</tbody>
+	</table>
+</div>
+<br style="line-height:30px;" />
+
+<!-- 종류 TAB 메뉴 -->
+<div class="left sms-group-tab-lay">
+	<table class="sms-group-tab" cellpadding="0" cellspacing="0">
+		<tr>
+			<td class="tab-start"></td>
+			<td class="tab-item current" onclick="tabmenu(1)" value="1">공통 <span class="current-arrow"></span></td>
+			<td class="tab-item" onclick="tabmenu(2)" value="2">실물 발송 상품 <span class="current-arrow"></span></td>
+			<!--{ ? serviceLimit('H_FR') }-->
+			<td class="tab-item" onclick="{=serviceLimit('A1','echo')}">티켓 발송 상품 <span class="current-arrow"></span></td>
+			<!--{ : }-->
+			<td class="tab-item" onclick="tabmenu(3)" value="3">티켓 발송 상품 <span class="current-arrow"></span></td>
+			<!--{ / }-->
+			<!--{? scm_use_chk == 'Y'}-->
+			<td class="tab-item" onclick="tabmenu(4)" value="4">거래처 문자 <span class="current-arrow"></span></td>
+			<td class="tab-item" onclick="tabmenu(5)" value="5">발송시간 제한<span class="current-arrow"></span></td>
+			<!--{:}-->
+			<td class="tab-item" onclick="tabmenu(4)" value="4">발송시간 제한<span class="current-arrow"></span></td>
+			<!--{/}-->
+			<td class="tab-end"></td>
+		</tr>
+	</table>
+</div>
+<!-- //종류 TAB 메뉴 -->
+<br style="line-height:30px;" />
+
+{@ loop }
+<div id="sms_message_group_lay_{.key_}" class="sms_message_group_lay { ?.key_ > 1 }hide{ / }">
+	<table border="0" cellpadding="0" cellspacing="0" width="100%">
+	<tr>
+	{@ .value_ }
+		{? ..name}<input type="hidden" name="group_list[]" value="{..name}" />{/}
+		{? ..index_ && ..index_ % 3 == 0 }
+		</tr><tr><td height="5" colspan="3"></td></tr><tr>
+		{ / }
+		<td width="33%" align="center" valign="top">
+
+		{? ..text }
+			<div class="clearbox">
+				<table class="info-table-style">
+				<tr>
+					<th class="its-th-align center">
+						<table width="100%" cellpadding="0" cellspacing="0" border="0">
+						<tr>
+							<td></td>
+							<td align="right">
+								<span style="padding-left:20px;">{..text}</span>
+								{?..add_text}<span class="red"> = {..add_text}</span>{/}
+								{? ..name == 'released2' || ..name == 'delivery2' || ..name == 'coupon_released' || ..name == 'coupon_delivery' }
+								<span class="helpicon" title="주문자와 받는분이 다를 경우에만 발송됩니다."></span>
+								{/}
+							</td>
+							<td align="right" style="padding-right:10px;">
+								{?in_array(..name,array('sms_charge','autodeposit_charge','goodsflow_charge'))}
+									<span class="btn small cyanblue"><input type="button" value="안내기준" name="{..name}" title="{..text}" class="notice_criteria"/></span>
+								{/}
+								<span class="btn small cyanblue"><input type="button" value="기본내용" name="{..name}" title="{..text}" class="default_msg"/></span>
+								<span class="btn small cyanblue"><input type="button" value="치환코드" name="{..name}" title="{..text}" class="info_code"/></span>
+							</td>
+						</tr>
+						</table>
+					</th>
+				</tr>
+				<tr>
+					<td class="its-td-align" style="text-align:center;">
+						<table border="0" cellpadding="0" cellspacing="0" style="margin:auto;">
+						<tr>
+							<td align="center" valign="top">
+								<!-- ### USER -->
+								<div class="sms-define-form">
+									<div class="sdf-head clearbox">
+										<div class="fl"><img src="../images/common/sms_i_antena.gif"></div>
+										<div class="fr"><img src="../images/common/sms_i_battery.gif"></div>
+									</div>
+									<div class="sdf-body-wrap">
+										<div class="sdf-body">
+											{?..user_disabled=='disabled'}
+											<textarea readonly style="background-color:#bbbbbb;color:#fff;text-align:center;">{="\n\n\n"} &nbsp;고객 수신이{="\n"}불필요한 메세지입니다.</textarea>
+											{:}
+											<textarea name="{..name}_user" class="sms_contents">{..user}</textarea>
+											<div class="sdf-body-foot clearbox">
+												<div class="fl"><b class="sms_byte">0</b>byte</div>
+												<div class="fr"><img src="../images/common/sms_btn_send.gif" align="absmiddle" class="del_message" /></div>
+											</div>
+											{/}
+										</div>
+									</div>
+								</div>
+							</td>
+							<td width="10"></td>
+							<td>
+								<!-- ### ADMIN -->
+								<div class="sms-define-form">
+									<div class="sdf-head clearbox">
+										<div class="fl"><img src="../images/common/sms_i_antena.gif"></div>
+										<div class="fr"><img src="../images/common/sms_i_battery.gif"></div>
+									</div>
+									<div class="sdf-body-wrap">
+										<div class="sdf-body">
+											{?..disabled=='disabled'}
+											<textarea readonly style="background-color:#bbbbbb;color:#fff;text-align:center;">{="\n\n\n"} &nbsp;관리자 수신이{="\n"}불필요한 메세지입니다.</textarea>
+											{:}
+											<textarea name="{..name}_admin" class="sms_contents">{..admin}</textarea>
+											{/}
+											<div class="sdf-body-foot clearbox">
+												<div class="fl"><b class="sms_byte">0</b>byte</div>
+												<div class="fr"><img src="../images/common/sms_btn_send.gif" align="absmiddle" class="del_message" /></div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</td>
+						</tr>
+						<tr>
+							<td class="left pd10" valign="top">
+								<label><input type="checkbox" name="{..name}_user_yn" value="Y" {?..user_chk=='Y' || ..user_req == 'y'}checked{/} {?..user_req == 'y'}onclick="this.checked=true;"{/} {..user_disabled} {?..name == 'findid' || ..name == 'findpwd'}class="essential"{/}/>
+								{? in_array(..name, array('join', 'findid', 'withdrawal', 'findpwd')) }
+								고객
+								{:? in_array(..name, array('released2', 'delivery2', 'coupon_released', 'coupon_delivery'))}
+								받는분
+								{:? in_array(..name, array('sorder_draft', 'sorder_cancel_draft', 'sorder_modify_draft')) }
+								거래처
+								{ : }
+								주문자
+								{ / }
+								</label>
+							</td>
+							<td></td>
+							<td class="left pd10" valign="top">
+								<div class="admin_yn_lay" area="{..name}" dis="{..disabled}">
+									{? ..arr }
+										{@ ..arr }
+									<div id="admins_yn_label_{...index_}">
+									<label><input type="checkbox" name="{..name}_admins_yn_{...index_}" value="Y" {?..admins_chk[...index_]=='Y'}checked{/} {..disabled}/> 관리자({...index_+1})</label>
+									</div>
+										{ / }
+									{ : }
+									<div id="admins_yn_label_0">
+									<label><input type="checkbox" name="{..name}_admins_yn_0" value="Y"  {..disabled}/> 관리자(1)</label>
+									</div>
+									{ / }
+								</div>
+								<div>
+								{ ? serviceLimit('H_AD') && ..provider_use == 'y' }
+									<label><input type="checkbox" name="{..name}_provider_yn" value="Y" {?..provider_chk=='Y'}checked{/}  {..disabled}/> 입점판매자</label>
+								{ / }
+								&nbsp;</div>
+								{?in_array(..name,array('settle','released','released2','delivery','delivery2','coupon_released','coupon_released2','coupon_delivery','coupon_delivery2'))}
+								<div><span class="btn small orange"><button type="button" onclick="batchInfo('{..name}');">안내) 수동일괄 처리시</button></span></div>
+								{/}
+							</td>
+						</tr>
+						{? ..rest_msg}
+						<tr>
+						   <td colspan="3" class="center">
+						   <img src='/admin/skin/default/images/design/icon_order_admin.gif' align='absmiddle' title='관리자 처리 시'>
+						   {? ..name == 'settle' || ..name == 'delivery' || ..name == 'delivery2' }
+						   <img src='/admin/skin/default/images/design/icon_order_system.gif' align='absmiddle' title='시스템 처리 시'>
+						   { / }
+						   {=..rest_msg}</td>
+						</tr>
+						{ / }
+						</table>
+					</td>
+				</tr>
+				</table>
+				<div class="icon_wrap left" style="width:350px;">
+					<!--{ ? ..kkotalk_use == 'Y' }-->
+					<img src="../images/design/ico_kakao_on.gif" alt="알림톡 ON" />
+					<!--{ : ..kkotalk_use == 'N' }-->
+					<img src="../images/design/ico_kakao_off.gif" alt="알림톡 OFF" />
+					<!--{ : }-->
+					<img src="../images/design/ico_kakao_x.gif" alt="알림톡  X" />
+					<!--{ / }-->
+				</div>
+			</div>
+			{ / }
+		</td>
+	{ / }
+	</tr>
+	{? .key_ == 1}
+	</tr><tr><td height="20" colspan="3"></td></tr><tr>
+	<tr>
+		<td colspan="2" style="padding-left:50px;" valign="top">
+		<table width="100%" cellspacing="0" cellpadding="0" >
+			<tr>
+				<td height="248" valign="top" style="line-height:25px; font-size:12px; padding-top:55px;">
+					주문접수일자(무통장 또는 가상계좌)로부터 <br />
+					<select name="deposit_send_day" onchange="change_deposit_send_day(this.value);">
+						<option value="2" {? deposit_send_day == "2"}selected{/}>2일</option>
+						<option value="3" {? deposit_send_day == "3"}selected{/}>3일</option>
+						<option value="4" {? deposit_send_day == "4"}selected{/}>4일</option>
+						<option value="5" {? deposit_send_day == "5"}selected{/}>5일</option>
+					</select>
+					째 되는 날 새벽 1시경 기준으로 미입금 상태이면<br />
+					<span id="deposit_send_day_span">{? deposit_send_day}{deposit_send_day}{:}2{/}</span>일째 되는 날
+					<script>
+						function change_deposit_send_day(days){
+							$("#deposit_send_day_span").html(days);
+						}
+					</script>
+					<select name="deposit_send_time">
+						<option value="08:30" {? deposit_send_time == "08:30"}selected{/}>08시 30분</option>
+						<option value="09:00" {? deposit_send_time == "09:00"}selected{/}>09시</option>
+						<option value="10:00" {? deposit_send_time == "10:00"}selected{/}>10시</option>
+						<option value="11:00" {? deposit_send_time == "11:00"}selected{/}>11시</option>
+						<option value="12:00" {? deposit_send_time == "12:00"}selected{/}>12시</option>
+					</select>
+					경에 '입금 요청'의 문자를 발송합니다.
+					<div style="height:20px;"></div>
+					<div style="background:#d2d2d2; height:1px;"></div>
+					<div style="height:20px;"></div>
+					<span style="color:#6d6d6d; line-height:25px; font-size:12px;">
+						↑ 위 설정에 따른 예시<br />
+						① %년 %월 %일 주문접수(무통장 또는 가상계좌) <br />
+						② 주문접수일로부터 2일째 되는 %년 %월 %일 새벽 1시경까지도 미입금 <br />
+						③ %년 %월 %일 8시 30분경에 '입금 요청'의 문자발송
+					</span>
+				</td>
+				<td align="center" valign="middle">
+					<img src="../images/design/arrow_admin.png">
+				</td>
+			</tr>
+		</table>
+		</td>
+		<td align="center">
+			<div class="clearbox">
+				<input type="hidden" name="group_list[]" value="deposit" />
+				<table class="info-table-style">
+				<tr>
+					<th class="its-th-align center">
+						<table width="100%" cellpadding="0" cellspacing="0" border="0">
+						<tr>
+							<td></td>
+							<td align="right">
+								<span style="padding-left:30px;">입금 요청</span>
+							</td>
+							<td align="right" style="padding-right:10px;">
+								<span class="btn small cyanblue"><input type="button" value="기본내용" name="deposit" title="입금 요청" class="default_msg"/></span>
+								<span class="btn small cyanblue"><input type="button" value="치환코드" name="deposit" title="입금 요청" class="info_code"/></span>
+							</td>
+						</tr>
+						</table>
+					</th>
+				</tr>
+				<tr>
+					<td class="its-td-align" style="text-align:center;">
+						<table border="0" cellpadding="0" cellspacing="0" style="margin:auto;">
+						<tr>
+							<td align="center" valign="top">
+								<!-- ### USER -->
+								<div class="sms-define-form">
+									<div class="sdf-head clearbox">
+										<div class="fl"><img src="../images/common/sms_i_antena.gif"></div>
+										<div class="fr"><img src="../images/common/sms_i_battery.gif"></div>
+									</div>
+									<div class="sdf-body-wrap">
+										<div class="sdf-body">
+											<textarea name="deposit_user" class="sms_contents">{deposit_user}</textarea>
+											<div class="sdf-body-foot clearbox">
+												<div class="fl"><b class="sms_byte">0</b>byte</div>
+												<div class="fr"><img src="../images/common/sms_btn_send.gif" align="absmiddle" class="del_message" /></div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</td>
+							<td width="10"></td>
+							<td>
+								<!-- ### ADMIN -->
+								<div class="sms-define-form">
+									<div class="sdf-head clearbox">
+										<div class="fl"><img src="../images/common/sms_i_antena.gif"></div>
+										<div class="fr"><img src="../images/common/sms_i_battery.gif"></div>
+									</div>
+									<div class="sdf-body-wrap">
+										<div class="sdf-body">
+											<textarea name="deposit_admin" class="sms_contents">{deposit_admin}</textarea>
+											<div class="sdf-body-foot clearbox">
+												<div class="fl"><b class="sms_byte">0</b>byte</div>
+												<div class="fr"><img src="../images/common/sms_btn_send.gif" align="absmiddle" class="del_message" /></div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</td>
+						</tr>
+						<tr>
+							<td class="left pd10" valign="top">
+								<label><input type="checkbox" name="deposit_user_yn" value="Y" {? deposit_user_yn=='Y' || deposit_user_yn == 'y'}checked{/} {? deposit_user_yn == 'y'}onclick="this.checked=true;"{/} />
+								주문자
+								</label>
+							</td>
+							<td></td>
+							<td class="left pd10" valign="top">
+								<div class="admin_yn_lay" area="deposit">
+									{? (admins_arr) }
+										{@ (admins_arr) }
+									<div id="admins_yn_label_0">
+									<label><input type="checkbox" name="deposit_admins_yn_{..index_}" value="Y" {? deposit_admins_chk[..index_]=='Y'}checked{/}/> 관리자({..index_+1})</label>
+									</div>
+										{ / }
+									{ : }
+									<div id="admins_yn_label_0">
+									<label><input type="checkbox" name="deposit_admins_yn_" value="Y" {?deposit_admins_chk[0]=='Y'}checked{/}/> 관리자(1)</label>
+									</div>
+									{ / }
+								</div>
+								<script>
+
+								</script>
+							</td>
+						</tr>
+						</table>
+					</td>
+				</tr>
+				</table>
+				<div class="icon_wrap left" style="width:350px;">
+					<!--{ ? msg_code['deposit_user']['msg_yn'] == 'Y' }-->
+					<img src="../images/design/ico_kakao_on.gif" alt="알림톡 ON" />
+					<!--{ : msg_code['deposit_user']['msg_yn'] == 'N' }-->
+					<img src="../images/design/ico_kakao_off.gif" alt="알림톡 OFF" />
+					<!--{ : }-->
+					<img src="../images/design/ico_kakao_x.gif" alt="알림톡  X" />
+					<!--{ / }-->
+				</div>
+			</div>
+		</td>
+	</tr>
+	</tr><tr><td height="20" colspan="3"></td></tr><tr>
+	<tr>
+		<td colspan="2" style="padding-left:50px;" valign="top">
+		<table width="100%" cellspacing="0" cellpadding="0" >
+			<tr>
+				<td height="248" valign="top" style="line-height:25px; font-size:12px; padding-top:55px;">
+					<p>11개월간 미로그인된 회원에 한해 </p>
+					<p>자동 휴면 처리 1개월전 
+					<select name="dormancy_send_time">
+						<option value="08:30" {? dormancy_send_time == "08:30"}selected{/}>08시 30분</option>
+						<option value="09:00" {? dormancy_send_time == "09:00"}selected{/}>09시</option>
+						<option value="10:00" {? dormancy_send_time == "10:00"}selected{/}>10시</option>
+						<option value="11:00" {? dormancy_send_time == "11:00"}selected{/}>11시</option>
+						<option value="12:00" {? dormancy_send_time == "12:00"}selected{/}>12시</option>
+					</select>
+					경에 "휴면계정 전환" 문자를 발송합니다.
+					</p>
+					<p>(자동으로 고지를 하면 수동으로 고지할 필요는 없습니다.)</p>
+					
+					<div style="height:20px;"></div>
+					<div style="background:#d2d2d2; height:1px;"></div>
+					<div style="height:20px;"></div>
+					<span style="color:#6d6d6d; line-height:25px; font-size:12px;">
+						↑ 위 설정에 따른 예시<br />
+						<p>2014년 8월 14일 이후에 로그인 기록이 없는 회원은 2015년 8월 14일에 휴면 자동처리</p>
+						<p>고지 문자는 휴면 처리 1개월전인 2015년 7월 14일에 자동 발송</p>
+					</span>
+				</td>
+				<td align="center" valign="middle">
+					<img src="../images/design/arrow_admin.png">
+				</td>
+			</tr>
+		</table>
+		</td>
+		<td align="center">
+			<div class="clearbox">
+				<input type="hidden" name="group_list[]" value="dormancy" />
+				<table class="info-table-style">
+				<tr>
+					<th class="its-th-align center">
+						<table width="100%" cellpadding="0" cellspacing="0" border="0">
+						<tr>
+							<td></td>
+							<td align="right">
+								<span style="padding-left:30px;">휴면계정 전환</span>
+							</td>
+							<td align="right" style="padding-right:10px;">
+								<span class="btn small cyanblue"><input type="button" value="기본내용" name="dormancy" title="휴면계정 전환" class="default_msg"/></span>
+								<span class="btn small cyanblue"><input type="button" value="치환코드" name="dormancy" title="휴면계정 전환" class="info_code"/></span>
+							</td>
+						</tr>
+						</table>
+					</th>
+				</tr>
+				<tr>
+					<td class="its-td-align" style="text-align:center;">
+						<table border="0" cellpadding="0" cellspacing="0" style="margin:auto;">
+						<tr>
+							<td align="center" valign="top">
+								<!-- ### USER -->
+								<div class="sms-define-form">
+									<div class="sdf-head clearbox">
+										<div class="fl"><img src="../images/common/sms_i_antena.gif"></div>
+										<div class="fr"><img src="../images/common/sms_i_battery.gif"></div>
+									</div>
+									<div class="sdf-body-wrap">
+										<div class="sdf-body">
+											<textarea name="dormancy_user" class="sms_contents">{dormancy_user}</textarea>
+											<div class="sdf-body-foot clearbox">
+												<div class="fl"><b class="sms_byte">0</b>byte</div>
+												<div class="fr"><img src="../images/common/sms_btn_send.gif" align="absmiddle" class="del_message" /></div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</td>
+							<td width="10"></td>
+							<td>
+								<!-- ### ADMIN -->
+								<div class="sms-define-form">
+									<div class="sdf-head clearbox">
+										<div class="fl"><img src="../images/common/sms_i_antena.gif"></div>
+										<div class="fr"><img src="../images/common/sms_i_battery.gif"></div>
+									</div>
+									<div class="sdf-body-wrap">
+										<div class="sdf-body">
+											<textarea readonly style="background-color:#bbbbbb;color:#fff;text-align:center;">{="\n\n\n"} &nbsp;관리자 수신이{="\n"}불필요한 메세지입니다.</textarea>
+											<div class="sdf-body-foot clearbox">
+												<div class="fl"><b class="sms_byte">0</b>byte</div>
+												<div class="fr"><img src="../images/common/sms_btn_send.gif" align="absmiddle" class="del_message" /></div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</td>
+						</tr>
+						<tr>
+							<td class="left pd10" valign="top">
+								<label><input type="checkbox" name="dormancy_user_yn" value="Y" {? dormancy_user_yn=='Y' || dormancy_user_yn == 'y'}checked{/} {? dormancy_user_yn == 'y'}onclick="this.checked=true;"{/} /> 
+								고객
+								</label>
+							</td>
+							<td></td>
+							<td class="left pd10" valign="top">
+								<div class="admin_yn_lay" area="deposit">
+									<div id="admins_yn_label_0">
+									<label><input type="checkbox" name="deposit_admins_yn_" value="Y" disabled/> 관리자(1)</label>
+									</div>
+								</div>
+								<script>
+									
+								</script>
+							</td>
+						</tr>
+						</table>
+					</td>
+				</tr>
+				</table>
+				<div class="icon_wrap left" style="width:350px;">
+					<!--{ ? msg_code['dormancy_user']['msg_yn'] == 'Y' }-->
+					<img src="../images/design/ico_kakao_on.gif" alt="알림톡 ON" />
+					<!--{ : msg_code['dormancy_user']['msg_yn'] == 'N' }-->
+					<img src="../images/design/ico_kakao_off.gif" alt="알림톡 OFF" />
+					<!--{ : }-->
+					<img src="../images/design/ico_kakao_x.gif" alt="알림톡  X" />
+					<!--{ / }-->
+				</div>
+			</div>			
+		</td>
+	</tr>
+	{/}
+	</table>
+</div>
+{ / }
+</form>
+
+<!-- 발송시간 제한 -->
+<div id="sms_restriction" class="hide">
+
+	<div style="padding-left:15px;line-height:27px;">아래의 <span style="padding:0px 15px 0px 15px;line-height:3px;background-color:#fff9ce;border:1px solid #edd003;"></span>에 해당되는 행위가 설정된 심야시간에 발생할 경우 해당 문자는 설정된 오전 시간에 자동으로 발송됩니다.
+	<span class="btn small cyanblue"><button type="button" class="btnRestriction">설정</button></span>
+	</div>
+
+	<table class="info-table-style" style="width:100%">
+		<!-- 테이블 헤더 : 시작 -->
+		<colgroup>
+			<col width="6%" />
+			<col width="18%" />
+			<col width="12%" />
+			<col width="23%" />
+			<col width="23%" />
+			<col width="6%" />
+			<col width="6%" />
+			<col width="6%" />
+		</colgroup>
+		<thead class="lth">
+		<tr>
+			<th colspan="2" rowspan="2" class="its-th-align">문자 발송 경우</th>
+			<th colspan="3" class="its-th-align">행위(액션)</th>
+			<th colspan="3" class="its-th-align">문자수신대상 <span class="btn small cyanblue"><button type="button" class="btnSmsReceptionGuide">안내</button></span></th>
+		</tr>
+		<tr>
+			<th class="its-th-align">고객</th>
+			<th class="its-th-align">관리자</th>
+			<th class="its-th-align">시스템</th>
+			<th class="its-th-align">고객</th>
+			<th class="its-th-align">관리자</th>
+			<th class="its-th-align">입점 판매자</th>
+		</tr>
+		</thead>
+		<tbody class="ltb otb" >
+		{@ restriction_item}
+
+			{@ .value_ }
+			{? ..key_ != 'usecnt'}
+			{? !(serviceLimit('H_ST')) || (serviceLimit('H_PRST') && .key_ != 'coupon')}
+		<tr class="list-row">
+			{? ori_key != .key_ }
+			<td rowspan="{=count(.value_)-1}" class="its-td-align center">{=restriction_title[.key_]}</td>
+			{ / }
+			<td class="its-td-align"><span class="pdl10">{? !restriction_title[..key_] }×{:}{=restriction_title[..key_]}{/}</span></td>
+			<td class="its-td-align center">{? !..ac_customer }×{:}<div style="padding-left:5px;text-align:left;">{=..ac_customer}</div>{/}</td>
+			<td class="its-td-align center" {? ..use == 'y' && ..ac_admin}style="background-color:#fff9ce;"{/}>{? !..ac_admin }×{:}<div style="padding-left:5px;text-align:left;">{=..ac_admin}</div>{/}</td>
+			<td class="its-td-align center" {? ..use == 'y' && ..ac_system}style="background-color:#fff9ce;"{/}>{? !..ac_system }×{:}<div style="padding-left:5px;text-align:left;">{=..ac_system}</div>{/}</td>
+			<td class="its-td-align center">{? !..tg_customer }×{:}{=..tg_customer}{/}</td>
+			<td class="its-td-align center">{? !..tg_admin }×{:}{=..tg_admin}{/}</td>
+			<td class="its-td-align center">{? !..tg_seller }×{:}{=..tg_seller}{/}</td>
+			<!--{ = this->assign( 'ori_key', .key_ ) }-->
+		</tr>
+		   { / }{ / }
+			{ / }
+		{ / }
+		</tbody>
+	</table>
+</div>
+
+<div id="infoPopup" class="hide">
+	<div style="padding-bottom:5px;"><span style="font-weight:bold;" id="s_title"></span> 사용 가능한 치환코드입니다.</div>
+	<table class="info-table-style" style="width:100%">
+	<colgroup>
+		<col width="30%" />
+		<col width="70%" />
+	</colgroup>
+	<thead>
+	<tr>
+		<th class="its-th-align center" >치환코드</th>
+		<th class="its-th-align center" >설명</th>
+	</tr>
+	</thead>
+	<tbody>
+	{@ replace_code_loop }
+	<tr class="s_info hide" oldid="s_tab{=.key_ + 1}" id="re_{.cd}">
+		<td class="its-td-align center">&#123;{=.cd}&#125;</td>
+		<td class="its-td">{=.nm} {?.etc}<br /><span style='color:#696969;font-size:11px;line-height:15px;font-family:돋움;'>{=.etc}</span>{/}</td>
+	</tr>
+	{ / }
+	</tbody>
+	</table>
+	<div style="padding:10px;"></div>
+</div>
+
+<div id="authPopup" class="hide"></div>
+<div id="restrictionPopup" class="hide"></div>
+<div id="receptionGuidePopup" class="hide">
+	<table class="info-table-style" style="width:100%">
+	<colgroup>
+		<col width="20%" />
+		<col width="80%" />
+	</colgroup>
+	<thead>
+	<tr>
+		<th class="its-th-align center" >기호</th>
+		<th class="its-th-align center" >설명</th>
+	</tr>
+	</thead>
+	<tbody>
+	<tr>
+		<td class="its-td-align center">×</td>
+		<td class="its-td">수신 불가</td>
+	</tr>
+	<tr>
+		<td class="its-td-align center">○</td>
+		<td class="its-td">수신 가능</td>
+	</tr>
+	<tr>
+		<td class="its-td-align center"><span style='color:#696969'>●</span></td>
+		<td class="its-td">수신 가능<br /><span style='color:#696969;font-size:11px;line-height:15px;font-family:돋움;'>(관리자 처리 또는 시스템 자동 처리 시 발송시간<br />제한을 설정하지 않음)</span></td>
+	</tr>
+	<tr>
+		<td class="its-td-align center"><span style='color:#d90000'>●</span></td>
+		<td class="its-td">수신 가능<br /><span style='color:#696969;font-size:11px;line-height:15px;font-family:돋움;'>(관리자 처리 또는 시스템 자동 처리 시 발송시간<br />제한을 설정함)</span></td>
+	</tr>
+	</tbody>
+	</table>
+</div>
+
+<div id="noticeCriteriaPopup_sms_charge" class="hide">
+	<b>아래의 ①~④ 조건을 모두 만족 시 문자<br />
+	충전을 안내 드립니다.</b><br />
+	① 수신여부 체크 시<br />
+	② 문자 잔여건수가 있을 때<br />
+	③ 충전 안내 이력 없을 경우<br />
+	④ 잔여 건수가 50건 미만
+</div>
+
+<div id="noticeCriteriaPopup_autodeposit_charge" class="hide">
+	<b>아래의 ①~④ 조건을 모두 만족 시 무통장자동입금서비스<br />
+	연장을 안내 드립니다.</b><br />
+	① 수신여부 체크 시<br />
+	② 문자 잔여건수가 있을 때<br />
+	③ 연장 안내 이력 없을 경우<br />
+	④ 잔여 일수가 20일 미만
+</div>
+
+<div id="noticeCriteriaPopup_goodsflow_charge" class="hide">
+	<b>아래의 ①~④ 조건을 모두 만족 시 굿스플로서비스<br />
+	충전을 안내 드립니다.</b><br />
+	① 수신여부 체크 시<br />
+	② 문자 잔여건수가 있을 때<br />
+	③ 충전 안내 이력 없을 경우<br />
+	④ 잔여 건수가 50건 미만
+</div>
+
+<div id="safekey_input_info" class="hide" style="padding-left:30px; padding-top:30px;">
+	<div style="padding-bottom:30px; font-size:13px; color:#2d2c2d;">
+		가비아회원로그인 > My퍼스트몰 > `보안키 확인`에서 찾을 수 있습니다.<br />
+		(쇼핑몰 소유자의 가비아 계정으로 로그인 해야 합니다.)
+	</div>
+	<img src="../images/design/admin_security_pop.jpg">
+
+</div>
+
+<div id="linkage_sms_mail_info" class="hide">
+	{#linkage_sms_mail_info}
+</div>
+
+<div id="smsMyFirstmallInfo" class="hide">
+	<img src="http://interface.firstmall.kr/firstmall_plus/images/sms/sms_aimg01.jpg" usemap="#smsFirstmallMap">
+</div>
+<map name="smsFirstmallMap">
+	<area shape="rect" coords="0,30,172,72" href="#" onclick="window.open('https://firstmall.kr/myshop/sms/sms_send_phone.php?num={config_system.shopSno}');" title="" target="_blank"/>
+</map>
+
+<div id="essential" class="hide">
+	<ul>
+		<li>해제를 하시면 회원에게 SMS로 <span class="ess_txt">아이디</span>를 전송하지 못합니다.</li>
+		<li>해제하시려면 '확인'을 취소 하시려면 '취소'를 클릭해 주세요</li>
+	</ul>
+	<div class="center mt20">
+		<span class="btn large cyanblue"><input type="button" onclick="$('.essential_ck').prop('checked',false);$('#essential').dialog('close')" value="해제"></span>
+		<span class="btn large gray"><input type="button" onclick="$('#essential').dialog('close')" value="취소"></span>
+	</div>
+</div>
+<style>
+	.batchInfoLeftTd {border:1px solid #cccccc; border-top:0px; padding-left:5px;}
+	.batchInfoRightTd {border:1px solid #cccccc; border-left:0px; border-top:0px; padding-left:5px;}
+</style>
+<div id="batch_info" class="hide">
+	<div >예시) 100건의 주문을 수동으로 <span id="batch_info_title">츨고완료</span> 시</div>
+	<div style="padding-top:5px;">
+		<table width="100%" cellspacing="0" cellpadding="0" border="0">
+			<tr>
+				<td height="25" width="80" style="border:1px solid #cccccc;" align="center"><b>수신</b></td>
+				<td style="border:1px solid #cccccc; border-left:0px;" align="center"><b>문자</b></td>
+			</tr>
+			<tr>
+				<td height="25" width="80" class="batchInfoLeftTd"><span id="batch_info_reciveName">주문자</span></td>
+				<td class="batchInfoRightTd">구매자별 1통씩 총 100통</td>
+			</tr>
+
+			{? admins_arr }
+				{@ admins_arr }
+				<tr>
+					<td height="25" class="batchInfoLeftTd">관리자({.index_+1})</td>
+					<td class="batchInfoRightTd">1통 : {설정된 컨텐츠} 외 99건</td>
+				</tr>
+				{/}
+			{:}
+				<tr>
+					<td height="25" class="batchInfoLeftTd">관리자(1)</td>
+					<td class="batchInfoRightTd">1통 : {설정된 컨텐츠} 외 99건</td>
+				</tr>
+			{/}
+		</table>
+	</div>
+</div>
+<script type="text/javascript">
+var no = {=_GET['no']};
+tabmenu(no);
+goodsname_limit('ord_item');
+goodsname_limit('repay_item');
+goodsname_limit('go_item');
+goodsname_limit('goods_item');
+</script>
+{ #layout_footer }

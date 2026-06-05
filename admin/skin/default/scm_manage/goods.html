@@ -1,0 +1,419 @@
+{ #layout_header }
+
+<style type="text/css">
+	div.exchange-info-lay {position:absolute;top:15px;left:0;width:200px;line-height:27px;border:1px solid #4d4d4d;background-color:#fff;text-align:center;color:#000;display:none;}
+	td.bg-gray {background-color:#d3d3d3 !important;}
+	td.bg-warning {background-color:#ffff99 !important;}
+
+	/* 기본검색설정 글자 */
+	#search_set, #btn_search_detail {color:#636363;font-size:12px;text-decoration: underline;}
+
+	table.sc_stock_info_table tr td {line-height:28px;}
+</style>
+<script type="text/javascript" src="/app/javascript/js/scm.common.js"></script>
+<script type="text/javascript" src="/app/javascript/plugin/jquery.search.keyword.dropdown.js"></script>
+<script type="text/javascript">
+	/* default search */
+	var default_search_pageid	= "scmgoods";
+	var default_obj_width		= 970;
+	var default_obj_height		= 470;
+
+	$(document).ready(function(){
+		$("#src_keyword_lay").fmsrckeyword({
+			'border'		: '1px solid #3385d4', 
+			'defaultStype'	: '{_GET.keyword_sType}'
+		});
+	});
+</script>
+
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar">
+
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2>상품관리</h2>
+		</div>
+
+		<!-- 좌측 버튼 -->
+		<ul class="page-buttons-left">
+			<li><span class="btn large black"><button type="button" onclick="openScmCategoryPopup();">분류 관리</button></li>
+		</ul>
+
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right">
+			<li><span class="btn large black"><button type="button" onclick="window.open('../goods/batch_regist');">상품 빠른등록(기초재고)</button></span></li>
+			<li><span class="btn large black"><button type="button" onclick="openAddAutoOrderGoodsPopup();">자동발주상품 등록</button></span></li>
+			<li><span class="btn large"><button type="button" name="excel_upload" onclick="location.href='goods_excel';"><img src="../images/common/btn_img_ex.gif" align="absmiddle" /> 일괄 등록/수정</button></span></li>
+		</ul>
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+<!-- 리스트검색폼 : 시작 -->
+<form name="listSrcForm" method="get" action="">
+<input type="hidden" name="actionURL" value="../scm_process/defaultinfo_excel_download" target="actionFrame"/>
+<div class="search-form-container">
+	<table class="search-form-table">
+		<tr>
+			<td>
+				<table>
+					<colgroup>
+						<col width="688"/>
+						<col width="60"/>
+						<col />
+					</colgroup>
+					<tr>
+						<td><div id="src_keyword_lay"><input type="text" name="keyword" class="src-keyword-input" value="{_GET.keyword}" title="{keyword_title}" /></div></td>
+						<td><span class="src-keyword-button"><button type="submit">검색</button></span></td>
+						<td>
+							<span id="set_default_button"><button type="button" id="search_set" class="ml10" title="기본검색설정"></button></span>
+							<button type="button" id="get_default_button" onclick="set_search_form('scmgoods', 'scm')" title="기본검색적용"></button>
+						</td>
+					</tr>
+				</table>
+			</td>
+		</tr>
+		<tr>
+			<td height="10"></td>
+		</tr>
+		<tr>
+			<td align="center">
+				<table id="search_detail_table" class="sf-option-table">
+					<colgroup>
+						<col width="70" /><col width="300" />
+						<col width="70" /><col />
+					</colgroup>
+					<tr>
+						<th>구분</th>
+						<td no="0">
+							<label><input type="checkbox" name="sc_goods_kind[]" value="goods" {?is_array(_GET.sc_goods_kind) && in_array('goods', _GET.sc_goods_kind)}checked{/} /> 실물</label>
+							<label><input type="checkbox" name="sc_goods_kind[]" value="coupon" {?is_array(_GET.sc_goods_kind) && in_array('coupon', _GET.sc_goods_kind)}checked{/} /> 티켓</label>
+							<label><input type="checkbox" name="sc_goods_kind[]" value="gift" {?is_array(_GET.sc_goods_kind) && in_array('gift', _GET.sc_goods_kind)}checked{/} /> 사은품</label>
+							<label><input type="checkbox" name="sc_goods_kind[]" value="auto_wh" {?is_array(_GET.sc_goods_kind) && in_array('auto_wh', _GET.sc_goods_kind)}checked{/} /> 공급처 배송</label>
+						</td>
+						<th>재고 <span class="helpicon" title="재고 검색" onclick="openDialog('재고 검색', 'sc_stock_info_lay', {'width':800,'height':400});"></span></th>
+						<td no="2">
+							<label><input type="radio" name="sc_stock_type" value="chk_stock" { ? _GET.sc_stock_type != 'chk_safe_stock' }checked{ / } /></label>
+							<select name="sc_stock_warehouse" class="simple" style="width:100px;">
+								<option value="">전체창고</option>
+								<!--{ @ warehouses }-->
+								<option value="{.wh_seq}" {?_GET.sc_stock_warehouse==.wh_seq}selected{/}>{.wh_name}</option>
+								<!--{ / }-->
+							</select>
+							<input type="text" size="5" name="sStock" value="{_GET.sStock}" /> - 
+							<input type="text" size="5" name="eStock" value="{_GET.eStock}" />
+						</td>
+					</tr>
+					<tr>
+						<th>주거래처</th>
+						<td no="1">
+							<select name="sc_trader_group" class="simple" onchange="get_trader_to_group(this);" afterfunc="trader_set" style="width:100px;">
+								<option value="">전체</option>
+								<!--{ @ tradersGroup }-->
+								<option value="{.value_}" {?_GET.sc_trader_group==.value_}selected{/}>{.value_}</option>
+								<!--{ / }-->
+							</select>
+							<select name="sc_trader" class="simple" style="width:100px;">
+								<option value="">전체</option>
+								<!--{ @ traders }-->
+								<option value="{.trader_seq}" {?_GET.sc_trader==.trader_seq}selected{/}>{.trader_name} {.currency_unit}</option>
+								<!--{/}-->
+							</select>
+						</td>
+						<th></th>
+						<td no="1">
+							<label><input type="radio" name="sc_stock_type" value="chk_safe_stock" { ? _GET.sc_stock_type == 'chk_safe_stock' }checked{ / } /> </label>
+							<select name="sc_admin_env_seq" class="simple" style="width:100px;">
+								<!--{ @ stores }-->
+								<option value="{.admin_env_seq}" {?_GET.sc_admin_env_seq==.admin_env_seq}selected{/}>{.admin_env_name}</option>
+								<!--{ / }-->
+							</select>
+							<select name="sc_safestock_checktype" class="simple" style="width:170px;" onchange="chg_safestock_checktype(this);">
+								<option value="1" {?_GET.sc_safestock_checktype == '1'}selected{/}>안전재고보다 재고 부족</option>
+								<option value="2" {?_GET.sc_safestock_checktype == '2'}selected{/}>안전재고보다 몇 개 많은</option>
+								<option value="3" {?_GET.sc_safestock_checktype == '3'}selected{/}>입력범위의 재고 검색</option>
+								<option value="4" {?_GET.sc_safestock_checktype == '4'}selected{/}>입력범위의 안전재고 검색</option>
+							</select>
+							<span class="sc_safestock_sstock {?_GET.sc_safestock_checktype > 1}{:}hide{/}">
+								<input type="text" size="3" name="sc_safestock_sstock" value="{_GET.sc_safestock_sstock}" />
+							</span>
+							<span class="sc_safestock_estock {?_GET.sc_safestock_checktype > 2}{:}hide{/}">
+								- 
+								<input type="text" size="3" name="sc_safestock_estock" value="{_GET.sc_safestock_estock}" />
+							</span>
+						</td>
+					</tr>
+					<tr>
+						<th>분류</th>
+						<td colspan="3">
+							<!--{ @ range(1, 4) }-->
+							<select name="sc_scm_category[]" class="sc_scm_category simple" onchange="selectScmCategory(this);" depth="{.value_}" afterfunc="category_set" style="width:100px;">
+								<option value="">{.value_}차 분류</option>
+								<!--{ @ categoryinfo[.value_] }-->
+									<option value="{..category_code}" {? ..category_code == category[.value_ - 1]}selected="selected"{/}>{..title}</option>
+								<!--{ / }-->
+							</select>
+							<!--{ / }-->
+							<label><input type="checkbox" name="view_scm_category" value="1" {?_GET.view_scm_category=='1'}checked{/} /> 분류표시</label>
+						</td>
+					</tr>
+				</table>
+			</td>
+		</tr>
+	</table>
+</div>
+
+<div class="clearbox">
+	<ul class="left-btns clearbox">
+		<li>
+			<select  class="custom-select-box-multi" name="excel_form">
+				<option value="supply">자동발주정보</option>
+				<option value="shop">쇼핑몰별안전재고</option>
+				<option value="stock">창고별 재고</option>
+			</select>
+			<span class="btn small"><button type="button" onclick="excel_download('select');"><img src="../images/common/btn_img_ex.gif" align="absmiddle" /> 선택 다운로드</button></span>
+			<span class="btn small"><button type="button" onclick="excel_download('list');"><img src="../images/common/btn_img_ex.gif" align="absmiddle" /> 검색 다운로드</button></span>
+		</li>
+	</ul>
+	<ul class="right-btns clearbox">
+		<li>
+			<!--{ ? search_yn == 'y' }-->
+				검색 <b>{=number_format(pages.totalcount)}</b> 개
+			<!--{ : }-->
+				총 <b>{=number_format(pages.totalcount)}</b> 개
+			<!--{ / }-->
+			<select class="custom-select-box-multi" name="orderby" onchange="list_src_form_submit();">
+				<option value="goods_seq asc" {?_GET['orderby']=='goods_seq asc'}selected{/}>상품번호↑</option>
+				<option value="goods_seq desc" {?_GET['orderby']=='goods_seq desc'}selected{/}>상품번호↓</option>
+				<option value="goods_name asc" {?_GET['orderby']=='goods_name asc'}selected{/}>상품명↑</option>
+				<option value="goods_name desc" {?_GET['orderby']=='goods_name desc'}selected{/}>상품명↓</option>
+				<option value="goods_code asc" {?_GET['orderby']=='goods_code asc'}selected{/}>상품코드↑</option>
+				<option value="goods_code desc" {?_GET['orderby']=='goods_code desc'}selected{/}>상품코드↓</option>
+			</select>
+		</li>
+		<li>
+			<select  class="custom-select-box-multi" name="perpage" onchange="list_src_form_submit();">
+				<option id="dp_qty10" value="10" {? _GET['perpage'] == 10 } selected{/} >10개씩</option>
+				<option id="dp_qty50" value="50" {? _GET['perpage'] == 50 } selected{/} >50개씩</option>
+				<option id="dp_qty100" value="100" {? _GET['perpage'] == 100 } selected{/} >100개씩</option>
+				<option id="dp_qty200" value="200" {? _GET['perpage'] == 200 } selected{/} >200개씩</option>
+			</select>
+		</li>
+	</ul>
+</div>
+</form>
+
+<!-- 리스트 테이블 : 시작 -->
+<form name="listFrm" method="post" action="../scm_process/defaultinfo_excel_download" target="actionFrame">
+<table width="100%" class="info-table-style" cellspacing="0">
+	<colgroup>
+		<col width="4%" />
+		<col width="8%" />
+		<col width="18%" />
+		<col />
+		<col width="7%" />
+		<col width="5%" />
+		<col width="5%" />
+		<col width="5%" />
+		<col width="7%" />
+		<col width="5%" />
+		<col width="5%" />
+		<col width="5%" />
+		<col width="5%" />
+		<col width="5%" />
+	</colgroup>
+	<thead>
+		<tr>
+			<th class="its-th-align center" rowspan="2"><input type="checkbox" id="chkAll" /></th>
+			<th class="its-th-align center" rowspan="2">상품번호<span class="helpicon" title="상품번호 : 상품번호(red color)와 옵션번호의 조합<br/>바코드 : 기본코드와 옵션코드의 조합"></span><br/>바코드</th>
+			<th class="its-th-align center" rowspan="2">[분류] 상품명 / 매입용 상품명</th>
+			<th class="its-th-align center" rowspan="2">옵션</th>
+			<th class="its-th-align center" colspan="3">자동발주 정보</th>
+			<th class="its-th-align center" colspan="3">
+				<select class="simple select-warehouse" onchange="chg_list_warehouse_data(this);">
+					<option value="">전체창고</option>
+					<!--{ @ warehouses }-->
+					<option value="{.wh_seq}" { ? _GET.sc_stock_warehouse == .wh_seq }selected{ / }>{.wh_name}</option>
+					<!--{ / }-->
+				</select>
+			</th>
+			<th class="its-th-align center" colspan="4">
+				<select class="simple select-store" onchange="chg_list_store_data(this);">
+					<!--{ @ stores }-->
+					<option value="{.admin_env_seq}" {?_GET.sc_admin_env_seq==.admin_env_seq || (!_GET.sc_admin_env_seq && .admin_env_seq==scm_cfg.admin_env_seq)}selected{/}>{.admin_env_name}</option>
+					<!--{ / }-->
+				</select>
+				<span class="click-lay">
+					<span onclick="window.open('../scm_basic/store_regist?sno={?_GET.sc_admin_env_seq}{_GET.sc_admin_env_seq}{:}{scm_cfg.admin_env_seq}{/}');"><span class="warehouse-count">{=count(scm_cfg.use_warehouse)}</span>개창고</span> / 
+					<span class="store-currency" onclick="window.open('../setting/multi_basic?no={?_GET.sc_admin_env_seq}{_GET.sc_admin_env_seq}{:}{scm_cfg.admin_env_seq}{/}');">{default_store.currency}</span>
+				</span>
+			</th>
+		</tr>
+		<tr>
+			<th class="its-th-align center">주거래처</th>
+			<th class="its-th-align center">발주가액</th>
+			<th class="its-th-align center">부가세</th>
+			<th class="its-th-align center">매입가액</th>
+			<th class="its-th-align center">로케이션</th>
+			<th class="its-th-align center">재고(불량)</th>
+			<th class="its-th-align center">재고(불량)</th>
+			<th class="its-th-align center">안전재고</th>
+			<th class="its-th-align center">정가</th>
+			<th class="its-th-align center">판매가격</th>
+		</tr>
+	</thead>
+	<tbody>
+		<!--{ ? goods }-->
+			<!--{ @ goods }-->
+		<tr>
+			<td class="its-td-align center"><input type="checkbox" class="chk optioninfo" name="option_info_arr[]" value="{.goods_seq}{.option_type}{.option_seq}" /></td>
+			<td class="its-td-align left">
+				<font color="red">{.goods_seq}</font>{.option_seq}<br/>{.goods_code}
+			</td>
+			<td class="its-td-align left click-lay" onclick="location.href='goods_set?no={.goods_seq}';">
+				<!--{ ? .category_name }-->
+				<div style="color:#727272;">[{=implode(' > ', .category_name)}]</div>
+				<!--{ / }-->
+				<div>{.goods_name}</div>
+				<!--{ ? .supply_goods_name }-->
+				<div style="color:#727272;">{ .supply_goods_name }</div>
+				<!--{ / }-->
+			</td>
+			<td class="its-td-align left">
+				<!--{ ? !.option_use && !.option_name }-->
+				기본옵션
+				<!--{ : }-->
+				{.option_name}
+				<!--{ / }-->
+			</td>
+			<td class="its-td-align left click-lay" {?.trader_seq}onclick="window.open('../scm_basic/trader_regist?no={.trader_seq}');"{/}>
+				{?.trader_seq}{.trader_name}({.currency_unit}){/}
+			</td>
+			<td class="its-td-align right">{=number_format(.supply_price, 2)}</td>
+			<td class="its-td-align right">
+				<!--{ ? .currency_unit == 'KRW' }-->
+				{=number_format(.supply_tax)}
+				<!--{ : }-->
+				<center>-</center>
+				<!--{ / }-->
+			</td>
+			<td class="its-td-align right wh-supply_price-lay-{.goods_seq}{.option_type}{.option_seq}">
+				<!--{ ? _GET.sc_stock_warehouse > 0 }-->
+				{=number_format(.location_supply_price)}
+				<!--{ : }-->
+				<center>-</center>
+				<!--{ / }-->
+			</td>
+			<td class="its-td-align center wh-location-lay-{.goods_seq}{.option_type}{.option_seq}">
+				<!--{ ? _GET.sc_stock_warehouse > 0 }-->
+				{.location_code}
+				<!--{ : }-->
+				-
+				<!--{ / }-->
+			</td>
+			<td class="its-td-align right click-lay wh-stock-lay-{.goods_seq}{.option_type}{.option_seq}" onclick="openGoodsWarehouseStock('goods_scm_warehouse_info', '', '{.goods_seq}', '', '');">
+				<!--{ ? _GET.sc_stock_warehouse > 0 }-->
+				{=number_format(.location_stock)}({=number_format(.location_badstock)})
+				<!--{ : }-->
+				{=number_format(.total_stock)}({=number_format(.total_badstock)})
+				<!--{ / }-->
+			</td>
+			<td class="its-td-align right click-lay shop-stock-lay-{.goods_seq}{.option_type}{.option_seq} {?.stock<.safe_stock}bg-lightyellow{/}" onclick="openGoodsStoreSaleInfo('goods_scm_store_sale_info', '{.goods_seq}', '', '');">{=number_format(.stock)}({=number_format(.badstock)})</td>
+			<td class="its-td-align right shop-safe_stock-lay-{.goods_seq}-{.option_type}-{.option_seq}">{=number_format(.safe_stock)}</td>
+			<td class="its-td-align right shop-consumer_price-lay-{.goods_seq}-{.option_type}-{.option_seq}">{=number_format(.consumer_price)}</td>
+			<td class="its-td-align right shop-price-lay-{.goods_seq}-{.option_type}-{.option_seq}">{=number_format(.price)}</td>
+		</tr>
+			<!--{ / }-->
+		<!--{ : }-->
+		<tr class="list-row" style="height:25px;">
+			<td colspan="15" class="its-td-align center">검색 내용이 없습니다.</td>
+		</tr>
+		<!--{ / }-->
+	</tbody>
+</table>
+</form>
+
+<div id="goods_scm_warehouse_info" class="hide"></div>
+<div id="goods_scm_store_sale_info" class="hide"></div>
+<div id="add_auto_order_goods" class="hide">
+<form name="autoOrderFrm" method="post" action="../scm_process/add_auto_order_goods" target="actionFrame" onsubmit="loadingStart();">
+<input type="hidden" name="optioninfo_list" value="" />
+	<ul>
+		<li style="line-height:28px;">
+			<label>
+				<input type="radio" name="add_ea_type" value="direct" checked />
+				<input type="text" name="direct_ea" value="1" size="5" class="line" /> = 수량 (1이상만 입력 가능)
+			</label>
+		</li>
+		<li style="line-height:28px;">
+			<label>
+				<input type="radio" name="add_ea_type" value="auto" />
+				<select name="admin_env_seq" class="simple">
+					<!--{ @ stores }-->
+					<option value="{.admin_env_seq}" {?_GET.sc_admin_env_seq==.admin_env_seq}selected{/}>{.admin_env_name}</option>
+					<!--{ / }-->
+				</select>안전재고 -
+				<select name="warehouse_seq" class="simple">
+					<option value="">전체창고</option>
+					<!--{ @ warehouses }-->
+					<option value="{.wh_seq}" {?_GET.sc_stock_warehouse==.wh_seq}selected{/}>{.wh_name}</option>
+					<!--{ / }-->
+				</select>재고 = 수량
+			</label>
+		</li>
+		<li class="center" style="line-height:28px;">단, 상기 수식으로 계산된 수량이 1이상(재고 확보가 필요한)인 해당 상품만 등록됨</li>
+		<li class="center" style="line-height:28px;">선택된 상품을 자동발주상품에 등록하시겠습니까?</li>
+		<li  class="center" style="margin:20px 0;">
+			<span class="btn large black"><button type="button" onclick="addAutoOrderSubmit();">예. 등록합니다.</button></span>
+			<span class="btn large"><button type="button" onclick="addAutoOrderClose();">아니요. 취소합니다.</button></span>
+		</li>
+	</ul>
+</form>
+</div>
+<br style="line-height:10px;" />
+
+<!-- 페이징 -->
+<div class="paging_navigation" style="margin:auto;">{pages.html}</div>
+<div id="scm_category" class="hide"><iframe name="scm_category" src="../scm/category" frameborder="0" style="width:100%;height:440px;"></iframe></div>
+<div id="sc_stock_info_lay" class="hide">
+	<div class="item-title" style="margin-top:0;">창고의 재고 검색</div>
+	<div style="margin-left:10px;">
+		<table class="sc_stock_info_table" width="100%" cellpadding="0" cellspacing="0" border="0">
+		<tr><td><input type="text" size="3" value="5" />-<input type="text" size="3" value="" />
+		: 해당 창고에서 재고(옵션기준)가 '5'이상인 상품을 검색</td></tr>
+		<tr><td><input type="text" size="3" value="" />-<input type="text" size="3" value="5" />
+		: 해당 창고에서 재고(옵션기준)가 '5'이하인 상품을 검색</td></tr>
+		<tr><td><input type="text" size="3" value="1" />-<input type="text" size="3" value="5" />
+		: 해당 창고에서 재고(옵션기준)가 '1'이상 ~ '5'이하인 상품을 검색</td></tr>
+		</table>
+	</div>
+	<div class="item-title">쇼핑몰의 재고 검색</div>
+	<div style="margin-left:10px;">
+		<table class="sc_stock_info_table" width="100%" cellpadding="0" cellspacing="0" border="0">
+		<tr><td><select class="simple" style="width:200px;"><option>안전재고보다 재고 부족</option></select>
+		: 해당 쇼핑몰에서 재고(옵션기준)가 안전재고보다 부족한 상품을 검색</td></tr>
+		<tr><td><select class="simple" style="width:200px;"><option>안전재고보다 몇 개 많은</option></select>
+		<input type="text" size="3" value="5" />
+		: 해당 쇼핑몰에서 재고(옵션기준)가 안전재고보다 '5'이상 많은 상품을 검색</td></tr>
+		<tr><td><select class="simple" style="width:200px;"><option>입력범위의 재고 검색</option></select>
+		<input type="text" size="3" value="1" />-<input type="text" size="3" value="5" />
+		: 해당 쇼핑몰에서 재고(옵션기준)가 '1'이상 ~ '5'이하인 상품을 검색</td></tr>
+		<tr><td><select class="simple" style="width:200px;"><option>입력범위의 재고 검색</option></select>
+		<input type="text" size="3" value="1" />-<input type="text" size="3" value="5" />
+		: 해당 쇼핑몰에서 재고(옵션기준)가 '1'이상 ~ '5'이하인 상품을 검색</td></tr>
+		<tr><td><select class="simple" style="width:200px;"><option>입력범위의 안전재고 검색</option></select>
+		<input type="text" size="3" value="1" />-<input type="text" size="3" value="5" />
+		: 해당 쇼핑몰에서 안전재고(옵션기준)가 '1'이상 ~ '5'이하인 상품을 검색</td></tr>
+		</table>
+	</div>
+</div>
+
+<br style="line-height:20px;" />
+
+
+
+<!-- 기본검색설정 -->
+<script type="text/javascript" src="/app/javascript/js/admin-searchDefaultConfig.js"></script>
+
+{ #layout_footer }

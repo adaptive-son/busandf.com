@@ -1,0 +1,135 @@
+<style>
+.tip-darkgray {z-index:10000; left:0px; top:0px;}
+
+/* 엑셀 검색 테이블 */
+table.search_export_tbl {border-collapse:collapse;border:1px solid #c8c8c8;width:100%;}
+table.search_export_tbl th {padding:10px; border:1px solid #c8c8c8;}
+table.search_export_tbl td {padding:10px; border:1px solid #c8c8c8; height:30px;}
+table.search_export_tbl th {background-color:#efefef;}
+
+/* 배송책임 */
+table.search_export_tbl tr td input.ui-state-default {width:100px;}
+table.search_export_tbl tr td span.ui-combobox {width:140px;}
+
+table.search_export_tbl tr td select.excel_ship_set_code {
+	width: 130px; /* 원하는 너비설정 */
+	padding: 3px 0px 3px 3px; /* 여백으로 높이 설정 */
+	font-family: inherit;  /* 폰트 상속 */
+	border: 1px solid #ccc;
+	border-radius: 0px; /* iOS 둥근모서리 제거 */
+	appearance: none;
+}
+table.search_export_tbl tr td span.excel_ship_set_code {
+	display:inline-block;
+	padding:0px 0px 0px 5px;
+}
+</style>
+<form id="excel_down_form" name="excel_down_form" method="post" action="../order_process/excel_down" target="actionFrame">
+<input type="hidden" name="order_seq" value="" />
+<input type="hidden" name="seq" value="" />
+<input type="hidden" name="excel_step" />
+<input type="hidden" name="params" />
+
+<table class="search_export_tbl" style="border-collapse:collapse" border='1'>
+	<col width="120" />
+	<col />
+	<col width="63" />
+	<tr>
+		<th>배송책임</th>
+		<td>
+<!--{ ? serviceLimit('H_AD') }-->
+	<!--{? pagemode == "company_catalog" }-->
+			<span class="red bold">본사 (입점사 위탁배송 포함)</span>
+			<input type="hidden" class="shipping_provider_seq" name=excel_provider_seq" value="1" default_none />
+	<!--{ : }-->
+			<div class="ui-widget"  style="float:left;">
+				<select name="excel_provider_seq_selector" style="vertical-align:middle;" default_none>
+				<option value="0">검색</option>
+				<option value="1" provider_id="본사">본사</option>
+		<!--{@ provider}-->
+				<option value="{.provider_seq}" provider_id="{=.provider_id}">{.provider_name}</option>
+		<!--{ / }-->
+				</select>
+				<input type="hidden" class="shipping_provider_seq" name="excel_provider_seq" value="" default_none />
+				<input type="text" name="excel_provider_name" value="" readonly class="disabled"  default_none />
+			</div>
+			<span class="ptc-charges hide"></span>
+
+			<script type="text/javascript">
+			$(function(){
+				$( "select[name='excel_provider_seq_selector']" )
+				.combobox()
+				.change(function(){
+					if( $(this).val() > 0 ){
+						$("input[name='excel_provider_seq']").val($(this).val());
+						$("input[name='excel_provider_name']").val($("option:selected",this).attr("provider_id"));
+					}else{
+						$("input[name='excel_provider_seq']").val('');
+						$("input[name='excel_provider_name']").val('');
+					}
+				})
+				.next(".ui-combobox").children("input")
+				.bind('focus',function(){
+					if($(this).val()==$( "select[name='excel_provider_seq_selector'] option:first-child" ).text()){
+						$(this).val('');
+					}
+				})
+				.bind('mouseup',function(){
+					if($(this).val()==''){
+						$( "select[name='excel_provider_seq_selector']").next(".ui-combobox").children("a.ui-combobox-toggle").click();
+					}
+				});
+			});
+			</script>
+	<!--{ / }-->
+<!--{ / }-->
+			<span class="excel_ship_set_code">
+				<select name="excel_ship_set_code" class="excel_ship_set_code">
+					<option value=''>배송방법 전체</option>
+<!--{ @ ship_set_code }-->
+					<option value='{.key_}' >{.value_}</option>
+<!--{ / }-->
+				</select>
+			</span>
+		</td>
+	</tr>
+</table>
+<div class="center pdt10">
+	<span class="btn large black"><button type="submit" style="width:100px;">다운로드</button></span>
+</div>
+</form>
+
+<script>
+//spout download kmj
+$( "#excel_down_form" ).on('submit', function( event ) {
+	event.preventDefault();
+	event.stopImmediatePropagation(); //이벤트 이중 발생 방지
+ 
+	var queryString = $('form').serializeArray();
+	ajaxexceldown_spout('/admin/order_process/excel_down', queryString);
+});
+
+function ajaxexceldown_spout(url, queryString){
+	var params = {};
+	jQuery.each(queryString, function(i, field){
+		params[field.name] = field.value;
+	});
+
+	$.ajax({      
+		type: "POST",  
+		url: url,      
+		data: params, 
+		success:function(args){ 
+			closeDialog("excel_download_dialog");
+			var exe = args.split('.').pop();
+			if(exe == "csv" || exe == "zip" || exe == "xlsx"){
+				window.location.href = '/admin/excel_spout/file_download?url=' + args; 
+			} else {
+				alert(args);
+			}
+		}, error:function(e){  
+			alert(e.responseText);  
+		}  
+	});
+}
+</script>

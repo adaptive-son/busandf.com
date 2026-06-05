@@ -1,0 +1,66 @@
+<link rel="stylesheet" type="text/css" href="../css/massage.css" />
+<script type="text/javascript">
+$(document).ready(function() {
+});
+</script>
+
+<div>
+	<table class="info-table-style" style="width:100%">
+	<tr>
+		<th class="its-th-align center" width="100px">발송일시</th>
+		<td class="its-td-align">{=log_detail.regist_date}</td>
+	</tr>
+	<tr>
+		<th class="its-th-align center">수신번호</th>
+		<td class="its-td-align">{=log_detail.mobile}</td>
+	</tr>
+	<tr>
+		<th class="its-th-align center">발송상황</th>
+		<td class="its-td-align">{=log_detail.msg_txt}</td>
+	</tr>
+	<tr>
+		<th class="its-th-align center">발송내용</th>
+		<td class="its-td-align">
+			<div class="kakao_message" style="width:200px;">
+				<div class="cont">
+					<textarea style="height:200px;" readonly>{=log_detail.message}</textarea>
+				</div>
+				<!--{ ? count(log_detail.buttons_arr) > 0 }-->
+				<div class="btns">
+					<div class="btn_area link">
+						<ul class="clearbox">
+						<!--{ @ log_detail.buttons_arr }-->
+							<li><a>{=.name}</a></li>
+						<!--{ / }-->
+						</ul>
+					</div>
+				</div>
+				<!--{ / }-->
+			</div>
+		</td>
+	</tr>
+	<tr>
+		<th class="its-th-align center">전송결과</th>
+		<td class="its-td-align">
+			<!--{ ? log_detail.status_yn == 'Y' }-->
+			성공
+			<!--{ : }-->
+			실패
+			<!--{ / }-->
+		</td>
+	</tr>
+	<tr>
+		<th class="its-th-align center">실패사유</th>
+		<td class="its-td-align">
+			<!--{ ? log_detail.status_yn == 'Y' }-->
+			-
+			<!--{ : }-->
+			{=log_detail.status}
+			<!--{ / }-->
+		</td>
+	</tr>
+	</table>
+	<div class="center pdt10">
+		<span class="btn large gray"><button type="button" onclick="closeDialog('sendLogPopup');" class="wx80">닫기</button></span>
+	</div>
+</div>

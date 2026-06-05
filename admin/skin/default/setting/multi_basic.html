@@ -1,0 +1,970 @@
+{ #layout_header }
+
+<script type="text/javascript">
+	function add_mobile_sale(price1,price2,sale,emoney,point){
+		var trObj = $("table#add_info_table tr.system_mobile_tr");
+		var addtr = "";
+		addtr += "<tr class='system_mobile_tr'>";
+		addtr += "<td class='its-td'>";
+		addtr += "	<span class='btn-minus'>";
+		addtr += "		<button type='button' onclick='del_mobile_sale(this);'>-</button>";
+		addtr += "	</span>";
+		addtr += "</td>";
+		addtr += "<td class='its-td'>";
+		addtr += "	모바일 또는 태블릿 환경에서 구매 시 <span class='red'>&#123;상품 할인가(판매가) x 수량&#125;+&#123;좌동&#125;+&#123;좌동&#125;…</span>이";
+		addtr += "	<input type='text' name='mobile_price1[]' value='"+price1+"' size='6' class='line onlynumber input-box-default-text' /> ~";
+		addtr += "	<input type='text' name='mobile_price2[]' value='"+price2+"' size='6' class='line onlynumber input-box-default-text' />이면 <br/>";
+		addtr += "	상품별로 ① 상품 할인가(판매가) x 수량의";
+		addtr += "	<input type='text' name='mobile_sale_price[]' value='"+sale+"' size='3' class='line onlynumber input-box-default-text' />";
+		addtr += "	%추가할인,<br>";
+		addtr += "	<span style='padding-left:50px;'></span>";
+		addtr += "	② 마일리지는 실 결제금액의";
+		addtr += "	<input type='text' name='mobile_sale_emoney[]' value='"+emoney+"' size='3' class='line onlynumber input-box-default-text' />";
+		addtr += "	% 추가 지급, 지급 마일리지의 유효기간은 {reservetitle}<br>";
+	<!--{ ? !isplusfreenot || !isplusfreenot.ispoint }-->
+		addtr += "	<span readonly='readonly' class='gray readonly'>";
+	<!--{ / }-->
+		addtr += "		<span style='padding-left:50px;'></span>";
+		addtr += "		③ 포인트는 실 결제금액의";
+		addtr += "		<input type='text' name='mobile_sale_point[]' value='"+point+"' size='3' class='line onlynumber input-box-default-text' />";
+		addtr += "		% 추가 지급, 지급 포인트의 유효기간은 {pointtitle}";
+	<!--{ ? !isplusfreenot || !isplusfreenot.ispoint }-->
+		addtr += "	</span>";
+	<!--{ / }-->
+		addtr += "</td>";
+		addtr += "</tr>";
+		trObj.last().after(addtr);
+		mobile_sale_rowspan();
+	}
+	function del_mobile_sale(obj){
+		$(obj).closest("tr").remove();
+		mobile_sale_rowspan();
+	}
+	function mobile_sale_rowspan(){
+		var trObj = $("table#add_info_table tr.system_mobile_tr");
+		var rowspannum = parseInt(trObj.length);
+		trObj.eq(0).find("th").eq(0).attr("rowspan",rowspannum);
+	}
+	function span_controller(name,type){
+		if(type=='mobile')	type_name = type+'_';
+		else				type_name = '';
+
+		var reserve_y = $("span[name='"+type_name+name+"_y']");
+		var reserve_d = $("span[name='"+type_name+name+"_d']");
+		var value = $("select[name='"+type+"_"+name+"_select'] option:selected").val();
+		if(value==""){
+			reserve_y.hide();
+			reserve_d.hide();
+		}else if(value=="year"){
+			reserve_y.show();
+			reserve_d.hide();
+		}else if(value=="direct"){
+			reserve_y.hide();
+			reserve_d.show();
+		}
+	}
+	function newNaverApiUse(){
+		$("input[name='naverMapKey'][value='API']").click().prop('checked',true);
+		$('#newNaverPopup').dialog('close');
+	}
+	function admin_auth_info(){
+		openDialog("대표자 인증 관련법령", "adminAuthInfoPopup", {"width":500,"height":200});
+	}
+	$(document).ready(function() {
+		// 우편번호 검색
+		$("#companyZipcodeButton").live("click",function(){
+			openDialogZipcode('company');
+		});
+
+		// 메일
+		$("select[name=emailList]").live("change",function(){
+			$(this).parent().children(".emailListInput").val($(this).val());
+		});
+
+		// 쇼핑몰 분류 2차 불러오기
+		$("select[name='shopBranchSel']").live("change",function(){
+			$("select[name='shopBranchSub'] option:gt(0)").remove();
+			$("select[name='shopBranchSub'] option:eq(0)").attr('selected','selected');
+
+			if($(this).val()){
+				var url = '../../common/code2json?groupcd=shopBranch'+$(this).val();
+				$.getJSON(url, function(data) {
+					for(var i=0;i<data.length;i++){
+						$("select[name='shopBranchSub']").append("<option value='"+data[i].codecd+"'>"+data[i].value+"</option>");
+					}
+				});
+			}
+		});
+
+		$(".branchDelete").live("click",function(){
+			$(this).parent().remove();
+		});
+
+		// 아이콘 삭제 :: 2016-01-06 lwh
+		$(".iconDelete").bind("click",function(){
+			var icon	= ($(this).attr('icontype')) ? $(this).attr('icontype') : 'favicon';
+			var url		= '../setting_process/icon_delete?icontype='+icon;
+			var obj		= $(this);
+			$.getJSON(url, function(data) {
+				if(data['result'] == 'ok'){
+					openDialogAlert('아이콘(파비콘)이 삭제 되었습니다.', 0, 0, function(){
+						obj.parent('.iconspan').remove();
+					});
+				}else{
+					alert('아이콘 삭제중 오류가 발생하였습니다\n새로고침 후 다시 시도해주세요.');
+				}
+			});
+		});
+
+		$("#shopBranchButton").live("click",function(){
+			var sel1_val = $("select[name='shopBranchSel']").val();
+			var sel2_val = $("select[name='shopBranchSub']").val();
+			var sel1_opt = $("select[name='shopBranchSel'] option:selected").text();
+			var sel2_opt = $("select[name='shopBranchSub'] option:selected").text();
+
+			if(sel2_val == ''){
+				alert( sel2_opt );
+				return false;
+			}
+
+			if($("input[name='shopBranch[]'][value='"+sel2_val+"']").length >= 1) {
+				alert('이미 등록된 분류입니다!');
+				return false;
+			}
+
+			$("#shopBranchLayer").append("<div>"+sel1_opt+" > "+sel2_opt+"<input type='hidden' name='shopBranch[]' value='"+sel2_val+"'/> <a class='hand branchDelete'><img src='../images/common/icon_del.gif' align='absmiddle' /></a></div>");
+		});
+		$(":input[name=shopBranchChoice]").bind("click",function(){
+			openDialog("쇼핑몰 분류 <span class='desc'>쇼핑몰 분류를 선택합니다.</span>", "shopBranchPopup", {"width":500,"height":150});
+		});
+
+		// 즐겨찾기 관련 기능 :: 2016-01-04 lwh
+		$("select[name='book_reserve_select']").bind("change",function(){
+			span_controller('reserve','book');
+		});
+		$("select[name='book_point_select']").bind("change",function(){
+			span_controller('point','book');
+		});
+
+		span_controller('reserve','book');
+		span_controller('point','book');
+
+		$('#book_reserve_year').val('{reserve.book_reserve_year}');
+		$('#book_point_year').val('{reserve.book_point_year}');
+
+		$(".registMshopVisualimage").live("click",function(){
+			$provider_id	= '{providerdatainfo.provider_id}';
+			window.open('../setting/mshop_popup_image?id='+$provider_id+'&target=main_visual','','width=500,height=250');
+		});
+
+		$("#main_visual_name").live('mouseover',	function(){$('#preview_main_visual').show();});
+		$("#main_visual_name").live('mouseout',		function(){$('#preview_main_visual').hide();});
+	<!--{ ? providerdatainfo.main_visual }-->
+		$(".deleteVisual").live("click",function(){
+			$("input[name='del_main_visual']").val('y');
+			$("#btn_deletevidual").hide();
+			$("#main_visual_name").html('');
+			$("#preview_main_visual").html('');
+		});
+	<!--{ / }-->
+
+		$("input[name='naverMapKey']").click(function(){
+			if($(this).val() == 'Client')
+				openDialog("알림", 'newNaverPopup', {'width':380,'height':170});
+			$(".naverMapSelect").hide();
+			if($(this).val()){
+				$("#naverMap_"+$(this).val()).show();
+			}
+		}).eq(0).click();
+		$(".naver_map_key").click(function(){
+			get_sns_guide_ajax("navermap","네이버 지도 Client ID 발급 안내","naverMapKeyPopup",870,700);
+		});	
+	<!--{ ? systemmobiles }-->
+		<!--{ @ systemmobiles }-->
+				add_mobile_sale({.price1},{.price2},{.sale_price},{.sale_emoney},{.sale_point});
+		<!--{ / }-->
+	<!--{ / }-->
+	});
+</script>
+<style type="text/css">
+	#main_visual_name {
+		cursor: pointer;
+	}
+	#preview_main_visual {
+		position: absolute;
+		border: 1px solid #e4e4e4;
+		z-index: 1000;
+		background-color: #ffffff;
+		display: none;
+	}
+	table.change_password tr th {
+		font-weight:normal;
+		padding-right:10px;
+		text-align:right;
+	}
+	div.basic-info ul li {
+		float:left;
+		padding-left:5px;
+		width:49%;
+	}
+	.link_color {
+		color: rgb(205, 80, 11) !important;
+	}
+	span.reference_mark {
+		display:inline-block;
+		font-weight:bold;
+		font-family:tahoma;
+		vetical-align:top;
+		padding-bottom:4px;
+	}
+</style>
+<form name="settingForm" method="post" enctype="multipart/form-data" action="../setting_process/multi_basic" target="actionFrame">
+<!--구 스킨 meta 노출용 제거하지 마세요-->
+<input type="hidden" name="metaTagUse" value="{metaTagUse}"/>
+<input name="admin_env_seq" type="hidden" value="{data_admin_env.admin_env_seq}" />
+
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar" class="gray-bar">
+		<!-- 좌측 버튼 -->
+		<ul class="page-buttons-left" style="z-index:1">
+			<li>
+				<span class="btn large white">
+					<button type="button" onclick="location.href='../setting/multi';">상점정보 리스트</button>
+					<span class="arrowright"></span>
+				</span>
+			</li>
+		</ul>
+
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2><span class="darkgray">설정 →</span> 상점정보 : {data_admin_env.admin_env_name}</h2>
+		</div>
+
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right">
+			<li><span class="btn large black"><button type="submit">저장</button><span class="arrowright"></span></span></li>
+		</ul>
+
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+<!-- 서브 레이아웃 영역 : 시작 -->
+<div class="sub-layout-container body-height-resizing">
+	<!-- 서브메뉴 탭 : 시작 -->
+	{ #setting_menu }
+	<!-- 서브메뉴 탭 : 끝 -->
+
+	<!-- 서브메뉴 바디 : 시작-->
+	<div class='slc-body-wrap'>
+		<div class="slc-body">
+			<div class="item-title">기본정보 <span class="helpicon" title="쇼핑몰의 기본적인 정보를 입력하세요."></span></div>
+			<table width="100%" class="info-table-style">
+				<col width="14%"><col><col width="7%"><col width="7%"><col width="8%"><col width="14%"><col width="33%">
+				<tr>
+					<th class="its-th-align" rowspan="2">
+						관리명
+					</th>
+					<th class="its-th-align" colspan="2">
+						사용자화면
+					</th>
+					<th class="its-th-align" colspan="3">
+						통화
+					</th>
+					<th class="its-th-align" rowspan="2">
+						통화표기/절사
+					</th>
+				</tr>
+				<tr>
+					<th class="its-th-align">
+						도메인, 파비콘
+					</th>
+					<th class="its-th-align">
+						안내 언어
+					</th>
+					<th class="its-th-align">
+						기본통화
+					</th>
+					<th class="its-th-align">
+						비교통화
+					</th>
+					<th class="its-th-align">
+						환율
+					</th>
+				</tr>
+				<tr>
+					<td class="its-td-align center">
+						<span class="platform-title"><input type="text" name="admin_env_name" size="20" maxlength="20" value="{data_admin_env.admin_env_name}" /></span>
+					</td>
+					<td class="its-td">
+						<div>
+							<span class="platform-domain">
+								{data_admin_env.temp_domain}
+							</span>
+							<input name="temp_domain" type="hidden" value="{data_admin_env.temp_domain}" />
+						</div>
+						<div class="pdt3">
+							http://
+							<span class="platform-domain"><input type="text" name="domain" value="{data_admin_env.domain}" /></span>
+						</div>
+						<div class="pdt3">
+						<span class="filebox btn small">
+							<label for="ex_file">파일선택</label>
+							<input type="file" name="faviconFile" id="ex_file" onchange="chagne_file_msg(this);">
+						</span>
+						<span class="filebox_msg"></span>
+						&nbsp;
+						<!--{ ? data_admin_env.favicon }-->
+						<span class="iconspan">
+							<img src="http://{data_admin_env.temp_domain}{data_admin_env.favicon}" style="max-width:26px;max-height:26px;" alt="파비콘" align="absmiddle" onerror="this.style.display='none'" />
+							<span class="black underline iconDelete" style="cursor: pointer">삭제</span>
+						</span>
+						<!--{ / }-->
+						</div>
+					</td>
+					<td class="its-td-align center">
+						<select name="language">
+							<!--{ @ language_codes }-->
+							<option value="{.key_}" { ? data_admin_env.language==.key_  }selected{ / }>{.name}</option>
+							<!--{ / }-->
+						</select>
+					</td>
+					<td class="its-td-align center">
+
+						<select name="basic_currency" { ? data_admin_env.first_goods_date }disabled{ / }>
+							<!--{ @ currency_codes }-->
+							<option value="{.key_}" { ? .key_ == data_admin_env.currency }selected{ / }>{.key_}</option>
+							<!--{ / }-->
+						</select>
+					</td>
+					<td class="its-td">
+						<table id="compare_tbl">
+						<!--{ @ data_admin_env.compare_currencys }-->
+							<!--{ @ code_load('currency') }-->
+								<!--{ ? .value_==..codecd  }-->
+						<tr>
+							<td>
+							<img src="../images/common/icon_move.gif" /> <label><input type="checkbox" name="compare_currency[]" value="{..codecd}" checked /> {..codecd}</label>
+							</td>
+						</tr>
+								<!--{ / }-->
+							<!--{ / }-->
+						<!--{ / }-->
+						<!--{ @ code_load('currency') }-->
+							<!--{ ? !in_array(.codecd,data_admin_env.compare_currencys) && .codecd!=data_admin_env.currency }-->
+						<tr>
+							<td>
+							<img src="../images/common/icon_move.gif" /> <label><input type="checkbox" name="compare_currency[]" value="{.codecd}" /> {.codecd}</label>
+							</td>
+						</tr>
+							<!--{ / }-->
+						<!--{ / }-->
+						</table>
+						<script type="text/javascript">$("table#compare_tbl tbody").sortable({items:'tr'});</script>
+					</td>
+					<td class="its-td">
+						<table class="curr-rate">
+						<!--{ @ data_admin_env.currency_loop }-->
+							<!--{ ? .currency != data_admin_env.currency }-->
+						<tr>
+							<td>
+								<!--{ @code_load('currency_amout',data_admin_env.currency) }-->
+								{..value}
+								<span class="basic_currency">{data_admin_env.currency}</span>
+								<!--{ / }-->
+							</td>
+							<td class="pdl5">=</td>
+							<td class="pdl5">
+								<input type="hidden" name="currency_exchange_seq[]" value="{.currency_seq}" />
+								<input type="text" name="currency_exchange[]" size="6" value="{.currency_exchange}">
+								{.currency}
+							</td>
+						</tr>
+							<!--{ / }-->
+						<!--{ / }-->
+						</table>
+					</td>
+					<td class="its-td-align center">
+						<table border="0" style="margin:0 auto">
+							<col width="30" /><col width="10" /><col width="70" /><col width="55" /><col width="140" /><col width="70" />
+							<!--{ @ data_admin_env.currency_loop }-->
+							<tr>
+								<td class="right" width="30">
+									<input type="hidden" name="currency_seq[]" value="{.currency_seq}" />
+									<input type="hidden" name="currency_kind[]" value="{.currency}" />
+									{.currency}
+								</td>
+								<td class="pdl5 pdr5">:</td>
+								<td class="left">
+									<select name="currency_symbol_position[]">
+									<!--{ @ code_load('currency_symbol_position') }-->
+										<option value="{..codecd}" { ? .currency_symbol_position == ..codecd }selected{ / }>{..value}</option>
+									<!--{ / }-->
+									</select>
+								</td>
+								<td class="left">
+									<select name="currency_symbol[]">
+									<!--{ @ code_load('currency_symbol',.currency) }-->
+										<!--{ @ ..value }-->
+										<option value="{=htmlspecialchars(...value_)}" { ? .currency_symbol == ...value_ }selected{ / }>{...value_}</option>
+										<!--{ / }-->
+									<!--{ / }-->
+									</select>
+								</td>
+								<td class="left">
+									<select name="cutting_price[]">
+									<!--{ @ code_load('cutting_price') }-->
+										<option value="{..codecd}" { ? .cutting_price == ..codecd }selected{ / }>{..value}</option>
+									<!--{ / }-->
+									</select>
+								</td>
+								<td class="left">
+									<select name="cutting_action[]">
+									<!--{ @ code_load('cutting_action') }-->
+										<option value="{..codecd}" { ? .cutting_action == ..codecd }selected{ / }>{..value}</option>
+									<!--{ / }-->
+									</select>
+								</td>
+							</tr>
+							<!--{ / }-->
+						</table>
+					</td>
+				</tr>
+			</table>
+			<div class="desc pdt10 basic-info">
+				<ul>
+					<li class="red">
+						<span class="reference_mark">※</span> 최초 상품 등록{?serviceLimit('H_AD')}(모든 입점사 포함){/}  이후부터는 기준 통화를 변경할 수 없습니다.
+					</li>
+					<li>
+						<span class="reference_mark">※</span> 도메인 연결 : 마이퍼스트몰 > (해당 쇼핑몰) 서비스관리 > <a href="https://firstmall.kr/myshop/index.php" class="link_color" target="_blank">도메인연결</a>
+					</li>
+					<li>
+						<span class="reference_mark">※</span> 모바일 도메인 연결 : 데스크탑 정식 도메인을 연결하시면 http://m. 으로 시작되는 모바일 도메인이 자동 생성됩니다.
+					</li>
+					<li>
+						<span class="reference_mark">※</span> 파비콘 : 이미지 사이즈는 16x16 ico 파일만 가능. 브라우저 타이틀 옆에 표시, 즐겨찾기 시 표시
+					</li>
+					<li>
+						<span class="reference_mark">※</span> 안내 언어 : 사용자화면에서 안내되어지는 경고 메시지에 대한 언어입니다.
+					</li>
+					<li>
+						<span class="reference_mark">※</span> 기본통화 : 관리자환경에서 정의되는 모든 금액(정가, 판매가, 마일리지, 배송비 등)의 통화입니다.
+					</li>
+					<li>
+						<span class="reference_mark">※</span> 비교통화 : 사용자화면에서 기본통화 금액을 설정된 비교통화로 병행 표기할 수 있습니다.
+					</li>
+					<li>
+						<span class="reference_mark">※</span> PG사 : 사용자화면에서 결제 시 노출되는 PG사와 해당 PG사의 결제통화입니다.
+					</li>
+					<li>
+						<span class="reference_mark">※</span> 통화표기/절사 : 기본통화 및 비교통화에 대한 통화 표기와 절사 기준입니다.
+					</li>
+					<li>
+						<span class="reference_mark">※</span> 기본통화 환율 : 기본통화에 대한 환율 정보로 환율 계산 시 사용됩니다.
+					</li>
+				</ul>
+			</div>
+			<div style="clear:both"></div>
+
+			<div class="item-title">추가정보</div>
+			<table width="100%" class="info-table-style" id="add_info_table">
+				<col width="15%" /><col width="45" /><col/>
+				<tr>
+					<th class="its-th">설치일</th>
+					<td class="its-td"  colspan="2">
+						{config_system.service.setting_date}
+					</td>
+				</tr>
+				<tr>
+					<th class="its-th">쇼핑몰 분류 <span class="btn small"><input type="button" name="shopBranchChoice" value="선택" /></span></th>
+					<td class="its-td" colspan="2">
+					<div id="shopBranchLayer">
+						<!--{ @ shopBranch }-->
+						<div>{.groupcd1} > {.groupcd2}<input type='hidden' name='shopBranch[]' value='{.codecd}'/> <a class='hand branchDelete'><img src="../images/common/icon_del.gif" align="absmiddle" /></a></div>
+						<!--{ / }-->
+					</div>
+					</td>
+				</tr>
+				<!--{ ? serviceLimit('H_NFR') }-->
+				<tr>
+					<th class="its-th">즐겨찾기 혜택</th>
+					<td class="its-td"  colspan="2">
+						<table>
+							<tr>
+								<td>
+									즐겨찾기(북마크)를 한 회원에게 마일리지
+									<input type="text" name="default_reserve_bookmark" style="text-align:right" size="5" class="line onlynumber" value="{reserve.default_reserve_bookmark}" />{data_admin_env.currency} 지급.
+								</td>
+								<td>
+									지급 마일리지의 유효기간
+									<select name="book_reserve_select">
+										<option value="">제한하지 않음</option>
+										<option value="year" {?reserve.book_reserve_select=='year'}selected{/}>제한 - 12월31일</option>
+										<option value="direct" {?reserve.book_reserve_select=='direct'}selected{/}>제한 - 직접입력</option>
+									</select>
+									<span name="reserve_y" class="hide">
+										→ [지급연도 +
+										<select name="book_reserve_year" id="book_reserve_year">
+											<option value="0">0년</option>
+											<option value="1">1년</option>
+											<option value="2">2년</option>
+											<option value="3">3년</option>
+											<option value="4">4년</option>
+											<option value="5">5년</option>
+											<option value="6">6년</option>
+											<option value="7">7년</option>
+											<option value="8">8년</option>
+											<option value="9">9년</option>
+											<option value="10">10년</option>
+										</select>
+										]년도 12월 31일
+									</span>
+									<span name="reserve_d" class="hide">→ <input type="text" name="book_reserve_direct" class="line onlynumber" style="text-align:right" size="3" value="{reserve.book_reserve_direct}" />개월</span>
+								</td>
+							</tr>
+							<!--{ ? isplusfreenot && isplusfreenot.ispoint }-->
+							<tr>
+								<td>
+									즐겨찾기(북마크)를 한 회원에게 포인트
+									<input type="text" name="default_point_bookmark" style="text-align:right" size="5" class="line onlynumber" value="{reserve.default_point_bookmark}" />P 지급.
+								</td>
+								<td>
+									지급 포인트의 유효기간
+									<select name="book_point_select" {? !isplusfreenot || !isplusfreenot.ispoint } readonly="readonly" disabled='disabled'  class="gray readonly"  {/}  >
+										<option value="">제한하지 않음</option>
+										<option value="year" {?reserve.book_point_select=='year'}selected{/}>제한 - 12월31일</option>
+										<option value="direct" {?reserve.book_point_select=='direct'}selected{/}>제한 - 직접입력</option>
+									</select>
+									<span name="point_y" class="hide">
+										→ [지급연도 +
+										<select name="book_point_year" id="book_point_year">
+											<option value="0">0년</option>
+											<option value="1">1년</option>
+											<option value="2">2년</option>
+											<option value="3">3년</option>
+											<option value="4">4년</option>
+											<option value="5">5년</option>
+											<option value="6">6년</option>
+											<option value="7">7년</option>
+											<option value="8">8년</option>
+											<option value="9">9년</option>
+											<option value="10">10년</option>
+										</select>
+										]년도 12월 31일
+									</span>
+									<span name="point_d" class="hide">→ <input type="text" name="book_point_direct" class="line onlynumber" style="text-align:right" size="3" value="{reserve.book_point_direct}" />개월</span>
+								</td>
+							</tr>
+							<!--{ : }-->
+							<!-- start 무료몰이거나 포인트미사용 시 설정 disabled -->
+							<tr class="gray">
+								<td>
+									즐겨찾기(북마크)를 한 회원에게 포인트
+									<input type="text" name="readonly" style="text-align:right" size="5" class="gray" value="" disabled='disabled' readonly="readonly" />P 지급.
+								</td>
+								<td>
+									지급 포인트의 유효기간
+									<select name="book_point_select" readonly="readonly" disabled='disabled'  class="gray">
+										<option value="">제한하지 않음</option>
+									</select>
+								</td>
+							</tr>
+							<!-- end -->
+							<!--{ / }-->
+						</table>
+						<div class="desc">
+							<ul>
+								<li><span class="reference_mark">※</span> 즐겨찾기 치환코드 : &#60;a href="&#123;bookmark&#125;"&#62;즐겨찾기&#60;/a&#62;</li>
+								<li><span class="reference_mark">※</span> 즐겨찾기 이름 : 사용자화면별 입력된 타이틀이 적용됩니다.</li>
+							</ul>
+						</div>
+					</td>
+				</tr>
+				<!--{ / }-->
+				<tr class="system_mobile_tr">
+					<th class="its-th">
+						모바일 혜택
+					</th>
+					<td class="its-td" valign="top">
+						<span class="btn-plus"><button type="button" onclick="add_mobile_sale(0,0,0,0,0);">+</button></span>
+					</td>
+					<td class="its-td" valign="top">
+						'+'을 클릭하여 모바일/태블릿 환경에서 주문하는 소비자(구매자)를 위한 추가혜택을 설정할 수 있습니다.
+						<div class="desc">
+							<span class="reference_mark">※</span> 마일리지 및 포인트 지급 시점은 관리환경 > 설정 > <a class="link_color" href="/admin/setting/reserve" target="_blank">마일리지/포인트/예치금</a>에 따릅니다.
+						</div>
+					</td>
+				</tr>
+				<tr>
+					<th class="its-th">
+						모바일<br/>바탕화면<br/>바로가기
+						<span class="helpicon" title="모바일 바탕화면 바로가기란?<br/>스마트폰 바탕화면에 바로가기 아이콘을 추가하는 기능으로 브라우저 실행 없이 쇼핑몰에 바로 접속할 수 있습니다."></span>
+					</th>
+					<td class="its-td"  colspan="2">
+						<table cellpadding="0" cellspacing="0" border="0">
+							<tr>
+								<td width="200">아이폰 아이콘(권장 114*114)</td>
+								<td>
+									<span class="filebox btn small">
+										<label for="iphoneicon">파일선택</label>
+										<input type="file" name="iphoneicon" id="iphoneicon" onchange="chagne_file_msg(this);">
+									</span>
+									<span class="filebox_msg"></span>
+									&nbsp;
+									<!--{ ? config_system.iphoneicon}-->
+									<span class="iconspan">
+										<img src="{config_system.iphoneicon}" alt="파비콘" width="20px" align="absmiddle" onerror="this.style.display='none'" />
+										<span class="black underline hand iconDelete" icontype='iphoneicon'>삭제</span>
+									</span>
+									<!--{ / }-->
+								</td>
+							</tr>
+							<tr>
+								<td height="2" colspan="2"></td>
+							</tr>
+							<tr>
+								<td>안드로이드 아이콘(129*129)</td>
+								<td>
+									<span class="filebox btn small">
+										<label for="androidicon">파일선택</label>
+										<input type="file" name="androidicon" id="androidicon" onchange="chagne_file_msg(this);">
+									</span>
+									<span class="filebox_msg"></span>
+									&nbsp;
+									<!--{ ? config_system.androidicon}-->
+									<span class="iconspan">
+										<img src="{config_system.androidicon}" alt="파비콘" width="20px" align="absmiddle" onerror="this.style.display='none'" />
+										<span class="black underline hand iconDelete" icontype='androidicon'>삭제</span>
+									</span>
+									<!--{ / }-->
+								</td>
+							</tr>
+							<tr>
+								<td height="2" colspan="2"></td>
+							</tr>
+							<tr>
+								<td colspan="2" class="desc">
+									(등록한 이미지로 스마트폰 바탕화면에 바로가기 아이콘이 생성됩니다. 단, 안드로이드 같은경우 일부 핸드폰은 지원하지 않을 수 있습니다.)
+								</td>
+							</tr>
+						</table>
+					</td>
+				</tr>			
+			</table>
+
+			<div class="item-title">사업자정보
+				<span class="helpicon" title="쇼핑몰 사업자의 정보를 입력하세요."></span>
+				<span class="null desc" style="font-weight:normal">사업자정보는 자동으로 쇼핑몰하단에 텍스트로 보여집니다. 또는 디자인환경(EYE-DESIGN)에서 이미지로 변경 가능합니다.</span>
+			</div>
+			<table width="100%" class="info-table-style">
+				<col width="15%" /><col width="40%" /><col width="15%" /><col width="30%" />
+				<tr>
+					<th class="its-th">상호(회사명)</th>
+					<td class="its-td">
+						<input type="text" name="companyName" value="{companyName}" size="45" class="line" />
+					</td>
+					<th class="its-th">업태/종목</th>
+					<td class="its-td">
+						<input type="text" name="businessConditions" value="{businessConditions}" class="line" title="예) 도소매" /> / <input type="text" name="businessLine" value="{businessLine}" title="예) 전자상거래" />
+					</td>
+				</tr>
+				<tr>
+					<th class="its-th">사업자 번호</th>
+					<td class="its-td">
+						<input type="text" name="businessLicense[]" value="{businessLicense[0]}" size='4' class="line" />
+						- <input type="text" name="businessLicense[]" value="{businessLicense[1]}" size='3' class="line" />
+						- <input type="text" name="businessLicense[]" value="{businessLicense[2]}" size='6' class="line" />
+						<div>사업자 정보 확인 치환 코드: <b>{\=confirmLicenseLink("[사업자정보확인]")}</b></div>
+					</td>
+					<th class="its-th">통신판매업 신고번호</th>
+					<td class="its-td">
+						<input type="text" name="mailsellingLicense" value="{mailsellingLicense}" size="45" class="line" />
+						<div class="desc">※ 간이과세자로 통신판매신고를 하지 않은 경우 ‘간이과세자’로 입력</div>
+					</td>
+				</tr>
+				<tr>
+					<th class="its-th">대표자</th>
+					<td class="its-td">
+						<input type="text" name="ceo" value="{ceo}" size="25" class="line" />
+					</td>
+					<th class="its-th">
+						대표자 인증
+						<span class="btn small">
+								<button type="button" onclick="window.open('http://firstmall.kr/myshop/spec/manager_information.php?num={config_system.shopSno}');">대표자 인증</button>
+						</span>
+					</th>
+					<td class="its-td">
+						<!--{ ? config_system.mall_auth_yn!='y'}-->
+							(미인증)
+						<!--{ : }-->
+							(인증됨)
+						<!--{ / }-->
+						<a href="javascript:admin_auth_info();" class="link_color">관련법령</a>
+					</td>
+				</tr>
+				<tr>
+					<th class="its-th">대표 이메일</th>
+					<td class="its-td">
+						<input type="text" name="companyEmail[]" value="{companyEmail[0]}" size="15" class="line" /> @
+						<input type="text" name="companyEmail[]" value="{companyEmail[1]}" size="15" class="emailListInput line" />
+						<select class="line" name="emailList">
+							<option value="">직접입력</option>
+							<!--{ @ code_load('email') }-->
+							<option value="{.codecd}">{.value}</option>
+							<!--{ / }-->
+						</select>
+					</td>
+					<th class="its-th">개인정보 보호책임자</th>
+					<td class="its-td">
+						<input type="text" name="member_info_manager" value="{member_info_manager}" size="25" class="line" />
+					</td>
+				</tr>
+				<!--{ ? serviceLimit('H_AD') }-->
+				<tr>
+					<th class="its-th">입점문의 수신 이메일</th>
+					<td class="its-td">
+						<input type="text" name="partnershipEmail[]" value="{partnershipEmail[0]}" size="15" class="line" /> @
+						<input type="text" name="partnershipEmail[]" value="{partnershipEmail[1]}" size="15" class="emailListInput line" />
+						<select class="line" name="emailList">
+							<option value="">직접입력</option>
+							<!--{ @ code_load('email') }-->
+							<option value="{.codecd}">{.value}</option>
+							<!--{ / }-->
+						</select>
+					</td>
+					<th class="its-th">본사 미니샵 이미지</th>
+					<td class="its-td">
+						<input type="hidden" name="main_visual" value="" />
+						<span class="btn small"><button type="button" class="registMshopVisualimage">파일선택</button></span>
+						<!--{ ? providerdatainfo.main_visual }-->
+						<input type="hidden" name="del_main_visual" value="n" />
+						<input type="hidden" name="org_main_visual" value="{providerdatainfo.main_visual}" />
+						<span id="main_visual_name">{providerdatainfo.main_visual_name}</span>
+						<span id="btn_deletevidual" class="deleteVisual black underline hand">삭제</span>
+						<div id="preview_main_visual"><img src="{providerdatainfo.main_visual}" /></div>
+						<!--{ : }-->
+						<span id="main_visual_name"></span>
+						<div id="preview_main_visual"></div>
+						<!--{ / }-->
+					</td>
+				</tr>
+				<!--{ / }-->
+				<tr>
+					<th class="its-th">연락처</th>
+					<td class="its-td">
+						<input type="text" name="area_number" value="{companyPhone[0]}" size="5" class="line" />
+						- <input type="text" name="companyPhone[1]" value="{companyPhone[1]}" size="5" class="line" />
+						- <input type="text" name="companyPhone[2]" value="{companyPhone[2]}" size="5" class="line" />
+					</td>
+					<th class="its-th">팩스번호</th>
+					<td class="its-td">
+						<input type="text" name="companyFax[]" value="{companyFax[0]}" size="5" class="line" />
+						- <input type="text" name="companyFax[]" value="{companyFax[1]}" size="5" class="line" />
+						- <input type="text" name="companyFax[]" value="{companyFax[2]}" size="5" class="line" />
+					</td>
+				</tr>
+				<tr>
+					<th class="its-th">사업장 주소</th>
+					<td class="its-td" colspan="3">
+						<table width="97%">
+							<col width="100" />
+							<tr>
+								<td colspan="2">
+									<input type="hidden" name="companyAddress_type" value="{companyAddress_type}" />
+									<input type="text" name="companyZipcode[]" value="{companyZipcode}" size="7" class="line" />
+									<span class="btn small"><input type="button" id="companyZipcodeButton" value="주소찾기" /></span>
+								</td>
+							</tr>
+							<tr>
+								<td><span {? companyAddress_type != "street"}class="bold"{/}>지번</span></td>
+								<td><input type="text" name="companyAddress" value="{companyAddress}" style="width:100%" class="line" /></td>
+							</tr>
+							<tr>
+								<td><span {? companyAddress_type == "street"}class="bold"{/}>도로명</span></td>
+								<td><input type="text" name="companyAddress_street" value="{companyAddress_street}" style="width:100%" class="line" /></td>
+							</tr>
+							<tr>
+								<td><span>상세주소</span></td>
+								<td><input type="text" name="companyAddressDetail" value="{companyAddressDetail}" style="width:100%" class="line" /></td>
+							</tr>
+						</table>
+					</td>
+				</tr>
+				<tr>
+					<th class="its-th">거래명세서 및 견적서</th>
+					<td class="its-td" colspan="3" style="padding: 0px; border: 0px;">
+						<table width="100%" class="info-table-style" style="border-top: 0px; border-right:0;">
+							<col width="100" />
+							<tr>
+								<td class="its-td" width="100">인감이미지</td>
+								<td class="its-td">
+									<span class="filebox btn small">
+										<label for="signatureicon">파일선택</label>
+										<input type="file" name="signatureicon" id="signatureicon" onchange="chagne_file_msg(this);">
+									</span>
+									<span class="filebox_msg"></span>
+									&nbsp;
+									<!--{ ? config_system.signatureicon}-->
+									<span class="iconspan">
+										<img src="{config_system.signatureicon}" alt="인감이미지" width="50px" align="absmiddle" onerror="this.style.display='none'" />
+										<span class="black underline hand iconDelete" icontype='signatureicon'>삭제</span>
+									</span>
+									<!--{ / }-->
+								</td>
+							</tr>
+							<tr>
+								<td class="its-td">견적서</d>
+								<td class="its-td">
+									<label><input type="checkbox" name="useestimate" value="Y" {? useestimate == "Y"}checked="checked"{ / }/>사용</label><br/>
+									<span class="desc">사용자 환경(PC) 장바구니, 주문하기 페이지에서 출력할 수 있습니다.</span>
+								</td>
+							</tr>
+							<tr>
+								<td class="its-td">거래명세서</td>
+								<td class="its-td">
+									<label><input type="checkbox" name="usetradeinfo" value="Y" {? usetradeinfo == "Y"}checked="checked"{ / }/>사용</label><br/>
+									<span class="desc">사용자 환경(PC) 주문완료, 마이페이지&gt;주문상세에서 출력할 수 있습니다.</span>
+								</td>
+							</tr>
+						</table>
+					</td>
+				</tr>
+				<!--{?!mapKey || config_basic.naverMapKey == 'Client'}-->
+				<tr>
+					<th class="its-th">
+						네이버맵 키
+						<span class="btn small">
+							<button type="button" onclick="window.open('https://developers.naver.com/register?defaultScope=map');">키발급</button>
+						</span>
+					</th>
+					<td class="its-td" colspan="3" style="padding:0; border:0; border-bottom:1px solid #dadada;">
+						<table width="100%" class="info-table-style" style="border-top:0; border-right:0;">
+							<col width="100" />
+							<tr>
+								<td width="100" class="its-td">Client ID</td>
+								<td class="its-td">
+									<input type="text" name="map_client_id" value="{map_client_id}" size="45" class="line" title="발급받은 Client ID 값 입력" />
+								</td>
+								<td width="100" class="its-td">Client Secret</td>
+								<td class="its-td">
+									<input type="text" name="map_client_secret" value="{map_client_secret}" size="45" class="line" title="발급받은 Client Secret 값 입력" />
+								</td>
+							</tr>
+							<tr>
+								<td width="100" class="its-td">거리세팅</td>
+								<td class="its-td" colspan="3">
+									<div class="desc">
+										<label><input type="radio" name="map_client_zoom" value="11" {? !map_client_zoom || map_client_zoom == '11'}checked{/}>기본</label>&nbsp
+										<label><input type="radio" name="map_client_zoom" value="9" {? map_client_zoom == '9'}checked{/}>읍,면,동</label>&nbsp
+										<label><input type="radio" name="map_client_zoom" value="6" {? map_client_zoom == '6'}checked{/}>시,군,구</label>&nbsp
+										<label><input type="radio" name="map_client_zoom" value="3" {? map_client_zoom == '3'}checked{/}>시,도</label>
+									</div>
+								</td>
+							</tr>
+							<tr>
+								<td class="its-td" colspan="4" style="border-bottom:0;">
+									<div class="desc">
+										네이버 맵 치환 코드: <span class="fx11">{\=showNaverMapApi('가로사이즈', '세로사이즈', '주소')}</span>
+									</div>
+								</td>
+							</tr>
+						</table>
+					</td>
+				</tr>
+				<!--{ : }-->
+				<tr>
+					<th class="its-th">네이버 지도 연동 <span style="display:none;" class="helpicon" title="네이버에서 키를 발급 받으세요."></span></th>
+					<td class="its-td" colspan="3">
+						<div class="mb5">
+							<input type="radio" name="naverMapKey" id="naver_API" value="API" checked="checked" />
+							<label for="naver_API" class="mr10">API key 방식(2016년 12월말까지 사용가능)</label>
+							<input type="radio" name="naverMapKey" id="naver_Client" value="Client" />
+							<label for="naver_Client">Client ID 방식</label>
+						</div>
+						<div id="naverMap_API" class="naverMapSelect">
+							<input type="text" name="mapKey" value="{mapKey}" size="45" class="line" title="발급받은 API key 값 입력" />
+							<a href="http://developer.naver.com/wiki/pages/MapAPI" class="link_color" target="_blank">API key 발급받기</a>
+							<span class="btn small orange"><button type="button" class="naver_map_key">Client ID 발급 안내</button></span>
+							<div class="mt5">
+								네이버 맵 치환 코드: <b>{\=showNaverMapApi('가로사이즈', '세로사이즈', '주소')}</b><br/>
+								(주소란을 비워두면 사업자 정보의 주소가 표시됩니다.)<br/>
+								<span class="reference_mark">※</span> 지금 사용하시는 API key방식은 2016년 12월말까지만 사용 가능합니다. (이후 사용 불가) Client ID를 발급받아 Client ID방식으로 변경해주세요.
+							</div>
+						</div>
+						<div id="naverMap_Client" class="naverMapSelect">
+							<table width="100%" class="info-table-style" style="border-top:0; border-right:0;">
+								<tr>
+									<th width="100" class="its-th">Client ID</th>
+									<td class="its-td">
+										<input type="text" name="map_client_id" value="{map_client_id}" size="45" class="line" title="발급받은 Client ID 값 입력" />
+										<a href="https://developers.naver.com/register?defaultScope=map" class="link_color" target="_blank">Client ID 발급받기</a>
+										<span class="btn small orange"><button type="button" class="naver_map_key">Client ID 발급 안내</button></span>
+									</td>
+								</tr>
+								<tr>
+									<th width="100" class="its-th">Client Secret</th>
+									<td class="its-td">
+										<input type="text" name="map_client_secret" value="{map_client_secret}" size="45" class="line" title="발급받은 Client Secret 값 입력" />
+									</td>
+								</tr>
+								<tr>
+									<td class="its-td" colspan="2">
+										<div>
+											네이버 맵 치환 코드: <b>{\=showNaverMapApi('가로사이즈', '세로사이즈', '주소')}</b><br/>
+											(주소란을 비워두면 사업자 정보의 주소가 표시됩니다.)<br/>
+										</div>
+									</td>
+								</tr>
+							</table>
+						</div>
+					</td>
+				</tr>
+				<!--{ / }-->
+			</table>
+		</div>
+	</div>
+	<!-- 서브메뉴 바디 : 끝 -->
+</div>
+<!-- 서브 레이아웃 영역 : 끝 -->
+</form>
+
+<!--대표자 인증 안내 팝업 2016.04.01 pjw-->
+<div id="adminAuthInfoPopup" class="hide">
+	<ul>
+		<li><span class="reference_mark">※</span> 전자상거래법 제 9조 3항 및 제 11조 2항에 의거 ‘호스팅 사업자의 신원확인의무’에 의해 개인정보를 수집할 의무가 있습니다.</li>
+		<li><span class="reference_mark">※</span> 퍼스트몰은 공정한 거래와 안전한 온라인 서비스 제공을 위해 대표자의 개인정보를 실명인증을 통해 수집합니다.</li>
+		<li><span class="reference_mark">※</span> 대표자 변경 시 재인증해 주십시오.</li>
+	</ul>
+</div>
+<!--/대표자 인증 안내 팝업 2016.04.01 pjw-->
+
+<div id="shopBranchPopup" style="display: none">
+	<div align="center">
+	<select name="shopBranchSel">
+		<option value="">쇼핑몰 분류1을 선택하세요.</option>
+		<!--{ @ code_load('shopBranch') }-->
+		<option value='{.codecd}'>{.value}</option>
+		<!--{ / }-->
+	</select>
+	<select name="shopBranchSub">
+		<option value="">쇼핑몰 분류2를 선택하세요.</option>
+	</select>
+	</div>
+
+	<div style="padding:10px 0 0 0" align="center"><span class="btn medium"><input type="button" value="추가" id="shopBranchButton" /></span></div>
+</div>
+
+<div id="naverMapKeyPopup" style="display:none"></div>
+
+<div id="newNaverPopup" class="hide">
+	<p>네이버지도를 Client ID방식으로 변경하시겠습니까?</p>
+	<p>Client ID로 변경 시 API key 방식 사용이 불가합니다.</p>
+	<div class="center mt10">
+		<span class="btn medium"><input type="button" value="예" onclick="$('#newNaverPopup').dialog('close');" /></span>
+		<span class="btn medium"><input type="button" value="아니오" onclick="newNaverApiUse();" /></span>
+	</div>
+</div>
+
+{ #layout_footer }

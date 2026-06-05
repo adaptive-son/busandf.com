@@ -1,0 +1,187 @@
+{ #layout_header }
+
+<style type="text/css">
+	span.description {color:#9a9a9a;}
+	div.description {margin:10px 0;}
+	div.description li {margin:3px 0;color:#9a9a9a;}
+</style>
+<script type="text/javascript" src="/app/javascript/plugin/jquery.fmprogressbar.js"></script>
+<script type="text/javascript" src="/app/javascript/js/scm.common.js"></script>
+<!--{ ? !( store.admin_env_seq > 0 ) }-->
+<script type="text/javascript">
+	$(document).ready(function(){
+	openDialogAlert('쇼핑몰이 선택되지 않았습니다.', 400, 150, function(){location.replace('./store');});
+	});
+</script>
+<!--{ / }-->
+
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar">
+
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2>쇼핑몰 창고</h2>
+		</div>
+
+		<!-- 좌측 버튼 -->
+		<ul class="page-buttons-left">
+			<li><span class="btn large"><button type="button" onclick="location.href='store';">쇼핑몰 창고 리스트</button></span></li>
+		</ul>
+
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right">
+			<li><span class="btn large black"><button type="button" onclick="scmSubmit();">저장하기</button></span></li>
+		</ul>
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+<form name="detailForm" method="post" action="../scm_process/save_store" target="actionFrame">
+	<input type="hidden" name="admin_env_seq" value="{store.admin_env_seq}" />
+	<input type="hidden" name="admin_shop_no" value="{store.shopSno}" />
+	<div class="item-title">쇼핑몰 정보</div>
+	<table class="info-table-style" style="width:100%">
+		<colgroup>
+			<col width="12%" />
+			<col />
+			<col width="12%" />
+			<col width="21%" />
+			<col width="12%" />
+			<col width="21%" />
+			<col />
+		</colgroup>
+		<tbody>
+			<tr>
+				<th class="its-th-align center">구분</th>
+				<td class="its-td">
+					<label class="mr5"><input type="radio" name="store_type" value="on" { ? store.store_type != 'off' }checked{ / } /> 온라인</label>
+					<label><input type="radio" name="store_type" value="off" { ? store.store_type == 'off' }checked{ / } /> 오프라인</label>
+				</td>
+				<th class="its-th-align center">쇼핑몰명</th>
+				<td class="its-td">
+					<input type="text" name="admin_env_name" value="{store.admin_env_name}" style="width:80%;" />
+				</td>
+				<th class="its-th-align center">
+					기본통화
+					<span class="helpicon" title="온라인 사이트에서 판매 시 기본통화"></span>
+				</th>
+				<td class="its-td">
+					<a href="../setting/multi_basic?no={store.admin_env_seq}" target="_blank" class="click-lay">{store.currency}</a>
+				</td>
+			</tr>
+			<tr>
+				<th class="its-th-align center">
+					언어
+					<span class="helpicon" title="온라인 사이트의 언어"></span>
+				</th>
+				<td class="its-td">
+					<a href="../setting/multi_basic?no={store.admin_env_seq}" target="_blank" class="click-lay">{language_codes[store.language].name}</a>
+				</td>
+				<th class="its-th-align center">
+					지역
+					<span class="helpicon" title="오프라인 매장이 위치한 국가"></span>
+				</th>
+				<td class="its-td" colspan="3">
+					<select name="store_location" class="simple">
+						<!--{ @ nation }-->
+						<option value="{.key_}" { ? store.store_location  == .key_ }selected{ / }>{.value_}</option>
+						<!--{ / }-->
+					</select>
+				</td>
+			</tr>
+		</tbody>
+	</table>
+
+	<div class="item-title">사용창고 선택</div>
+	<table class="info-table-style" style="width:100%">
+		<colgroup>
+			<col width="20%" />
+			<col width="20%" />
+			<col width="20%" />
+			<col width="20%" />
+			<col />
+		</colgroup>
+		<thead>
+			<tr>
+				<th class="its-th-align center">창고분류</th>
+				<th class="its-th-align center">창고명</th>
+				<th class="its-th-align center">사용 창고(판매 가능 재고)</th>
+				<th class="its-th-align center">기본 출고 창고(택1)</th>
+				<th class="its-th-align center">기본 반품 창고(택1)</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!--{ @ warehouses }-->
+			<tr>
+				<td class="its-td" style="background-color:#f1f1f1;">{.wh_group}</td>
+				<td class="its-td" style="background-color:#f1f1f1;">{.wh_name}</td>
+				<td class="its-td-align center">
+					<!--{ ? .mine == 'y' }-->
+					<input type="hidden" name="used_wh[]" value="{.wh_seq}" />
+					<!--{ / }-->
+					<label><input type="checkbox" name="chk_wh[]" value="{.wh_seq}" {?.mine=='y'}checked{/}/></label>
+				</td>
+				<td class="its-td-align center"><input type="radio" name="export_wh" value="{.wh_seq}" {?.export_wh}checked{/} /></td>
+				<td class="its-td-align center"><input type="radio" name="return_wh" value="{.wh_seq}" {?.return_wh}checked{/} /></td>
+			</tr>
+			<!--{ / }-->
+		</tbody>
+	</table>
+	<div class="description">
+		<ul>
+			<li>
+				※ 사용 창고 : 해당 매장에서 판매할 수 있는 재고는 선택한 창고의 재고입니다.
+				<span style="color:red;">사용 창고 변경 시 해당 매장에서 판매되는 상품의 재고가 변경한 사용 창고 기준으로 재계산됩니다.</span>
+			</li>
+			<li>※ 기본 출고 창고 : 해당 매장에서 판매된 상품을 출고처리 할 때 선택한 창고가 기본으로 선택되어 있습니다. 다른 창고로 변경도 가능합니다. 당연히 해당 창고의 재고가 감소합니다.</li>
+			<li>※ 기본 반품 창고 : 해당 매장에서 판매된 상품을 반품처리 할 때 선택한 창고가 기본으로 선택되어 있습니다. 다른 창고로 변경도 가능합니다. 당연히 해당 창고의 재고가 증가합니다.</li>
+		</ul>
+	</div>
+
+	<div class="item-title">담당자 정보</div>
+	<table class="info-table-style" style="width:100%">
+		<colgroup>
+			<col width="12%" />
+			<col />
+			<col width="12%" />
+			<col width="21%" />
+			<col width="12%" />
+			<col width="21%" />
+		</colgroup>
+		<tbody>
+			<tr>
+				<th class="its-th-align center">담당자명</th>
+				<td class="its-td">
+					<input type="hidden" name="manager[0][seq]" value="{manager.manager_seq}" />
+					<input type="text" class="line" name="manager[0][name]" value="{manager.manager_name}" placeholder="담당자명"/>
+				</td>
+				<th class="its-th-align center">부서명</th>
+				<td class="its-td">
+					<input type="text" class="line" name="manager[0][partname]" value="{manager.manager_partname}" placeholder="부서명" />
+				</td>
+				<th class="its-th-align center">담당업무</th>
+				<td class="its-td">
+					<input type="text" class="line" name="manager[0][charge]" value="{manager.manager_charge}" placeholder="담당업무"/>
+				</td>
+			</tr>
+			<tr>
+				<th class="its-th-align center">전화번호</th>
+				<td class="its-td">
+					<input type="text" class="line" name="manager[0][phone_number]" value="{manager.phone_number}" placeholder="전화번호"/>
+					<input type="text" class="line" size="5" name="manager[0][extension_number]" value="{manager.extension_number}" />
+				</td>
+				<th class="its-th-align center">휴대폰</th>
+				<td class="its-td">
+					<input type="text" class="line" name="manager[0][cellphone_number]" value="{manager.cellphone_number}" placeholder="휴대폰"/>
+				</td>
+				<th class="its-th-align center">이메일</th>
+				<td class="its-td">
+					<input type="text" class="line" name="manager[0][email]" value="{manager.email}" placeholder="이메일"/>
+				</td>
+			</tr>
+		</tbody>
+	</table>
+</form>
+
+{ #layout_footer }

@@ -1,0 +1,106 @@
+<script type="text/javascript">
+	<!--{ ? exchanges }-->
+	exchanges			= JSON.parse('{=json_encode(exchanges)}');
+	<!--{/}-->
+	$(document).ready(function(){
+		setDatepicker();
+	});	
+</script>
+<form name="traderAccountFrm" method="post" action="../scm_process/save_traderaccount" target="actionFrame">
+<input type="hidden" name="modify_idx" value="none" />
+<div class="item-title">지급</div>
+<table class="info-table-style" style="width:100%">
+<colgroup>
+	<col width="100" />
+	<col />
+</colgroup>
+<tbody>
+<tr>
+	<th class="its-th">기준일자</th>
+	<td class="its-td">
+		<input type="text" name="pay_date" class="datepicker line" maxlength="10" size="10" style="width:100px;" frmname="기준일자" value="{=date('Y-m-d')}" />
+	</td>
+</tr>
+<tr>
+	<th class="its-th">거래처</th>
+	<td class="its-td">
+		<div>
+			<select name="sc_trader_group" class="simple" onchange="get_trader_to_group(this);" needData="y">
+				<option value="">그룹</option>
+				<!--{ @ tradersGroup }-->
+				<option value="{.value_}">{.value_}</option>
+				<!--{ / }-->
+			</select>
+			<select name="trader_seq" class="simple" onchange="choice_trader(this);" frmname="거래처">
+				<!--{ @ traders }-->
+				<option value="{.trader_seq}" trader_name="{.trader_name}" currency_unit="{.currency_unit}" account="{.account}" currency_name="{currency_list[.currency_unit].currency_name}" currency_exchange="{exchanges[.currency_unit]['currency_exchange']}">{.trader_name} {.currency_unit}</option>
+				<!--{ / }-->
+			</select>
+			(<span class="trader-currency">{traders[0].currency_unit}</span>)
+			<input type="hidden" name="currency" class="trader-currency" value="{traders[0].currency_unit}" />
+		</div>
+		<div>미지급잔액 = <span class="trader-account">{=number_format(traders[0].account, 2)}</span></div>
+	</td>
+</tr>
+<tr>
+	<th class="its-th">금액</th>
+	<td class="its-td">
+		<input type="text" name="act_price" style="text-align:right;" value="0" frmname="금액" isprice="1" onblur="calculate_krw_account();" />
+		<span class="trader-currency">{traders[0].currency_unit}</span>
+	</td>
+</tr>
+<tr>
+	<th class="its-th">환율</th>
+	<td class="its-td">
+		1<span class="trader-currency-name">{currency_list[traders[0].currency_unit].currency_name}</span> = 
+		<input type="text" name="exchange_price" class="currency-exchange" value="{exchanges[traders[0].currency_unit]['currency_exchange']}" onblur="calculate_krw_account();" />
+	</td>
+</tr>
+<tr>
+	<th class="its-th">원화금액</th>
+	<td class="its-td">
+		<span class="display-krw-price">0</span><input type="hidden" class="krw-price" value="0" />
+	</td>
+</tr>
+<tr>
+	<th class="its-th">적요</th>
+	<td class="its-td"><input type="text" name="act_memo" style="width:95%;" /></td>
+</tr>
+</tbody>
+</table>
+
+<br style="line-height:10px;" />
+
+<div style="width:100%;text-align:center;">
+	<span class="btn large cyanblue"><button type="button" onclick="addAccountTmp(this);">지급 내역 추가</button></span>
+
+	<div class="add_pay_tmp_list left hide">
+		<br style="line-height:10px;" />
+		<div class="item-title">지급 건수 (<span class="tmp-list-count">0</span>)</div>
+		<table class="info-table-style" style="width:100%">
+		<colgroup>
+			<col width="100" />
+			<col />
+			<col width="100" />
+			<col width="120" />
+		</colgroup>
+		<thead>
+		<tr>
+			<th class="its-th-align center">기준일자</th>
+			<th class="its-th-align center">거래처</th>
+			<th class="its-th-align center">금액</th>
+			<th class="its-th-align center">삭제</th>
+		</tr>
+		</thead>
+		<tbody>
+		</tbody>
+		</table>
+		<br style="line-height:10px;" />
+	</div>
+
+	<span class="btn large cyanblue"><button type="button" onclick="trader_account_submit();">지급 내역 등록</button></span>
+
+</div>
+</form>
+
+<br style="line-height:20px;" />

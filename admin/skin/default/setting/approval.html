@@ -1,0 +1,358 @@
+<!-- 회원설정 : 승인/혜택 -->
+<script type="text/javascript">
+$(document).ready(function() {
+	$("input[name='autoApproval'][value='{autoApproval}']").attr('checked','checked');
+	$("input[name='autoApproval_biz'][value='{autoApproval_biz}']").attr('checked','checked');
+	$("select[name='emoneyTerm']").val('{emoneyTerm}');
+
+	if(!$("input[name='autoApproval']:checked").val()) $("input[name='autoApproval'][value='Y']").attr('checked','checked');
+	if(!$("input[name='autoApproval_biz']:checked").val()) $("input[name='autoApproval_biz'][value='Y']").attr('checked','checked');
+	if(!$("input[name='emoneyJoin']").val()) $("input[name='emoneyJoin']").val(0);
+
+	if(!$("input[name='emoneyRecommend']").val()) $("input[name='emoneyRecommend']").val(0);
+	if(!$("input[name='emoneyLimit']").val()) $("input[name='emoneyLimit']").val(0);
+	if(!$("input[name='emoneyJoiner']").val()) $("input[name='emoneyJoiner']").val(0);
+
+	$("input[name='emoneyRecommend']").live("keyup",function(){
+		var inpval1 = $("input[name='emoneyRecommend']").val() != '' ? $("input[name='emoneyRecommend']").val() : 0;
+		var inpval2 = $("input[name='emoneyLimit']").val() != '' ? $("input[name='emoneyLimit']").val() : 0;
+		var price = parseFloat(inpval1) * parseFloat(inpval2);
+		$("#sprice").html(get_currency_price(price));
+	});
+
+	$("input[name='emoneyLimit']").live("keyup",function(){
+		var inpval1 = $("input[name='emoneyRecommend']").val() != '' ? $("input[name='emoneyRecommend']").val() : 0;
+		var inpval2 = $("input[name='emoneyLimit']").val() != '' ? $("input[name='emoneyLimit']").val() : 0;
+		var price = parseFloat(inpval1) * parseFloat(inpval2);
+		price = (price>0)?price:0;
+		$("#sprice").html(get_currency_price(price));
+	});
+	$("input[name='pointRecommend']").live("keyup",function(){
+		var inpval1 = $("input[name='pointRecommend']").val() != '' ? $("input[name='pointRecommend']").val() : 0;
+		var inpval2 = $("input[name='pointLimit']").val() != '' ? $("input[name='pointLimit']").val() : 0;
+		var price = parseFloat(inpval1) * parseFloat(inpval2);
+		$("#sprice2").html(get_currency_price(price));
+	});
+	$("input[name='pointLimit']").live("keyup",function(){
+		var inpval1 = $("input[name='pointRecommend']").val() != '' ? $("input[name='pointRecommend']").val() : 0;
+		var inpval2 = $("input[name='pointLimit']").val() != '' ? $("input[name='pointLimit']").val() : 0;
+		var price = parseFloat(inpval1) * parseFloat(inpval2);
+		price = (price>0)?price:0;
+		$("#sprice2").html(get_currency_price(price));
+	});
+
+
+	$("select[name='emoneyTerm_invited']").val('{emoneyTerm_invited}');
+
+	if(!$("input[name='emoneyInvited']").val()) {
+		$("input[name='emoneyInvited']").val(0);
+	}
+
+	if( !$("input[name='emoneyLimit_invited']").val() ) {
+		$("input[name='emoneyLimit_invited']").val(0);
+	}
+
+	$("input[name='emoneyLimit_invited']").live("keyup",function(){
+		var price_invited = parseFloat($("input[name='emoneyInvited']").val()) * parseFloat($("input[name='emoneyLimit_invited']").val());
+		price_invited = (price_invited>0)?price_invited:0;
+		$("#sprice_invited").html(get_currency_price(price_invited));
+	});
+
+	$("input[name='pointLimit_invited']").live("keyup",function(){
+		var price_invited = parseFloat($("input[name='pointInvited']").val()) * parseFloat($("input[name='pointLimit_invited']").val());
+		price_invited = (price_invited>0)?price_invited:0;
+		$("#sprice_invited2").html(get_currency_price(price_invited));
+	});
+
+	apply_input_style();
+
+
+	$("select[name='reserve_select']").live("change",function(){
+		span_controller('reserve','');
+	});
+	$("select[name='point_select']").live("change",function(){
+		span_controller('point','');
+	});
+
+	$("select[name='joiner_reserve_select']").live("change",function(){
+		span_controller('reserve','joiner');
+	});
+	$("select[name='joiner_point_select']").live("change",function(){
+		span_controller('point','joiner');
+	});
+
+	$("select[name='recomm_reserve_select']").live("change",function(){
+		span_controller('reserve','recomm');
+	});
+	$("select[name='recomm_point_select']").live("change",function(){
+		span_controller('point','recomm');
+	});
+
+	span_controller('reserve','');
+	span_controller('point','');
+	span_controller('reserve','recomm');
+	span_controller('point','recomm');
+	span_controller('reserve','joiner');
+	span_controller('point','joiner');
+
+	$("select[name='invit_reserve_select']").live("change",function(){
+		span_controller('reserve','invit');
+	});
+	$("select[name='invit_point_select']").live("change",function(){
+		span_controller('point','invit');
+	});
+	$("select[name='invited_reserve_select']").live("change",function(){
+		span_controller('reserve','invited');
+	});
+	$("select[name='invited_point_select']").live("change",function(){
+		span_controller('point','invited');
+	});
+	$("select[name='cnt_reserve_select']").live("change",function(){
+		span_controller('reserve','cnt');
+	});
+	$("select[name='cnt_point_select']").live("change",function(){
+		span_controller('point','cnt');
+	});
+	span_controller('reserve','invit');
+	span_controller('point','invit');
+	span_controller('reserve','invited');
+	span_controller('point','invited');
+	span_controller('reserve','cnt');
+	span_controller('point','cnt');
+
+	$('#reserve_year').val('{reserve_year}');
+	$('#point_year').val('{point_year}');
+	$('#recomm_reserve_year').val('{recomm_reserve_year}');
+	$('#recomm_point_year').val('{recomm_point_year}');
+	$('#joiner_reserve_year').val('{joiner_reserve_year}');
+	$('#joiner_point_year').val('{joiner_point_year}');
+});
+
+function span_controller(nm, type){
+	var name = type ? type+"_"+nm : nm;
+	var reserve_y = $("span[name='"+name+"_y']");
+	var reserve_d = $("span[name='"+name+"_d']");
+	var value = $("select[name='"+name+"_select'] option:selected").val();
+	if(value==""){
+		reserve_y.hide();
+		reserve_d.hide();
+	}else if(value=="year"){
+		reserve_y.show();
+		reserve_d.hide();
+	}else if(value=="direct"){
+		reserve_y.hide();
+		reserve_d.show();
+	}
+}
+</script>
+
+<div class="item-title">회원 가입 승인 및 혜택 <span class="helpicon" title="회원가입 시 승인방법 및 혜택을 설정할 수 있습니다."></span></div>
+
+<table width="100%" class="info-table-style">
+<col width="80" /><col width="150" /><col width="300" /><col width="" />
+<tr>
+	<th class="its-th  center" colspan="2" rowspan="2">회원 승인 방법</th>
+	<th class="its-th  center">개인회원으로 가입</th>
+	<td class="its-td">
+		<div class="left">
+		<input type="radio" name="autoApproval" id="apA1" value="Y" /><label for="apA1">자동으로 승인(회원등급은 기본등급)되어 회원이 됩니다.</label>:
+		</div>
+		<div class="left">
+		<input type="radio" name="autoApproval" id="apA2" value="N" /><label for="apA2">수동으로 승인(회원등급은 기본등급이며 변경 가능)해 주셔야 회원이 됩니다. (회원 > <a href="/admin/member/catalog?business_seq=n"><span class="highlight-link hand">회원리스트</span></a>)</label>
+		</div>
+	</td>
+</tr>
+<tr>
+	<th class="its-th  center">사업자회원으로 가입</th>
+	<td class="its-td">
+		<div class="left">
+		<input type="radio" name="autoApproval_biz" id="apA1_biz" value="Y"/><label for="apA1_biz">자동으로 승인(회원등급은 기본등급)되어 회원이 됩니다.</label>:
+		</div>
+		<div class="left">
+		<input type="radio" name="autoApproval_biz" id="apA2_biz" value="N" checked/><label for="apA2_biz">수동으로 승인(회원등급은 기본등급이며 변경 가능)해 주셔야 회원이 됩니다. (회원 > <a href="/admin/member/catalog?business_seq=y"><span class="highlight-link hand">회원리스트</span></a>)</label>
+		</div>
+	</td>
+</tr>
+<tr>
+	<th class="its-th" rowspan="11">회원<br>가입<br>혜택</th>
+	<th class="its-th" colspan="2">회원 가입(승인) 시 마일리지</th>
+	<td class="its-td">
+		마일리지 <input type="text" name="emoneyJoin" value="{emoneyJoin}" size="6" class="line onlyfloat right" />{=basic_currency}. 지급 마일리지의 유효기간은 <select name="reserve_select">
+						<option value="">제한하지 않음</option>
+						<option value="year" {?reserve_select=='year'}selected{/}>제한 - 12월31일</option>
+						<option value="direct" {?reserve_select=='direct'}selected{/}>제한 - 직접입력</option>
+					</select>
+					<span name="reserve_y" class="hide">→ [지급연도 + 
+					<select name="reserve_year" id="reserve_year">
+						<option value="0">0년</option>
+						<option value="1">1년</option>
+						<option value="2">2년</option>
+						<option value="3">3년</option>
+						<option value="4">4년</option>
+						<option value="5">5년</option>
+						<option value="6">6년</option>
+						<option value="7">7년</option>
+						<option value="8">8년</option>
+						<option value="9">9년</option>
+						<option value="10">10년</option>
+					</select>
+					]년도 12월 31일</span>
+					<span name="reserve_d" class="hide">→ <input type="text" name="reserve_direct" class="line onlynumber" style="text-align:right" size="3" value="{reserve_direct}" />개월</span><br>
+		<span {? !isplusfreenot || !isplusfreenot.ispoint } readonly="readonly" disabled='disabled'  class="gray readonly"  {/}  >
+			포인트 <input type="text" name="pointJoin" value="{pointJoin}" size="6" class="line onlyfloat right" />p. 지급 포인트의 유효기간은 <select name="point_select" {? !isplusfreenot || !isplusfreenot.ispoint } readonly="readonly" disabled='disabled'  class="gray readonly"  {/}  >
+						<option value="">제한하지 않음</option>
+						<option value="year" {?point_select=='year'}selected{/}>제한 - 12월31일</option>
+						<option value="direct" {?point_select=='direct'}selected{/}>제한 - 직접입력</option>
+					</select>
+					<span name="point_y" class="hide">→ [지급연도 + 
+					<select name="point_year" id="point_year">
+						<option value="0">0년</option>
+						<option value="1">1년</option>
+						<option value="2">2년</option>
+						<option value="3">3년</option>
+						<option value="4">4년</option>
+						<option value="5">5년</option>
+						<option value="6">6년</option>
+						<option value="7">7년</option>
+						<option value="8">8년</option>
+						<option value="9">9년</option>
+						<option value="10">10년</option>
+					</select>
+					]년도 12월 31일</span>
+					<span name="point_d" class="hide">→ <input type="text" name="point_direct" class="line onlynumber" style="text-align:right" size="3" value="{point_direct}" />개월</span><br>
+		</span>
+
+		단, 특정기간 <input type="text" name="start_date" value="{start_date}" class="datepicker line"  maxlength="10" size="10" /> ~ <input type="text" name="end_date" value="{end_date}" class="datepicker line"  maxlength="10" size="10" /> <br>
+		마일리지 <input type="text" name="emoneyJoin_limit" value="{emoneyJoin_limit}" size="6" class="line onlyfloat right" />{=basic_currency}
+		<span {? !isplusfreenot || !isplusfreenot.ispoint } readonly="readonly" disabled='disabled'  class="gray readonly"  {/}  >, 포인트 <input type="text" name="pointJoin_limit" value="{pointJoin_limit}" size="6" class="line onlyfloat right" />p.</span>
+	</td>
+</tr>
+<tr>
+	<th class="its-th"  colspan="2">회원 가입(승인) 시 쿠폰</th>
+	<td class="its-td">
+		신규회원에게 쿠폰을 발급할 수 있습니다.   (프로모션/쿠폰 > <a href="/admin/coupon/catalog"><span class="highlight-link hand">쿠폰리스트</span></a>)
+	</td>
+</tr>
+<tr>
+	<th class="its-th" rowspan="3">추천인</th>
+	<th class="its-th">회원 가입 시 추천받은 자 - 기존회원</th>
+	<td class="its-td">
+		마일리지 <input type="text" name="emoneyRecommend" value="{emoneyRecommend}" size="6" class="line onlyfloat right" />{=basic_currency}. 지급 마일리지의 유효기간은 <select name="recomm_reserve_select">
+						<option value="">제한하지 않음</option>
+						<option value="year" {?recomm_reserve_select=='year'}selected{/}>제한 - 12월31일</option>
+						<option value="direct" {?recomm_reserve_select=='direct'}selected{/}>제한 - 직접입력</option>
+					</select>
+					<span name="recomm_reserve_y" class="hide">→ [지급연도 + 
+					<select name="recomm_reserve_year" id="recomm_reserve_year">
+						<option value="0">0년</option>
+						<option value="1">1년</option>
+						<option value="2">2년</option>
+						<option value="3">3년</option>
+						<option value="4">4년</option>
+						<option value="5">5년</option>
+						<option value="6">6년</option>
+						<option value="7">7년</option>
+						<option value="8">8년</option>
+						<option value="9">9년</option>
+						<option value="10">10년</option>
+					</select>
+					]년도 12월 31일</span>
+					<span name="recomm_reserve_d" class="hide">→ <input type="text" name="recomm_reserve_direct" class="line onlynumber" style="text-align:right" size="3" value="{recomm_reserve_direct}" />개월</span>
+		단, 월<input type="hidden" name="emoneyTerm" value="month" >
+		<input type="text" name="emoneyLimit" value="{emoneyLimit}" size="6" class="line onlynumber right" />회(최대 <span id="sprice">{? emoneyLimit > 0 }{=get_currency_price(emoneyLimit*emoneyRecommend)}{:}0{/}</span>{=basic_currency})으로 제한 <br>
+
+		<span {? !isplusfreenot || !isplusfreenot.ispoint } readonly="readonly" disabled='disabled'  class="gray readonly"  {/}  >
+			포인트 <input type="text" name="pointRecommend" value="{pointRecommend}" size="6" class="line onlyfloat right" />p. 지급 포인트의 유효기간은 <select name="recomm_point_select" {? !isplusfreenot || !isplusfreenot.ispoint } readonly="readonly" disabled='disabled'  class="gray readonly"  {/}  >
+						<option value="">제한하지 않음</option>
+						<option value="year" {?recomm_point_select=='year'}selected{/}>제한 - 12월31일</option>
+						<option value="direct" {?recomm_point_select=='direct'}selected{/}>제한 - 직접입력</option>
+					</select>
+					<span name="recomm_point_y" class="hide">→ [지급연도 + 
+					<select name="recomm_point_year" id="recomm_point_year">
+						<option value="0">0년</option>
+						<option value="1">1년</option>
+						<option value="2">2년</option>
+						<option value="3">3년</option>
+						<option value="4">4년</option>
+						<option value="5">5년</option>
+						<option value="6">6년</option>
+						<option value="7">7년</option>
+						<option value="8">8년</option>
+						<option value="9">9년</option>
+						<option value="10">10년</option>
+					</select>
+					]년도 12월 31일</span>
+					<span name="recomm_point_d" class="hide">→ <input type="text" name="recomm_point_direct" class="line onlynumber" style="text-align:right" size="3" value="{recomm_point_direct}" />개월</span>
+		단, 월<input type="hidden" name="pointTerm" value="month" >
+		<input type="text" name="pointLimit" value="{pointLimit}" size="6" class="line onlynumber right" />회(최대 <span id="sprice2">{? pointLimit > 0 }{=get_currency_price(pointLimit*pointRecommend)}{:}0{/}</span>{=basic_currency})으로 제한
+		</span>
+	</td>
+</tr>
+<tr>
+	<th class="its-th" >회원 가입 시 추천 한 자(추천인 입력) - 신규회원</th>
+	<td class="its-td">
+		마일리지 <input type="text" name="emoneyJoiner" value="{emoneyJoiner}" size="6" class="line onlyfloat right" />{=basic_currency}. 지급 마일리지의 유효기간은 <select name="joiner_reserve_select">
+						<option value="">제한하지 않음</option>
+						<option value="year" {?joiner_reserve_select=='year'}selected{/}>제한 - 12월31일</option>
+						<option value="direct" {?joiner_reserve_select=='direct'}selected{/}>제한 - 직접입력</option>
+					</select>
+					<span name="joiner_reserve_y" class="hide">→ [지급연도 + 
+					<select name="joiner_reserve_year" id="joiner_reserve_year">
+						<option value="0">0년</option>
+						<option value="1">1년</option>
+						<option value="2">2년</option>
+						<option value="3">3년</option>
+						<option value="4">4년</option>
+						<option value="5">5년</option>
+						<option value="6">6년</option>
+						<option value="7">7년</option>
+						<option value="8">8년</option>
+						<option value="9">9년</option>
+						<option value="10">10년</option>
+					</select>
+					]년도 12월 31일</span>
+					<span name="joiner_reserve_d" class="hide">→ <input type="text" name="joiner_reserve_direct" class="line onlynumber" style="text-align:right" size="3" value="{joiner_reserve_direct}" />개월</span><br>
+		<span {? !isplusfreenot || !isplusfreenot.ispoint } readonly="readonly" disabled='disabled'  class="gray readonly"  {/}  >
+			포인트 <input type="text" name="pointJoiner" value="{pointJoiner}" size="6" class="line onlyfloat right" />p. 지급 포인트의 유효기간은 <select name="joiner_point_select" {? !isplusfreenot || !isplusfreenot.ispoint } readonly="readonly" disabled='disabled'  class="gray readonly"  {/}  >
+						<option value="">제한하지 않음</option>
+						<option value="year" {?joiner_point_select=='year'}selected{/}>제한 - 12월31일</option>
+						<option value="direct" {?joiner_point_select=='direct'}selected{/}>제한 - 직접입력</option>
+					</select>
+					<span name="joiner_point_y" class="hide">→ [지급연도 + 
+					<select name="joiner_point_year" id="joiner_point_year">
+						<option value="0">0년</option>
+						<option value="1">1년</option>
+						<option value="2">2년</option>
+						<option value="3">3년</option>
+						<option value="4">4년</option>
+						<option value="5">5년</option>
+						<option value="6">6년</option>
+						<option value="7">7년</option>
+						<option value="8">8년</option>
+						<option value="9">9년</option>
+						<option value="10">10년</option>
+					</select>
+					]년도 12월 31일</span>
+					<span name="joiner_point_d" class="hide">→ <input type="text" name="joiner_point_direct" class="line onlynumber" style="text-align:right" size="3" value="{joiner_point_direct}" />개월</span>
+		</span>
+
+	</td>
+</tr>
+<tr>
+	<td class="its-td" colspan="2" >
+		<table>
+		<tr>
+			<td><img src="../images/design/img_member_myinfo.gif" ></td>
+			<td width="5"></td>
+			<td valign="bottom">
+				<span class="bold pdl5">회원가입페이지에서 추천인</span><br />
+				<span class="desc">←좌측의 화면과 같이 신규회원 가입 시 추천인을 입력할 수 있습니다.</span>
+			</td>
+		</tr>
+		</table>
+
+
+	</div>
+	</td>
+</tr>
+</table>

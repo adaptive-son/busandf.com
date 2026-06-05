@@ -1,0 +1,82 @@
+<style type="text/css">
+</style>
+<div style="line-height:30px;">
+	{goods_name}
+	<!--{ ? goods_code }-->
+	[{goods_code}]
+	<!--{ / }-->
+</div>
+<div style="line-height:30px;">
+	<span ><label><input type="radio" name="latest_type" { ? list_type == 'warehousing' }checked{ / } onclick="get_lastdata('warehousing', '{goods_seq}', '{option_seq}', '{limit}', '', '');" /> 최신 입고</label></span>
+	<span style="margin-left:10px;"><label><input type="radio" name="latest_type" { ? list_type == 'sorder' }checked{ / } onclick="get_lastdata('sorder', '{goods_seq}', '{option_seq}', '{limit}', '', '');" /> 최신 발주</label></span>
+	<span style="margin-left:10px;"><label><input type="radio" name="latest_type" { ? list_type == 'defaultinfo' }checked{ / } onclick="get_lastdata('defaultinfo', '{goods_seq}', '{option_seq}', '{limit}', '', '');" /> (자주쓰는) 발주 정보</label></span>
+</div>
+
+<table width="100%" class="info-table-style" cellspacing="0">
+<colgroup>
+	<col width="15%" />
+	<col />
+	<col width="15%" />
+	<!--{ ? list_type == 'warehousing' }-->
+	<col width="15%" />
+	<!--{ / }-->
+	<col width="10%" />
+</colgroup>
+<thead>
+<tr>
+	<th class="its-th-align center">
+		<!--{ ? list_type == 'defaultinfo' }-->
+		주거래처
+		<!--{ : list_type == 'sorder' }-->
+		발주완료
+		<!--{ : }-->
+		입고완료
+		<!--{ / }-->
+	</th>
+	<th class="its-th-align center">
+		<select onchange="get_lastdata('{list_type}', '{goods_seq}', '{option_type}', '{option_seq}', '{limit}', $(this).val(), '');">
+			<option value="">전체 분류</option>
+			<!--{ @ tradersGroup }-->
+			<option value="{.value_}">{.value_}</option>
+			<!--{ / }-->
+		</select>
+		<select onchange="get_lastdata('{list_type}', '{goods_seq}', '{option_type}', '{option_seq}', '{limit}', $(this).closest('th').find('select').eq(0).val(), $(this).val());">
+			<option value="">전체 거래처</option>
+			<!--{ @ traders }-->
+			<option value="{.trader_seq}">{.trader_name} ({.trader_seq})</option>
+			<!--{ / }-->
+		</select>
+	</th>
+	<!--{ ? list_type == 'warehousing' }-->
+	<th class="its-th-align center">입고창고</th>
+	<!--{ / }-->
+	<th class="its-th-align center">단가</th>
+	<th class="its-th-align center">선택</th>
+</tr>
+</thead>
+<tbody>
+	<!--{ @ loop }-->
+<tr>
+	<td class="its-td-align center">
+		<!--{ ? list_type == 'defaultinfo' }-->
+		{.main_trade_type}
+		<!--{ : }-->
+		{=date('Y-m-d', strtotime(.complete_date))}
+		<!--{ / }-->
+	</td>
+	<td class="its-td-align left pdl5">{.trader_name}({.currency_unit})</td>
+	<!--{ ? list_type == 'warehousing' }-->
+	<td class="its-td-align right pdr5">{.wh_name}</td>
+	<!--{ / }-->
+	<td class="its-td-align right pdr5">{.supply_price}</td>
+	<td class="its-td-align center">
+		<!--{ ? currency == .currency_unit }-->
+		<span class="btn small cyanblue"><button type="button" onclick="set_lastdata({.option_seq}, '{.supply_price}');">선택</button></span>
+		<!--{ : }-->
+		<span class="btn small gray"><button type="button" >선택</button></span>
+		<!--{ / }-->
+	</td>
+</tr>
+	<!--{ / }-->
+</tbody>
+</table>

@@ -1,0 +1,83 @@
+<table width="100%" class="info-table-style">
+<colgroup>
+	<col width="90" />
+	<col width="170" />
+	<col width="" />
+	<col width="150" />
+	<col width="270" />
+	<col width="150" />
+</colgroup>
+<thead>
+	<tr>
+		<th class="its-th-align center">번호</th>
+		<th class="its-th-align center">생성 일시</th>
+		<th class="its-th-align center">관리용 타이틀</th>
+		<th class="its-th-align center">스타일</th>
+		<th class="its-th-align center">치환코드</th>
+		<th class="its-th-align center">관리</th>
+	</tr>
+</thead>
+<tbody>
+<!--{ @ display_list.record }-->
+	<tr>
+		<td class="its-td-align center">{?.display_seq>10}<input type="checkbox" name="delete_display_seq[]" value="{.display_seq}" />{/} {.display_seq}</td>
+		<td class="its-td-align center">{.regdate}</td>
+		<td class="its-td-align left pdl20">
+			<div class="admin_comment" display_seq="{.display_seq}">{=htmlspecialchars(.admin_comment)}</div>
+			<span>{.title}</span>
+		</td>
+		<td class="its-td-align center select_style" display_seq="{.display_seq}">
+			{?styles[.style].custom}
+				<div class="desc">[추가 스타일]</div>
+				{.style}
+			{:}
+				{styles[.style].name}
+			{/}
+		</td>
+		<td class="its-td-align center">
+			<span id="tag_display_{.display_seq}"></span> <span class="btn small"><input type="button" value="태그복사" id="copy_display_{.display_seq}" /></span>
+		</td>
+		<td class="its-td-align center">
+			<span class="btn small"><input type="button" value="복사" onclick="copy_display('{.display_seq}')" /></span>
+			<span class="btn small"><input type="button" value="수정" onclick="edit_display('{.display_seq}', '{.kind}')" /></span>
+			<span class="btn small red">
+				{?.platform != 'mobile'}
+				<input type="button" value="삽입" onclick="select_display('{.display_seq}','{.image}','{.style}','pc')" />
+				{:}
+				<input type="button" value="삽입" onclick="select_display('{.display_seq}','{.image}','{.style}','mobile')" />
+				{/}
+			</span>
+		</td>
+	</tr>
+	<script type="text/javascript">
+		var tag_display = "{" + "=showDesignDisplay({.display_seq})" + "}";
+		$("#tag_display_{.display_seq}").text(tag_display);
+
+		var tagCopyClipIdx = tagCopyClips.length;
+		tagCopyClips[tagCopyClipIdx] = new ZeroClipboard.Client();
+		tagCopyClips[tagCopyClipIdx].setHandCursor( true );
+		tagCopyClips[tagCopyClipIdx].setCSSEffects( true );
+		tagCopyClips[tagCopyClipIdx].setText(tag_display);
+		tagCopyClips[tagCopyClipIdx].addEventListener( 'complete', function(client, text) {
+			alert("상품디스플레이 태그가 복사되었습니다.\nHTML소스의 원하시는 위치에 Ctrl+V로 붙여넣기 하세요.");
+		} );
+		tagCopyClips[tagCopyClipIdx].glue('copy_display_{.display_seq}');
+
+		$("#ZeroClipboardMovie_"+(tagCopyClipIdx+1)).parent().css({
+				'left' : $("#copy_display_{.display_seq}").position().left,
+				'top' : $("#copy_display_{.display_seq}").position().top
+		});
+
+		$("#copy_display_{.display_seq}").after($("#ZeroClipboardMovie_"+(tagCopyClipIdx+1)).parent());
+
+	</script>
+<!--{ : }-->
+<tr>
+	<td class="its-td-align center" colspan="6">검색된 결과가 없습니다.</td>
+</tr>
+<!--{ / }-->
+</tbody>
+</table>
+<!--{? pagin }-->
+<div class="paging_navigation">{pagin}</div>
+<!--{ / }-->

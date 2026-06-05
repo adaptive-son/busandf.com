@@ -1,0 +1,167 @@
+<!-- 회원설정 : 실명확인 -->
+<script type="text/javascript">
+$(document).ready(function() {
+
+	// 사이트 코드 및 패스워드 체크 :: 2015-07-30 lwh
+	$(".realnamephone,.ipin").bind('blur',function(){
+		defult_setting();
+	});
+
+	// 성인전용은 무조건 사용으로 pixed :: 2015-07-30 lwh
+	$("#useRealnamephone_adult,#useIpin_adult").bind('click',function(){
+		defult_setting();
+		alert('성인인증은 필수로 사용해야 합니다.');
+	});
+
+	{?dormancy == 'namecheck'}
+	$("#useRealnamephone_dormancy,#useIpin_dormancy").bind('click',function(){
+		event.preventDefault();
+		alert('휴면해제 방법을 다른방법으로 설정하여주세요');
+	});
+	{/}
+
+	$("#now_operating").html('{status}');
+
+	defult_setting();
+	apply_input_style();
+
+	// 상단 매뉴얼 링크 변경 leewh 2014-10-01
+	$(".page-manual-btn a").attr('href','http://manual.firstmall.kr/html/manual.php?category=010011');
+});
+
+function defult_setting(){
+	var realnamephoneSikey	= $("input[name='realnamephoneSikey']").val();
+	var realnamePhoneSipwd	= $("input[name='realnamePhoneSipwd']").val();
+	var ipinSikey			= $("input[name='ipinSikey']").val();
+	var ipinKeyString		= $("input[name='ipinKeyString']").val();
+
+	if(realnamephoneSikey && realnamePhoneSipwd){
+		$(".realnamephone_use").attr('disabled',false);
+		$("#useRealnamephone_adult").attr('checked',true);
+	}else{
+		$(".realnamephone_use").attr('disabled',true);
+		$(".realnamephone_use").attr('checked',false);
+	}
+
+	if(ipinSikey && ipinKeyString){
+		$(".useIpin_use").attr('disabled',false);
+		$("#useIpin_adult").attr('checked',true);
+	}else{
+		$(".useIpin_use").attr('disabled',true);
+		$(".useIpin_use").attr('checked',false);
+	}
+}
+</script>
+
+<div class="item-title">휴대폰/아이핀 인증 설정 및 사용 <span class="helpicon" title="쇼핑몰 회원가입 시 본인확인(실명확인, 아이핀) 절차를 거침으로써 양질의 회원정보를 보유한 쇼핑몰이 됩니다."></span></div>
+<table width="100%" class="info-table-style" border="0">
+	<colgroup>
+		<col width="15%" />
+		<col width="10%" />
+		<col width="24%" />
+		<col width="17%" />
+		<col width="17%" />
+		<col width="17%" />
+	</colgroup>
+	<tr>
+		<th class="its-th center" rowspan="2">본인확인</th>
+		<th class="its-th center" rowspan="2" colspan="2">설정</th>
+		<th class="its-th center" colspan="3">
+			<span class="red">{operating_str}</span> 쇼핑몰 (설정 > <a href="/admin/setting/operating" ><span class=" highlight-link hand">운영방식</span></a>에서 변경 가능)
+		</th>
+	</tr>
+	<tr>
+		<th class="its-th center">회원가입 시 사용</th>
+		<th class="its-th center">
+			<!--{ ? operating == 'adult' }-->
+			비회원이 성인사이트 접근 시 사용
+			<!--{ : }-->
+			성인전용 상품 접근 시 사용
+			<!--{ / }-->
+		</th>
+		<th class="its-th center">휴면회원 본인인증 시 사용</th>
+	</tr>
+	<!-- 휴대폰 인증 -->
+	<tr>
+		<td class="its-td" rowspan="2">휴대폰 인증</td>
+		<td class="its-td">사이트 코드</td>
+		<td class="its-td">
+			<input type="text" name="realnamephoneSikey" value="{realnamephoneSikey}"  oldval="{realnamephoneSikey}" size="40" class="line  realnamephone" {? isdemo.isdemo } {isdemo.isdemodisabled} {/} style="width:90%" />
+		</td>
+		<td class="its-td" rowspan="2">
+			<label for="useRealnamephone" ><input type="checkbox" name="useRealnamephone" id="useRealnamephone" value="Y" class="realnamephone_use" {?useRealnamephone=='Y'}checked{/}/> 휴대폰으로 {?operating == 'adult'}성인{:}본인{/} 인증</label>
+		</td>
+		<td class="its-td" rowspan="2">
+			<label for="useRealnamephone_adult" ><input type="checkbox" name="useRealnamephone_adult" id="useRealnamephone_adult" value="Y" class="realnamephone_use" {?useRealnamephone_adult=='Y'}checked{/} /> 휴대폰으로 성인 인증</label>
+		</td>
+		<td class="its-td" rowspan="2">
+			<label for="useRealnamephone_dormancy" ><input type="checkbox" name="useRealnamephone_dormancy" id="useRealnamephone_dormancy" value="Y" class="realnamephone_use" {?useRealnamephone_dormancy=='Y'}checked{/} /> 휴대폰으로 휴면회원 인증</label>
+		</td>
+	</tr>
+	<tr>
+		<td class="its-td">사이트 패스워드</td>
+		<td class="its-td">
+			<input type="text" name="realnamePhoneSipwd" value="{realnamePhoneSipwd}" oldval="{realnamePhoneSipwd}" size="40" class="line realnamephone" {? isdemo.isdemo } {isdemo.isdemodisabled} {/} style="width:90%" />
+		</td>
+	</tr>
+	<!-- 아이핀 인증 -->
+	<tr>
+		<td class="its-td" rowspan="2">아이핀 인증</td>
+		<td class="its-td">사이트 코드</td>
+		<td class="its-td">
+			<input type="text" name="ipinSikey" value="{ipinSikey}"  oldval="{ipinSikey}" size="40" class="line ipin " {? isdemo.isdemo } {isdemo.isdemodisabled} {/} style="width:90%" />
+		</td>
+		<td class="its-td" rowspan="2">
+			<label for="useIpin" ><input type="checkbox" name="useIpin" id="useIpin" value="Y" class="useIpin_use" {?useIpin=='Y'}checked{/} /> 아이핀으로 {?operating == 'adult'}성인{:}본인{/} 인증 </label>
+		</td>
+		<td class="its-td" rowspan="2">
+			<label for="useIpin_adult" ><input type="checkbox" name="useIpin_adult" id="useIpin_adult" value="Y" class="useIpin_use" {?useIpin_adult=='Y'}checked{/} /> 아이핀으로 성인 인증 </label>
+		</td>
+		<td class="its-td" rowspan="2">
+			<label for="useIpin_dormancy" ><input type="checkbox" name="useIpin_dormancy" id="useIpin_dormancy" value="Y" class="useIpin_use" {?useIpin_dormancy=='Y'}checked{/} /> 아이핀으로 휴면회원 인증 </label>
+		</td>
+	</tr>
+	<tr>
+		<td class="its-td">사이트 패스워드</td>
+		<td class="its-td">
+			<input type="text" name="ipinKeyString" value="{ipinKeyString}"  oldval="{ipinKeyString}" size="40" class="line ipin " {? isdemo.isdemo } {isdemo.isdemodisabled} {/} style="width:90%"  />
+		</td>
+	</tr>
+</table>
+
+<div class="item-title">휴대폰/아이핀 인증 안내 및 계약</div>
+
+<table width="100%" class="info-table-style" border="0">
+	<colgroup>
+		<col width="15%" />
+		<col />
+	</colgroup>
+	<tr>
+		<th class="its-th left"> 휴대폰/아이핀 인증이란?</th>
+		<td class="its-td">
+			<span style="color: #2d86d7;"><b>휴대폰본인인증</b></span>은 이름, 생년월일, 휴대폰 번호를 통해 본인확인을 할 수 있는 서비스입니다.<br>
+			<span style="color: #2d86d7;"><b>아이핀</b></span>은 주민번호 대신 본인확인기관이 공급하는 아이핀 ID/패스워드를 사용하여 본인확인을 할 수 있는 서비스입니다.
+		</td>
+	</tr>
+	<tr>
+		<th class="its-th left">
+		휴대폰/아이핀 인증<br /> 서비스 계약안내
+		<td class="its-td">
+			<div style="padding-bottom:15px;">
+			<span class="btn large gray" align="absmiddle"><button type="button" onclick="window.open('https://firstmall.kr/ec_hosting/addservice/ipin.php','','')">계약서류 다운로드</button></span>
+			&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+			<img src="../images/common/namecheck.jpg" align="absmiddle">
+			</div>
+			<span>
+				건전한 인터넷 세상을 열어갑니다  나이스평가정보 <b>Name Check</b><br />
+				쇼핑몰 회원가입 시 본인확인(휴대폰본인인증, 아이핀) 절차를 거침으로써 양질의 회원정보를 보유한 쇼핑몰이 됩니다.<br />
+				이용 방법은 아래와 같습니다.<br />
+				① 계약서류를 작성하여 NameCheck(나이스평가정보)에 (등기)우편 발송 하세요.<br />
+				② NameCheck(나이스평가정보)으로부터 세팅 정보를 받으시게 됩니다.<br />
+				③ 위에 입력란에 세팅 정보를 저장하면 쇼핑몰 회원가입 및 아이디패스워드 찾기 시 휴대폰본인인증, 아이핀이 동작하게 됩니다.<br />
+				<div>참고: 아이디패스워드 찾기시 인증을 통해 가입한 회원은 해당 인증 수단을 통해 찾을 수 있습니다.</div>
+			</span>
+		</td>
+	</tr>	 
+</table>
+

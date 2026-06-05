@@ -1,0 +1,213 @@
+<br class="table-gap" />
+<table class="list-table-style" cellspacing="0">
+	<colgroup>
+		<col width="20%" /><!--대상 상품-->
+		<col width="80%" /><!--아래와 같이 업데이트-->
+	</colgroup>
+	<thead class="lth">
+	<tr>
+		<th>대상 상품</th>
+		<th colspan="2">아래와 같이 업데이트</th>
+	</tr>
+	</thead>
+
+	<tbody class="ltb">
+		<tr class="list-row" style="height:70px;">
+			<td align="center" class="td">
+			검색된 상품에서  →
+			<select name="modify_list"  class="line">
+				<option value="choice">선택 </option>
+				<option value="all">전체 </option>
+			</select>
+			</td>
+			<td>
+				<table width="100%" cellpadding="0"  cellspacing="0" style="border:1px;">
+				<colgroup>
+					<col width="15%" />
+					<col  />
+				</colgroup>
+				<tr>
+					<td><label><input type="checkbox" name="batch_goods_name_yn" value="1" /> 상품명을 </label></td>
+					<td><input type='text' name="batch_goods_name" value="" size="40"> 변경합니다.</td>
+				</tr>
+				<tr>
+					<td><label><input type="checkbox" name="batch_color_pick_yn" value="1" /> 검색 색상을</label></td>
+					<td>
+						<div class="color-check pd3">
+							<!--{ @ arr_common['colorPickList'] }-->
+							<label style="background-color:#{.code};margin:1px;" class=" { ? .select }active{ / }" alt="{.name}" title="{.name}"><input type="checkbox" name="all_color_pick[]" class="all_color_pick_value" value="{.code}" { ? .select }checked{ / } apply_target="color_pick" /></label>
+							<!--{ / }-->
+							변경합니다.
+						</div>
+					</td>
+				</tr>
+				<tr>
+					<td><label><input type="checkbox" name="batch_keyword_yn" value="1" /> 추가 검색어를</label></td>
+					<td><input type='text' name="batch_keyword" value="" size="40"> 변경합니다.</td>
+				</tr>
+				<tr>
+					<td><label><input type="checkbox" name="batch_grade_sale_yn" value="1" /> 회원등급혜택을</label></td>
+					<td>
+						<select name="batch_grade_sale" class="batch_grade_sale line" style="width:120px;">
+						<!--{@ arr_common['sale_list'] }-->
+						<option value="{.sale_seq}">{.sale_title}</option>
+						<!--{ / }-->
+						</select> 변경합니다.</td>
+				</tr>
+				<tr>
+					<td><label><input type="checkbox" name="batch_tax_yn" value="1" /> 과세/비과세를</label></td>
+					<td>
+						<select name="batch_tax" class="batch_tax line" style="width:120px;">
+						<option value="tax">과세</option>
+						<option value="exempt">비과세</option>
+						</select> 변경합니다.
+					</td>
+				</tr>
+				<tr>
+					<td style="border-bottom:0px;"><label><input type="checkbox" name="batch_summary_yn" value="1" /> 간략설명을</label></td>
+					<td style="border-bottom:0px;"><input type='text' name="batch_summary" value="" size="40"> 변경합니다.</td>
+				</tr>
+			</table>
+
+
+
+			</td>
+
+		</tr>
+	</tbody>
+</table>
+
+<div class="clearbox">
+	<ul class="left-btns">
+		<li>
+			<div class="left-btns-txt" id="search_count" class="hide">
+				총 <b>0</b> 개
+			</div>
+		</li>
+		<li class="left-btns-txt desc">※ 이용방법 : [검색하기] 버튼으로 검색 후 상품정보를 조건 업데이트 하세요!</li>
+	</ul>
+	<ul class="right-btns">
+		<li>
+			<select class="custom-select-box-multi" name="orderby">
+				<option value="goods_seq" {?orderby=='goods_seq'}selected{/}>최근등록순</option>
+				<option value="goods_name" {?orderby=='goods_name'}selected{/}>상품명순</option>
+				<option value="page_view" {?orderby=='page_view'}selected{/}>페이지뷰순</option>
+			</select>
+		</li>
+		<li>
+			<select  class="custom-select-box-multi" name="perpage">
+				<option id="dp_qty10" value="10" {? perpage == 10 } selected{/} >10개씩</option>
+				<option id="dp_qty50" value="50" {? perpage == 50 } selected{/} >50개씩</option>
+				<option id="dp_qty100" value="100" {? perpage == 100 } selected{/} >100개씩</option>
+				<option id="dp_qty200" value="200" {? perpage == 200 } selected{/} >200개씩</option>
+			</select>
+		</li>
+	</ul>
+</div>
+
+<table class="list-table-style" cellspacing="0">
+	<!-- 테이블 헤더 : 시작 -->
+	<colgroup>
+		<col width="30" /><!--체크-->
+		{ ? serviceLimit('H_AD') }<col width="100" /><!--입점-->{ / }
+		<col width="60" /><!--상품이미지-->
+		<col width="250" /><!--상품명-->
+		<col width="170" /><!--검색색상-->
+		<col width="30%" /><!--추가검색어-->
+		<col width="80" /><!--회원혜택-->
+		<col width="80" /><!--과세여부-->
+		<col /><!--간략설명-->
+	</colgroup>
+	<thead class="lth">
+	<tr>
+		<th><input type="checkbox" id="chkAll" /></th>
+		{ ? serviceLimit('H_AD') }<th>입점</th>{ / }
+		<th colspan="2">상품명</th>
+		<th>검색색상</th>
+		<th>추가검색어</th>
+		<th>회원혜택</th>
+		<th>과세/비과세</th>
+		<th>간략설명</th>
+	</tr>
+	</thead>
+	<!-- 테이블 헤더 : 끝 -->
+
+	<!-- 리스트 : 시작 -->
+	<tbody class="ltb">
+	<!--{? loop }-->
+	<!--{@ loop }-->
+		<tr class="list-row" style="height:70px;">
+			<td align="center"><input type="checkbox" class="chk" name="goods_seq[]" value="{.goods_seq}" /></td>
+			<!--{ ? serviceLimit('H_AD') }-->
+			{?.provider_seq=='1'}
+				<td class="bg-blue white bold center">
+					{?.lastest_supplier_name}
+					매입 - {.lastest_supplier_name}
+					{:}
+					매입
+					{/}
+				</td>
+			{:}
+				<td class="bg-red white bold center">{.provider_name}</td>
+			{/}
+			<!--{ / }-->
+			<td align="center">
+				<a href="/goods/view?no={.goods_seq}" target="_blank"><img src="{=viewImg(.goods_seq,'thumbView')}" width="50"></a></td>
+			<td align="left" style="padding-left:10px;">
+				{? .cancel_type == '1'}<div><span class="order-item-cancel-type left" >[청약철회불가]</span></div>{/}
+				{? .goods_code }<div class="goods_option fx11 goods_code_icon">[상품코드: {.goods_code}]</div>{/}
+				<a href="../goods/regist?no={.goods_seq}" target="_blank">{.goods_name}</a> <div style="padding-top:5px;">{.catename}</div>
+			</td>
+			<td align="center">
+				<div class="color-check pd3 center">
+					<!--{ @ arr_common['colorPickList'] }-->
+					{? in_array(..key_,.color_pick_list)}
+					<label style="background-color:#{..key_};margin:1px;cursor:none;"></label>
+					{ / }
+					<!--{ / }-->
+				</div>
+			</td>
+			<td align="left">{=str_replace(',',', ',.keyword)}</td>
+			<td align="center">{.sale_title}</td>
+			<td align="center">{? .tax=='exempt'}비과세{:}과세{/}</td>
+			<td align="left">{.summary}</td>
+		</tr>
+		<tr class="order-list-summary-row hide">
+			<td {?serviceLimit('H_AD')}colspan="9"{:}colspan="8"{/} class="order-list-summary-row-td option_info_td"><div class="option_info"></div></td>
+		</tr>
+	<!--{ / }-->
+	<!--{ : }-->
+	<tr class="list-row">
+		<td align="center" colspan="9">
+			<!--{ ? search_text }-->
+				'{search_text}' 검색된 상품이 없습니다.
+			<!--{:}-->
+				등록된 상품이 없습니다.
+			<!--{/}-->
+		</td>
+	</tr>
+	<!--{ / }-->
+	</tbody>
+	<!-- 리스트 : 끝 -->
+
+</table>
+<!-- 주문리스트 테이블 : 끝 -->
+
+<script type="text/javascript">
+<!--{ ? config_system.goods_count < 10000 }-->
+$.ajax({
+	type: "get",
+	url: "./count",
+	data: "param={param_count}",
+	dataType : "json",
+	success: function(obj){
+		$("div#search_count").removeClass("hide");
+		$("div#search_count b").html(comma(obj.cnt));
+		var first	= obj.cnt - {=(_GET.perpage * (_GET.page - 1))};
+		$(".page_no").each(function(idx){
+			$(this).html(first-idx);
+		});
+	}
+});
+<!--{ / }-->
+</script>

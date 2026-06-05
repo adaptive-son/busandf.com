@@ -1,0 +1,30 @@
+<!-- 상단 단계 링크 : 시작 -->
+<div class="left" id="rn_join">
+	<br style="line-height:40px;" />
+	
+	<div style="position:absolute;">
+		<table cellpadding="0" cellspacing="0">
+			<tr>
+				<td class="ctab{tab1} t1"><span class="hand" onclick="formMoveSub('kakaotalk',1);">알림톡 설정</span></td>
+				<td class="ctab{tab2} t2"><span class="hand" onclick="formMoveSub('kakaotalk_msg',2);">알림톡 메시지 관리</span></td>
+				<td class="ctab{tab3} t3"><span class="hand" onclick="formMoveSub('kakaotalk_charge',3);">알림톡 충전</span></td>
+				<td class="ctab{tab4} t4"><span class="hand" onclick="formMoveSub('kakaotalk_log',4);">알림톡 발송내역</span></td>
+			</tr>
+		</table>
+	</div>
+	<table height="32" width="100%" cellpadding="0" cellspacing="0" style="border-bottom:1px solid #d6d6d6;">
+		<tr>
+			<td align="center"></td>
+		</tr>
+	</table>
+</div>
+<!-- 상단 단계 링크 : 끝 -->
+
+<script type="text/javascript">
+function formMoveSub(gb, no){
+	$(".ctab-on").addClass("ctab");
+	$(".ctab-on").removeClass("ctab-on");
+	$(".t"+no).addClass("ctab-on");
+	location.href = gb;
+}
+</script>

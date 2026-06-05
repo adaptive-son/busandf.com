@@ -1,0 +1,158 @@
+{ #layout_header }
+<script type="text/javascript" src="/app/javascript/plugin/jquery.fmprogressbar.js"></script>
+<script type="text/javascript" src="/app/javascript/plugin/jquery.excel.table.js"></script>
+<script type="text/javascript" src="/app/javascript/js/scm.common.js"></script>
+<script type="text/javascript">
+<!--{ ? exchanges }-->
+exchanges			= JSON.parse('{=json_encode(exchanges)}');
+<!--{ / }-->
+$(document).ready(function(){
+<!--{ ? count(goodsData) > 0 }-->
+	var data	= {=json_encode(goodsData)};
+<!--{ : }-->
+	var data	= [];
+<!--{ / }-->
+	current_currency	= 'KRW';
+	commonExcelTable('revision', {?revision.revision_status}true{:}false{/}, data, '', '');
+});
+</script>
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar">
+
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2>재고조정내역</h2>
+		</div>
+
+		<!-- 좌측 버튼 -->
+		<ul class="page-buttons-left">
+			<li><span class="btn large"><button type="button" onclick="location.href='revision';">조정 리스트</button></span></li>
+		</ul>
+
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right">
+			<!--{? revision.revision_status != '1'}-->
+			<li><span class="btn large black"><button type="button" onclick="submitRevision();">임시저장</button></span></li>
+			<li><span class="btn large black"><button type="button" onclick="applyRevision();">조정완료</button></span></li>
+			<!--{/}-->
+		</ul>
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+<form name="detailForm" method="post" action="../scm_process/save_revision" target="actionFrame">
+<input type="hidden" name="revision_seq" value="{revision.revision_seq}" />
+<input type="hidden" name="revision_status" value="{revision.revision_status}" org="{revision.revision_status}" />
+<div class="item-title">기본 정보</div>
+<table class="info-table-style" style="width:100%">
+<colgroup>
+	<col width="10%" />
+	<col width="*"/>
+	<col width="10%" />
+	<col width="15%"/>
+	<col width="10%" />
+	<col width="23%"/>
+</colgroup>
+<tbody>
+<tr>
+	<th class="its-th-align center">구분 <span class="helpicon" title="재고조정<br/>기초조정 : 시스템 도입 시 기초재고<br/>입고조정 : 전산재고 실물재고와 상이할 때<br/>출고조정 : 전산재고 실물재고와 상이할 때<br/>불량폐기 : 불량재고 폐기 시"></span></th>
+	<td class="its-td">
+		<!--{ ? revision.revision_status }-->
+			<!--{ ? revision.revision_type == 'def' }-->기초조정
+			<!--{ : revision.revision_type == 'in' }-->입고조정
+			<!--{ : revision.revision_type == 'out' }-->출고조정
+			<!--{ : revision.revision_type == 'bad' }-->불량폐기<!--{ / }-->
+		<!--{ : }-->
+		<label><input type="radio" name="revision_type" value="in" { ? !revision.revision_type || revision.revision_type == 'in' }checked{ / } {?revision.revision_status}disabled{/} onclick="resetExcelTableList();"/> 입고조정</label>
+		<label><input type="radio" name="revision_type" value="out" { ? revision.revision_type == 'out' }checked{ / } {?revision.revision_status}disabled{/} onclick="resetExcelTableList();"/> 출고조정</label>
+		<label><input type="radio" name="revision_type" value="bad" { ? revision.revision_type == 'bad' }checked{ / } {?revision.revision_status}disabled{/} onclick="resetExcelTableList();"/> 불량폐기</label>
+		<span class="helpicon" title="① 재고수량 감소 (자산 감소)<br/>② 표시용 ‘불량수량’이 있을 경우 → ‘0’으로 초기화<br/>※ 불량 폐기 수량 입력 시 표시용 ‘불량수량’을 참고하세요"></span>
+		<label><input type="radio" name="revision_type" value="def" { ? revision.revision_type == 'def' }checked{ / } {?revision.revision_status}disabled{/} onclick="chkRevisionDefault();"/> 기초재고</label>
+		<!--{ / }-->
+	</td>
+	<th class="its-th-align center">조정번호</th>
+	<td class="its-td">{revision.revision_code}</td>
+	<th class="its-th-align center">조정완료 일시</th>
+	<td class="its-td">
+		<!--{ ? revision.revision_status }-->{revision.complete_date}<!--{ : }-->-<!--{ / }-->
+	</td>
+</tr>
+<tr>
+	<th class="its-th-align center">조정상태</th>
+	<td class="its-td">{?revision.revision_status}완료{:}대기{/}</td>
+	<th class="its-th-align center">조정창고</th>
+	<td class="its-td" colspan="3">
+		<select name="wh_seq" class="wh_seq simple line" size="1" style="width:98px;" {?revision.revision_status > 0}disabled{:}onchange="resetExcelTableList();"{/}>
+			<option value="">전체</option>
+			<!--{ @ warehouses }-->
+			<option value="{.wh_seq}" { ? revision.wh_seq  == .wh_seq }selected{ / }>{.wh_name}</option>
+			<!--{ / }-->
+		</select>
+	</td>
+</tr>
+</tbody>
+</table>
+
+<br style="line-height:30px;" />
+
+<!--{ ? !revision.revision_status }-->
+<div style="position:relative; height:30px;">
+	<div style="position:absolute;top:5px;left:10px;">
+		<span class="btn small black"><button type="button" onclick="delGoodsRow();">삭제</button></span>
+		<span class="btn small cyanblue"><button type="button" onclick="selectGoodsPopup('revision', 'select.wh_seq', '');">상품 검색</button></span>
+	</div>
+	<div style="position:absolute;top:0;right:10px;">
+		<input type="text" name="barcode_reader" class="line" title="바코드" />
+		<span class="btn small cyanblue"><button type="button" onclick="scanBarcodeData('revision', 'select.wh_seq', '');">스캔</button></span>
+	</div>
+</div>
+<!--{ / }-->
+
+<div id="excelTable"></div>
+<div id="excelTotalTable">
+	<div class="total-division-lay">
+		<table class="info-table-style" width="100%">
+		<colgroup>
+			<col width="20%" />
+			<col width="30%" />
+			<col width="20%" />
+			<col />
+		</colgroup>
+		<tr>
+			<th class="its-th-align center">수량</th>
+			<td class="its-td-align right pdr5 totals total-ea">{=number_format(cro.total_ea)}</td>
+			<th class="its-th-align center">합계금액</th>
+			<td class="its-td-align right pdr5 totals total-price">{=number_format(cro.total_tax)}</td>
+		</tr>
+		</table>
+	</div>
+</div>
+
+<br style="line-height:30px;" />
+
+<table class="info-table-style" style="width:100%">
+<tr>
+	<th class="its-th-align center" width="50%">관리 메모</th>
+	<th class="its-th-align center" width="50%">처리 내역</th>
+</tr>
+<tr>
+	<td class="its-td-align center">
+		<textarea name="admin_memo" style="width:98%;height:72px;">{revision.admin_memo}</textarea>
+	</td>
+	<td class="its-td-align">
+		<div style="background:rgb(247, 247, 247);padding:10px 5px;border:1px solid rgb(204, 204, 204); border-image:none;width:98%;height:60px;overflow:auto;test-align:left;">
+			{revision.chg_log}
+		</div>
+	</td>
+</tr>
+</table>
+
+<br style="line-height:30px;" />
+
+</form>
+
+<div id="selectGoodsPopup" class="hide"></div>
+<div id="scmWarehouseStock" class="hide"></div>
+
+{ #layout_footer }

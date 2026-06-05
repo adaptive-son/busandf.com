@@ -1,0 +1,288 @@
+<script type="text/javascript" src="/app/javascript/js/admin-addInfoRegist.js?dummy={=date('YmdHis')}"></script>
+<script type="text/javascript" src="/app/javascript/js/admin-categoryMatching.js?dummy={=date('YmdHis')}"></script>
+<script type="text/javascript">
+var seller_id	= '';
+var marketObj	= {marketsObj};
+var searchObj	= {search};
+var shopName	= '{=strip_tags(config_basic.shopName)}';
+
+//객체동결(변경금지)
+Object.freeze(marketObj);
+Object.freeze(searchObj);
+</script>
+
+<div class="th-setting">카테고리 매칭</div>
+<div class="market_setting">
+	<div class="th-title">
+		<span class="btn medium black"><button type="button" onClick="addCategoryMatching()">+ 새 카테고리 매칭</button></span>
+		<span class="btn medium gray"><button type="button" id="delete_btn">삭제</button></span>
+	</div>
+
+	<form name="categoryForm" id="categoryForm">
+		<!-- 검색폼 : 시작 -->
+		<input type="hidden" name="totalCount" id="totalCount" value="0" />
+		<input type="hidden" name="page" id="page" value="1" />
+		<input type="hidden" name="market" id="market" value="{market}" />
+		<input type="hidden" name="sellerId" id="sellerId" value="{sellerId}" />
+		<input type="hidden" name="pageMode" id="pageMode" value="{pageMode}" />
+		<ul class="sst-skin-wrap pdt5 pdb10">
+			<li>
+				<span class="search-form-container">
+					<select class="line" name="searchCategory1" size="1" style="width:98px;"><option value="">1차 분류</option></select>
+					<select class="line" name="searchCategory2" size="1" style="width:98px;"><option value="">2차 분류</option></select>
+					<select class="line" name="searchCategory3" size="1" style="width:98px;"><option value="">3차 분류</option></select>
+					<select class="line" name="searchCategory4" size="1" style="width:98px;"><option value="">4차 분류</option></select>
+					<span class="btn medium"><button onClick="movePage(1)"> 검색 </button></span>
+				</span>
+			</li>
+			<li>
+				<span class="search-form-container">
+					<select name="limit" id="limit" onChange="movePage(1)" style="width:100px;">
+						<option value="3">3개씩 보기</option>
+						<option value="10">10개씩 보기</option>
+						<option value="15" selected>15개씩 보기</option>
+						<option value="50">50개씩 보기</option>
+						<option value="100">100개씩 보기</option>
+						<option value="200">200개씩 보기</option>
+					</select>
+				</span>
+			</li>
+		</ul>
+		<table class="info-table-style" width="100%" cellpadding="0" cellspacing="0">
+			<caption>카테고리 매칭</caption>
+			<colgroup>
+				<col width="35" />
+				<col />
+				<col />
+				<col width="250"/>
+				<col width="100" />
+			</colgroup>
+			<thead>
+			<tr>
+				<th scope="col" class="its-th-align"><input type="checkbox" class="allCheckBtn" /></th>
+				<th scope="col" class="its-th-align">쇼핑몰 카테고리</th>
+				<th scope="col" class="its-th-align">오픈마켓 카테고리</th>
+				<th scope="col" class="its-th-align">마켓 기타정보</th>
+				<th scope="col" class="its-th-align">관리</th>
+			</tr>
+			</thead>
+			<tbody>
+			<!--{@ list }-->
+			<tr class="list-row">
+				<td class="its-td-align center"><input type="checkbox" class="chk" name="seq[]" value="{.seq}" /></td>
+				<td class="its-td">{.fmCategoryName}</td>
+				<td class="its-td">{.fullCategoryName}</td>
+				<td class="its-td-align center">{=nl2br(.required_addInfo_summery)}</td>
+				<td class="its-td-align center">
+					<span class="btn small"><button type="button" onClick="addCategoryMatching('{.fm_category_code}');">수정</button></span>
+					<span class="btn small"><button type="button" onClick="doMatchingDelete('{.seq}', 'list');">삭제</button></span>
+				</td>
+			</tr>
+			<!--{ : }-->
+			<tr class="its-td-align center">
+				<td class="its-td" colspan="5">
+					등록된 매칭 카테고리가 없습니다.
+				</td>
+			</tr>
+			<!--{ / }-->
+			</tbody>
+		</table>
+	</form>
+</div>
+
+
+<!-- 페이징 -->
+<div class="paging_navigation" style="margin:auto;">{paging}</div>
+<br style="line-height:10px;" />
+
+
+<div id="categoryMatchingLay" class="hide market_setting">
+
+	<div class="th-title"><span class="step">STEP 1</span>. 마켓 선택</div>
+	<div id="open_matching_form"></div>
+	<table class="info-table-style">
+		<thead>
+			<tr>
+				<th class="its-th bold pd10 center" width="150">판매 마켓</th>
+				<th class="its-th bold pd10 center" width="200">셀러 아이디</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>
+				<td class="its-td pd5 center">
+					<select name="selMarket" id="selMatchingMarket" class="line width-90per">
+						<option value="">판매 마켓</option>
+					</select>
+				</td>
+				<td class="its-td pd10 center">
+					<select name="selMarketUserId" id="selMatchingMarketUserId" class="line width-90per">
+						<option value="">셀러 아이디</option>
+					</select>
+				</td>
+			</tr>
+		</tbody>
+	</table>
+
+
+	<div class="th-title"><span class="step">STEP 2</span>. {config_basic.shopName} 카테고리 선택</div>
+	<table class="info-table-style" style="width:100%">
+		<colgroup>
+			<col width="110" />
+			<col width="200" />
+			<col width="200" />
+			<col width="200" />
+			<col width="200" />
+			<col width="" />
+		</colgroup>
+		<thead>
+			<tr>
+				<th class="its-th-align center">구분</th>
+				<th class="its-th-align center">1차 분류</th>
+				<th class="its-th-align center">2차 분류</th>
+				<th class="its-th-align center">3차 분류</th>
+				<th class="its-th-align center">4차 분류</th>
+				<th class="its-th-align center">선택</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>
+				<th class="its-th-align left pdl10">카테고리</th>
+				<td class="its-td">
+					<select class="line width-90per" name="selectCategory1" id="selectCategory1"><option value="">1차 분류</option></select>
+				</td>
+				<td class="its-td">
+					<select class="line width-90per" name="selectCategory2" id="selectCategory2"><option value="">2차 분류</option></select>
+				</td>
+				<td class="its-td">
+					<select class="line width-90per" name="selectCategory3" id="selectCategory3"><option value="">3차 분류</option></select>
+				</td>
+				<td class="its-td">
+					<select class="line width-90per" name="selectCategory4" id="selectCategory4"><option value="">4차 분류</option></select>
+				</td>
+				<td class="its-td center">
+					<span class="btn small"><button type="button" id="setMyCategory">선택</button></span>
+				</td>
+			</tr>
+		</tbody>
+		<tbody>
+			<tr>
+				<th class="its-th-align left pdl10">선택 카테고리</th>
+				<td class="its-td bold" colspan="5">
+					<span id="selectedCateName"></span>
+					<input type="hidden" name="fmCategoryCode" id="fmCategoryCode" value=""/>
+				</td>
+			</tr>
+		</tbody>
+	</table>
+
+
+	<div class="th-title"><span class="step">STEP 3</span>. 마켓 카테고리 선택</div>
+	<table class="info-table-style" style="width:100%" id="open_category_list">
+		<colgroup>
+			<col width="120" />
+			<col width="130" />
+			<col width="130" />
+			<col width="130" />
+			<col width="130" />
+			<col width="130" />
+			<col width="130" />
+			<col width="" />
+		</colgroup>
+		<thead>
+		<tr>
+			<th class="its-th-align center">구분</th>
+			<th class="its-th-align center">1차 카테고리</th>
+			<th class="its-th-align center">2차 카테고리</th>
+			<th class="its-th-align center">3차 카테고리</th>
+			<th class="its-th-align center">4차 카테고리</th>
+			<th class="its-th-align center">5차 카테고리</th>
+			<th class="its-th-align center">6차 카테고리</th>
+			<th class="its-th-align center">선택</th>
+		</tr>
+		</thead>
+		<tbody>
+			<tr>
+				<th class="its-th-align left pdl10">마켓 카테고리</th>
+				<td class="its-td">
+					<select id="dep1_category_sel" class="marketCategory line width-90per" onChange="getCategory('dep2_category', this.value)">
+						<option value="">마켓을 선택해주세요</option>
+					</select>
+					<input type="hidden" name="dep1_category_name" id="dep1_category_name" class="marketCategoryInfo" value="">
+					<input type="hidden" name="dep1_category_code" id="dep1_category_code" class="marketCategoryInfo" value="" >
+				</td>
+				<td class="its-td">
+					<select id="dep2_category_sel" class="marketCategory line width-90per" onChange="getCategory('dep3_category', this.value)">
+						<option value="">마켓을 선택해주세요</option>
+					</select>
+					<input type="hidden" name="dep2_category_name" id="dep2_category_name" class="marketCategoryInfo" value="">
+					<input type="hidden" name="dep2_category_code" id="dep2_category_code" class="marketCategoryInfo" value="" >
+				</td>
+				<td class="its-td">
+					<select id="dep3_category_sel" class="marketCategory line width-90per" onChange="getCategory('dep4_category', this.value)">
+						<option value="">마켓을 선택해주세요</option>
+					</select>
+					<input type="hidden" name="dep3_category_name" id="dep3_category_name" class="marketCategoryInfo" value="">
+					<input type="hidden" name="dep3_category_code" id="dep3_category_code" class="marketCategoryInfo" value="" >
+				</td>
+				<td class="its-td">
+					<select id="dep4_category_sel" class="marketCategory line width-90per" onChange="getCategory('dep5_category', this.value)">
+						<option value="">마켓을 선택해주세요</option>
+					</select>
+					<input type="hidden" name="dep4_category_name" id="dep4_category_name" class="marketCategoryInfo" value="">
+					<input type="hidden" name="dep4_category_code" id="dep4_category_code" class="marketCategoryInfo" value="">
+				</td>
+				<td class="its-td">
+					<select id="dep5_category_sel" class="marketCategory line width-90per" onChange="getCategory('dep6_category', this.value)">
+						<option value="">마켓을 선택해주세요</option>
+					</select>
+					<input type="hidden" name="dep5_category_name" id="dep5_category_name" class="marketCategoryInfo" value="">
+					<input type="hidden" name="dep5_category_code" id="dep5_category_code" class="marketCategoryInfo" value="">
+				</td>
+				<td class="its-td">
+					<select id="dep6_category_sel" class="marketCategory line width-90per" onChange="sel_category('dep6_category', this.value)">
+						<option value="">마켓을 선택해주세요</option>
+					</select>
+					<input type="hidden" name="dep6_category_name" id="dep6_category_name" class="marketCategoryInfo" value="">
+					<input type="hidden" name="dep6_category_code" id="dep6_category_code" class="marketCategoryInfo" value="">
+				</td>
+				<td class="its-td pd10 center" rowspan="2">
+					<span class="btn small"><button type="button" onclick="doCategoryMatch()">카테고리 매칭</button></span>
+					<input type="hidden" name="category_code" id="category_code" class="marketCategoryInfo" value="" />
+				</td>
+			</tr>
+			<tr class="requiredAddInfo hide" market="storefarm">
+				<th class="its-th-align left pdl10">스토어팜 추가정보</th>
+				<td class="its-td" colspan="6">
+					<select id="StorefarmCertification" name="StorefarmCertification" class="line width-50per requiredAddInfoValue" market="storefarm" itemName="인증정보">
+						<option value="">마켓을 선택해주세요</option>
+					</select>
+					<br/>
+					※ 실제 인증 값은 상품의 상품의 "추가 정보 > 직접입력"에 "인증번호" 항목으로 정보 값을 입력하여 주시기 바랍니다.
+				</td>
+			</tr>
+		</tbody>
+	</table>
+	<div class="th-title">연결된 카테고리</div>
+	<table class="info-table-style" style="width:100%">
+		<colgroup>
+			<col width="100" />
+			<col width="100" />
+			<col width="120" />
+			<col width="" />
+			<col width="260"/>
+			<col width="80" />
+		</colgroup>
+		<thead>
+		<tr>
+			<th class="its-th-align center">판매 마켓</th>
+			<th class="its-th-align center">판매처 아이디</th>
+			<th class="its-th-align center">매칭 카테고리 코드</th>
+			<th class="its-th-align center">매칭 카테고리</th>
+			<th class="its-th-align center">마켓 기타 정보</th>
+			<th class="its-th-align center">삭제</th>
+		</tr>
+		</thead>
+		<tbody id="matchedCategoryList">
+		</tbody>
+	</table>
+</div>

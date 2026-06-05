@@ -1,0 +1,613 @@
+<script type="text/javascript">
+function useTypeCont(id, name){
+	if(!$(id).attr("checked")){
+		$("#"+name).attr('disabled',true);
+	}else{
+		$("#"+name).attr('disabled',false);
+	}
+}
+
+function chkUseType(value){
+	if(value=='AUTO'){
+		$("input:checkbox[name='order_sum_use[]']").attr('disabled',false);
+		$("input:[name='add_point']").attr("disabled",false);
+		//useTypeCont("#osu0","order_sum_price");
+		$("input[name='order_sum_price']").attr('disabled',false);
+		//AUTOPART
+		reset_input_box('autopart');
+		$("input:checkbox[name='order_sum_use2[]']").attr('disabled',true);
+		$("input[name='order_sum_price2']").attr('disabled',true);
+		$("input[name='order_sum_ea2']").attr('disabled',true);
+		$("input[name='order_sum_cnt2']").attr('disabled',true);
+		useTypeCont("#osu1","order_sum_ea");
+		useTypeCont("#osu2","order_sum_cnt");
+	}else if(value=='AUTOPART'){
+		$("input:checkbox[name='order_sum_use2[]']").attr('disabled',false);
+		$("input:[name='add_point']").attr("disabled",false);
+		$("input[name='order_sum_price2']").attr('disabled',false);
+		//AUTO
+		reset_input_box('auto');
+		$("input:checkbox[name='order_sum_use[]']").attr('disabled',true);
+		$("input[name='order_sum_price']").attr('disabled',true);
+		$("input[name='order_sum_ea']").attr('disabled',true);
+		$("input[name='order_sum_cnt']").attr('disabled',true);
+		useTypeCont("#osup1","order_sum_ea2");
+		useTypeCont("#osup2","order_sum_cnt2");
+	}else{
+		$("input:[name='add_point']").attr("disabled",true);
+		//AUTO
+		reset_input_box('auto');
+		$("input:checkbox[name='order_sum_use[]']").attr('disabled',true);
+		$("input[name='order_sum_price']").attr('disabled',true);
+		$("input[name='order_sum_ea']").attr('disabled',true);
+		$("input[name='order_sum_cnt']").attr('disabled',true);
+		//AUTOPART
+		reset_input_box('autopart');
+		$("input:checkbox[name='order_sum_use2[]']").attr('disabled',true);
+		$("input[name='order_sum_price2']").attr('disabled',true);
+		$("input[name='order_sum_ea2']").attr('disabled',true);
+		$("input[name='order_sum_cnt2']").attr('disabled',true);
+	}
+}
+
+function reset_input_box(type) {
+	if (type == 'autopart') {
+		$("input:checkbox[name='order_sum_use2[]']").attr('checked',false);
+		$("input[name='order_sum_price2']").val('');
+		$("input[name='order_sum_ea2']").val('');
+		$("input[name='order_sum_cnt2']").val('');
+	} else if (type == 'auto') {
+		$("input:checkbox[name='order_sum_use[]']").attr('checked',false);
+		$("input[name='order_sum_price']").val('');
+		$("input[name='order_sum_ea']").val('');
+		$("input[name='order_sum_cnt']").val('');
+	}
+}
+
+$(document).ready(function() {
+	// 산정기준
+	$("input:radio[name='use_type']").click(function(){
+		chkUseType($(this).val());
+	});
+	// 산정기준:조건
+	$("#osu0").click(function(){
+		//useTypeCont("#osu0","order_sum_price");
+	});
+	$("#osu1").click(function(){
+		useTypeCont("#osu1","order_sum_ea");
+	});
+	$("#osu2").click(function(){
+		useTypeCont("#osu2","order_sum_cnt");
+	});
+
+	$("#osup0").click(function(){
+		//useTypeCont("#osu0","order_sum_price");
+	});
+	$("#osup1").click(function(){
+		useTypeCont("#osup1","order_sum_ea2");
+	});
+	$("#osup2").click(function(){
+		useTypeCont("#osup2","order_sum_cnt2");
+	});
+
+	//
+	{? data.use_type }
+		$("input:radio[name='use_type']").val(['{data.use_type}']);
+		$("input:radio[name='sale_use']").val(['{data.sale_use}']);
+		$("select[name='sale_price_type']").val(['{data.sale_price_type}']);
+		$("select[name='sale_target']").val(['{data.sale_target}']);
+		$("input:radio[name='point_use']").val(['{data.point_use}']);
+		$("select[name='point_price_type']").val(['{data.point_price_type}']);
+		$("select[name='point_target']").val(['{data.point_target}']);
+		<!--{ @ data.order_sum_arr }-->
+		$("input[name='order_sum_use[]'][value='{.value_}']").attr('checked',true);
+		$("input[name='order_sum_use2[]'][value='{.value_}']").attr('checked',true);
+		<!--{ / }-->
+	{ : }
+		$("input:radio[name='use_type']").val(['MANUAL']);
+		$("input:radio[name='sale_use']").val(['N']);
+		$("input:radio[name='point_use']").val(['N']);
+	{ / }
+
+	if ("{data.use_type}"=="AUTO") {
+		reset_input_box("autopart");
+	} else if ("{data.use_type}"=="AUTOPART") {
+		reset_input_box("auto");
+	} else {
+		reset_input_box("auto");
+		reset_input_box("autopart");
+	}
+
+	{? data.group_seq > 1}
+		useTypeCont("#osu0","order_sum_price");
+		useTypeCont("#osu1","order_sum_ea");
+		useTypeCont("#osu2","order_sum_cnt");
+		useTypeCont("#osup0","order_sum_price2");
+		useTypeCont("#osup1","order_sum_ea2");
+		useTypeCont("#osup2","order_sum_cnt2");
+	{: data.group_seq == 1}
+		useTypeCont("#osu1","order_sum_ea");
+		useTypeCont("#osu2","order_sum_cnt");
+		useTypeCont("#osup1","order_sum_ea2");
+		useTypeCont("#osup2","order_sum_cnt2");
+	{/}
+	
+	{? data.group_seq > 1}chkUseType('{data.use_type}');{/}
+
+	$("input[name='sale_use']").click(function(){
+		if($(this).val()=='Y'){
+			$("input[name='sale_limit_price']").attr("disabled",false);
+			//$("input[name='sale_price']").attr("disabled",false);
+			//$("#issueGoods").show();
+			//$("#issueCategory").show();
+		}else{
+			$("input[name='sale_limit_price']").attr("disabled",true);
+			//$("input[name='sale_price']").attr("disabled",true);
+			//$("#issueGoods").hide();
+			//$("#issueCategory").hide();
+		}
+	});
+
+	if($("input:radio[name='sale_use']:checked").val()=='Y'){
+		$("input[name='sale_limit_price']").attr("disabled",false);
+		//$("input[name='sale_price']").attr("disabled",false);
+	}else{
+		$("input[name='sale_limit_price']").attr("disabled",true);
+		//$("input[name='sale_price']").attr("disabled",true);
+	}
+
+	$("input[name='point_use']").click(function(){
+		if($(this).val()=='Y'){
+			$("input[name='point_limit_price']").attr("disabled",false);
+			//$("input[name='point_price']").attr("disabled",false);
+			//$("#exceptIssueGoods").show();
+			//$("#exceptIssueCategory").show();
+		}else{
+			$("input[name='point_limit_price']").attr("disabled",true);
+			//$("input[name='point_price']").attr("disabled",true);
+			//$("#exceptIssueGoods").hide();
+			//$("#exceptIssueCategory").hide();
+		}
+	});
+
+	if($("input:radio[name='point_use']:checked").val()=='Y'){
+		$("input[name='point_limit_price']").attr("disabled",false);
+		//$("input[name='point_price']").attr("disabled",false);
+	}else{
+		$("input[name='point_limit_price']").attr("disabled",true);
+		//$("input[name='point_price']").attr("disabled",true);
+	}
+
+	$("select[name='sale_target']").live("change",function(){
+		if($(this).val()=='GOODS'){
+			$("#sale_select_goods").show();
+			$("#sale_select_category").hide();
+		}else if($(this).val()=='CATEGORY'){
+			$("#sale_select_goods").hide();
+			$("#sale_select_category").show();
+		}else{
+			$("#sale_select_goods").hide();
+			$("#sale_select_category").hide();
+		}
+	});
+
+	$("select[name='point_target']").live("change",function(){
+		if($(this).val()=='GOODS'){
+			$("#point_select_goods").show();
+			$("#point_select_category").hide();
+		}else if($(this).val()=='CATEGORY'){
+			$("#point_select_goods").hide();
+			$("#point_select_category").show();
+		}else{
+			$("#point_select_goods").hide();
+			$("#point_select_category").hide();
+		}
+	});
+
+	$("form#gradeFrm button#exceptIssueGoodsButton").bind("click",function(){
+		//if($("input:radio[name='point_use']:checked").val()=='N') return;
+		set_goods_list("exceptIssueGoodsSelect","exceptIssueGoods");
+	});
+	$("#exceptIssueGoods").sortable();
+	$("#exceptIssueGoods").disableSelection();
+
+	// SALE
+	$("form#gradeFrm button#issueGoodsButton").bind("click",function(){
+		//if($("input:radio[name='sale_use']:checked").val()=='N') return;
+		set_goods_list("issueGoodsSelect","issueGoods");
+	});
+	$("#issueGoods").sortable();
+	$("#issueGoods").disableSelection();
+
+
+	// ICON
+	$("button#iconBtn").live("click",function(){
+		openDialog("아이콘 선택  <span class='desc'>아이콘으로 사용할 이미지를 등록해 주세요.</span>", "iconPopup", {"width":"350","height":"250","show" : "fade","hide" : "fade"});
+	});
+
+	// MYICON
+	$("button#myiconBtn").live("click",function(){
+		openDialog("아이콘 선택  <span class='desc'>아이콘으로 사용할 이미지를 등록해 주세요.</span>", "myiconPopup", {"width":"350","height":"180","show" : "fade","hide" : "fade"});
+	});
+
+	$(".icons").live("click",function(){
+		var img		= $(this).attr("filenm");
+		var html	= "<img src=\""+$(this).attr('src')+"\" align='absmiddle'>";
+		$("#imgHtml").html(html);
+		$("input[name='icon']").val(img);
+		closeDialog("iconPopup");
+	});
+
+	$(".myicons").live("click",function(){
+		var img = $(this).attr("filenm");
+		var html = "<img src=\""+$(this).attr('src')+"\" align='absmiddle'>";
+		$("#myimgHtml").html(html);
+		$("input[name='myicon']").val(img);
+		closeDialog("myiconPopup");
+	});
+
+	apply_input_style();
+
+});
+
+function myiconDisplay(filenm){
+	var html = "<img src=\"../../data/icon/mypage/"+filenm+"\" class=\"hand hide myicons\" filenm=\""+filenm+"\" onload='myicon_click(this);'>";
+	$("#myiconDisplay").html(html);
+}
+
+function set_goods_list(displayId,inputGoods){
+	$.ajax({
+		type: "get",
+		url: "../goods/select",
+		data: "page=1&inputGoods="+inputGoods+"&displayId="+displayId,
+		success: function(result){
+			$("div#"+displayId).html(result);
+		}
+	});
+	openDialog("상품 검색", displayId, {"width":"1000","height":"700","show" : "fade","hide" : "fade"});
+}
+
+$(function () {
+	/* 카테고리 불러오기 */
+	category_admin_select_load('','category1','');
+	$("select[name='category1']").bind("change",function(){
+		category_admin_select_load('category1','category2',$(this).val());
+		category_admin_select_load('category2','category3',"");
+		category_admin_select_load('category3','category4',"");
+	});
+	$("select[name='category2']").bind("change",function(){
+		category_admin_select_load('category2','category3',$(this).val());
+		category_admin_select_load('category3','category4',"");
+	});
+	$("select[name='category3']").bind("change",function(){
+		category_admin_select_load('category3','category4',$(this).val());
+	});
+
+	$("button#issueCategoryButton").bind("click",function(){
+		//if($("input:radio[name='sale_use']:checked").val()=='N') return;
+		var obj;
+		var category;
+		var categoryCode;
+
+		obj = $("select[name='category1']");
+		if(obj.val()){
+			category = $("select[name='category1'] option[value='"+obj.val()+"']").html();
+			categoryCode = obj.val();
+		}
+		obj = $("select[name='category2']");
+		if(obj.val()){
+			category += " > " + $("select[name='category2'] option[value='"+obj.val()+"']").html();
+			categoryCode = obj.val();
+		}
+		obj = $("select[name='category3']");
+		if(obj.val()){
+			category += " > " + $("select[name='category3'] option[value='"+obj.val()+"']").html();
+			categoryCode = obj.val();
+		}
+		var obj = $("select[name='category4']");
+		if(obj.val()){
+			category += " > " + $("select[name='category4'] option[value='"+obj.val()+"']").html();
+			categoryCode = obj.val();
+		}
+
+		if(category){
+			if($("input[name='issueCategoryCode[]'][value='"+categoryCode+"']").length == 0){
+				var tag = "<div style='padding:5px;'><span style='display:inline-block;width:300px'>"+category+"</span>";
+				tag += "<span class='btn-minus'><button type='button' class='delCategory'></button></span>";
+				tag += "<input type='hidden' name='issueCategoryCode[]' value='"+categoryCode+"' /></div>";
+				$("div#issueCategory").append(tag);
+			}
+		}
+	});
+
+	category_admin_select_load('','exceptCategory1','');
+	$("select[name='exceptCategory1']").bind("change",function(){
+		category_admin_select_load('exceptCategory1','exceptCategory2',$(this).val());
+		category_admin_select_load('exceptCategory2','exceptCategory3',"");
+		category_admin_select_load('exceptCategory3','exceptCategory4',"");
+	});
+	$("select[name='exceptCategory2']").bind("change",function(){
+		category_admin_select_load('exceptCategory2','exceptCategory3',$(this).val());
+		category_admin_select_load('exceptCategory3','exceptCategory4',"");
+	});
+	$("select[name='exceptCategory3']").bind("change",function(){
+		category_admin_select_load('exceptCategory3','exceptCategory4',$(this).val());
+	});
+
+	$("button#exceptIssueCategoryButton").bind("click",function(){
+		//if($("input:radio[name='point_use']:checked").val()=='N') return;
+		var obj;
+		var category;
+		var categoryCode;
+
+		obj = $("select[name='exceptCategory1']");
+		if(obj.val()){
+			category = $("select[name='exceptCategory1'] option[value='"+obj.val()+"']").html();
+			categoryCode = obj.val();
+		}
+		obj = $("select[name='exceptCategory2']");
+		if(obj.val()){
+			category += " > " + $("select[name='exceptCategory2'] option[value='"+obj.val()+"']").html();
+			categoryCode = obj.val();
+		}
+		obj = $("select[name='exceptCategory3']");
+		if(obj.val()){
+			category += " > " + $("select[name='exceptCategory3'] option[value='"+obj.val()+"']").html();
+			categoryCode = obj.val();
+		}
+		var obj = $("select[name='exceptCategory4']");
+		if(obj.val()){
+			category += " > " + $("select[name='exceptCategory4'] option[value='"+obj.val()+"']").html();
+			categoryCode = obj.val();
+		}
+
+		if(category){
+			if($("input[name='exceptIssueCategoryCode[]'][value='"+categoryCode+"']").length == 0){
+				var tag = "<div style='padding:5px;'><span style='display:inline-block;width:300px'>"+category+"</span>";
+				tag += "<span class='btn-minus'><button type='button' class='delCategory'></button></span>";
+				tag += "<input type='hidden' name='exceptIssueCategoryCode[]' value='"+categoryCode+"' /></div>";
+				$("div#exceptIssueCategory").append(tag);
+			}
+		}
+	});
+
+	$("form#gradeFrm button.delCategory").live("click",function(){
+		$(this).parent().parent().remove();
+	});
+
+	$("select[name='sale_price_type']").live("change",function(){
+		cutting_price();
+	});
+
+	cutting_price();
+
+	$("select[name='reserve_select']").live("change",function(){
+		span_controller('reserve');
+	});
+
+	$("select[name='point_select']").live("change",function(){
+		span_controller('point');
+	});
+
+	span_controller('reserve');
+	span_controller('point');
+});
+
+
+function iconFileUpload(str){
+	if(str > 0) {
+		alert('아이콘을 선택해 주세요.');
+		return false;
+	}
+	//파일전송
+	var frm = $('#iconRegist');
+	frm.attr("action","../member_process/iconUpload");
+	frm.submit();
+}
+
+
+function myiconFileUpload(str){
+	if(str > 0) {
+		alert('아이콘을 선택해 주세요.');
+		return false;
+	}
+	//파일전송
+	var frm = $('#myiconRegist');
+	frm.attr("action","../member_process/myiconUpload");
+	frm.submit();
+}
+
+function icon_click(img)
+{
+	var imgname = $(img).attr("filenm");
+	var html = "<img src=\""+$(img).attr('src')+"\" align='absmiddle'>";
+	$("#imgHtml").html(html);
+	$("input[name='icon']").val(imgname);
+	closeDialog("iconPopup");
+}
+
+function myicon_click(img)
+{
+	var imgname = $(img).attr("filenm");
+	var html = "<img src=\""+$(img).attr('src')+"\" align='absmiddle'>";
+	$("#myimgHtml").html(html);
+	$("input[name='myicon']").val(imgname);
+	closeDialog("myiconPopup");
+}
+
+function iconDisplay(filenm){
+	var html = "<img src=\"../../data/icon/common/"+filenm+"\" class=\"hand icons\" filenm=\""+filenm+"\" onclick='icon_click(this);'>&nbsp;";
+	$("#iconDisplay").append(html);
+}
+
+function myiconDisplay(filenm){
+	var html = "<img src=\"../../data/icon/mypage/"+filenm+"\" class=\"hand hide myicons\" filenm=\""+filenm+"\" onload='myicon_click(this);'>";
+	$("#myiconDisplay").html(html);
+}
+
+function cutting_price(){
+	if( $("select[name='sale_price_type'] option:selected").val() == 'PER' ){
+		$("#cutting_price_guide").removeClass("hide");
+	}else{
+		$("#cutting_price_guide").addClass("hide");
+	}
+}
+
+function span_controller(name){
+	var reserve_y = $("span[name='"+name+"_y']");
+	var reserve_d = $("span[name='"+name+"_d']");
+	var value = $("select[name='"+name+"_select'] option:selected").val();
+	if(value==""){
+		reserve_y.hide();
+		reserve_d.hide();
+	}else if(value=="year"){
+		reserve_y.show();
+		reserve_d.hide();
+	}else if(value=="direct"){
+		reserve_y.hide();
+		reserve_d.show();
+	}
+}
+</script>
+
+{? data.group_seq }
+<form name="gradeFrm" id="gradeFrm" method="post" target="actionFrame" action="../member_process/grade_modify">
+<input type="hidden" name="seq" value="{data.group_seq}">
+{ : }
+<form name="gradeFrm" id="gradeFrm" method="post" target="actionFrame" action="../member_process/grade_write">
+{ / }
+
+<div class="item-title" style="width:92%">등급 {? data.group_seq }수정{ : }생성{ / } <span class="helpicon" title="회원 등급을 생성/설정합니다."></span></div>
+<table width="100%" class="info-table-style">
+<colgroup>
+	<col width="8%" /><col width="8%" /><col /><col width="15%" /><col />
+</colgroup>
+<tbody>
+{? data.group_seq }
+<tr>
+	<th class="its-th-align center" colspan="2">등록일</th>
+	<td class="its-td">
+		{data.regist_date}
+	</td>
+	{? data.update_date != '0000-00-00 00:00:00' }
+	<th class="its-th-align center">수정일</th>
+	<td class="its-td">
+		{data.update_date}
+	</td>
+	{ / }
+</tr>
+{ / }
+<tr>
+	<th class="its-th-align center" colspan="2">명칭</th>
+	<td class="its-td" colspan="3">
+		<input type="text" name="group_name" class="line" value="{data.group_name}"/>
+	</td>
+</tr>
+<tr>
+	<th class="its-th-align center" colspan="2">아이콘 <span class="helpicon" title="도움말 준비중입니다."></th>
+	<td class="its-td" colspan="3">
+		기본아이콘(권장 15 X 16) <span id="imgHtml">{?data.icon}<img src="../../data/icon/common/{data.icon}" align="absmiddle">{/}</span> <span class="btn small black"><button type="button" id="iconBtn" >등록하기</button></span>
+		<input type="hidden" name="icon" class="line" value="{data.icon}"/><br>
+		MY페이지용 아이콘(권장 60 X 60) <span id="myimgHtml">{?data.myicon}<img src="../../data/icon/mypage/{data.myicon}" align="absmiddle">{/}</span><span class="btn small black"><button type="button" id="myiconBtn" >등록하기</button></span>
+		<input type="hidden" name="myicon" class="line" value="{data.myicon}"/>
+	</td>
+</tr>
+<tr>
+	<th class="its-th-align center" colspan="2">산정기준 <span class="helpicon" title="도움말 준비중입니다."></th></th>
+	<td class="its-td" colspan="3">
+		{? data.group_seq == 1}
+		<div style="color:#ff0000;">&lt;회원 가입시 자동으로 부여되는 등급입니다. (선정기준  변경 불가)&gt;</div>
+		{/}
+		<!-- 자동관리 조건만족 -->
+		<label><input type="radio" name="use_type" value="AUTO" {? data.group_seq==1}disabled{/} /> 자동관리 : </label>(조건을 모두 만족할 때 등급 변경)
+		<input type="hidden" name="order_sum_use[]" id="osu0" value="price" /> 누적 실결제금액 <input type="text" name="order_sum_price" id="order_sum_price" class="line onlyfloat right" size="6" value="{data.order_sum_price}" {? data.group_seq==1}disabled{/}/>{=basic_currency} 이상, 그리고
+		<input type="checkbox" name="order_sum_use[]" id="osu1" value="ea" {? data.group_seq==1}disabled{/} /><label for="osu1"> 총 상품 구매 개수</label> <input type="text" name="order_sum_ea" id="order_sum_ea" class="line onlynumber right" size="6" value="{data.order_sum_ea}" disabled/>개 이상, 그리고
+		<input type="checkbox" name="order_sum_use[]" id="osu2" value="cnt" {? data.group_seq==1}disabled{/} /><label for="osu2"> 총 주문 횟수</label> <input type="text" name="order_sum_cnt" id="order_sum_cnt" class="line onlynumber right" size="6" value="{data.order_sum_cnt}" disabled/>회 이상	 <br/>
+		<!-- 자동관리 일부조건만족 -->
+		<label><input type="radio" name="use_type" value="AUTOPART" {? data.group_seq==1}disabled{/}/> 자동관리 : </label>(조건을 1가지라도 만족하면 등급 변경)
+		<input type="hidden" name="order_sum_use2[]" id="osup0" value="price" /> 누적 실결제금액 <input type="text" name="order_sum_price2" id="order_sum_price2" class="line onlyfloat right" size="6" value="{data.order_sum_price}"/>{=basic_currency} 이상 |
+		<input type="checkbox" name="order_sum_use2[]" id="osup1" value="ea"  {? data.group_seq==1}disabled{/} /><label for="osup1"> 총 상품 구매 개수</label> <input type="text" name="order_sum_ea2" id="order_sum_ea2" class="line onlynumber right" size="6" value="{data.order_sum_ea}" disabled/>개 이상 |
+		<input type="checkbox" name="order_sum_use2[]" id="osup2" value="cnt"  {? data.group_seq==1}disabled{/} /><label for="osup2"> 총 주문 횟수</label> <input type="text" name="order_sum_cnt2" id="order_sum_cnt2" class="line onlynumber right" size="6" value="{data.order_sum_cnt}" disabled/>회 이상	 <br/>
+
+
+		<label><input type="radio" name="use_type" value="MANUAL"  {? data.group_seq==1}disabled{:}checked{/}/> 수동관리 : </label> 해당 등급에 속하거나 제외에 대한 결정을 모두 수동으로 함
+		
+		<div class="pdt5 red">※ 총 상품 구매 개수에서 상품 구매와 무관한 사은품은 제외됩니다.</div>
+	</td>
+</tr>
+
+<tr>
+	<th class="its-th-align center" rowspan="2">구매 시</th></th>
+	<th class="its-th-align center">구매금액 조건</th>
+	<td class="its-td " colspan="3" rowspan="4"> <a href="/admin/setting/member?gb=member_sale">설정 > 회원 > 등급별 구매혜택</a>에서 설정하실 수 있습니다.</td>
+</tr>
+<tr>
+	<th class="its-th-align center">추가할인</th>
+
+</tr>
+<tr>
+	<th class="its-th-align center" rowspan="2">구매 시</th></th>
+	<th class="its-th-align center">구매금액 조건</th>
+
+</tr>
+<tr>
+	<th class="its-th-align center">추가마일리지<br><span {? !isplusfreenot || !isplusfreenot.ispoint } readonly='readonly'  class='gray readonly'  {/}  >추가포인트</span></th>
+
+</tr>
+<tr>
+	<th class="its-th-align center">그 외<br>추가혜택</th>
+	<th class="its-th-align center">배송비</th>
+	<td class="its-td" colspan="3"> <a href="/admin/coupon/catalog">프로모션/쿠폰 > 쿠폰관리</a>에서 등급별로 배송비 할인쿠폰을 발행할 수 있습니다.</td>
+</tr>
+<!--
+<tr>
+	<th class="its-th-align center" rowspan="2">그 외<br>추가혜택</th>
+	<th class="its-th-align center">마일리지</th>
+	<td class="its-td" colspan="3">
+		등급 유지기간동안에 1회에 한하여 <input type="text" name="add_point" class="line onlynumber right" size="6" value="{data.add_point}"/>원 적립
+		(단, 회원->마이페이지에서 적립버튼으로 적립)
+	</td>
+</tr>
+<tr>
+	<th class="its-th-align center">배송비</th>
+	<td class="its-td" colspan="3"> <a href="/admin/coupon/catalog">프로모션/쿠폰 > 쿠폰관리</a>에서 등급별로 배송비 할인쿠폰을 발행할 수 있습니다.</td>
+</tr>
+-->
+</tbody>
+</table>
+
+<!--
+<div style="padding:10px;" class="center">
+<span class="btn large black"><button type="submit" class="addDeliveryCost">저장하기</button></span>
+</div>
+-->
+
+</form>
+
+
+
+<!-- 아이콘 선택 -->
+<div id="iconPopup" style="display:none;">
+	<form name="iconRegist" id="iconRegist" method="post" action="" enctype="multipart/form-data"  target="actionFrame">
+	<ul>
+		<li>
+		{@ icons}
+		<img src="../../data/icon/common/{.value_}" class="hand icons" filenm="{.value_}">
+		{ / }
+		<span id="iconDisplay"></span>
+		</li>
+		<li style="float:left;width:100px;height:30px;text-align:center" ><input type="file" name="grade_icon" id="grade_icon" onChange="iconFileUpload();" /></li>
+	</ul>
+	</form>
+</div>
+
+<!-- 아이콘 선택 -->
+<div id="myiconPopup" style="display:none;">
+	<form name="myiconRegist" id="myiconRegist" method="post" action="" enctype="multipart/form-data"  target="actionFrame">
+	<ul>
+		<span id="myiconDisplay"></span>
+		</li>
+		<li style="float:left;width:100px;height:30px;text-align:center" ><input type="file" name="my_grade_icon" id="my_grade_icon" onChange="myiconFileUpload();" /></li>
+	</ul>
+	</form>
+</div>

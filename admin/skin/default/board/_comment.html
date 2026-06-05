@@ -1,0 +1,277 @@
+
+<div style="margin:0;padding:0 5px;height:25px;" >
+	<span class="fl"  style="80%" ><span class="blue hand " id="commentlayshow"> 댓글 (<span id="comment_num" >{comment}</span>) </span> {cmt_iconnew}</span>
+	<span class="fr"  style="15%">
+	<div  style="margin-right:10px;" >
+	<!--{? comment > 0 }-->
+		<input type="checkbox" name="checkboxcmtAll" value="" id="checkboxcmtAll" />
+		<span class="btn small gray"><button type="button"  name="board_cmt_seldelete_btn"  board_seq="{seq}"  board_id="{boardid}" >선택댓글삭제 </button></span>
+		<span class="btn small gray"><button type="button"  name="board_cmt_alldelete_btn"  board_seq="{seq}"  board_id="{boardid}" >일괄댓글삭제 </button></span>
+	<!--{/}-->
+	</div>
+	</span>
+	<span  class="cboth"></span>
+</div>
+<div  class="cmtlistlay" >
+	<div id="cmtlist" class="box" style="padding-top:0;">
+		<div id="cmtlistlay"  class="{? !_GET.cmtlist && intval(comment)<1}hide{/}" >
+			<table class="bbslist_table_style box" width="100%" border="0" cellpadding="0" cellspacing="0" summary="[{subject}] 댓글리스트 입니다.">
+			<colgroup>
+			<col><col>
+			</colgroup>
+				<!--{@ cmtloop }-->
+					<tr class="comment " >
+						<td class="left cell" >
+							<input type="checkbox" name="cmtdel[]" value="{.seq}"  class="cmtcheckeds hand" cmt="parent"  />
+							{.cmtawardicon}
+							<span class="iconhidden">{.iconhidden}</span><span style="padding:10px 0 15px 0;color:#000000;font-weight:bold;" >{.name}</span>{.iconnew}
+							<span class="date cell"style="padding:10px 0 10px 0;color:#c0c0c0;font-weight:normal;"  >{.date}</span>
+							({.ip})
+							<!--{? (cmtreplyloop.size_) }--><span class="blue " style="font-weight:normal;">답글{=number_format(cmtreplyloop.size_)}개</span><!--{/}-->
+							<img src="../images/board/btn/btn_comment_reply.gif"  name="boad_cmt_reply_btn{managerview.isperm_write}"  board_cmt_seq="{.seq}" board_cmt_idx="{.idx}"class="hand" title="답글쓰기" alt="답글쓰기" >
+						</td>
+						<td class="right  cell" >
+							 {? .cmtaward }
+							 {? .best != "checked" }
+								<input type="button" name="cmt_award_btn"value="당첨 {? .best == 'checked' }해제하기{:}해주기{/}" class="bbs_btn cmt_award_btn  {.best} " board_cmt_seq="{.seq}" board_cmt_idx="{.idx}" board_seq="{_GET.seq}" returnurl="{boardurl->cmtview}" board_id="{boardid}"  /> {/}
+							{/}
+							<!--{? managerview.auth_cmt_recommend_use == 'Y' }-->
+							<!-- 댓글평가 -->
+							<span class="scorelay"  style="margin: 15px 0 5px">
+							<!--{? managerview.auth_cmt_recommend_use == 'Y' }-->
+								<span >
+									<!--{? managerview.cmt_recommend_type == '2' }--> 
+										{? managerview.icon_cmt_recommend_src && managerview.icon_cmt_none_rec_src }
+										<span style="width:50px;margin:auto;border:0px dashed black;padding:5px;">  
+											<span class=" icon_cmt_recommend_{seq}_{.seq}_lay{.is_cmt_recommend} icon_cmt_recommend_lay{.is_cmt_recommend} hand " board_recommend="recommend"   board_cmt_seq="{.seq}"  board_seq="{_GET.seq}" board_id="{boardid}" ><img src="{managerview.icon_cmt_recommend_src}" class="icon_cmt_recommend_img" /></span>
+											<span class=" idx-cmt-recommend-{seq}-{.seq} ">{=number_format(.recommend)}</span>
+											<span class=" icon_cmt_none_rec_{seq}_{.seq}_lay{.is_cmt_recommend}  icon_cmt_none_rec_lay{.is_cmt_recommend} hand" board_recommend="none_rec"  board_cmt_seq="{.seq}"   board_seq="{_GET.seq}" board_id="{boardid}" ><img src="{managerview.icon_cmt_none_rec_src}"  class="icon_cmt_none_rec_img"  /></span>
+											<span class=" idx-cmt-none_rec-{seq}-{.seq}">{=number_format(.none_rec)}</span>
+										</span> 
+										{/}
+									<!--{: managerview.cmt_recommend_type == '1' }-->
+										{? managerview.icon_cmt_recommend_src }
+										<span style="width:50px;margin:auto;border:0px dashed black;padding:5px;">  
+											<span class="icon_cmt_recommend_{seq}_{.seq}_lay{.is_cmt_recommend} icon_cmt_recommend_lay{.is_cmt_recommend} hand  " board_recommend="recommend"   board_cmt_seq="{.seq}"   board_seq="{_GET.seq}" board_id="{boardid}" ><img src="{managerview.icon_cmt_recommend_src}" class="icon_cmt_recommend_img" /></span>
+											<span class=" idx-cmt-recommend-{seq}-{.seq}">{=number_format(.recommend)}</span> 
+										</span> 
+										{/}
+									<!--{/}-->
+								</span>
+								<!--{/}--> 
+							</span>
+							<!-- 댓글평가 -->
+							<!--{/}-->  
+							<img src="../images/board/btn/btn_comment_modify.gif"  name="boad_cmt_modify_btn{.isperm_moddel}"  board_cmt_seq="{.seq}" class="hand {.isperm_hide}" alt="답글수정" title="답글수정" board_id="{boardid}" >
+							<img src="../images/board/btn/btn_comment_del.gif" name="boad_cmt_delete_btn{.isperm_moddel}"   board_cmt_seq="{.seq}" class="hand  {.isperm_hide}"  alt="답글삭제" title="답글삭제" board_id="{boardid}"  >
+						</td>
+					</tr>
+
+					<tr  class=" cmtcontent{.seq}" >
+						<td class="cmtcontent left bottom" style=" font-weight:normal;" colspan="2" >
+							{=nl2br(.content)}
+						</td>
+					</tr>
+
+					<tr >
+						<td class="cmtcontent left bottom {? .cmtreplyloop }cell{/}"   colspan="2" >
+							<!--{? .cmtreplyloop }-->
+								<div style="margin-left:15px;padding-bottom:5px">
+									<table width="100%" border="0" cellpadding="0" cellspacing="0" summary=" 댓글 > 답글 리스트 입니다.">
+									<!--{@ .cmtreplyloop }-->
+										<tr class="comment replycmtcontent{..seq}"  style="padding:0 0 15px 0;color:#c0c0c0;font-weight:bold;" >
+											<td class="left cell cmtreply" >
+												<input type="checkbox" name="cmtdel[]" value="{..seq}"  class="cmtcheckeds hand"  cmt="reply"  />
+												<img src="../images/board/icon/icon_comment_reply.gif"  title="답변" alt="답변">
+												<span class="iconhidden">{..iconhidden}</span>
+												<span style="padding:10px 0 10px 0;color:#000000;">{..name}</span>{..iconnew}
+												<span class="date cell" style="padding:10px 0 10px 0;color:#c0c0c0;font-weight:normal;" >{..date}</span>
+												<span class="cell" style="font-weight:normal;" >({..ip})</span>
+											</td>
+											<td class="right  cell" >
+												<!--{? managerview.auth_cmt_recommend_use == 'Y' }-->
+												<!-- 댓글평가 -->
+												<span class="scorelay"  style="margin: 15px 0 5px">
+												<!--{? managerview.auth_cmt_recommend_use == 'Y' }-->
+													<span >
+														<!--{? managerview.cmt_recommend_type == '2' }--> 
+															{? managerview.icon_cmt_recommend_src && managerview.icon_cmt_none_rec_src }
+															<span style="width:50px;margin:auto;border:0px dashed black;padding:5px;">  
+																<span class=" icon_cmt_recommend_{seq}_{..seq}_lay{..is_cmt_recommend} icon_cmt_recommend_lay{..is_cmt_recommend} hand " board_recommend="recommend"   board_cmt_seq="{..seq}"  board_seq="{_GET.seq}" board_id="{boardid}" ><img src="{managerview.icon_cmt_recommend_src}" class="icon_cmt_recommend_img" /></span>
+																<span class=" idx-cmt-recommend-{seq}-{..seq} ">{=number_format(.recommend)}</span>
+																<span class=" icon_cmt_none_rec_{seq}_{..seq}_lay{..is_cmt_recommend}  icon_cmt_none_rec_lay{..is_cmt_recommend} hand" board_recommend="none_rec" board_cmt_seq="{..seq}"   board_seq="{_GET.seq}" board_id="{boardid}" ><img src="{managerview.icon_cmt_none_rec_src}"  class="icon_cmt_none_rec_img"  /></span>
+																<span class=" idx-cmt-none_rec-{seq}-{..seq}">{=number_format(.none_rec)}</span>
+															</span> 
+															{/}
+														<!--{: managerview.cmt_recommend_type == '1' }-->
+															{? managerview.icon_cmt_recommend_src }
+															<span style="width:50px;margin:auto;border:0px dashed black;padding:5px;">  
+																<span class="icon_cmt_recommend_{seq}_{..seq}_lay{..is_cmt_recommend} icon_cmt_recommend_lay{..is_cmt_recommend} hand  " board_recommend="recommend"   board_cmt_seq="{..seq}"   board_seq="{_GET.seq}" board_id="{boardid}" ><img src="{managerview.icon_cmt_recommend_src}" class="icon_cmt_recommend_img" /></span>
+																<span class=" idx-cmt-recommend-{seq}-{..seq}">{=number_format(.recommend)}</span> 
+															</span> 
+															{/}
+														<!--{/}-->
+													</span>
+													<!--{/}--> 
+												</span>
+												<!-- 댓글평가 -->
+												<!--{/}-->  
+												<img src="../images/board/btn/btn_comment_modify.gif"  name="boad_cmt_modify_reply_btn{..isperm_moddel}"  board_cmt_seq="{.seq}" board_cmt_reply_seq="{..seq}" board_cmt_idx="{.idx}" alt="답글수정" title="답글수정" class="hand {..isperm_hide}" board_id="{boardid}" >
+												<img src="../images/board/btn/btn_comment_del.gif" name="boad_cmt_delete_btn{..isperm_moddel}"   board_cmt_seq="{..seq}"  board_cmt_reply_seq="{..seq}" board_cmt_idx="{.idx}"  alt="답글삭제" title="답글삭제"  class="hand {..isperm_hide}" board_id="{boardid}" >
+											</td>
+										</tr>
+										<tr class=" replycmtcontent{..seq}">
+											<td class="left " style="padding:5px;font-weight:normal;" colspan="2">
+												 <div style="padding-left:10px">
+													 {=nl2br(..content)}
+												 </div>
+											</td>
+										</tr>
+									<!--{/}-->
+									</table>
+								</div>
+							<!--{/}-->
+						</td>
+					</tr>
+
+					<tr class=" hide cmtreplylay cmtreplyform{.idx} " >
+						<td class="left cell" colspan="2" >
+							<div class="wbox" style="" id="cmtreplyform{.idx}">
+								<!--{? managerview.isperm_write == "_no" }-->
+									<div class="box center hand"  style="width:100%;color:gray;margin:5px;">로그인 후 댓글권한이 있을 경우 등록하실 수 있습니다</div>
+								<!--{:}-->
+									<table class="box" style="width:100%" border="0">
+										<thead class="hide">
+										<tr>
+											<th class="its-th-align center" >댓글쓰기</th>
+										</tr>
+										</thead>
+										<tbody>
+											<tr>
+												<td class="its-td" >
+												{commentmanager.writetitle}
+												<input type="hidden" name="name" id="cmtname{.seq}" board_cmt_seq="{.seq}" class="required line" size="25" title="이름을 입력해 주세요." value="{cmt_name}" />
+
+												<span class="{cmthiddenlay}" ><label><input type="checkbox" name="hidden" id="cmthidden{.seq}"  value="1" {hiddenckeck} /> 비밀답글</label></span>
+												</td>
+											</tr>
+											<tr>
+											<td  class="its-td"><textarea name="content" id="cmtcontent{.seq}" board_cmt_seq="{.seq}" class="required line" title="" style='width:99%;height:60px;overflow:auto' title=" "></textarea></td>
+											</tr>
+
+											<tr><td  align="center"  class="its-td"><span class="btn small black"><button type="button" name="board_commentsend_reply" id="board_commentsend_reply{.seq}" board_cmt_seq="{.seq}"  board_cmt_reply_seq=""  board_cmt_idx="{.idx}"  board_id="{boardid}" >답글등록</button></span> <span class="btn small black"><button type="reset" name="board_comment_reply_cancel" id="board_comment_reply_cancel{.seq}" board_cmt_seq="{.seq}" board_cmt_reply_seq=""  board_cmt_idx="{.idx}" board_id="{boardid}"  >답글취소</button></span></td>
+											</tr>
+										</tbody>
+									</table>
+								<!--{/}-->
+							</div>
+						</td>
+					</tr>
+				<!--{/}-->
+			</table>
+			<div style="border-bottom:#dfdfdf solid 1px;background:#FCFCFC;">&nbsp;</div>
+			<!-- 페이징 --><div id="cmtpager" align="center"  class="paging_navigation" >{cmtpagin}</div><!-- 페이징 -->
+		</div>
+
+		<a name="cwriteform"></a>
+		<div id="cwrite{managerview.isperm_write}"  class="{? commentlay == 'N' }hide{/}" >
+			<form name="cmtform1" id="cmtform1" method="post"  action="/admin/board_comment_process"  target="actionFrame">
+			<input type="hidden" name="mode" id="cmtmode" value="board_comment_write" />
+			<input type="hidden" name="board_id"  value="{_GET.id}" />
+			<input type="hidden" name="seq"  value="{seq}" />
+			<input type="hidden" name="cmtseq" id="cmtseq" value="{cmtseq}" />
+			<input type="hidden" name="returnurl" id="cmtreturnurl" value="{boardurl->cmtview}&cmtpage={_GET.cmtpage}" />
+
+			<table class="box" style="width:100%" border="0">
+				<thead class="hide">
+				<tr>
+					<th class="its-th-align center" >댓글쓰기</th>
+				</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td class="its-td" >{commentmanager.writetitle}<input type="hidden" name="name" id="cmtname" class="required line" size="25" title="이름을 입력해 주세요." value="{cmt_name}" />
+
+						<span class="{cmthiddenlay}" ><label><input type="checkbox" name="hidden" id="cmthidden"  value="1" {hiddenckeck} /> 비밀댓글</label></span>
+						</td>
+					</tr>
+					<tr>
+					<td  class="its-td"><textarea name="content" id="cmtcontent"  contentHeight="120px" comment="true" class="required line" title="" style='width:99%;height:60px;overflow:auto' title=" "></textarea></td>
+					</tr>
+
+					{? _GET.id == 'goods_review' }
+					<tr><td  align="left"  class="its-td"> 
+					<div > 
+						<label for="board_sms">
+						<input type="checkbox" name="board_sms" id="board_sms_com" value="1"  {? managerview.sms_reply_user_yn == "Y" && rsms == 'Y' && tel1  } checked="checked" {/} {? functionLimit } onclick="servicedemoalert('use_f');$('#board_sms_com').prop('checked',false);" {/}  {? managerview.sms_reply_user_yn != 'Y'}disabled{/} /> </label> SMS전송
+
+						<input type="text" name="board_sms_hand" id="board_sms_hand" value="{tel1}" title="휴대폰정보를 입력하세요."  />
+							잔여 SMS:{=(count)}건 <span class="btn small cyanblue"><button type="button" name="sms_charge" {? functionLimit} onclick="servicedemoalert('use_f');" {:}id="sms_charge"  {smslnk} {/}>충전하기</button></span> 
+						<div style="margin-top:5px;" /><span class="gray fx11">
+							{? managerview.sms_reply_user_yn != 'Y'}
+								게시판 설정 > SMS발송을 사용하고 있지 않습니다.  <span class="btn small cyanblue"><a href="/admin/board/manager_write?id={_GET.id}" target=_blank>SMS 발송 설정</a></span>
+							{ : }
+								SMS전송 체크시 입력된 전화번호로 함께 전송됩니다. {=managerview.restriction_msg}
+							{ / }
+							</span>
+						</div>
+					</div> 
+					</td>
+					</tr>
+					{/}
+					<tr><td  align="center"  class="its-td pdt10"> 
+					<span class="btn small black"><button type="submit" name="board_commentsend" id="board_commentsend" board_id="{boardid}"  >댓글등록</button></span> <span class="btn small black"><button type="reset" name="board_comment_cancel" id="board_comment_cancel"  board_id="{boardid}" >댓글취소</button></span>
+					
+					</td>
+					</tr>
+				</tbody>
+			</table>
+			</form>
+		</div>
+	</div>
+</div>
+
+
+<script type="text/javascript">
+$(document).ready(function() {
+	EditorJSLoader.ready(function(Editor) {
+		DaumEditorLoader.init(".daumeditor");
+	});
+
+	//댓글등록및 수정
+	$('#cmtform1').validate({
+		onkeyup: false,
+		rules: {
+			name: { required:true},
+			content: { required:true}
+		},
+		messages: {
+			name: { required:'입력해 주세요.'},
+			captcha_code: { required:'입력해 주세요.'},
+			pw: { required:''},
+			content: { required:'입력해 주세요.'}
+		},
+		errorPlacement: function(error, element) {
+			error.appendTo(element.parent());
+		},
+		submitHandler: function(f) {
+			if(readyEditorForm(f)){
+				if(!$("#cmtname").val() || $("#cmtname").val() == "이름을 입력해 주세요." ) {
+					alert('이름을 입력해 주세요.');
+					$("#cmtname").focus();
+					return false;
+				}
+
+				if(!$("#cmtcontent").val() || $("#cmtcontent").val() == "<p>&nbsp;</p>"  || $("#cmtcontent").val() == "내용을 입력해 주세요."){
+					alert('내용을 입력해 주세요.');
+					$("#cmtcontent").focus();
+					return false;
+				}
+				f.submit();
+			}
+		}
+	});
+
+});
+
+</script>

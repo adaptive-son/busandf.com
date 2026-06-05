@@ -1,0 +1,640 @@
+{ #layout_header }
+<link rel="stylesheet" type="text/css" href="/admin/skin/default/css/mobile_app.css" />
+<style type="text/css">
+.popWrap-border {border:1px solid #e0e0e0;}
+</style>
+<script type="text/javascript">
+$(document).ready(function(){
+	$("#custom_popup_img").change(function (e) {
+		if(this.disabled) return alert('File upload not supported!');
+		var F = this.files;
+		if(F && F[0]) for(var i=0; i<F.length; i++) readImage( F[i] );
+	});
+
+	$("input[name='app_popup_use']").on('change', function (){
+		popupuse();
+	});
+
+	popupuse();
+	popupimg();
+});
+
+// 앱 다운 권장 팝업 닫기 버튼 - 에러제거용
+function appClosepopup(mode){}
+
+// 최종 저장하기
+function saveapp_setting(){
+	var n_popup_type	= $("input[name='new_popup_type']").val();
+	var popup_type		= $("#popup_type").val();
+
+	if(popup_type != 'custom' && n_popup_type && popup_type != n_popup_type){
+		var params	= {'yesMsg':'저장','noMsg':'수정하기'};
+		var ph		= 180;
+		var msg		= '설정된 미리보기 팝업 스타일과 실제 지정된 팝업 스타일이 다릅니다.<br/>셀렉스 박스의 스타일을 적용하시려면 `수정` 버튼을 눌러 적용하시기 바랍니다.<br/>저장 하시겠습니까?';
+		openDialogConfirm(msg,500,ph,function(){
+			$("#settingForm").submit();
+		},function(){
+			popupimg_modify();
+			return false;
+		},params);
+	}else{
+		$("#settingForm").submit();
+	}
+}
+
+// 앱설치 권장 팝업 사용여부 변경
+function popupuse(){
+	var use_yn = $("input[name='app_popup_use']:checked").val();
+	if(use_yn == 'N'){ // 비활성화
+		$("#popup_type").prop('disabled', true);
+		$("#popup_img_modify").closest('span.app_popup').addClass('gray');
+	}else{
+		$("#popup_type").prop('disabled', false);
+		$("#popup_img_modify").closest('span.app_popup').removeClass('gray');
+	}
+}
+
+// 앱설치 권장 팝업 타입 변환
+function popupimg(){
+	var popup_type = $("#popup_type").val();
+	if(popup_type == 'custom'){
+		$(".app_popup").hide();
+		$(".custom_popup").show();
+	}else{
+		$(".app_popup").show();
+		$(".custom_popup").hide();
+	}
+}
+
+// 앱설치 권장 팝업 수정
+function popupimg_modify(){
+	if($("input[name='app_popup_use']:checked").val() == 'Y'){
+		var popup_type	= $("#popup_type").val();
+		var serialize	= $("#settingForm").serialize();
+		$.ajax({
+			type: "post",
+			url: "/admin/mobile_app/app_popup",
+			data: "popup_type="+popup_type+"&pop_style="+serialize,
+			dataType: "html",
+			success: function(html_tag){
+				$("#popupImg_lay").html(html_tag);
+				openDialog("앱 권장 팝업 수정", "popupImg_lay", {"width":"800","height":"730"});
+			}
+		});
+	}else{
+		alert('사용 안 함 상태 에서는 수정이 불가능합니다.');
+	}
+}
+
+// 앱 하단 메뉴 수정
+function footerimg_modify(){
+	var footer_style = $("input[name='footer_style']").val();
+	$("input[name='footer_style_tmp']:radio[value='"+footer_style+"']").prop('checked',true);
+	openDialog("앱 하단 메뉴 버튼 스타일 선택", "footerImg_lay", {"width":"780","height":"500"});
+}
+
+// 앱 하단 메뉴 수정 미리보기 적용
+function footer_style_set(){
+	var footer_style = $("input[name='footer_style_tmp']:checked").val();
+	$("input[name='footer_style']").val(footer_style);
+	$("#footer_type_img").attr('src','/admin/skin/default/images/app/tabbar'+footer_style+'.jpg');
+	$("#footer_type").html('스타일 ' + footer_style);
+	closeDialog("footerImg_lay");
+}
+
+function readImage(file) {
+	var reader = new FileReader();
+	var image  = new Image();
+
+	reader.readAsDataURL(file);
+
+	reader.onload = function(_file) {
+		image.src    = _file.target.result;
+		image.onload = function() {
+			var w = this.width,
+				h = this.height,
+				t = file.type,
+				n = file.name,
+				s = ~~(file.size/1024) +'KB';
+
+
+				if(w > 300)
+				{
+					openDialogAlert("가로 300px 이미지만 업로드 할 수 있습니다.", 400, 150);
+					$("#file").val("");
+					$("#preview").closest('div').hide();
+				}else{
+					$("#preview").attr("src", image.src);
+					$("#preview").closest('div').show();
+				}
+
+		};
+		image.onerror= function() {
+			alert('Invalid file type: '+ file.type);
+		};
+	};
+}
+</script>
+
+<form name="settingForm" id="settingForm" method="post" enctype="multipart/form-data" action="../mobile_app_process/setting" target="actionFrame">
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar">
+
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2>앱 설정</h2>
+		</div>
+
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right">
+			<li>
+				<span class="btn large black"><button  {? isdemo.isdemo }  type="button" {isdemo.isdemojs1} {:} type="button" onclick="saveapp_setting();" {/} >저장하기<span class="arrowright"></span></button></span>
+			</li>
+		</ul>
+
+	</div>
+</div>
+
+<!-- 모바일앱 이용현황 :: START -->
+<table cellpadding="0" cellspacing="0" border="0">
+<tr>
+	<td>
+		<div class="item-title mt20">모바일앱 이용현황</div>
+	</td>
+	<td class="pdl10" style="vertical-align:bottom;"></td>
+</tr>
+</table>
+<div class="clearbox">
+	<table class="info-table-style" style="width:100%">
+	<colgroup>
+		<col width="12%" />
+		<col width="22%" />
+		<col width="22%" />
+		<col width="22%" />
+		<col width="22%" />
+	</colgroup>
+	<thead>
+	<tr>
+		<th class="its-th-align" rowspan="2">&nbsp;</th>
+		<th class="its-th-align" colspan="2">
+			<strong>쇼핑몰앱</strong>
+			<span class="btn small orange"><button type="button" onclick="window.open('https://firstmall.kr/mobileapp/shoppingmall_app.php');">자세히</button></span>
+		</th>
+		<th class="its-th-align" colspan="2">
+			<strong>관리자앱</strong>
+			<span class="btn small orange"><button type="button" onclick="window.open('https://firstmall.kr/mobileapp/admin_app.php');">자세히</button></span>
+		</th>
+	</tr>
+	<tr>
+		<th class="its-th-align"><strong>Android</strong></th>
+		<th class="its-th-align"><strong>iOS</strong></th>
+		<th class="its-th-align"><strong>Android</strong></th>
+		<th class="its-th-align"><strong>iOS</strong></th>
+	</tr>
+	</thead>
+	<tbody>
+	<tr>
+		<th class="its-th">이용현황</th>
+		<td class="its-td" {?ANDROID.status==99||!ANDROID.status}rowspan="6"{/}>
+			<!--{ ? ANDROID.status_txt }-->
+			{=ANDROID.status_txt}
+			<input type="hidden" name="status_txt_and" value="1" />
+			<!--{ : }-->
+			<div width="100%" class="center pdr10">
+			출시된 쇼핑몰앱 없음
+			</div>
+			<!--{ / }-->
+		</td>
+		<td class="its-td" {?IOS.status==99||!IOS.status}rowspan="6"{/}>
+			<!--{ ? IOS.status_txt }-->
+			{=IOS.status_txt}
+			<input type="hidden" name="status_txt_ios" value="1" />
+			<!--{ : }-->
+			<div width="100%" class="center pdr10">
+			출시된 쇼핑몰앱 없음
+			</div>
+			<!--{ / }-->
+		</td>
+		<td class="its-td-align center" rowspan="6">무료로 다운로드 받으세요</td>
+		<td class="its-td-align center" rowspan="6">무료로 다운로드 받으세요</td>
+	</tr>
+	<tr>
+		<th class="its-th">신청일</th>
+		<!--{ ? ANDROID.status != 99 && ANDROID.status }-->
+		<td class="its-td">
+			<!--{ ? ANDROID.period.start }-->
+			{=ANDROID.period.start}
+			<!--{ : }-->
+			-
+			<!--{ / }-->
+		</td>
+		<!--{ / }-->
+		<!--{ ? IOS.status != 99 && IOS.status }-->
+		<td class="its-td">
+			<!--{ ? IOS.period.start }-->
+			{=IOS.period.start}
+			<!--{ : }-->
+			-
+			<!--{ / }-->
+		</td>
+		<!--{ / }-->
+	</tr>
+	<tr>
+		<th class="its-th">출시일</th>
+		<!--{ ? ANDROID.status != 99 && ANDROID.status }-->
+		<td class="its-td">
+			<!--{ ? ANDROID.period.launched }-->
+			{=ANDROID.period.launched}
+			<!--{ : }-->
+			-
+			<!--{ / }-->
+		</td>
+		<!--{ / }-->
+		<!--{ ? IOS.status != 99 && IOS.status }-->
+		<td class="its-td">
+			<!--{ ? IOS.period.launched }-->
+			{=IOS.period.launched}
+			<!--{ : }-->
+			-
+			<!--{ / }-->
+		</td>
+		<!--{ / }-->
+	</tr>
+	<tr>
+		<th class="its-th">종료일</th>
+		<!--{ ? ANDROID.status != 99 && ANDROID.status }-->
+		<td class="its-td">
+			<!--{ ? ANDROID.period.end == '0000-00-00' }-->
+			-
+			<!--{ : ANDROID.period.end }-->
+			{=ANDROID.period.end} &nbsp;<span class="btn small black"><button type="button" onclick="window.open('http://firstmall.kr/myshop/index.php');">연장</button></span>
+			<!--{ : }-->
+			-
+			<!--{ / }-->
+		</td>
+		<!--{ / }-->
+		<!--{ ? IOS.status != 99 && IOS.status }-->
+		<td class="its-td">
+			<!--{ ? IOS.period.end == '0000-00-00' }-->
+			-
+			<!--{ : IOS.period.end }-->
+			{=IOS.period.end} &nbsp;<span class="btn small black"><button type="button" onclick="window.open('http://firstmall.kr/myshop/index.php');">연장</button></span>
+			<!--{ : }-->
+			-
+			<!--{ / }-->
+		</td>
+		<!--{ / }-->
+	</tr>
+	<tr>
+		<th class="its-th">스토어 등록</th>
+		<!--{ ? ANDROID.status != 99 && ANDROID.status }-->
+		<td class="its-td">
+			<!--{ ? ANDROID.account_type_txt }-->
+			{=ANDROID.account_type_txt}
+			<!--{ : }-->
+			-
+			<!--{ / }-->
+		</td>
+		<!--{ / }-->
+		<!--{ ? IOS.status != 99 && IOS.status }-->
+		<td class="its-td">
+			<!--{ ? IOS.account_type_txt }-->
+			{=IOS.account_type_txt}
+			<!--{ : }-->
+			-
+			<!--{ / }-->
+		</td>
+		<!--{ / }-->
+	</tr>
+	<tr>
+		<th class="its-th">앱 변경</th>
+		<!--{ ? ANDROID.status != 99 && ANDROID.status }-->
+		<td class="its-td">
+			<!--{ ? ANDROID.status == '80' }-->
+			<div width="100%" class="center pdr10">
+				<span class="btn large black"><button type="button" onclick="window.open('http://firstmall.kr/myshop/index.php');" class="wx80">신청하기</button></span>
+			</div>
+			<!--{ : }-->
+			-
+			<!--{ / }-->
+		</td>
+		<!--{ / }-->
+		<!--{ ? IOS.status != 99 && IOS.status }-->
+		<td class="its-td">
+			<!--{ ? IOS.status == '80' }-->
+			<div width="100%" class="center pdr10">
+				<span class="btn large black"><button type="button" onclick="window.open('http://firstmall.kr/myshop/index.php');" class="wx80">신청하기</button></span>
+			</div>
+			<!--{ : }-->
+			-
+			<!--{ / }-->
+		</td>
+		<!--{ / }-->
+	</tr>
+	<tr>
+		<th class="its-th">스토어 바로가기</th>
+		<td class="its-td">
+			<!--{ ? ANDROID.status == '80' }-->
+				<!--{ ? app_url.shopApp.ANDROID }-->
+			<div width="100%" class="center pdr10">
+				<span class="btn large cyanblue"><button type="button" onclick="window.open('{=app_url.shopApp.ANDROID}');" class="wx80">바로가기</button></span>
+			</div>
+			<input type="hidden" name="popup_url_and" value="{=app_url.shopApp.ANDROID}" />
+				<!--{ : }-->
+			-
+				<!--{ / }-->
+			<!--{ : ANDROID.status && ANDROID.status < 80 }-->
+			-
+			<!--{ : }-->
+			<div width="100%" class="center pdr10">
+				<!--{? functionLimit }-->
+				<span class="btn large black"><button type="button" onclick="servicedemoalert('use_f');" class="wx80">신청하기</button></span>
+				<!--{ : }-->
+				<span class="btn large black"><button type="button" onclick="window.open('http://firstmall.kr/myshop/index.php');" class="wx80">신청하기</button></span>
+				<!--{ / }-->
+			</div>
+			<!--{ / }-->
+		</td>
+		<td class="its-td">
+			<!--{ ? IOS.status == '80' }-->
+				<!--{ ? app_url.shopApp.IOS }-->
+			<div width="100%" class="center pdr10">
+				<span class="btn large cyanblue"><button type="button" onclick="window.open('{=app_url.shopApp.IOS}');" class="wx80">바로가기</button></span>
+			</div>
+			<input type="hidden" name="popup_url_ios" value="{=app_url.shopApp.IOS}" />
+				<!--{ : }-->
+			-
+				<!--{ / }-->
+			<!--{ : IOS.status && IOS.status < 80 }-->
+			-
+			<!--{ : }-->
+			<div width="100%" class="center pdr10">
+				<!--{? functionLimit }-->
+				<span class="btn large black"><button type="button" onclick="servicedemoalert('use_f');" class="wx80">신청하기</button></span>
+				<!--{ : }-->
+				<span class="btn large black"><button type="button" onclick="window.open('http://firstmall.kr/myshop/index.php');" class="wx80">신청하기</button></span>
+				<!--{ / }-->
+			</div>
+			<!--{ / }-->
+		</td>
+		<td class="its-td-align center">
+			<span class="btn large cyanblue"><button type="button" onclick="window.open('{=app_url.adminApp.ANDROID}');" class="wx80">바로가기</button></span>
+		</td>
+		<td class="its-td-align center">
+			<span class="btn large cyanblue"><button type="button" onclick="window.open('{=app_url.adminApp.IOS}');" class="wx80">바로가기</button></span>
+		</td>
+	</tr>
+	</tbody>
+	</table>
+</div>
+<!-- 모바일앱 이용현황 :: END -->
+
+
+<!-- 쇼핑몰앱 설치 할인쿠폰 :: START -->
+<table cellpadding="0" cellspacing="0" border="0">
+<tr>
+	<td>
+		<div class="item-title mt20">쇼핑몰앱 설치 할인쿠폰 <span class="desc" style="font-weight:normal;">쇼핑몰앱을 설치한 회원에게 발급할 수 있습니다.</span></div>
+	</td>
+	<td class="pdl10" style="vertical-align:bottom;"></td>
+</tr>
+</table>
+<div class="clearbox">
+	<table class="info-table-style" style="width:100%">
+	<colgroup>
+		<col width="12%" />
+		<col width="88%" />
+	</colgroup>
+	<tbody>
+		<tr>
+			<th class="its-th-align left " style="padding-left:10px;"><strong>앱 설치 할인쿠폰</strong></th>
+			<td class="its-td-align left"  style="padding-left:10px;">
+			<ul class="mt10">
+				<li>※ 프로모션/할인>할인쿠폰에서 앱을 설치한 회원에게 제공할 쿠폰을 미리 만드세요. <a href="../coupon/online"><span class="highlight-link hand">바로가기 ></span></a></li>
+				<li>※ 앱 설치 할인쿠폰(발급 상태)이 있을 경우 쇼핑몰앱을 설치한 회원이 로그인하면 최초 1회 자동 발급 됩니다.</li>
+			</ul>
+			</td>
+		</tr>
+	</tbody>
+	</table>
+</div>
+<!-- 쇼핑몰앱 설치 할인쿠폰 :: END -->
+
+
+<!-- 쇼핑몰앱 설치 권장 팝업 :: START -->
+<table cellpadding="0" cellspacing="0" border="0">
+<tr>
+	<td>
+		<div class="item-title mt20">쇼핑몰앱 설치 권장 팝업 <span class="desc" style="font-weight:normal;">모바일 웹페이지 접속 시 노출되는 팝업입니다.</span></div>
+	</td>
+	<td class="pdl10" style="vertical-align:bottom;"></td>
+</tr>
+</table>
+<div class="clearbox">
+	<table class="info-table-style" style="width:100%">
+	<colgroup>
+		<col width="12%" />
+		<col width="88%" />
+	</colgroup>
+	<tbody>
+	<tr>
+		<th class="its-th-align left " style="padding-left:10px;"><strong>사용여부</strong></th>
+		<td class="its-td-align left"  style="padding-left:10px;">
+			<span>
+				<label><input type="radio" name="app_popup_use" value="Y" {?app_config.app_popup_use=='Y'}checked{/} > 사용</label>
+			</span>
+			<span class="ml20">
+				<label><input type="radio" name="app_popup_use" value="N" {?app_config.app_popup_use=='N' || !app_config.app_popup_use}checked{/} > 사용 안 함</label>
+			</span>
+			<ul class="mt5">
+				<li>※ 출시된 iOS (또는 Android) 쇼핑몰앱이 있을 경우 : 사용자 iOS (또는 Android) 기기에서 모바일 웹페이지 접속 시 앱 설치 안내 팝업이 나타남</li>
+			</ul>
+		</td>
+	</tr>
+	<tr>
+		<th class="its-th-align left" style="padding-left:10px;">
+			<strong>팝업 이미지</strong><br/><br/>
+			<a href="http://userapp.firstmall.kr/data/app_popup/app_popup.zip" download>
+				<span class="btn small">
+					 <button type="button" id="downloadBtn">팝업샘플파일 다운로드</button>
+				</span>
+			</a>
+		</th>
+		<td class="its-td-align left" style="padding-left:10px;">
+			<div class="mt5">
+				<select name="popup_type" id="popup_type" onchange="popupimg();">
+					<option value="img_a" {?app_config.popup_type=='img_a'}selected{/}>이미지형 A</option>
+					<option value="img_b" {?app_config.popup_type=='img_b'}selected{/}>이미지형 B</option>
+					<option value="btn" {?app_config.popup_type=='btn'}selected{/}>버튼형</option>
+					<option value="custom" {?app_config.popup_type=='custom'}selected{/}>직접등록</option>
+				</select>
+				<span class="app_popup btn small">
+					 <button type="button" id="popup_img_modify" onclick="popupimg_modify();">수정</button>
+				</span>
+				<div class="custom_popup mt5 hide">
+					<input type="file" id="custom_popup_img" name="custom_popup_img" class="line" accept="image/gif, image/jpeg, image/png">
+					<div class="mt5">
+						<img src="{?app_config.popup_type=='custom'}{=app_config.custom_popup_img}{/}" id="preview" />
+					</div>
+				</div>
+				<div class="app_popup mt10" id="preview_area">
+					<!--{ ? app_config.pop_html }-->
+					{=app_config.pop_html}
+					<input type="hidden" name="pop_title" value="{=app_config.pop_title}">
+					<input type="hidden" name="pop_subtitle" value="{=app_config.pop_subtitle}">
+					<input type="hidden" name="pop_sale" value="{=app_config.pop_sale}">
+					<input type="hidden" name="pop_sale_unit" value="{=app_config.pop_sale_unit}">
+					<input type="hidden" name="pop_footer_txt" value="{=app_config.pop_footer_txt}">
+					<input type="hidden" name="pop_footer_close" value="{=app_config.pop_footer_close}">
+					<input type="hidden" name="new_popup_type" value="{=app_config.popup_type}">
+					<textarea name="pop_html" style="display:none;">{=app_config.pop_html}</textarea>
+					<!--{ / }-->
+				</div>
+			</div>
+			<ul class="mt10">
+				<li>※ 원하는 팝업 스타일 선택하여 적용 가능합니다.</li>
+				<li>※ 직접등록 시 이미지 사이즈는 가로 300px만 업로드 할 수 있습니다.</li>
+				<li>※ 직접등록 시 이미지 파일은 .jpg, .jpeg, .png만 업로드 할 수 있습니다.</li>
+			</ul>
+		</td>
+	</tr>
+	</tbody>
+	</table>
+</div>
+<!-- 쇼핑몰앱 설치 권장 팝업 :: END -->
+
+<!-- 쇼핑몰앱 최신 업데이트 권장 팝업 :: START -->
+<table cellpadding="0" cellspacing="0" border="0">
+<tr>
+	<td>
+		<div class="item-title mt20">쇼핑몰앱 최신 업데이트 권장 팝업 <span class="desc" style="font-weight:normal;">쇼핑몰앱 실행 시 최신 업데이트 버전이 아닐 경우 노출되는 팝업입니다..</span></div>
+	</td>
+	<td class="pdl10" style="vertical-align:bottom;"></td>
+</tr>
+</table>
+<div class="clearbox">
+	<table class="info-table-style" style="width:100%">
+	<colgroup>
+		<col width="12%" />
+		<col width="88%" />
+	</colgroup>
+	<tbody>
+	<tr>
+		<th class="its-th-align left " style="padding-left:10px;"><strong>앱 업데이트 팝업</strong></th>
+		<td class="its-td-align left"  style="padding-left:10px;">
+			<span>
+				<label><input type="radio" name="app_notice_popup" value="Y" {?app_config.app_notice_popup=='Y'}checked{/} > 사용</label>
+			</span>
+			<span class="ml20">
+				<label><input type="radio" name="app_notice_popup" value="N" {?app_config.app_notice_popup=='N' || !app_config.app_notice_popup}checked{/} > 사용 안 함</label>
+			</span>
+			<ul class="mt5">
+				<li>※ iOS (또는 Android) 쇼핑몰앱의 최신 업데이트를 받지 않은 사용자 iOS (또는 Android) 기기에서 쇼핑몰앱 접속 시 업데이트 안내 팝업이 나타남</li>
+			</ul>
+		</td>
+	</tr>
+	</tbody>
+	</table>
+</div>
+<!-- 쇼핑몰앱 최신 업데이트 권장 팝업 :: END -->
+
+<!-- 쇼핑몰앱 메뉴 :: START -->
+<table cellpadding="0" cellspacing="0" border="0">
+<tr>
+	<td>
+		<div class="item-title mt20">쇼핑몰앱 메뉴 <span class="desc" style="font-weight:normal;">쇼핑몰앱 실행 시 하단에 고정 노출되는 메뉴입니다.</span></div>
+	</td>
+	<td class="pdl10" style="vertical-align:bottom;"></td>
+</tr>
+</table>
+<div class="clearbox">
+	<table class="info-table-style" style="width:100%">
+	<colgroup>
+		<col width="12%" />
+		<col width="88%" />
+	</colgroup>
+	<tbody>
+	<tr>
+		<th class="its-th-align left " style="padding-left:10px;">
+			<strong>스타일</strong>
+		</th>
+		<td class="its-td-align left"  style="padding-left:10px;">
+			<span class="btn large cyanblue">
+				 <button type="button" id="footer_img_modify" onclick="footerimg_modify();">변경</button>
+			</span>
+			<span id="footer_type">
+				<!--{ ? app_config.footer_style }-->
+				스타일 {=app_config.footer_style}
+				<!--{ / }-->
+			</span>
+			<div class="mt5">
+				<input type="hidden" name="footer_style" value="{=app_config.footer_style}" />
+				<img src="{?app_config.footer_style}/admin/skin/default/images/app/tabbar{=app_config.footer_style}.jpg{:}{/}" id="footer_type_img"/>
+			</div>
+		</td>
+	</tr>
+	</table>
+</div>
+<!-- 앱 하단 메뉴 :: END -->
+</form>
+
+<br/>
+<br/>
+
+<!-- 앱 하단메뉴 스타일 수정 -->
+<div id="footerImg_lay" class="center hide">
+	<table class="info-table-style" style="width:100%">
+	<colgroup>
+		<col width="15%" />
+		<col width="85%" />
+	</colgroup>
+	<tr>
+		<td class="its-td left">
+			<label><input type="radio" name="footer_style_tmp" value="A" /> 스타일 A</label>
+		</td>
+		<td class="its-td">
+			<img src="../images/app/tabbarA.jpg" alt="Footer Style A" />
+		</td>
+	</tr>
+	<tr>
+		<td class="its-td left">
+			<label><input type="radio" name="footer_style_tmp" value="B" /> 스타일 B</label>
+		</td>
+		<td class="its-td">
+			<img src="../images/app/tabbarB.jpg" alt="Footer Style B" />
+		</td>
+	</tr>
+	<tr>
+		<td class="its-td left">
+			<label><input type="radio" name="footer_style_tmp" value="C" /> 스타일 C</label>
+		</td>
+		<td class="its-td">
+			<img src="../images/app/tabbarC.jpg" alt="Footer Style C" />
+		</td>
+	</tr>
+	<tr>
+		<td class="its-td left">
+			<label><input type="radio" name="footer_style_tmp" value="D" /> 스타일 D</label>
+		</td>
+		<td class="its-td">
+			<img src="../images/app/tabbarD.jpg" alt="Footer Style D" />
+		</td>
+	</tr>
+	<tr>
+		<td class="its-td left">
+			<label><input type="radio" name="footer_style_tmp" value="E" /> 스타일 E</label>
+		</td>
+		<td class="its-td">
+			<img src="../images/app/tabbarE.jpg" alt="Footer Style E" />
+		</td>
+	</tr>
+	</table>
+	<div class="center mt10">
+		<span class="btn large cyanblue"><button onclick="footer_style_set();">저장<span class="arrowright"></span></button></span>
+	</div>
+</div>
+
+<!-- 앱 설치 권장 팝업 수정 -->
+<div id="popupImg_lay" class="hide"></div>
+{ #layout_footer }

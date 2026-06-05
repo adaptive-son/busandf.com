@@ -1,0 +1,173 @@
+<style type="text/css">
+div.btn_src_popup_lay {width:100%;margin:10px 0;text-align:center;}
+div.paging_navigation a {cursor:pointer;}
+</style>
+<script type="text/javascript">
+$(document).ready(function(){
+	areaSetDefaultText($('table.src-pop-lay'));
+});
+
+// 페이지 이동 및 검색 등
+function select_goods_popup_move_page(page){
+	var tmpParam = '';
+	$('select[name="sc_scm_category[]"] option:selected').each(function(){
+		tmpParam += '&sc_scm_category[]=' + $(this).val();
+	});
+
+	if	($("input[name='src_popup_goods_s']").val() == $("input[name='src_popup_goods_s']").attr('title'))
+		$("input[name='src_popup_goods_s']").val('');
+	if	($("input[name='src_popup_goods_e']").val() == $("input[name='src_popup_goods_e']").attr('title'))
+		$("input[name='src_popup_goods_e']").val('');
+	<!--{ ? src_location_title }-->
+	if	($("input[name='sc_scm_location']").val() == $("input[name='sc_scm_location']").attr('title'))
+		$("input[name='sc_scm_location']").val('');
+	<!--{ / }-->
+
+	var params	= 'out_wh_seq={out_wh_seq}&in_wh_seq={in_wh_seq}&wh_seq={wh_seq}';
+	<!--{ ? curpage }-->
+	params		+= '&curpage={curpage}';
+	<!--{ / }-->
+	<!--{ ? revisionType }-->
+	params		+= '&revisionType={revisionType}';
+	<!--{ / }-->
+	<!--{ ? userParam1 }-->
+	params		+= '&userParam1={userParam1}';
+	<!--{ / }-->
+	<!--{ ? userParam2 }-->
+	params		+= '&userParam2={userParam2}';
+	<!--{ / }-->
+	
+	params		+= "&src_popup_goods_s=" + encodeURIComponent($("input[name='src_popup_goods_s']").val())
+				+ "&src_popup_goods_e=" + encodeURIComponent($("input[name='src_popup_goods_e']").val())
+				+ "&trader_seq={trader_seq}&page=" +  page + tmpParam;
+
+	<!--{ ? src_location_title }-->
+	params		+= "&sc_scm_location=" + encodeURIComponent($("input[name='sc_scm_location']").val());
+	<!--{ / }-->
+
+	<!--{ ? pagedisplay == 'page' }-->
+	location.href	= '?' + params;
+	<!--{ : }-->
+	{moveUserFunc}(page, params, '{userParam1}', '{userParam2}');
+	<!--{ / }-->
+}
+
+// 상품 선택에 대한 처리
+function select_goods_popup_selected(key){
+	<!--{ ? selectUserFunc }-->
+	var data	= JSON.parse($('span.jsonData_' + key).html());
+	{selectUserFunc}(data, '{userParam1}', '{userParam2}');
+	<!--{ / }-->
+}
+</script>
+
+<table width="100%" cellpadding="0" cellspacing="0" class="info-table-style src-pop-lay">
+<colgroup>
+	<col width="20%" />
+	<col />
+</colgroup>
+<tbody>
+<!--{ ? src_location_title }-->
+<tr>
+	<th class="its-th-align center">{src_location_title}</th>
+	<td class="its-td-align pdl5" colspan="5">{warehouse.wh_name}
+		<input type="text" name="sc_scm_location" value="{sc_scm_location}" title="로케이션" />
+	</td>
+</tr>
+<!--{ / }-->
+<tr>
+	<th class="its-th-align center">분류</th>
+	<td class="its-td-align pdl5" colspan="5">
+		<!--{ @ range(1, 4) }-->
+		<select name="sc_scm_category[]" class="simple" onchange="selectScmCategory(this);" depth="{.value_}">
+			<option value="">{.value_}차 분류</option>
+			<!--{ @ categoryinfo[.value_] }-->
+				<option value="{..category_code}" {? ..category_code == category[.value_ - 1]}selected="selected"{/}>{..title}</option>
+			<!--{ / }-->
+		</select>
+		<!--{ / }-->
+	</td>
+</tr>
+<tr>
+	<th class="its-th-align center">상품</th>
+	<td class="its-td-align left pdl5">
+		<input type="text" name="src_popup_goods_s" size="30" value="{src_popup_goods_s}" title="상품명, 상품번호, 상품코드" />
+		~
+		<input type="text" name="src_popup_goods_e" value="{src_popup_goods_e}" title="상품번호, 상품코드" />
+	</td>
+</tr>
+</tbody>
+</table>
+
+<div class="btn_src_popup_lay"><span class="btn large cyanblue"><button type="button" onclick="select_goods_popup_move_page('1');">검색</button></span></div>
+
+<table width="100%" cellpadding="0" cellspacing="0" class="info-table-style">
+<colgroup>
+	<col width="5%" />
+	<col width="8%" />
+	<col width="8%" />
+	<col width="10%" />
+	<col />
+	<col />
+	<col width="5%" />
+</colgroup>
+<thead>
+<tr>
+	<th class="its-th-align center">번호</th>
+	<th class="its-th-align center">상품번호</th>
+	<th class="its-th-align center">옵션번호</th>
+	<th class="its-th-align center">상품코드</th>
+	<th class="its-th-align center">상품명</th>
+	<th class="its-th-align center">옵션</th>
+	<th class="its-th-align center">선택</th>
+</tr>
+</thead>
+<tbody>
+<!--{ @ goods }-->
+<tr>
+	<td class="its-td-align center">{._rno}</td>
+	<td class="its-td-align center">{.goods_seq}</td>
+	<td class="its-td-align center">{.option_seq}</td>
+	<td class="its-td-align left pdl5">{.goods_code}</td>
+	<td class="its-td-align left pdl5">
+		{.goods_name}
+		<div style="color:#aaa; ">
+			<!--{ ? .scm_category_name }-->
+				<!--{.scm_category_name}-->(<!--{.scm_category}-->)
+			<!--{ / }-->
+		</div>
+	</td>
+	<td class="its-td-align left pdl5">{?.option_name}{.option_name}{:}기본옵션{/}</td>
+	<td class="its-td-align center">
+		<span class="jsonData_{.key_} hide">{.jsonData}</span>
+		<span class="btn small cyanblue"><button type="button" onclick="select_goods_popup_selected('{.key_}');">선택</button></span>
+	</td>
+</tr>
+<!--{ : }-->
+<tr>
+	<td class="its-td-align center" colspan="7">검색된 상품이 없습니다.</td>
+</tr>
+<!--{ / }-->
+</tbody>
+</table>
+
+<br style="line-height:20px;" />
+
+<div class="paging_navigation">
+<!--{ ? pages.prev > 0 }-->
+	<a class="first" onclick="select_goods_popup_move_page('1');"><span>◀ 처음</span></a>
+	<a class="prev" onclick="select_goods_popup_move_page('{pages.prev}');"><span>◀ 이전</span></a>
+<!--{ / }-->
+<!--{ @ pages.page }-->
+	<!--{ ? pages.nowpage == .value_ }-->
+	<a class="on">{.value_}</a>
+	<!--{ : }-->
+	<a onclick="select_goods_popup_move_page('{.value_}');">{.value_}</a>
+	<!--{ / }-->
+<!--{ / }-->
+<!--{ ? pages.next > 0 }-->
+	<a class="next" onclick="select_goods_popup_move_page('{pages.next}');"><span>다음 ▶</span></a>
+	<a class="last" onclick="select_goods_popup_move_page('{pages.last}');"><span>마지막 ▶</span></a>
+<!--{ / }-->
+</ul>
+</div>

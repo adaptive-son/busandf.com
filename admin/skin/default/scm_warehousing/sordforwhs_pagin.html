@@ -1,0 +1,72 @@
+<!--{ ? loop }-->
+	<!--{ @ loop }-->
+		<!--{ ? .data }-->
+			<!--{ @ .data }-->
+<tr class="list-row" style="height:45px;">
+	<td class="center">{.._rno}</td>
+				<!--{ ? ..index_ == 0 }-->
+	<td class="left">
+		<div class="click-lay" onclick="window.open('../scm_warehousing/sorder_regist?sono={..sorder_seq}');">{..sorder_code}</div>
+		<div class="click-lay" onclick="window.open('../scm_basic/trader_regist?no={..trader_seq}');">{..trader_name}({..currency})</div>
+	</td>
+				<!--{ : }-->
+	<td class="left">&nbsp;</td>
+				<!--{ / }-->
+	<td class="left">
+		<div><span class="red">{..goods_seq}</span>{..option_seq}</div>
+				<!--{ ? ..goods_code }-->
+		<div>{..goods_code}</div>
+				<!--{ / }-->
+	</td>
+	<td class="left click-lay" onclick="window.open('../scm_manage/goods_set?no={..goods_seq}');">
+		<div>{..goods_name}</div>
+		<div>{..option_name}</div>
+	</td>
+	<td class="right">{=number_format(..ea)}</td>
+				<!--{ ? _POST.sc_currency != 'KRW' }-->
+	<td class="right">{=number_format(..goods_price, 2)}</td>
+	<td class="right">{=number_format(..freight_price, 2)}</td>
+	<td class="right">{=number_format(..insurance_price, 2)}</td>
+	<td class="right">{=number_format(..cif_price)}</td>
+	<td class="right">{=number_format(..duty_price)}</td>
+	<td class="right">{=number_format(..accessorial_price)}</td>
+				<!--{ / }-->
+	<td class="right rbd">{=number_format(..krw_supply_price)}</td>
+	<td class="right">{=number_format(..whs.ea)}</td>
+				<!--{ ? _POST.sc_currency != 'KRW' }-->
+	<td class="right">{=number_format(..whs.goods_price, 2)}</td>
+	<td class="right">{=number_format(..whs.freight_price, 2)}</td>
+	<td class="right">{=number_format(..whs.insurance_price, 2)}</td>
+	<td class="right">{=number_format(..whs.cif_price)}</td>
+	<td class="right">{=number_format(..whs.duty_price)}</td>
+	<td class="right">{=number_format(..whs.accessorial_price)}</td>
+				<!--{ / }-->
+	<td class="right">{=number_format(..whs.krw_supply_price)}</td>
+</tr>
+			<!--{ / }-->
+		<!--{ / }-->
+<tr class="list-row" style="height:50px; background-color:#DBEEF4;">
+	<td class="center bold rbd" colspan="4">소계</td>
+	<td class="right bold">{=number_format(.order.ea)}</td>
+		<!--{ ? _POST.sc_currency != 'KRW' }-->
+	<td class="right bold">{=number_format(.order.goods_price, 2)}</td>
+	<td class="right bold">{=number_format(.order.freight_price, 2)}</td>
+	<td class="right bold">{=number_format(.order.insurance_price, 2)}</td>
+	<td class="right bold">{=number_format(.order.cif_price)}</td>
+	<td class="right bold">{=number_format(.order.duty_price)}</td>
+	<td class="right bold">{=number_format(.order.accessorial_price)}</td>
+		<!--{ / }-->
+	<td class="right bold rbd">{=number_format(.order.krw_supply_price)}</td>
+	<td class="right bold">{=number_format(.whs.ea)}</td>
+		<!--{ ? _POST.sc_currency != 'KRW' }-->
+	<td class="right bold">{=number_format(.whs.goods_price, 2)}</td>
+	<td class="right bold">{=number_format(.whs.freight_price, 2)}</td>
+	<td class="right bold">{=number_format(.whs.insurance_price, 2)}</td>
+	<td class="right bold">{=number_format(.whs.cif_price)}</td>
+	<td class="right bold">{=number_format(.whs.duty_price)}</td>
+	<td class="right bold">{=number_format(.whs.accessorial_price)}</td>
+		<!--{ / }-->
+	<td class="right bold">{=number_format(.whs.krw_supply_price)}</td>
+</tr>
+	<!--{ / }-->
+<!--{ / }-->

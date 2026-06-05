@@ -1,0 +1,97 @@
+<script type="text/javascript">
+var onInterestSettingButtonIndex = 0;
+
+$(document).ready(function() {
+	paypal_sync_height();
+});
+
+// 모바일/pc플랫폼 테이블간의 높의 조절
+function paypal_sync_height(){
+	var h = $("div.paypalinputPgSetting").eq(0).height() ;
+	$("div.paypalinputPgSetting table.info-table-style").eq(1).height( $("div.paypalinputPgSetting table.info-table-style").eq(0).height()  +1 );
+}
+</script>
+<div class="clearbox paypalinputPgSetting">
+	<div style="float:left;width:50%;">
+	<table width="100%" class="info-table-style">
+		<col width="10%" /><col width="10%" /><col width="80%" />
+		<tr>
+			<th class="its-th center bold" colspan="3"  height="20">PC (Facebook쇼핑몰 포함)</th>
+		</tr>
+		<tr>
+			<th class="its-th" style="min-width:100px;">결제통화</th>
+			<td class="its-td" style="min-width:100px;">통화설정</td>
+			<td class="its-td">결제수단 공통 설정
+				<div style="float:right;padding-right:10px;">                    
+                    <select name="paypal_currency">
+                        <!--{ @ code_load('currency') }--> 
+                            <!--{ ? .codecd!='KRW' && .codecd!='CNY' }-->
+                                <!--{ ? .codecd == paypal_currency }-->
+                        <option value="{.codecd}" selected>{.codecd}</option>
+                                <!--{ : }-->
+                        <option value="{.codecd}" >{.codecd}</option>
+                                <!--{ / }-->
+                            <!--{ / }-->
+                        <!--{ / }-->
+                    </select>                    
+                </div>
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th" rowspan="2">일반</th>
+			<td class="its-td">사용여부</td>			
+			<td class="its-td">
+				<label for="not_use_paypal_n"><input type="radio" name="not_use_paypal" id="not_use_paypal_n" value='n' { ? config_system.not_use_paypal == 'n'}checked{/}> 페이팔 사용</label><br/>
+				<label for="not_use_paypal_y"><input type="radio" name="not_use_paypal" id="not_use_paypal_y" value='y' { ? config_system.not_use_paypal == 'y'}checked{/}> 페이팔 미사용</label>
+			</td>			
+		</tr>		
+		<tr>
+			<td class="its-td">세팅 정보 등록</td>
+			<td class="its-td">
+				<table cellpadding="0" cellspacing="0" border="0" width="100%">
+				<col width="30%" /><col width="70%" />
+				<tr>
+					<td>UserName :</td>
+					<td>
+						<input type="text" name="paypal_username" class="line" value="{paypal_username}" title="UserName" style="width:92%;" />
+					</td>
+				</tr>
+				<tr>
+					<td>UserPassword : </td>
+					<td>
+						<input type="password" name="paypal_userpasswd" class="line" value="{paypal_userpasswd}" title="UserPassword" style="width:92%;" />
+					</td>
+				</tr>
+				<tr>
+					<td>Signature :</td>
+					<td>
+						<input type="text" name="paypal_signature" class="line" value="{paypal_signature}" title="Signature" style="width:92%;" />
+					</td>
+				</tr>
+				</table>
+			</td>
+		</tr>
+	</table>
+	</div>
+	<div style="float:left;width:50%;" class="paypalinputPgSetting">
+	<table width="100%" height="100%" class="info-table-style">
+		<col width="10%" /><col width="10%" /><col width="30%" />
+		<tr>
+			<th class="its-th center bold" colspan="3" height="20">Mobile/Tablet (Facebook쇼핑몰 포함)</th>
+		</tr>
+		<tr>
+			<th class="its-th" style="min-width:100px;">결제통화</th>
+			<td class="its-td" style="min-width:120px;">통화설정</td>
+			<td class="its-td">PC와 동일</td>
+		</tr>
+		<tr>
+			<th class="its-th">일반</th>
+			<td class="its-td">세팅 정보 등록</td>
+			<td class="its-td" valign="middle">
+				PC플랫폼과 동일
+			</td>
+		</tr>
+	</table>
+	</div>
+</div>
+</form>

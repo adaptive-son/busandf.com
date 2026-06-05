@@ -1,0 +1,184 @@
+<script type="text/javascript">
+var onInterestSettingButtonIndex = 0;
+
+$(document).ready(function() {
+	eximbay_sync_height();
+});
+
+// 모바일/pc플랫폼 테이블간의 높의 조절
+function eximbay_sync_height(){
+	var h = $("div.eximbayinputPgSetting").eq(0).height() ;
+	$("div.eximbayinputPgSetting table.info-table-style").eq(1).height( $("div.eximbayinputPgSetting table.info-table-style").eq(0).height());
+}
+
+function check_eximbay_payment(codecd){
+	var obj_chk = $("input[name='eximbay_payment["+codecd+"]']");
+	var obj_cur = obj_chk.closest("td").next().find("select");
+	if(obj_chk.attr("checked")){
+		obj_cur.attr("disabled",false);
+	}else{
+		obj_cur.attr("disabled",true);
+	}
+}
+</script>
+<div class="clearbox eximbayinputPgSetting">
+	<div style="float:left;width:50%;">
+	<table width="100%" class="info-table-style">
+		<col width="10%" /><col width="10%" /><col width="80%" />
+		<tr>
+			<th class="its-th center bold" colspan="4"  height="20">PC (Facebook쇼핑몰 포함)</th>
+		</tr>
+		<tr>
+			<th class="its-th" style="min-width:100px;">결제통화</th>
+			<td class="its-td" style="min-width:150px;">통화설정</td>
+			<td class="its-td" colspan="2">개별설정(아래 ↓결제수단별로 설정)</div>
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th" rowspan="11">일반</th>
+			<td class="its-td">사용여부</td>			
+			<td class="its-td" colspan="2">
+				<input type="radio" name="not_use_eximbay" id="not_use_eximbay_n" value='n' { ? config_system.not_use_eximbay == 'n'}checked{/}><label for="not_use_eximbay_n">엑심베이 사용</label><br/>
+				<input type="radio" name="not_use_eximbay" id="not_use_eximbay_y" value='y' { ? config_system.not_use_eximbay == 'y'}checked{/}><label for="not_use_eximbay_y">엑심베이 미사용</label>
+			</td>			
+		</tr>			
+		<tr>
+			<td class="its-td">세팅 정보 등록</td>
+			<td class="its-td"  colspan="2">
+				<table cellpadding="0" cellspacing="0" border="0" width="100%">
+				<tr>
+					<td>가맹점아이디(mid) :</td>
+					<td>
+						<input type="text" name="eximbay_mid" class="line" value="{eximbay_mid}"  style="width:90%;" />
+					</td>
+				</tr>
+				<tr>
+					<td>보안키(secretkey) :</td>
+					<td>
+						<input type="text" name="eximbay_secretkey" class="line" value="{eximbay_secretkey}"  style="width:90%;" />
+					</td>
+				</tr>
+				</table>
+			</td>
+		</tr>
+<!--{ @code_load('eximbay_paymethod') }-->
+	<!--{ ? preg_match('/P0/',.codecd) }-->
+		<tr>
+			<td class="its-td">{.value.hangul}</td>
+			<td class="its-td">
+				<table width="100%">
+				<tr>
+					<td>
+						<label><input type="checkbox" name="eximbay_payment[{.codecd}]" value="y" { ? eximbay_payment[.codecd] == 'y'}checked{ / } onchange="check_eximbay_payment('{.codecd}')"> 사용</label>
+					</td>
+				</tr>
+				</table>
+				<script>check_eximbay_payment('{.codecd}');</script>
+			</td>
+			<!--{ ? .index_ == 0}-->
+			<td class="its-td pdr5 right" rowspan="9">
+				결제통화
+				<select name="eximbay_cur">
+					<option value="">선택</option>
+				<!--{ @code_load('eximbay_cur') }-->
+					<option value="{..codecd}"{ ? eximbay_cur == ..codecd } selected{ / }>{..value.name}</option>
+				<!--{ / }-->
+				</select>
+			</td>
+			<!--{ / }-->
+		</tr>
+	<!--{ / }-->
+<!--{ / }-->
+
+<!--
+		<tr>
+			<td class="its-td">해외카드</td>
+			<td class="its-td">
+
+
+				<label><input type="checkbox" name="eximbay_payment[]" value="international_card"> 사용: 결제통화</label>
+				<div style="float:right;padding-right:10px;">
+					<select name="eximbay_international_currency">
+					{@ currency_list }
+					<option value="{.key_}" {? eximbay_international_currency == .key_}selected{/}>{.key_}</option>
+					{ / }
+					</select>
+				</div>
+			</td>
+		</tr>
+		<tr>
+			<td class="its-td">알리페이</td>
+			<td class="its-td">
+				<label><input type="checkbox" name="eximbay_payment[]" value="alipay"> 사용: 결제통화</label>
+				<div style="float:right;padding-right:10px;">
+					<select name="eximbay_alipay_currency">
+					{@ currency_list }
+					<option value="{.key_}" {? eximbay_alipay_currency == .key_}selected{/}>{.key_}</option>
+					{ / }
+					</select>
+				</div>
+			</td>
+		</tr>
+		<tr>
+			<td class="its-td">텐페이/위챗</td>
+			<td class="its-td">
+				<label><input type="checkbox" name="eximbay_payment[]" value="tenpay"> 사용: 결제통화</label>
+				<div style="float:right;padding-right:10px;">
+					<select name="eximbay_tenpay_currency">
+					{@ currency_list }
+					<option value="{.key_}" {? eximbay_tenpay_currency == .key_}selected{/}>{.key_}</option>
+					{ / }
+					</select>
+				</div>
+			</td>
+		</tr>
+		<tr>
+			<td class="its-td">페이팔</td>
+			<td class="its-td">
+				<label><input type="checkbox" name="eximbay_payment[]" value="paypal"> 사용: 결제통화</label>
+				<div style="float:right;padding-right:10px;">
+					<select name="eximbay_paypal_currency">
+					{@ currency_list }
+					<option value="{.key_}" {? eximbay_paypal_currency == .key_}selected{/}>{.key_}</option>
+					{ / }
+					</select>
+				</div>
+			</td>
+		</tr>
+		<tr>
+			<td class="its-td">일본 편의점 및 은행 결제</td>
+			<td class="its-td">
+				<label><input type="checkbox" name="eximbay_payment[]" value="jpan_bank"> 사용: 결제통화</label>
+				<div style="float:right;padding-right:10px;">
+					<select name="eximbay_jpan_bank_currency">
+					{@ currency_list }
+					<option value="{.key_}" {? eximbay_jpan_bank_currency == .key_}selected{/}>{.key_}</option>
+					{ / }
+					</select>
+				</div>
+			</td>
+		</tr>-->
+	</table>
+	</div>
+	<div style="float:left;width:50%;" class="eximbayinputPgSetting">
+	<table width="100%" height="100%" class="info-table-style">
+		<col width="10%" /><col width="10%" /><col width="30%" />
+		<tr>
+			<th class="its-th center bold" colspan="3" height="20">Mobile/Tablet (Facebook쇼핑몰 포함)</th>
+		</tr>
+		<tr>
+			<th class="its-th" style="min-width:100px;">결제통화</th>
+			<td class="its-td" style="min-width:120px;">통화설정</td>
+			<td class="its-td">PC와 동일</td>
+		</tr>
+		<tr>
+			<th class="its-th">일반</th>
+			<td class="its-td">세팅 정보 등록</td>
+			<td class="its-td" valign="middle">
+				PC플랫폼과 동일
+			</td>
+		</tr>
+	</table>
+	</div>
+</div>
+</form>

@@ -1,0 +1,32 @@
+{ #layout_header_popup}
+<link rel="stylesheet" type="text/css" href="/admin/skin/default/css/market_connector.css" />
+<script type="text/javascript" src="/app/javascript/js/admin-connectorCommon.js?dummy={=date('YmdHis')}"></script>
+<script>
+	function marketChange(market) {window.location.href = './account_add_popup?market=' + market;}
+</script>
+<style type="text/css">
+	.market_setting {padding:2px 15px;}
+</style>
+
+<div class="ui-dialog ui-widget ui-widget-content ui-corner-all ui-draggable" role="dialog" aria-labelledby="ui-dialog-title-couponDownloadDialog" style=" position:relative; width:99.8%; height:auto;">
+	<div class="ui-dialog-titlebar ui-widget-header ui-corner-all ui-helper-clearfix">
+		<span class="ui-dialog-title" id="ui-dialog-title-couponDownloadDialog">판매마켓 등록</span>
+		<a class="ui-dialog-titlebar-close ui-corner-all" role="button" href="#" onClick="self.close()"><span class="ui-icon ui-icon-closethick">close</span></a>
+	</div>
+	<div class="ui-dialog-content ui-widget-content" style="width:auto; height:auto; min-height:67px;" scrolltop="0" scrollleft="0">
+		어떤 마켓을 연동하시겠습니까?
+		<ul class="market_tab popup">
+		<!--{@ supportMarketList}-->
+			<!--{? market == .key_}-->
+			<li class="active"><span onclick="#"><img src="../images/common/ico_connector_{.key_}.png" align="absmiddle" alt="{.name}"> {.name}</span></li>
+			<!--{ : }-->
+			<li><span onclick="marketChange('{.key_}')"><img src="../images/common/ico_connector_{.key_}.png" align="absmiddle" alt="{.name}"> {.name}</span></li>
+			<!--{ / }-->
+		<!--{ / }-->
+		</ul>
+		<div class="market_setting popup">
+			{# ACCOUNT_FORM}
+		</div>
+	</div>
+</div>
+{ #layout_footer }

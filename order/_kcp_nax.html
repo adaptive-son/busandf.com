@@ -1,0 +1,133 @@
+<html>
+<head>
+  <title>*** NHN KCP [AX-HUB Version] ***</title>
+  <meta http-equiv="Content-Type" content="text/html; charset=euc-kr" />
+	<script type="text/javascript" src="/app/javascript/jquery/jquery.min.js"></script>
+	<script type="text/javascript">
+	function setPayInfo(){
+		var inputTag = '<form method="post" name="order_info" id="order_info" action="../kcp/receive">';
+
+		$('#order_info > input').each(function(index){
+			inputTag += '<input type="' + $(this).attr('type') + '" name="' + $(this).attr('name')  + '" value="' + $(this).val()  + '" />';
+		});
+		
+		inputTag += '</form>';
+
+		parent.$('body').append(inputTag);
+
+		parent.jsf__pay(order_info);
+	}
+</script>
+</head>
+
+
+<body>
+
+<div id="sample_wrap">
+
+<!-- 주문정보 입력 form : order_info -->
+<form name="order_info" id="order_info">
+	<!--{ ? payment == 'card' }-->                        
+	<input type="hidden" name="pay_method" value="100000000000" />
+	<!--{ / }-->
+	<!--{ ? payment == 'account' }-->                        	
+	<input type="hidden" name="pay_method" value="010000000000" />
+	<!--{ / }-->
+	<!--{ ? payment == 'virtual' }-->                        	
+	<input type="hidden" name="pay_method" value="001000000000" />
+	<!--{ / }-->
+	<!--{ ? payment == 'cellphone' }-->                        	
+	<input type="hidden" name="pay_method" value="000010000000" />
+	<!--{ / }-->
+	<input type="hidden" name="ordr_idxx"  value="{order_seq}" size="40" maxlength="40"/>
+	<input type="hidden" name="good_name"  value="{goods_name}"/>
+	<input type="hidden" name="good_mny" class="frminput right" value="{settle_price}" size="10" maxlength="9"/>
+	<input type="hidden" name="buyr_name"  value="{order_user_name}"/>
+	<input type="hidden" name="buyr_mail"  value="{order_email}" size="30" maxlength="30" />
+	<!--{ ? payment == 'virtual' }-->
+	<!-- 마감일자 (ipgm_date) -->
+	<input type="hidden" name='ipgm_date' value='{?cancelDuration}{=cancelDuration}{:}{=date("Ymd",time()+24*3600*3)}{/}' />
+	<!--{ / }-->
+	<input type="hidden" name="buyr_tel1"  value="{order_phone}"/>
+	<input type="hidden" name="buyr_tel2"  value="{order_cellphone}"/>
+	<input type="hidden" name="rcvr_name"  value="{data_order.recipient_user_name}"/>
+	<input type="hidden" name="rcvr_tel1"  value="{data_order.recipient_phone}"/>
+	<input type="hidden" name="rcvr_tel2"  value="{data_order.recipient_cellphone}"/>
+	<input type="hidden" name="rcvr_mail"  value="{data_order.order_email}" size="30" maxlength="30" />
+	<input type="hidden" name="rcvr_zipx"  value="{data_order.recipient_zipcode}"/>
+	<input type="hidden" name="rcvr_add1"  value="{data_order.recipient_address}"/>
+	<input type="hidden" name="rcvr_add2"  value="{data_order.recipient_address_detail}"/>
+	<input type="hidden" name="req_tx"          value="pay" />
+	<input type="hidden" name="site_cd"         value="{g_conf_site_cd}" />
+	<input type="hidden" name="site_key"        value="{g_conf_site_key}" />
+	<input type="hidden" name="site_name"       value="{g_conf_site_name}" />    
+	
+	<input type="hidden" name="quotaopt"        value="{quotaopt}"/>
+	<!-- 필수 항목 : 결제 금액/화폐단위 -->
+	<input type="hidden" name="currency"        value="WON"/>
+	<!-- PLUGIN 설정 정보입니다(변경 불가) -->
+	<input type="hidden" name="module_type"     value="01"/>
+	<!-- 복합 포인트 결제시 넘어오는 포인트사 코드 : OK캐쉬백(SCSK), 베네피아 복지포인트(SCWB) -->
+	<input type="hidden" name="epnt_issu"       value="" />
+	<!-- 에스크로 사용 여부 : 반드시 Y 로 설정 -->
+	<input type="hidden" name="escw_used"       value="Y"/>
+	<!--{ ? escorw }-->
+	<!-- 에스크로 결제처리 모드 : 에스크로: Y, KCP 설정 조건: O  -->
+	<input type="hidden" name="pay_mod"         value="Y"/>
+	<!--{ : }-->
+	<!-- 에스크로 결제처리 모드 : 일반: N, KCP 설정 조건: O  -->
+	<input type="hidden" name="pay_mod"         value="N"/>
+	<!--{ / }-->
+	<!-- 배송 소요일 : 예상 배송 소요일을 입력 -->
+	<input type="hidden"  name="deli_term" value="03"/>
+	<!-- 장바구니 상품 개수 : 장바구니에 담겨있는 상품의 개수를 입력(good_info의 seq값 참조) -->
+	<input type="hidden"  name="bask_cntx" value="1"/>
+	<!-- 장바구니 상품 상세 정보 (자바 스크립트 샘플 create_goodInfo()가 온로드 이벤트시 설정되는 부분입니다.) -->
+	<textarea name='good_info' style="width:100%;height:60px;">{=good_info}</textarea>
+	<!-- 구매확인을 업체페이지에 구현하실 경우 "S" 로 설정(메일 확인 시 KCP에 등록된 가맹점 웹페이지로 링크처리) -->
+	<input type="hidden" name="confirm_type"          value="S" />
+	<!--
+	      ※ 필 수
+	          필수 항목 : Payplus Plugin에서 값을 설정하는 부분으로 반드시 포함되어야 합니다
+	          값을 설정하지 마십시오
+	-->
+	<input type="hidden" name="res_cd"          value=""/>
+	<input type="hidden" name="res_msg"         value=""/>
+	<input type="hidden" name="enc_info"        value=""/>
+	<input type="hidden" name="enc_data"        value=""/>
+	<input type="hidden" name="ret_pay_method"  value=""/>
+	<input type="hidden" name="tran_cd"         value=""/>
+	<input type="hidden" name="use_pay_method"  value=""/>
+	
+	<!-- 주문정보 검증 관련 정보 : Payplus Plugin 에서 설정하는 정보입니다 -->
+	<input type="hidden" name="ordr_chk"        value=""/>
+	
+	   <!--  현금영수증 관련 정보 : Payplus Plugin 에서 설정하는 정보입니다 -->
+	<input type="hidden" name="cash_yn"         value=""/>
+	<input type="hidden" name="cash_tr_code"    value=""/>
+	<input type="hidden" name="cash_id_info"    value=""/>
+	
+	<!-- 2012년 8월 18일 정자상거래법 개정 관련 설정 부분 -->
+	<!-- 제공 기간 설정 0:일회성 1:기간설정(ex 1:2012010120120131)  -->
+	<input type="hidden" name="good_expr" value="0" />
+	
+	<input type="hidden" name="tax_flag" value="TG03" />     <!-- 변경불가    -->
+	<input type="hidden" name="comm_tax_mny" value="{comm_tax_mny}" />         <!-- 과세금액    -->
+	<input type="hidden" name="comm_vat_mny" value="{comm_vat_mny}" />         <!-- 부가세	    -->
+	<input type="hidden" name="comm_free_mny" value="{comm_free_mny}" />         <!-- 비과세 금액 -->
+	
+	<input type='hidden' name='skin_indx'      value='{?kcp_skin_color}{kcp_skin_color}{:}1{/}' />
+	   
+	<!-- { ?kcp_logo_type == 'img' && is_file(kcp_logo_val_img)} -->
+	<input type="hidden" name="site_logo"       value="{kcp_logo_img}" />
+	<!-- { : } -->
+	<input type="hidden" name="site_logo"       value="" />
+	<!-- { / } -->
+	<input type="hidden" name="disp_tax_yn"     value="Y"/>
+	<input type="hidden" name="vcnt_expire_term" value="{=cancelDuration}"/>
+	<input type="hidden" name="wish_vbank_list" value="05:03:04:07:11:23:26:32:34:81:71"/>
+</form>
+<script type="text/javascript">setPayInfo()</script>
+</div>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<!--{ @ loop }-->
+<tr class="list-row" style="height:45px;">
+	<td class="left">{._rno}</td>
+	<td class="left">
+		<font color="red">{.goods_seq}</font>{.option_seq}<br/>{.goods_code}
+	</td>
+	<td class="left">{.goods_name}</td>
+	<td class="left rbd">{.option_name}</td>
+	<td class="center">
+		<!--{ ? _GET.sc_wh_seq > 0 }-->
+		{.location_code}
+		<!--{ : }-->
+		창고미선택
+		<!--{ / }-->
+	</td>
+	<td class="right col_td_ea">{=number_format(.cur_ea)}</td>
+	<td class="right col_td">
+		{ ? unfinished }<span class="desc">미마감</span>{ : }{=number_format(.cur_supply_price, 1)}{ / }
+	</td>
+	<td class="right col_td_sum">
+		{ ? unfinished }<span class="desc">미마감</span>{ : }{=number_format(.cur_price)}{ / }
+	</td>
+</tr>
+<!--{ / }-->

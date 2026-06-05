@@ -1,0 +1,53 @@
+<table class="info-table-style" style="width:100%">
+<colgroup>
+	<col width="30%" />
+	<col />
+	<col />
+	<col width="20%" />
+</colgroup>
+<thead>
+<tr>
+	<th class="its-th-align center">기준</th>	
+	<th class="its-th-align center" colspan="2">항목 총액</th>
+	<th class="its-th-align center">항목별 배부</th>
+</tr>
+</thead>
+<tbody>
+<!--{ @ range(1, 4) }-->
+<tr>
+	<td class="its-td-align left pdl5">
+		<!--{ ? .value_ <= 2 }-->
+		<div><label><input type="radio" name="standard{.value_}" class="standard" value="goods" checked /> 외화 상품가 기준으로</label></div>
+		<!--{ : .value_ >= 3 }-->
+		<div><label><input type="radio" name="standard{.value_}" class="standard" value="cif" checked /> CIF 기준으로</label></div>
+		<!--{ / }-->
+		<div><label><input type="radio" name="standard{.value_}" class="standard" value="ea" /> 수량 기준으로</label></div>
+		<div><label><input type="radio" name="standard{.value_}" class="standard" value="weight" /> 무게 기준으로</label></div>
+	</td>
+	<td class="its-td-align left pdl5" style="border-right:none;">
+		<!--{ ? .value_ == 1 }-->
+		총 운임비 (<span class="currency-unit">{currency}</span>)
+		<input type="hidden" class="cost_target" value="freight" />
+		<!--{ : .value_ == 2 }-->
+		총 보험료 (<span class="currency-unit">{currency}</span>)
+		<input type="hidden" class="cost_target" value="insurance" />
+		<!--{ : .value_ == 3 }-->
+		총 관세 (KRW)
+		<input type="hidden" class="cost_target" value="duty" />
+		<!--{ : .value_ == 4 }-->
+		총 부대비용 (KRW, 부가세 미포함)
+		<input type="hidden" class="cost_target" value="accessorial" />
+		<!--{ / }-->
+	</td>
+	<td class="its-td-align right pdr5" style="border-left:none;">
+		<input type="text" name="input_total_cost" size="15" value="" />
+	</td>
+	<td class="its-td-align center">
+		<span class="btn medium cyanblue"><button type="button" onclick="exec_cost_application(this);">배부 실행</button></span>
+	</td>
+</tr>
+<!--{ / }-->
+</tbody>
+</table>
+
+<div style="margin:10px 0 auto;">※ 배부 금액의 합과 총액은 정확하게 일치하지 않을 수 있습니다.</div>

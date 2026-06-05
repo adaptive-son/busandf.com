@@ -1,0 +1,832 @@
+{ #layout_header }
+
+<style type="text/css">
+	/* 기본 테이블 CSS */
+	table.info-table-style .its-th { padding:10px 20px 10px 20px; }
+	table.info-table-style .nonpd { padding:0; line-height:15px; }
+	table.info-tb-inner td { padding-left:10px; line-height:30px; border-bottom:1px solid #DADADA; }
+	table.info-tb-inner tr:last-child td { border-bottom:0; }
+	table.info-table-style .section_st_input { background-color:#F1F1F1; width:50px; }
+	table.info-table-style .section_ed_input { width:50px; }
+	table.info-table-style .top-line { border-top:2px solid red; }
+	table.info-table-style .under-line { border-bottom:1px solid #AAAAAA; }
+	table.info-table-style .msg_cl { width:95%; }
+</style>
+<script type="text/javascript" src="/app/javascript/js/admin-shipping.js?dummy={=date('YmdHis')}"></script>
+<script type="text/javascript">
+	var default_yn = '{ship_grp.default_yn}';
+	$(document).ready(function() {
+
+		$(".custom-select-box-multi").on('click',function(){
+			var layer = $(".custom-select-box-layer").css('left');
+			//alert(layer);
+		});
+
+		// 배송그룹별 계산기준 선택시
+		$("input[name='shipping_calcul_type']").on('change',function(){
+			calcul_chg();
+		});
+
+		$(".chk_free").on('change',function(){
+			calcul_chg_free($(this));
+		});
+
+		calcul_chg();
+
+		// 수정시 자동 체크값 정의
+		{? reg_type == 'modify' }
+		// 배송비 기준 정의
+		$("input[name='shipping_calcul_type'][value={=ship_grp.shipping_calcul_type}]").attr("checked", "checked").trigger('change');
+		// 무료계산정의
+			{ ? ship_grp.shipping_calcul_type != 'free' && ship_grp.shipping_calcul_free_yn == 'Y'}
+		$("input[name='{=ship_grp.shipping_calcul_type}_calcul_free_yn']").attr("checked",true).trigger('change');
+				{ ? ship_grp.shipping_std_free_yn == 'Y' }
+		$("input[name='{=ship_grp.shipping_calcul_type}_std_free_yn']").attr("checked",true);
+				{ / }
+				{ ? ship_grp.shipping_add_free_yn == 'Y' }
+		$("input[name='{=ship_grp.shipping_calcul_type}_add_free_yn']").attr("checked",true);
+				{ / }
+				{ ? ship_grp.shipping_hop_free_yn == 'Y' }
+		$("input[name='{=ship_grp.shipping_calcul_type}_hop_free_yn']").attr("checked",true);
+				{ / }
+			{ / }
+
+			// 기존 item 불러오기
+			$("#actionFrame").attr('src','../setting_process/add_shipping_item?mode=modify&grp_seq={=ship_grp.shipping_group_seq}');
+		{ / }
+
+		// 안내)네이버페이 이용시
+		$("button#npay_shipping_setting_guide").on("click",function(){
+			openDialog("알림", "npay_shipping_setting_guide_lay", {"width":"1080","height":"750","show" : "fade","hide" : "fade"});
+		});
+	});
+
+	// 기본 배송방법 변경
+	function chg_base_set(obj){
+		$(".controll_td").css('background-color','');
+		$(obj).closest(".controll_td").css('background-color','#FFE3BB');
+	}
+
+	// 배송방법 추가 자식창 호출용
+	function shipping_set_add(nation){
+		area_help_tooltip($("."+nation+"_tb"));
+	}
+
+	// 배송방법 수정
+	function btn_modify_shipping_set(obj){
+		{ ? sc.provider_seq }
+		alert('입점사정보는 수정할 수 없습니다.');
+		{ : }
+		var target_cls	= $(obj).closest("tr").attr('class').replace('item_tr ','');
+		var nation		= $(obj).closest(".ship_tb").attr('tb_type');
+		var target_idx	= target_cls.replace('item_idx_','');
+
+		// input 박스들의 값을 수정창에 던짐.
+		$("#modifyFrm").find("input[name='nation']").val(nation);
+		$("#modifyFrm").find("input[name='idx']").val(target_idx);
+
+		$("#modifyFrm > #data_lay").html(''); // 초기화 필수
+		$("."+nation+"_tb").find("."+target_cls+"_input").each(function(idx,input){
+			$("#modifyFrm > #data_lay").append(input.outerHTML);
+		});
+
+		var calcul_type = $("input[name='shipping_calcul_type']:checked").val();
+		var url = './add_national_pop?nation=' + nation + '&calcul_type=' + calcul_type;
+		var win = window.open('','add_national_pop','toolbar=no, scrollbars=yes, resizable=yes, width=1265, height=954');
+		$("#modifyFrm").attr('action',url);
+		$("#modifyFrm").attr('target','add_national_pop');
+		$("#modifyFrm").submit();
+		win.focus();
+		{ / }
+	}
+
+	// 배송방법 삭제
+	function btn_delete_shipping_set(obj){
+		{ ? sc.provider_seq }
+		alert('입점사정보는 삭제할 수 없습니다.');
+		{ : }
+		if(confirm('해당 배송방법을 삭제하시겠습니까?')){
+			var target_cls	= $(obj).closest("tr").attr('class').replace('item_tr ','');
+			var nationTb	= $(obj).closest(".ship_tb").attr('tb_type');
+			var	set_seq		= $(obj).closest("tr").find(".set_seq_input").val();
+			$("."+nationTb+"_tb").find("."+target_cls).remove();
+			$("#groupFrm").append('<input type="hidden" name="delete_set_seq[]" value="' + set_seq + '" />');
+			if($("."+nationTb+"_tb").find(".tbody").find("tr").length == 0){
+				var nationMsg	= '국내배송';
+				if(nationTb == 'global') nationMsg	= '해외배송';
+				var baseTr		= '<tr base_tr="Y"><td class="its-td center" colspan="4">'+nationMsg+'이 가능하시면 '+nationMsg+'방법을 추가하세요.</td></tr>';
+				$("."+nationTb+"_tb").find(".tbody").append(baseTr);
+			}
+		}
+		{ / }
+	}
+
+	// 배송그룹별 계산기준 변경
+	function calcul_chg(){
+		$(".chk_calcul").attr('disabled',true);
+		$(".chk_calcul").attr('checked',false);
+		$(".chk_free").attr('disabled',true);
+		$(".chk_free").attr('checked',false);
+		var calcul_type = $("input[name='shipping_calcul_type']:checked").val();
+		$("input[name='" + calcul_type + "_calcul_free_yn']").attr('disabled',false);
+		var shipping_calcul_txt = '묶음계산-묶음배송';
+
+		if		(calcul_type == 'bundle')	{
+			shipping_calcul_txt = '묶음계산-묶음배송';
+		}else if(calcul_type == 'each')		{
+			shipping_calcul_txt = '개별계산-개별배송';
+		}else if(calcul_type == 'free')		{
+			shipping_calcul_txt = '무료계산-묶음배송';
+		}
+		$(".shipping_calcul_txt").html(shipping_calcul_txt);
+	}
+
+	// 배송그룹별 무료화 변경
+	function calcul_chg_free(obj){
+		var chk_flag	= $(obj).is(":checked");
+		var calcul_type	= $(obj).attr('cal_type');
+		if(chk_flag){
+			$("input[name='" + calcul_type + "_std_free_yn']").attr('disabled',false);
+			$("input[name='" + calcul_type + "_add_free_yn']").attr('disabled',false);
+			$("input[name='" + calcul_type + "_hop_free_yn']").attr('disabled',false);
+		}else{
+			$(".chk_calcul").attr('disabled',true);
+		}
+	}
+
+	// 배송가능 국가별 팝업
+	function add_national_pop(nation){
+		if($(".cl_shipping_set_code").length >= 6){
+			alert('더이상 추가 하실수 없습니다.\n한 배송그룹 내에 배송방법은 최대 6개입니다.');
+			return false;
+		}
+		var calcul_type = $("input[name='shipping_calcul_type']:checked").val();
+		var url = './add_national_pop?nation=' + nation + '&calcul_type=' + calcul_type;
+		var win = window.open(url,'add_national_pop','toolbar=no, scrollbars=yes, resizable=yes, width=1265, height=954');
+		win.focus();
+	}
+
+	// 안내문구 설정 팝업
+	function set_lang_pop(type){
+		if	(type == 'view'){
+			openDialog("리스트페이지의 배송안내 문구 설정", "ship_txt_view_lay", {"width":"900","height":"350","show" : "fade","hide" : "fade"});
+		}else{
+			openDialog("리스트페이지의 배송안내 문구 설정", "ship_txt_set_lay", {"width":"900","height":"350","show" : "fade","hide" : "fade"});
+		}
+	}
+
+	// 배송안내 안내문구 설정 저장
+	function save_ship_msg(){
+		$("form[name='msg_frm']").submit();
+	}
+	// 배송안내 안내문구 설정 닫기
+	function closemsg(){
+		closeDialog('ship_txt_set_lay');
+		closeDialog('ship_txt_view_lay');
+	}
+
+	// ### 배송그룹 최종 저장 ### //
+	function save_group(){
+		var shipping_group_name = $("input[name='shipping_group_name']").val();
+		var sendding_address_seq = $("input[name='sendding_address_seq']").val();
+		var refund_address_seq = $("input[name='refund_address_seq']").val();
+		if($(".item_tr").length > 0){
+			$("#groupFrm").submit();
+		}else{
+			alert('배송방법이 설정되지 않았습니다.\n[+추가] 버튼을 눌러 배송방법을 추가해주세요.');
+			return;
+		}
+	}
+</script>
+
+<!-- 페이지 타이틀 바 : START -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar" class="gray-bar">
+
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2>
+			<!--{ ? sc.provider_seq }-->
+			<span class="darkgray">{=sc.provider_name} →</span>
+			<!--{ : }-->
+			<span class="darkgray">설정 →</span>
+			<!--{ / }-->
+			<!--{ ? ship_grp.default_yn == 'Y' }--> [기본]<!--{ / }--> 배송그룹
+			</h2>
+		</div>
+
+		<!-- 좌측 버튼 -->
+		<ul class="page-buttons-left">
+			<li>
+				<span class="btn large white"><button type="button" onclick="document.location.href='./shipping_group{? sc.provider_seq}?provider_seq={sc.provider_seq}&provider_name={sc.provider_name}{/}'">{ ? sc.provider_seq }입점사 {/}배송그룹 리스트<span class="arrowright"></span></button></span>
+			</li>
+		</ul>
+
+		<!--{ ? !sc.provider_seq }-->
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right">
+			<li><span class="btn large black"><button type="button" onclick="save_group();">배송그룹{?reg_type=='modify'}수정{:}저장{/}<span class="arrowright"></span></button></span></li>
+		</ul>
+		<!--{ / }-->
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : END -->
+
+<!-- 서브 레이아웃 영역 : START -->
+<div class="sub-layout-container">
+
+	<!--{ ? !sc.provider_seq }-->
+	<!-- 서브메뉴 탭 : START -->
+	{ #setting_menu }
+	<!-- 서브메뉴 탭 : END -->
+	<!--{ / }-->
+
+	<!-- 서브메뉴 바디 : START -->
+	<div class='slc-body-wrap'>
+		<div class="slc-body">
+		<!-- 컨텐츠 :: START -->
+			<form name="groupFrm" id="groupFrm" method="post" action="../setting_process/save_shipping_group" target="actionFrame">
+			<input type="hidden" name="shipping_group_seq" value="{_GET.shipping_group_seq}" />
+			<!-- 기본정보 :: START -->
+			<div class="item-title" style="margin-top:0;">기본정보</div>
+			<div class="">
+				<input type="hidden" name="shipping_provider_seq" value="{=provider_seq}"/>
+				<input type="hidden" name="shipping_group_type" value="Y"/>
+				<table class="info-table-style" cellspacing="0" cellpadding="0" width="100%">
+					<colgroup>
+						<col width="15%" />
+						<col />
+						<col />
+					</colgroup>
+					<tr>
+						<th class="its-th">
+							배송그룹명
+						</th>
+						<td class="its-td left">
+							<input type="text" name="shipping_group_name" class="line" value="{=ship_grp.shipping_group_name}" /> 배송그룹번호 : {?reg_type=='modify'}<b>{=ship_grp.shipping_group_seq}</b>{:}자동생성{/}
+							<!--{ ? ship_grp.default_yn == 'Y' }-->
+							&nbsp;
+							<input type="hidden" name="base_grp" value="Y" />
+							(<span class="red">기본 배송그룹</span>으로 삭제할 수 없습니다{?serviceLimit('H_AD') && !_GET.provider_seq}. 또한 입점사가 ‘본사위탁배송’을 요청 시 최초 연결되는 배송그룹입니다{/})
+							<!--{ / }-->
+						</td>
+					</tr>
+					<tr>
+						<th class="its-th">
+							배송그룹<br/>배송비계산기준
+							&nbsp;<span class="btn small orange"><button type="button" id="group_shipping_cost_info" onclick="ship_calcul_pop();">안내</button></span>
+						</th>
+						<td class="its-td left">
+							<div class="group_calcul_area">
+								<label>
+									<input type="radio" name="shipping_calcul_type" value="bundle" checked />
+									[묶음계산-묶음배송] 본 배송그룹이 적용된 해당 상품(추가구성상품 포함)들의 배송비를 묶어서 계산함
+								</label>
+								<br/>
+								└ <label><input type="checkbox" name="bundle_calcul_free_yn" class="chk_free" cal_type="bundle" value="Y" /> [무료계산-묶음배송] 배송그룹이 적용된 상품과 함께 주문되면, 본 배송그룹으로 계산된 배송비</label>
+								(<label class="mr5"><input type="checkbox" name="bundle_std_free_yn" class="chk_calcul" value="Y" /> 기본</label>
+								<label class="mr5"><input type="checkbox" name="bundle_add_free_yn" class="chk_calcul" value="Y" /> 추가</label>
+								<label><input type="checkbox" name="bundle_hop_free_yn" class="chk_calcul" value="Y" /> 희망배송일</label>)
+								를 무료화함
+							</div>
+
+							<div class="group_calcul_area pdt5">
+								<label><input type="radio" name="shipping_calcul_type" value="each" /> [개별계산-개별배송] 본 배송그룹이 적용된 해당 상품(추가구성상품 포함)들의 배송비를 상품별로 각각 계산함</label><br/>
+								└ <label><input type="checkbox" name="each_calcul_free_yn" class="chk_free" cal_type="each" value="Y" /> [무료계산-묶음배송] 배송그룹이 적용된 상품과 함께 주문되면, 본 배송그룹으로 계산된 배송비</label>
+								(<label class="mr5"><input type="checkbox" name="each_std_free_yn" class="chk_calcul" value="Y" /> 기본</label>
+								<label class="mr5"><input type="checkbox" name="each_add_free_yn" class="chk_calcul" value="Y" /> 추가</label>
+								<label><input type="checkbox" name="each_hop_free_yn" class="chk_calcul" value="Y" /> 희망배송일</label>)
+								를 무료화함
+							</div>
+
+							<div class="group_calcul_area pdt5">
+								<label><input type="radio" name="shipping_calcul_type" value="free" /> [무료계산-묶음배송] 본 배송그룹이 적용된 해당 상품(추가구성상품 포함)들의 기본 배송비는 무료. 단, 추가배송비(도서산간, 희망배송일)는 세팅에 따라 부과 가능</label>
+							</div>
+						</td>
+					</tr>
+					<tr>
+						<th class="its-th">
+							반송지
+							<!--{ ? !sc.provider_seq }-->
+							&nbsp;<span class="btn small cyanblue"><button type="button" onclick="shipping_address_pop('refund');">설정</button></span>
+							<!--{ / }-->
+							&nbsp;<span class="btn small orange"><button type="button" onclick="ship_adress_pop();">안내</button></span>
+						</th>
+						<td class="its-td left">
+							<input type="hidden" name="refund_address_seq" value="{=ship_grp.refund_address.shipping_address_seq}" />
+							<input type="hidden" name="refund_scm_type" value="{?ship_grp.refund_address.add_type=='scm'}Y{:}N{/}" />
+							<span class="refund_txt">
+								<!--{ ? ship_grp.refund_address.shipping_address_seq }-->
+								[{ship_grp.refund_address.address_category} > {ship_grp.refund_address.address_name}]
+									<!--{ ? ship_grp.refund_address.address_nation == "global" }-->
+								{?ship_grp.refund_address.international_postcode}({=ship_grp.refund_address.international_postcode}){/}
+								{=ship_grp.refund_address.international_address}
+								{=ship_grp.refund_address.international_town_city}
+								{=ship_grp.refund_address.international_county}
+								{=ship_grp.refund_address.international_country}
+									<!--{ : }-->
+										<!--{ ? ship_grp.refund_address.address_zipcode }-->
+								({=ship_grp.refund_address.address_zipcode})
+										<!--{ / }-->
+										<!--{ ? ship_grp.refund_address.address_type == 'street' }-->
+								{=ship_grp.refund_address.address_street}
+										<!--{ : }-->
+								{=ship_grp.refund_address.address}
+										<!--{ / }-->
+								{=ship_grp.refund_address.address_detail}
+									<!--{ / }-->
+								<!--{ / }-->
+							</span>
+							<div class="desc">
+							<!--{ ? sc.provider_seq }-->
+							{?!ship_grp.refund_address.shipping_address_seq}(입점사 미설정 상태) {/}입점사가 배송한 상품을 구매자가 MY페이지에서 반품 시 설정된 반송지가 안내되어집니다
+							<!--{ : }-->
+							{?!ship_grp.refund_address.shipping_address_seq}반송지를 설정하세요. {/}{?serviceLimit('H_AD')}본사가 {/}배송한 상품을 구매자가 MY페이지에서 반품 시 설정된 반송지가 안내되어집니다.
+							<!--{ / }-->
+							</div>
+						</td>
+					</tr>
+					<tr>
+						<th class="its-th">
+							연결 상품
+						</th>
+						<td class="its-td left">
+							<!--// 연결상품 안내 :: START -->
+							<input type="hidden" name="total_rel_cnt" value="{=ship_grp.total_rel_cnt}" />
+							<table class="info-table-style" cellspacing="0" cellpadding="0" width="99%">
+								<col width="10%"><col width="10%"><col width="10%"><col ><col ><col width="10%">
+								<tr>
+									<th class="its-th-align center" rowspan="2">상품</th>
+									<th class="its-th-align center" rowspan="2">연결</th>
+									<th class="its-th-align center" colspan="4">
+										상품리스트영역에서의 상품별 배송비 안내
+										<span class="btn small orange"><button type="button" id="group_shipping_cost_info" onclick="ship_price_pop();">자세히</button></span>
+									</th>
+								</tr>
+								<tr>
+									<th class="its-th-align center">언어</th>
+									<th class="its-th-align center">
+										배송비 안내<br/>
+										(상품이 속한 배송그룹>기본배송방법>기본배송비 기준)
+									</th>
+									<th class="its-th-align center">
+										해외배송 가능여부 안내<br/>
+										(상품이 속한 배송그룹의 해외배송가능여부)
+									</th>
+									<th class="its-th-align center">노출문구</th>
+								</tr>
+								<tr>
+									<th class="its-th-align center">실물</th>
+									<td class="its-td-align center">
+										<!--{ ? ship_grp.target_goods_cnt > 0 }-->
+										<a href="../goods/catalog?ship_grp_seq={=ship_grp.shipping_group_seq}" target="_blank"><span class="highlight-link">{=number_format(ship_grp.target_goods_cnt)} 개</span></a>
+										<!--{ : }-->
+										0 개
+										<!--{ / }-->
+									</td>
+									<td class="its-td-align center" rowspan="2">
+										{=language.value.name}
+									</td>
+									<!--{ ? grp_summary }-->
+									<td class="its-td-align center" rowspan="2">
+										{=grp_summary.default_type_txt}
+									</td>
+									<td class="its-td-align center" rowspan="2">
+										<!--{ ? grp_summary.gl_shipping_yn == 'Y' }-->
+										{=info_msg.dv005.cus_msg}
+										<!--{ : }-->
+										해외국가 배송불가로 표시되지 않습니다.
+										<!--{ / }-->
+									</td>
+									<!--{ : }-->
+									<td class="its-td-align center" rowspan="2" colspan="2">
+										<span class="gray">먼저 배송그룹을 생성하세요.</span>
+									</td>
+									<!--{ / }-->
+									<td class="its-td-align center" rowspan="2">
+									<!--{ ? sc.provider_seq }-->
+										<span class="highlight-link hand" onclick="set_lang_pop('view');">보기</span>
+									<!--{ : }-->
+										<span class="btn small"><button type="button" onclick="set_lang_pop('set');">통합설정</button></span>
+									<!--{ / }-->
+									</td>
+								</tr>
+								<tr>
+									<th class="its-th-align center">패키지</th>
+									<td class="its-td-align center">
+										<!--{ ? ship_grp.target_package_cnt > 0 }-->
+										<a href="../goods/package_catalog?ship_grp_seq={=ship_grp.shipping_group_seq}" target="_blank"><span class="highlight-link">{=number_format(ship_grp.target_package_cnt)} 개</span></a>
+										<!--{ : }-->
+										0 개
+										<!--{ / }-->
+									</td>
+								</tr>
+							</table>
+							<div class="pdt5">
+								※ 배송그룹 연결 : <a href="../goods/catalog" target="_blank"><span class="highlight-link hand">[실물]상품리스트</span></a> 및 <a href="../goods/package_catalog" target="_blank"><span class="highlight-link hand">[실물]패키지/복합상품리스트</span></a>에서 상품별로 또는 <a href="../goods/batch_modify?mode=shipping" target="_blank"><span class="highlight-link hand">[실물]일괄 업데이트</span></a>에서 일괄 연결 가능
+							</div>
+							<!--{ ? sc.provider_seq }-->
+							<table>
+							<tr>
+								<td style="vertical-align:top;">※ 입점사 배송그룹의 배송비 안내 권한 : </td>
+								<td>사이트內 상품리스트화면에서의 통일성 있는 배송비 안내를 위해 입점사별로 배송비 안내를 설정할 수 없습니다.<br/>상품리스트화면에서의 배송비 안내 문구 설정은 본사만 가능합니다.</td>
+							</table>
+							<!--{ / }-->
+							<!--// 연결상품 안내 :: END -->
+						</td>
+					</tr>
+				</table>
+			</div>
+			<!-- 기본정보 :: END -->
+
+			<!-- 배송가능국가:대한민국 :: START -->
+			<div class="item-title" style="padding-right:10px;">
+				<table width="100%" cellpadding="0" cellspacing="0">
+					<tr>
+						<td>
+							배송가능국가 : 대한민국&nbsp;
+							<span class="btn small orange"><button type="button" id="npay_shipping_setting_guide">안내)네이버페이 이용시</button></span>
+						</td>
+						<!--{ ? !sc.provider_seq }-->
+						<td align="right">
+							<span class="btn small cyanblue"><button type="button" onclick="add_national_pop('korea');">+추가</button></span>
+						</td>
+						<!--{ / }-->
+					</tr>
+				</table>
+			</div>
+			<div class="korea_area">
+				<table class="info-table-style ship_tb korea_tb" cellspacing="0" cellpadding="0" width="100%" tb_type="korea" >
+					<colgroup>
+						<col width="15%" />
+						<col width="" />
+						<col width="10%" />
+					</colgroup>
+					<thead>
+						<tr>
+							<th class="its-th center">
+								배송방법 <span class="helpicon" title="2개 이상의 배송방법을 설정하면 구매자가 주문 시 원하는 배송방법을 선택 가능합니다."></span>
+							</th>
+							<th class="its-th center">
+								[<span class="shipping_calcul_txt">묶음계산-묶음배송</span>] 1회 구매 시 배송방법별 배송비 = 기본 + 추가 + 희망배송일
+							</th>
+							<th class="its-th center">관리</th>
+						</tr>
+					</thead>
+					<tbody class="tbody">
+						<tr base_tr="Y">
+							<td class="its-td center" colspan="3">
+								국내배송이 가능하시면 국내배송방법을 추가하세요.
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+			<!-- 배송가능국가:대한민국 :: END -->
+
+			<!-- 배송가능국가:해외국가 :: START -->
+			<div class="item-title" style="padding-right:10px;">
+				<table width="100%" cellpadding="0" cellspacing="0">
+					<tr>
+						<td>
+							배송가능국가 : 해외국가
+						</td>
+						<!--{ ? !sc.provider_seq }-->
+						<td align="right">
+							<span class="btn small cyanblue"><button type="button" onclick="add_national_pop('global');">+추가</button></span>
+						</td>
+						<!--{ / }-->
+					</tr>
+				</table>
+			</div>
+			<div class="global_area">
+				<table class="info-table-style ship_tb global_tb" cellspacing="0" cellpadding="0" width="100%" tb_type="global">
+					<colgroup>
+						<col width="15%" />
+						<col width="" />
+						<col width="10%" />
+					</colgroup>
+					<thead>
+						<tr>
+							<th class="its-th center">
+								배송방법 <span class="helpicon" title="2개 이상의 배송방법을 설정하면 구매자가 주문 시 원하는 배송방법을 선택 가능합니다."></span>
+							</th>
+							<th class="its-th center">
+								[<span class="shipping_calcul_txt">묶음계산-묶음배송</span>] 1회 구매 시 배송방법별 배송비 = 기본 + 추가 + 희망배송일
+							</th>
+							<th class="its-th center">관리</th>
+						</tr>
+					</thead>
+					<tbody class="tbody">
+						<tr base_tr="Y">
+							<td class="its-td center" colspan="3">
+								해외배송이 가능하시면 해외배송방법을 추가하세요.
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+			<!-- 배송가능국가:해외국가 :: END -->
+			<br />
+
+			<!-- 메모 및 처리내역 :: START -->
+			<div class="">
+				<table class="info-table-style" style="width:100%">
+					<colgroup>
+						<col width="50%" />
+						<col width="50%" />
+					</colgroup>
+					<thead>
+						<tr>
+							<th class="its-th-align center">관리 메모</th>
+							<th class="its-th-align center">처리 내역</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td class="its-td-align center" style="padding:0px;">
+								<textarea name="admin_memo"  style="width:99%;height:60px;padding:5px 5px;border:0px;">{=ship_grp.admin_memo}</textarea>
+							</td>
+							<td class="its-td-align center" style="padding:0px;">
+								<div style="overflow:auto;height:60px;width:99%;border:0px solid #cccccc;padding: 5px 5px;background:#f7f7f7;text-align:left;line-height:16px;">{=ship_grp.system_memo}</div>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+			<!-- 메모 및 처리내역 :: END -->
+			</form>
+		<!-- 컨텐츠 :: END -->
+		</div><!-- end - slc-body -->
+	</div><!-- end - slc-body-wrap -->
+	<!-- 서브메뉴 바디 : END -->
+</div>
+<!-- 서브 레이아웃 영역 : END -->
+
+<!-- 수정용 폼 Obj :: START -->
+<form name="modifyFrm" id="modifyFrm" method="post" action="../setting/add_national_pop" target="actionFrame">
+<input type="hidden" name="mode" value="modify" />
+<input type="hidden" name="nation" value="" />
+<input type="hidden" name="idx" value="" />
+<div id="data_lay" class="">
+</div>
+</form>
+<!-- 수정용 폼 Obj :: END -->
+
+<!-- 장소리스트 팝업 :: START -->
+<div class="hide" id="shipping_address_pop_area">
+</div>
+<!-- 장소리스트 팝업 :: END -->
+
+<!-- 배송안내 :: START -->
+<div class="hide" id="shipDescPopup">
+</div>
+<!-- 배송안내 :: END -->
+
+<!-- 배송상세지역 :: START -->
+<div class="hide" id="ship_zone_pop_area">
+</div>
+<!-- 배송상세지역 :: END -->
+
+<!-- 반송지 사용안내 :: START -->
+<div class="hide" id="refund_address_pop_area">
+	등록된 반송지 주소는 ↓아래와 같이 사용됩니다.<br/><br/>
+	<table class="info-table-style" cellpadding="0" cellspacing="0" width="100%">
+	<tr>
+		<th class="its-th center" rowspan="2">주소</th>
+		<th class="its-th center" rowspan="2">
+			MY페이지<br/>
+			반품/교환 신청 시<br/>
+			자가 반품 반송 주소
+		</th>
+		<th class="its-th center" colspan="3">택배 자동화 연동 출고처리 시 보내는 주소</th>
+	</tr>
+	<tr>
+		<th class="its-th center">굿스플로</th>
+		<th class="its-th center">롯데택배</th>
+		<th class="its-th center">우체국택배</th>
+	</tr>
+	<tr>
+		<td class="its-td center">반송지</td>
+		<td class="its-td center red">○</td>
+		<td class="its-td center red">○</td>
+		<td class="its-td center red">○</td>
+		<td class="its-td center">X</td>
+	</tr>
+	</table>
+</div>
+<!-- 반송지 사용안내 :: END -->
+
+<!-- 배송비계산기준안내 :: START -->
+<div class="hide" id="ship_calcul_type_area">
+	<div class="pdb5">● [묶음계산-묶음배송] 본 배송그룹이 적용된 해당 상품(추가구성상품 포함)들의 배송비를 묶어서 계산함</div>
+	<table class="info-table-style" cellpadding="0" cellspacing="0" width="100%">
+	<tr>
+		<th class="its-th center" width="70px">주문상품</th>
+		<th class="its-th center" width="315px">배송비 계산</th>
+		<th class="its-th center">설명</th>
+	</tr>
+	<tr>
+		<td class="its-td left">상품①</td>
+		<td class="its-td left" rowspan="3">
+			배송비 = 기본배송비 부과조건(상품①+상품②+상품③)<br/>
+			&nbsp;&nbsp;&nbsp;&nbsp; + 추가배송비 부과조건(상품①+상품②+상품③)
+		</td>
+		<td class="its-td left" rowspan="3">
+			판매자 입장에서 해당 상품이 함께 주문되면<br/>
+			1개의 운송장번호로 함께 합포장 배송이 가능한 상품으로<br/>
+			소비자에게 부과하는 배송비를 통합 계산합니다.<br/>
+			<span class="desc">※ 상품 출고 시 필요한 경우 (수량/상품별)부분출고와 (다른주문과의)합포장출고 기능을 지원합니다.</span>
+		</td>
+	</tr>
+	<tr>
+		<td class="its-td left">상품②</td>
+	</tr>
+	<tr>
+		<td class="its-td left">상품③</td>
+	</tr>
+	</table>
+
+	<div class="pdb5 pdt20">● [개별계산-개별배송] 본 배송그룹이 적용된 해당 상품(추가구성상품 포함)들의 배송비를 상품별로 각각 계산함</div>
+	<table class="info-table-style" cellpadding="0" cellspacing="0" width="100%">
+	<tr>
+		<th class="its-th center" width="70px">주문상품</th>
+		<th class="its-th center" width="315px">배송비 계산</th>
+		<th class="its-th center">설명</th>
+	</tr>
+	<tr>
+		<td class="its-td left">상품④</td>
+		<td class="its-td left">
+			배송비 = 기본배송비 부과조건(상품④)<br/>
+            &nbsp;&nbsp;&nbsp;&nbsp; + 추가배송비 부과조건(상품④)
+		</td>
+		<td class="its-td left" rowspan="3">
+			판매자 입장에서 해당 상품이 함께 주문되면<br/>
+			여러 개의 운송장번호로 각각 개별 배송되어야 하는 상품으로<br/>
+			소비자에게 부과하는 배송비를 개별 계산합니다.<br/>
+			<span class="desc">※ 상품 출고 시 필요한 경우 (수량/상품별)부분출고와 (다른주문과의)합포장출고 기능을 지원합니다.</span>
+		</td>
+	</tr>
+	<tr>
+		<td class="its-td left">상품⑤</td>
+		<td class="its-td left">
+			배송비 = 기본배송비 부과조건(상품⑤)<br/>
+            &nbsp;&nbsp;&nbsp;&nbsp; + 추가배송비 부과조건(상품⑤)
+		</td>
+	</tr>
+	<tr>
+		<td class="its-td left">상품⑥</td>
+		<td class="its-td left">
+			배송비 = 기본배송비 부과조건(상품⑥)<br/>
+            &nbsp;&nbsp;&nbsp;&nbsp; + 추가배송비 부과조건(상품⑥)
+		</td>
+	</tr>
+	</table>
+
+	<div class="pdb5 pdt20">● [무료계산-묶음배송] 본 배송그룹이 적용된 해당 상품(추가구성상품 포함)들의 기본 배송비는 무료. 단, 추가배송비(도서산간, 희망배송일)는 세팅에 따라 부과 가능</div>
+	<table class="info-table-style" cellpadding="0" cellspacing="0" width="100%">
+	<tr>
+		<th class="its-th center" width="70px">주문상품</th>
+		<th class="its-th center" width="315px">배송비 계산</th>
+		<th class="its-th center">설명</th>
+	</tr>
+	<tr>
+		<td class="its-td left">상품⑦</td>
+		<td class="its-td left" rowspan="3">
+			배송비 = 기본배송비 무료(상품⑦+상품⑧+상품⑨)<br/>
+            &nbsp;&nbsp;&nbsp;&nbsp; + 추가배송비 부과조건(상품⑦+상품⑧+상품⑨)
+		</td>
+		<td class="its-td left" rowspan="3">
+			판매자 입장에서 해당 상품이 주문되면<br/>
+			조건 없이 무료 배송합니다.<br/>
+			<span class="desc">※ 상품 출고 시 필요한 경우 (수량/상품별)부분출고와 (다른주문과의)합포장출고 기능을 지원합니다.</span>
+			<br/>
+			<span class="desc">※ 본 배송그룹은 [묶음계산-묶음배송]과 [개별계산-개별배송]의 배송비를 무료화할 수도 있습니다.</span>
+		</td>
+	</tr>
+	<tr>
+		<td class="its-td left">상품⑧</td>
+	</tr>
+	<tr>
+		<td class="its-td left">상품⑨</td>
+	</tr>
+	</table>
+
+	<div class="center pdt20">
+		<span class="btn large cyanblue"><button onclick="closeDialog('ship_calcul_type_area');" type="button">닫기</button></span>
+	</div>
+</div>
+<!-- 배송비계산기준안내 :: END -->
+
+<!-- 상품리스트화면에서 상품별 배송비안내 :: START -->
+<div class="hide" id="ship_goodsprice_pop_area">
+	<img src="../images/common/img_shipping.png" />
+</div>
+<!-- 상품리스트화면에서 상품별 배송비안내 :: END -->
+
+<!-- 네이버페이 이용시 안내 :: START -->
+<div id="npay_shipping_setting_guide_lay" class="hide">
+	{#naverpay_desc}
+</div>
+<!-- 네이버페이 이용시 안내 :: END -->
+
+<!-- 리스트화면 배송안내 문구설정 :: START -->
+<div id="ship_txt_set_lay" class="hide">
+	<form name="msg_frm" method="post" action="../setting_process/msg_modify" target="actionFrame">
+	<input type="hidden" name="language_set" value="{=language.codecd}" />
+	<table class="info-table-style" cellspacing="0" cellpadding="0" width="100%">
+	<colgroup>
+		<col width="140px" />
+		<col width="180px" />
+		<col width="250px" />
+		<col width="250px" />
+	</colgroup>
+	<tr>
+		<th class="its-th-align" colspan="2">구분</th>
+		<th class="its-th-align">설정</th>
+		<th class="its-th-align">원본</th>
+	</tr>
+	<tr>
+		<th class="its-th" rowspan="4">배송비(기본배송방법의 기본배송비 기준) 안내</th>
+		<th class="its-th">무료배송일때</th>
+		<td class="its-td">
+			<input type="text" class="msg_cl" name="msgarr[1]" value="{=info_msg.dv001.cus_msg}" />
+		</td>
+		<td class="its-td">{=info_msg.dv001.msg}</td>
+	</tr>
+	<tr>
+		<th class="its-th">고정 배송비 일 때</th>
+		<td class="its-td">
+			<input type="text" class="msg_cl" name="msgarr[2]" value="{=info_msg.dv002.cus_msg}" />
+		</td>
+		<td class="its-td">{=info_msg.dv002.msg}</td>
+	</tr>
+	<tr>
+		<th class="its-th">조건부 무료배송 일 때</th>
+		<td class="its-td">
+			<input type="text" class="msg_cl" name="msgarr[3]" value="{=info_msg.dv003.cus_msg}" />
+		</td>
+		<td class="its-td">{=info_msg.dv003.msg}</td>
+	</tr>
+	<tr>
+		<th class="its-th">조건부 차등배송비 일 때</th>
+		<td class="its-td">
+			<input type="text" class="msg_cl" name="msgarr[4]" value="{=info_msg.dv004.cus_msg}" />
+		</td>
+		<td class="its-td">{=info_msg.dv004.msg}</td>
+	</tr>
+	<tr>
+		<th class="its-th">해외배송 안내</th>
+		<th class="its-th">해외국가 배송이 가능 할 때</th>
+		<td class="its-td">
+			<input type="text" class="msg_cl" name="msgarr[5]" value="{=info_msg.dv005.cus_msg}" />
+		</td>
+		<td class="its-td">{=info_msg.dv005.msg}</td>
+	</tr>
+	</table>
+	</form>
+	<div class="center pdt20">
+		<span class="btn large cyanblue"><button type="button" onclick="save_ship_msg();">적용</button></span>
+	</div>
+</div>
+<!-- 리스트화면 배송안내 문구설정 :: END -->
+<!-- 리스트화면 배송안내 문구보기 :: START -->
+<div id="ship_txt_view_lay" class="hide">
+	<table class="info-table-style" cellspacing="0" cellpadding="0" width="100%">
+	<colgroup>
+		<col width="140px" />
+		<col width="180px" />
+		<col width="" />
+	</colgroup>
+	<tr>
+		<th class="its-th-align" colspan="2">구분</th>
+		<th class="its-th-align">안내 문구</th>
+	</tr>
+	<tr>
+		<th class="its-th" rowspan="4">배송비(기본배송방법의 기본배송비 기준) 안내</th>
+		<th class="its-th">무료배송일때</th>
+		<td class="its-td">{=info_msg.dv001.cus_msg}</td>
+	</tr>
+	<tr>
+		<th class="its-th">고정 배송비 일 때</th>
+		<td class="its-td">{=info_msg.dv002.cus_msg}</td>
+	</tr>
+	<tr>
+		<th class="its-th">조건부 무료배송 일 때</th>
+		<td class="its-td">{=info_msg.dv003.cus_msg}</td>
+	</tr>
+	<tr>
+		<th class="its-th">조건부 차등배송비 일 때</th>
+		<td class="its-td">{=info_msg.dv004.cus_msg}</td>
+	</tr>
+	<tr>
+		<th class="its-th">해외배송 안내</th>
+		<th class="its-th">해외국가 배송이 가능 할 때</th>
+		<td class="its-td">{=info_msg.dv005.cus_msg}</td>
+	</tr>
+	</table>
+</div>
+<!-- 리스트화면 배송안내 문구보기 :: END -->
+
+
+{ #layout_footer }

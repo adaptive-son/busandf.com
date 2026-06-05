@@ -1,0 +1,148 @@
+<script type="text/javascript" src="/app/javascript/js/admin-connectorSetting.js?dummy={=date('YmdHis')}"></script>
+<script>
+	var marketObj		= {marketsObj};
+	var goodsPriceSet	= {goodsPriceSet};
+	var goodsStockSet	= {goodsStockSet};
+
+	//객체동결(변경금지)
+	Object.freeze(marketObj);
+	Object.freeze(goodsPriceSet);
+	Object.freeze(goodsStockSet);
+</script>
+<!--{? mode == 'renew'}-->
+<div class="th-setting">
+	계정 설정
+	<div class="set-btns">
+		<span class="btn medium red"><button type="button" id="accountDeleteBtn"> 계정삭제 </button></span>
+	</div>
+</div>
+<!--{ / }-->
+
+<form id="accountForm" method="post">
+	<input type="hidden" name="mode" id="mode" value="{mode}"/>
+	<input type="hidden" name="market" id="market" value="{market}"/>
+	<input type="hidden" name="linkageMall" id="linkageMall" value="{linkageMall}"/>
+	
+	<div class="market_setting">
+		<ul class="account">
+			<li>
+				<span class="dt">마켓</span>
+				<span class="bold">{accountInfo.marketName} ({marketCode})</span>
+			</li>
+		</ul>		
+		<ul class="account">
+			<li>
+				<span class="dt">아이디</span>
+				<input type="text" name="sellerId" id="sellerId" value="{accountInfo.sellerId}"/>
+			</li>
+		</ul>
+		<!-- {? marketCode == 'APISHOP_0003' || marketCode == 'APISHOP_0010'} -->
+		<ul class="account">
+			<li>
+				<span class="dt">마스터 아이디</span>
+				<input type="text" name="masterId" id="masterId" value="{accountInfo.marketAuthInfo.masterId}"/>
+			</li>
+		</ul>		
+		<!-- { / } -->
+		<ul class="account">
+			<li class="bold">판매가격</li>
+			<li><label><input type="radio" name="goodsPriceSet[adjustment][use]" class="goodsPriceSetAdjustmentUse variableCheck" value="N" checked/> 원상품 판매가격과 동일하게 전송<br/></label></li>
+			<li>
+				<label>
+					<input type="radio" name="goodsPriceSet[adjustment][use]" class="goodsPriceSetAdjustmentUse variableCheck" value="Y"/>
+					<input type="text" name="goodsPriceSet[adjustment][value]" class="priceAdjustmentUse" value="" style="width:50px" disabled/>
+					<span class="">
+						<select name="goodsPriceSet[adjustment][unit]" class="line priceAdjustmentUse" disabled>
+							<option value="PER"> % </option>
+							<option value="CUR"> 원 </option>
+						</select>
+						<select name="goodsPriceSet[adjustment][type]" class="line priceAdjustmentUse" disabled>
+							<option value="PLUS"> + 조정 </option>
+							<option value="MINUS"> - 조정 </option>
+						</select>
+					</span>
+				로 일괄 전송</label>
+			</li>
+			<li>
+				<label>
+					<input type="checkbox" name="goodsPriceSet[cutting][use]" id="goodsPriceSetCuttingUse" class="priceAdjustmentUse" value="Y" disabled/>
+					조정된 가격을
+					<select name="goodsPriceSet[cutting][unit]" class="line priceCuttingUse" disabled>
+						<option value="10"> 일원 단위 </option>
+						<option value="100"> 십원 단위 </option>
+						<option value="1000"> 백원 단위 </option>
+					</select>
+					에서
+					<select name="goodsPriceSet[cutting][type]" class="line priceCuttingUse" disabled>
+						<option value="DOWN"> 버림 </option>
+						<option value="UP"> 올림 </option>
+						<option value="ROUND"> 반올림 </option>
+					</select>
+					하여 절사 처리합니다.
+					<br/>
+				</label>
+			</li>
+
+		</ul>
+		<!-- //판매가격 -->
+
+		<ul class="account">
+			<li class="bold">재고수량 설정</li>
+			<li>
+				<label>
+					<input type="radio" name="goodsStockSet[adjustment][use]" class="goodsStockSetAdjustmentUse variableCheck" value="N" checked/>
+					원상품 재고수량과 동일하게 전송<br/>
+				</label>
+			</li>
+			<li>
+				<label>
+					<input type="radio" name="goodsStockSet[adjustment][use]" class="goodsStockSetAdjustmentUse number" value="Y"/>
+					재고수량을
+					<input type="text" name="goodsStockSet[adjustment][value]" class="stockAdjustmentUse" value="" style="width:50px" disabled/>
+					개로 일괄전송
+				</label>
+			</li>
+		</ul>
+		<!-- //재고수량 설정 -->
+
+		<!--{? mode == 'renew'}-->
+		<ul class="account">
+			<li class="bold">사용 설정</li>
+			<li>
+				
+				<div class="btn-onoff">
+					<!--button type="button" class="btn-off on" id="accountOnOff" value="off">버튼</button-->
+					<button type="button" class="on btn-on" id="accountOnOff" value="off">버튼</button>
+				</div>				
+			</li>
+		</ul>
+		<!--{ / }-->
+		<input type="hidden" name="accountUse" id="accountUseYn" value="{? accountInfo.accountUse == 'N'}N{ : }Y{ / }"/>
+		<!-- //사용 설정 -->
+		<div class="market-btn mb10">
+			<!--{? mode == 'renew'}-->
+			<span class="btn large black"><button type="button" style="width:80px" id=accountSetShoplinkerBtn> 수 정 </button></span>
+			<span class="btn large gray"><button type="button" style="width:80px" onClick="location.href='/admin/market_connector/market_setting?pageMode=AccountSet'"> 목 록 </button></span>			
+			<!--{ : }-->
+			<span class="btn large black"><button type="button" style="width:80px" id="accountSetShoplinkerBtn"> 등록하기 </button></span>
+			<span class="btn large gray"><button type="button" style="width:80px" onClick="location.href='/admin/market_connector/market_setting?pageMode=AccountSet'"> 목 록 </button></span>
+			<!--{ / }-->
+		</div>
+		<!--{ ? mode == 'renew' }-->
+		<br/>
+		<textarea readonly style="width:99.5%; height:100px;">
+<!--{ @ accountInfo.accountLog }-->
+[{.logTime}]
+{.log}
+===============================================================
+<!--{ / }-->
+		</textarea>
+		<!--{ / }-->
+
+	</div>
+</form>
+
+
+<div id="marketAuthHelper" class="hide">
+	<div class="helperLay" id="helperLayContent"></div>
+</div>

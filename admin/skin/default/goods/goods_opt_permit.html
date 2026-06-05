@@ -1,0 +1,113 @@
+<div class="opt_area" style="width:100%; height:400px; overflow-y:scroll;">
+	<div class="pd10 bold">▶ 필수옵션</div>
+	<table class="info-table-style" style="width:99%">
+	<thead>
+	<tr>
+		<!--{ ? count(otp_loop[0].option_divide_title) > 1 }-->
+		<th class="its-th-align center" colspan="{=count(otp_loop[0].option_divide_title)}">옵션명</th>
+		<!--{ : }-->
+		<th class="its-th-align center" rowspan="2">옵션명</th>
+		<!--{ / }-->
+		<th class="its-th-align center" rowspan="2">정가</th>
+		<th class="its-th-align center" rowspan="2">판매가</th>
+		<!--{ ? provider_seq > 1 }-->
+		<th class="its-th-align center" rowspan="2">정산{=commission_txt}</th>
+		<th class="its-th-align center" rowspan="2">정산금액</th>
+		<!--{ : }-->
+		<th class="its-th-align center" rowspan="2">매입가</th>
+		<th class="its-th-align center" rowspan="2">순매출</th>
+		<!--{ / }-->
+	</tr>
+	<!--{ ? count(otp_loop[0].option_divide_title) > 1 }-->
+	<tr>
+		<!--{ @ otp_loop[0].option_divide_title }-->
+		<th class="its-th-align center">{.value_}</th>
+		<!--{ / }-->
+	</tr>
+	<!--{ / }-->
+	</thead>
+	<tbody>
+	<!--{ @ otp_loop }-->
+	<tr>
+		<!--{ @ .opts }-->
+		<td class="its-td-align center">{..value_}</td>
+		<!--{ / }-->
+		<td class="its-td-align center">{=get_currency_price(.consumer_price)}</td>
+		<td class="its-td-align center">{=get_currency_price(.price)}</td>
+		<!--{ ? provider_seq > 1 }-->
+		<td class="its-td-align center">{=get_currency_price(.commission_rate)}%</td>
+		<td class="its-td-align center" {? .chk_digit=='Y'}style="color:red;text-decoration:underline;"{/}>
+			{=get_currency_price(.commission_price)}
+		</td>
+		<!--{ : }-->
+		<td class="its-td-align center">{=get_currency_price(.supply_price)}</td>
+		<td class="its-td-align center" {? .chk_digit=='Y'}style="color:red;text-decoration:underline;"{/}>
+			{=get_currency_price(.sales_rate)}
+		</td>
+		<!--{ / }-->
+	</tr>
+	<!--{ / }-->
+	</tbody>
+	</table>
+
+	<br/><br/>
+
+<!--{ ? sub_loop }-->
+	<div class="pd10 bold">▶추가옵션</div>
+	<table class="info-table-style" style="width:99%">
+	<thead>
+	<tr>
+		<th class="its-th-align center" colspan="2">추가옵션</th>
+		<th class="its-th-align center" rowspan="2">정가</th>
+		<th class="its-th-align center" rowspan="2">판매가</th>
+		<!--{ ? provider_seq > 1 }-->
+		<th class="its-th-align center" rowspan="2">정산{=commission_txt}</th>
+		<th class="its-th-align center" rowspan="2">정산금액</th>
+		<!--{ : }-->
+		<th class="its-th-align center" rowspan="2">매입가</th>
+		<th class="its-th-align center" rowspan="2">순매출</th>
+		<!--{ / }-->
+	</tr>
+	<tr>
+		<th class="its-th-align center">옵션명</th>
+		<th class="its-th-align center">옵션값</th>
+	</tr>
+	</thead>
+	<tbody>
+	<!--{ @ sub_loop }-->
+		<!--{ @ .value_ }-->
+	<tr>
+		<td class="its-td-align center">{ ? ..index_ == 0 }{..suboption_title}{:}&nbsp;{/}</td>
+		<td class="its-td-align center">{..suboption}</td>
+		<td class="its-td-align center">{=get_currency_price(..consumer_price)}</td>
+		<td class="its-td-align center">{=get_currency_price(..price)}</td>
+		<!--{ ? provider_seq > 1 }-->
+		<td class="its-td-align center">{..commission_rate}%</td>
+		<td class="its-td-align center" {? ..chk_digit=='Y'}style="color:red;text-decoration:underline;"{/}>
+			{=get_currency_price(..commission_price)}
+		</td>
+		<!--{ : }-->
+		<td class="its-td-align center">{=get_currency_price(..supply_price)}</td>
+		<td class="its-td-align center" {? ..chk_digit=='Y'}style="color:red;text-decoration:underline;"{/}>
+			{=get_currency_price(..sales_rate)}
+		</td>
+		<!--{ / }-->
+	</tr>
+		<!--{ / }-->
+	<!--{ / }-->
+	</tbody>
+	</table>
+<!--{ / }-->
+</div>
+
+<div style="width:100%;text-align:center;margin-top:20px;">
+	정가,판매가,정산금액을 확인해주세요.<br/>
+	<!--{? chk_all_digit }-->
+	<div class="red">판매가보다 정산금액이 더 높은 역마진 상품은 빨간색 라인으로 표기되었습니다.</div>
+	<!--{ / }-->
+	상품을 승인으로 변경하시겠습니까?
+</div>
+<div style="width:100%;text-align:center;margin-top:20px;">
+	<span class="btn large cyanblue"><button type="button" onclick="closeDialog('goods_permit_lay');goods_save_submit();"> 확인 </button></span>
+	<span class="btn large black"><button type="button" onclick="closeDialog('goods_permit_lay');"> 취소 </button></span>
+</div>

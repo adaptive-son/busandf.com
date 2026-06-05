@@ -1,0 +1,117 @@
+	<script type="text/javascript" src="/app/javascript/js/admin-connectorSetting.js?dummy={=date('YmdHis')}"></script>	
+	<div class="ui-dialog-content ui-widget-content" style="width:auto; height:auto; min-height:67px;" scrolltop="0" scrollleft="0">
+		어떤 마켓을 연동하시겠습니까?
+		<ul class="market_tab popup">
+		<!--{@ supportMarketList}-->
+			<!--{? market == .key_}-->
+			<li class="active"><span onclick="#"><img src="../images/common/ico_connector_{.key_}.png" align="absmiddle" alt="{.name}"> {.name}</span></li>
+			<!--{ : }-->
+			<li><span onclick="marketChange('{.key_}')"><img src="../images/common/ico_connector_{.key_}.png" align="absmiddle" alt="{.name}"> {.name}</span></li>
+			<!--{ / }-->
+		<!--{ / }-->
+		</ul>
+		<div class="market_setting popup">
+<form id="accountForm" method="post">
+	<input type="hidden" name="mode" value="regist"/>
+	<div class="market_setting">
+		<ul class="account">
+			<li>
+				<span class="dt">마켓</span>
+				<span class="bold">
+					<select name="mallSort" id="mallSort">
+						<option value="">분류선택</option>
+						<option value="1">오픈마켓</option>
+						<option value="2">종합쇼핑몰</option>
+						<option value="3">홈쇼핑</option>
+						<option value="4">전문쇼핑몰</option>
+						<option value="5">복지몰</option>
+						<option value="7">기타쇼핑몰</option>
+					</select>
+					<select name="linkageMall" id="linkageMall">
+						<option value="">마켓선택</option>
+					</select>					
+				</span>
+			</li>
+		</ul>
+		<ul class="account">
+			<li>
+				<span class="dt">아이디</span>
+				<span class="bold"><input type="text" name="sellerId" id="sellerId" value=""/></span>
+			</li>
+		</ul>
+		
+		<ul class="account" id="masterId" style="display:none;">
+			<li>
+				<span class="dt">마스터 아이디</span>
+				<span class="bold"><input type="text" name="masterId" id="masterId" value=""/></span>
+			</li>
+		</ul>		
+		<ul class="account">
+			<li class="bold">판매가격</li>
+			<li><label><input type="radio" name="goodsPriceSet[adjustment][use]" class="goodsPriceSetAdjustmentUse variableCheck" value="N" checked/> 원상품 판매가격과 동일하게 전송<br/></label></li>
+			<li>
+				<label>
+					<input type="radio" name="goodsPriceSet[adjustment][use]" class="goodsPriceSetAdjustmentUse variableCheck" value="Y"/>
+					<input type="text" name="goodsPriceSet[adjustment][value]" class="priceAdjustmentUse" value="" style="width:50px" disabled/>
+					<span class="">
+						<select name="goodsPriceSet[adjustment][unit]" class="line priceAdjustmentUse" disabled>
+							<option value="PER"> % </option>
+							<option value="CUR"> 원 </option>
+						</select>
+						<select name="goodsPriceSet[adjustment][type]" class="line priceAdjustmentUse" disabled>
+							<option value="PLUS"> + 조정 </option>
+							<option value="MINUS"> - 조정 </option>
+						</select>
+					</span>
+				로 일괄 전송</label>
+			</li>
+			<li>
+				<label>
+					<input type="checkbox" name="goodsPriceSet[cutting][use]" id="goodsPriceSetCuttingUse" class="priceAdjustmentUse" value="Y" disabled/>
+					조정된 가격을
+					<select name="goodsPriceSet[cutting][unit]" class="line priceCuttingUse" disabled>
+						<option value="10"> 일원 단위 </option>
+						<option value="100"> 십원 단위 </option>
+						<option value="1000"> 백원 단위 </option>
+					</select>
+					에서
+					<select name="goodsPriceSet[cutting][type]" class="line priceCuttingUse" disabled>
+						<option value="DOWN"> 버림 </option>
+						<option value="UP"> 올림 </option>
+						<option value="ROUND"> 반올림 </option>
+					</select>
+					하여 절사 처리합니다.
+					<br/>
+				</label>
+			</li>
+
+		</ul>
+		<!-- //판매가격 -->
+
+		<ul class="account">
+			<li class="bold">재고수량 설정</li>
+			<li>
+				<label>
+					<input type="radio" name="goodsStockSet[adjustment][use]" class="goodsStockSetAdjustmentUse variableCheck" value="N" checked/>
+					원상품 재고수량과 동일하게 전송<br/>
+				</label>
+			</li>
+			<li>
+				<label>
+					<input type="radio" name="goodsStockSet[adjustment][use]" class="goodsStockSetAdjustmentUse number" value="Y"/>
+					재고수량을
+					<input type="text" name="goodsStockSet[adjustment][value]" class="stockAdjustmentUse" value="" style="width:50px" disabled/>
+					개로 일괄전송
+				</label>
+			</li>
+		</ul>
+		<!-- //재고수량 설정 -->
+		<div class="market-btn mb10">
+			<span class="btn large black"><button type="button" style="width:80px" id="accountSetShoplinkerBtn"> 등록하기 </button></span>
+			<span class="btn large gray"><button type="button" style="width:80px" onClick="closeDialog('shoplinker_setting_div');"> 닫 기 </button></span>
+		</div>
+
+	</div>
+</form>
+		</div>
+	</div>

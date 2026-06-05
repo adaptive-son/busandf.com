@@ -1,0 +1,62 @@
+<div class="pdb5">  
+    <span class="desc normal">메인페이지를 미리 저장해 두어 더 빠른 속도로 페이지를 접속할 수 있게 합니다.
+</span>
+    <span class="btn small orange"><button type="button" onclick="infoDisplayCache();">안내</button></span>
+</div>
+<table width="100%" class="info-table-style">
+<colgroup>
+    <col width="90" />
+    <col width="200" />
+    <col width="" />
+    <col width="150" />
+    <col width="150" />    
+    <col width="200" />
+</colgroup>
+<thead>
+    <tr>        
+        <th class="its-th-align center">번호</th>
+        <th class="its-th-align center">[플랫폼] 영역</th>
+        <th class="its-th-align center">스킨명</th>                    
+        <th class="its-th-align center">캐시파일 생성</th>
+        <th class="its-th-align center">캐시파일 사용<br><span class="helpicon2" onclick="infoDisplayCacheView();"></span></th>
+        <th class="its-th-align center">캐시파일</th>
+    </tr>
+</thead>
+<tbody>
+    <!--{ @ main_display_list }-->
+    <tr>        
+        <td class="its-td-align center">{ .index_ + 1 }</td>
+        <td class="its-td-align left">
+            [{?.platform=='pc'}데스크톱{:.platform=='mobile'}모바일{:.platform=='fammerce'}페이스북{/}] 메인페이지
+        </td>                    
+        <td class="its-td-align left pdl20">
+            {.skin_name}
+        </td>
+        <td class="its-td-align center">
+            <!--{ ? .cache_able }-->
+            <span class="btn-gradient hand goods-display-cach-btn" style="width:50px;" onclick="chgMainCache('{.platform}')">생성/갱신</span>
+            <!--{ : }-->
+            <span class="link" onclick="chgMainCacheErr()">불가</span>
+            <!--{ / }-->
+        </td>
+        <td class="its-td-align center select_style">
+            <!--{ ? .file_time && .skin_cache == 'y' }-->
+            <span class="btn-gradient hand view-goods-display-cach-set-btn" style="width:50px;" onclick="setMainCachePrn(this, '{.platform}');">사용</span>
+            <!--{ : .file_time }-->
+            <span class="btn-gradient hand off view-goods-display-cach-set-btn" style="width:50px;" onclick="setMainCachePrn(this, '{.platform}');">미사용</span>
+            <!--{ : }-->
+            <span class="link" onclick="setMainCachePrnErr();">불가</span>
+            <!--{ / }-->            
+        </td>
+        <td class="its-td-align center">
+            <!--{ ? .file_time }-->
+            {.file_time}
+            <span class="link" onclick="viewMainCache(this, '{.platform}');">보기</span>
+            <!--{ : }-->
+            -
+            <!--{ / }-->
+        </td>
+    </tr>
+    <!--{ / }-->
+</tbody>
+</table>

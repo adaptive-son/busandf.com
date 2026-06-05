@@ -1,0 +1,328 @@
+{ #layout_header }
+<style type="text/css">
+div#sorder_list_lay {position:absolute;width:600px;top:30px;left:15px;background-color:#ffffff;border:1px solid #cecece;overflow-x:hidden;overflow-y:auto;display:none;padding:3px;}
+div#sorder_list_lay table { cursor:pointer; }
+div#sorder_list_lay table td {text-align:left;}
+div#sorder_list_lay table:hover td { background-color:#ffffcc; }
+</style>
+<script type="text/javascript" src="/app/javascript/plugin/jquery.fmprogressbar.js"></script>
+<script type="text/javascript" src="/app/javascript/plugin/jquery.excel.table.js"></script>
+<script type="text/javascript" src="/app/javascript/js/scm.common.js"></script>
+<script type="text/javascript">
+<!--{ ? exchanges }-->
+exchanges			= JSON.parse('{=json_encode(exchanges)}');
+<!--{ / }-->
+$(document).ready(function(){
+<!--{ ? count(goodsData) > 0 }-->
+	var data	= {=json_encode(goodsData)};
+<!--{ : }-->
+	var data	= [];
+<!--{ / }-->
+<!--{ ? cro.currency }-->
+	current_currency	= '{cro.currency}';
+<!--{ / }-->
+	commonExcelTable('carryingout', {?cro.cro_status}true{:}false{/}, data, '', '');
+});
+</script>
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar">
+
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2>반출내역</h2>
+		</div>
+
+		<!-- 좌측 버튼 -->
+		<ul class="page-buttons-left">
+			<li><span class="btn large"><button type="button" onclick="location.href='carryingout';">반출리스트</button></span></li>
+		</ul>
+
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right">
+			<!--{ ? cro.cro_status }-->
+			<li><span class="btn large deepblue"><button type="button" onclick="carryingoutPrint('{cro.cro_seq}', 'single');">명세서인쇄</button></span></li>
+			<!--{ : }-->
+			<li><span class="btn large black"><button type="button" onclick="submitCarryingout('{cro.cro_status}', '');">임시저장</button></span></li>
+			<li><span class="btn large black"><button type="button" onclick="submitCarryingout('{cro.cro_status}', '1');">반출완료</button></span></li>
+			<!--{ / }-->
+		</ul>
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+<form name="detailForm" method="post" action="../scm_process/save_carryingout" target="actionFrame">
+<input type="hidden" name="cro_seq" value="{cro.cro_seq}" />
+<input type="hidden" name="status" value="{cro.cro_status}" />
+<input type="hidden" name="cro_code" value="{cro.cro_code}" />
+<input type="hidden" name="cro_type" value="E" />
+<div class="item-title">기본 정보</div>
+<table class="info-table-style" style="width:100%">
+<colgroup>
+	<col width="10%" />
+	<col width="23%" />
+	<col width="10%" />
+	<col width="23%" />
+	<col width="10%" />
+	<col width="*" />
+</colgroup>
+<tbody>
+<tr>
+	<th class="its-th-align center">구분</th>
+	<td class="its-td">비정규 반출</td>
+	<th class="its-th-align center">반출번호</th>
+	<td class="its-td">{ ? cro.cro_seq > 0 }{cro.cro_code}{ : }-{ / }</td>
+	<th class="its-th-align center">반출완료 일시</th>
+	<td class="its-td">{ ? cro.cro_status > 0 }{cro.complete_date}{ : }-{ / }</td>
+</tr>
+<tr>
+	<th class="its-th-align center">반출상태</th>
+	<td class="its-td">
+		{ ? cro.cro_status == '1' }완료{ : }대기{ / }
+	</td>
+	<th class="its-th-align center" rowspan="2">
+		거래처
+		<div><span class="btn small orange"><button type="button" onclick="open_import_information();">수입안내</button></span></div>
+	</th>
+	<td class="its-td-align center" rowspan="2" colspan="3">
+		<table class="info-table-style" style="width:94%;margin:0 auto;">
+		<colgroup>
+			<col />
+			<col width="80" />
+			<col width="60" />
+			<col width="60" />
+			<col width="60" />
+			<col width="60" />
+			<col width="60" />
+			<col width="60" />
+		</colgroup>
+		<thead>
+		<tr>
+			<th class="its-th-align center" rowspan="2">
+				거래처명
+				<span class="helpicon" title="거래처 선택에 따라 아래와 같이 거래 유형이 정의됩니다.<br/>- 원화 거래처 : 대한민국 거래<br/>- 외화 거래처 : 수입 거래 (FOB, CFR, CIF 등)<br/>"></span>
+			</th>
+			<th class="its-th-align center" rowspan="2">정산통화</th>
+			<th class="its-th-align center relative" colspan="6" style="line-height:10px;">
+				정산항목
+				<div class="absolute" style="top:3px;right:5px;">
+					<span class="btn small orange"><button type="button" onclick="open_account_information();">수입 정산원가</button></span>
+				</div>
+			</th>
+		</tr>
+		<tr>
+			<th class="its-th-align center" style="line-height:10px;">상품</th>
+			<th class="its-th-align center" style="line-height:10px;">운임</th>
+			<th class="its-th-align center" style="line-height:10px;">보험료</th>
+			<th class="its-th-align center" style="line-height:10px;">관세</th>
+			<th class="its-th-align center" style="line-height:10px;">부대비용</th>
+			<th class="its-th-align center" style="line-height:10px;">부가세</th>
+		</tr>
+		</thead>
+		<tbody>
+		<tr>
+			<td class="its-td-align center" style="line-height:10px;">
+				<select name="sc_trader_group" class="simple line" size="1" style="width:98px;" onchange="get_trader_to_group(this);" needData="y" { ? cro.cro_status }disabled{/}>
+					<option value="">그룹</option>
+					<!--{ @ tradersGroup }-->
+					<option value="{.value_}" {?_GET.sc_trader_group==.value_}selected{/}>{.value_}</option>
+					<!--{ / }-->
+				</select>
+				<select name="trader_seq" class="simple line" size="1" style="width:98px;" { ? cro.cro_status }disabled{/} onchange="scmChangeTrader(this);">
+					<option value="">선택하세요</option>
+					<!--{ @ traders }-->
+					<option value="{.trader_seq}" currency_unit="{.currency_unit}" { ? _GET.sc_trader  == .trader_seq }selected{ / }>{.trader_name} {.currency_unit}</option>
+					<!--{ / }-->
+				</select>
+			</td>
+			<td class="its-td-align center currency-unit">{cro.currency}</td>
+			<td class="its-td-align center bg-lightyellow gray">●</td>
+			<td class="its-td-align center change-bg-currency {?cro.currency!='KRW'}bg-lightyellow{/}">
+				<span class="krw-display-target gray {?cro.currency!='KRW'}hide{/}">X</span>
+				<span class="fc-display-target {?cro.currency=='KRW'}hide{/}"><input type="checkbox" name="inclusion_freight" value="Y" onclick="apply_cif_set();" {?cro.trade_terms == 'CIF'||cro.trade_terms == 'CFR'}checked{/} { ? cro.cro_status }disabled{/} /></span>
+			</td>
+			<td class="its-td-align center account-target change-bg-currency  {?cro.currency!='KRW'}bg-lightyellow{/}">
+				<span class="krw-display-target gray {?cro.currency!='KRW'}hide{/}">X</span>
+				<span class="fc-display-target {?cro.currency=='KRW'}hide{/}"><input type="checkbox" name="inclusion_insurance" value="Y" onclick="apply_cif_set();" {?cro.trade_terms == 'CIF'||cro.trade_terms == 'CIN'}checked{/} { ? cro.cro_status }disabled{/} /></span>
+			</td>
+			<td class="its-td-align center gray">X</td>
+			<td class="its-td-align center gray">X</td>
+			<!--{ ? cro.currency == 'KRW' }-->
+			<td class="its-td-align center bg-lightyellow gray change-bg-currency2">●</td>
+			<!--{ : }-->
+			<td class="its-td-align center gray change-bg-currency2">X</td>
+			<!--{ / }-->
+		</tr>
+		<tbody>
+		</table>
+	</td>
+</tr>
+<tr>
+	<th class="its-th-align center">반출창고</th>
+	<td class="its-td">
+		<select name="wh_seq" class="simple line wh_seq" size="1" style="width:98px;" {?cro.cro_status}disabled{/} onclick="resetExcelTableList();">
+			<option value="">전체</option>
+			<!--{ @ warehouses }-->
+			<option value="{.wh_seq}" { ? cro.wh_seq  == .wh_seq }selected{ / }>{.wh_name}</option>
+			<!--{ / }-->
+		</select>
+	</td>
+</tr>
+</tbody>
+</table>
+<br style="line-height:30px;" />
+
+<div class="{?cro.cro_status}hide{/}">
+	<table width="100%" cellpadding="0" cellspacing="0" border="0">
+	<tr>
+		<td class="left">
+			<span class="btn small black"><button type="button" onclick="delGoodsRow();">삭제</button></span>
+			<span class="btn small cyanblue"><button type="button" onclick="selectGoodsPopup('carryingout', '', '');">상품 검색</button></span>
+		</td>
+		<td class="right">
+			<div class="krw-display-target {?cro.currency!='KRW'}hide{/}">
+				부가세가 있는 상품의 단가에 부가세 포함가격을 입력하였을 때 →
+				<span class="btn small cyanblue"><button type="button" onclick="calculate_price_divide_tax();">재계산</button></span>
+			</div>
+			<div class="fc-display-target {?cro.currency=='KRW'}hide{/}">
+				<span class="btn small cyanblue"><button type="button" onclick="open_cost_application();">운임 등 기타비용 배부</button></span>
+				상품 <span class="currency-unit"></span> 1 = KRW <input type="text" size="10" name="goods_exchange" value="{cro.goods_exchange}" onblur="calculateExcelTableAllRow();" />
+				운임보험 <span class="currency-unit"></span> 1 = KRW <input type="text" size="10" name="fi_exchange" value="{cro.fi_exchange}" onblur="calculateExcelTableAllRow();" />
+			</div>
+		</td>
+		<td class="right">
+			<input type="text" name="barcode_reader" class="line" title="바코드" />
+			<span class="btn small cyanblue"><button type="button" onclick="scanBarcodeData('carryingout', '', '');">스캔</button></span>
+		</td>
+	</tr>
+	</table>
+</div>
+
+
+<div id="excelTable"></div>
+<div id="excelTotalTable">
+	<div class="total-division-lay {?cro.currency!='KRW'}hide{/}">
+		<table class="info-table-style" width="100%">
+		<colgroup>
+			<col width="15%" />
+			<col width="15%" />
+			<col width="15%" />
+			<col />
+			<col width="15%" />
+			<col width="15%" />
+		</colgroup>
+		<tr>
+			<th class="its-th-align center">수량</th>
+			<td class="its-td-align right pdr5 totals total-ea">{=number_format(cro.total_ea)}</td>
+			<th class="its-th-align center">상품 ①</th>
+			<td class="its-td-align right pdr5 totals total-supply">{=number_format(cro.total_supply)}</td>
+			<th class="its-th-align center">부가세 ②</th>
+			<td class="its-td-align right pdr5 totals total-tax">{=number_format(cro.total_tax)}</td>
+		</tr>
+		<tr>
+			<th class="its-th-align center" colspan="6">
+				<span class="totals total-supply">{=number_format(cro.total_supply)}</span> (①) + 
+				<span class="totals total-tax">{=number_format(cro.total_tax)}</span> (②) = 
+				합계금액 KRW <span class="totals total-price">{=number_format(cro.total_price)}</span>
+			</th>
+		</tr>
+		<tr>
+			<th class="its-th-align center trader-name" colspan="2" rowspan="2"></th>
+			<th class="its-th-align center" style="border-bottom:none;">상품</th>
+			<th class="its-th-align right pdr5 totals total-supply" style="border-bottom:none;">{=number_format(cro.total_supply)}</th>
+			<td class="its-td-align right pdr5 totals total-price" colspan="2" rowspan="2">{=number_format(cro.total_price)}</td>
+		</tr>
+		<tr>
+			<th class="its-th-align center">부가세</th>
+			<th class="its-th-align right pdr5 totals total-tax">{=number_format(cro.total_tax)}</th>
+		</tr>
+		</table>
+	</div>
+	<div class="total-division-lay {?cro.currency=='KRW'}hide{/}">
+		<span class="total-weight hide">{cro.total_weight}</span>
+		<table class="info-table-style" width="100%">
+		<colgroup>
+			<col width="10%" />
+			<col width="15%" />
+			<col width="10%" />
+			<col width="15%" />
+			<col width="10%" />
+			<col width="15%" />
+			<col width="10%" />
+			<col />
+		</colgroup>
+		<tr>
+			<th class="its-th-align center">수량</th>
+			<td class="its-td-align right pdr5 totals total-ea">{=number_format(cro.total_ea)}</td>
+			<th class="its-th-align center">상품 <span class="currency-unit"></span></th>
+			<td class="its-td-align right pdr5 totals total-goods">{=number_format(cro.total_goods, 2)}</td>
+			<th class="its-th-align center">운임 <span class="currency-unit"></span></th>
+			<td class="its-td-align right pdr5 totals total-freight">{=number_format(cro.total_freight, 2)}</td>
+			<th class="its-th-align center">보험료 <span class="currency-unit"></span></th>
+			<td class="its-td-align right pdr5 totals total-insurance">{=number_format(cro.total_insurance, 2)}</td>
+		</tr>
+		<tr>
+			<th class="its-th-align center">CIF KRW ①</th>
+			<td class="its-td-align right pdr5 totals total-cif">{=number_format(cro.total_cif)}</td></td>
+			<th class="its-th-align center">관세 KRW ②</th>
+			<td class="its-td-align right pdr5 totals total-duty">{=number_format(cro.total_duty)}</td></td>
+			<th class="its-th-align center">부대비용 KRW ③</th>
+			<td class="its-td-align right pdr5 totals total-accessorial">{=number_format(cro.total_accessorial)}</td>
+			<th class="its-th-align center">부가세 KRW ④</th>
+			<td class="its-td-align right pdr5 totals total-tax">{=number_format(cro.total_tax)}</td>
+		</tr>
+		<tr>
+			<th class="its-th-align center" colspan="8">
+				<span class="totals total-supply">{=number_format(cro.total_supply)}</span> (①+②+③) + 
+				<span class="totals total-tax">{=number_format(cro.total_tax)}</span> (④) = 
+				합계금액 KRW <span class="totals total-price">{=number_format(cro.total_price)}</span>
+			</th>
+		</tr>
+		<tr>
+			<th class="its-th-align center trader-name {?cro.cro_status}click-lay{/}" colspan="2" rowspan="3" {?cro.cro_status}onclick="window.open('traderaccount?sc_trader={cro.trader_seq}&sc_sdate={=date('Y-m-d', strtotime(cro.complete_date))}&sc_edate={=date('Y-m-d', strtotime(cro.complete_date))}');"{/}>{cro.trader_name}</th>
+			<th class="its-th-align center" style="border-bottom:none;">상품</th>
+			<th class="its-th-align right pdr5 totals total-account-goods" style="border-bottom:none;" colspan="3">{=number_format(cro.total_account_goods, 2)}</th>
+			<td class="its-td-align right pdr5 totals total-account-price" colspan="2" rowspan="3"></td>
+		</tr>
+		<tr>
+			<th class="its-th-align center" style="border-bottom:none;">운임</th>
+			<th class="its-th-align right pdr5 totals total-account-freight" style="border-bottom:none;" colspan="3">{=number_format(cro.total_account_freight, 2)}</th>
+		</tr>
+		<tr>
+			<th class="its-th-align center">보험료</th>
+			<th class="its-th-align right pdr5 totals total-account-insurance" colspan="3">{=number_format(cro.total_account_insurance, 2)}</th>
+		</tr>
+		</table>
+	</div>
+</div>
+
+<br style="line-height:30px;" />
+
+<table class="info-table-style" style="width:100%">
+<tr>
+	<th class="its-th-align center" width="50%">관리 메모</th>
+	<th class="its-th-align center" width="50%">처리 내역</th>
+</tr>
+<tr>
+	<td class="its-td-align center">
+		<textarea name="admin_memo" style="width:98%;height:72px;">{cro.admin_memo}</textarea>
+	</td>
+	<td class="its-td-align">
+		<div style="background:rgb(247, 247, 247);padding:10px 5px;border:1px solid rgb(204, 204, 204); border-image:none;width:98%;height:60px;overflow:auto;test-align:left;">
+			{cro.chg_log}
+		</div>
+	</td>
+</tr>
+</table>
+</form>
+
+<br style="line-height:30px;" />
+
+<div id="selectGoodsPopup" class="hide"></div>
+<div id="scmWarehouseStock" class="hide"></div>
+<div id="costApplicationLay" class="hide"></div>
+<div id="importInformationLay" class="hide"></div>
+<div id="accountInformationLay" class="hide"></div>
+
+
+{ #layout_footer }

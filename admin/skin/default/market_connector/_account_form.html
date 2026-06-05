@@ -1,0 +1,192 @@
+<script type="text/javascript" src="/app/javascript/js/admin-connectorSetting.js?dummy={=date('YmdHis')}"></script>
+<script>
+	var marketObj		= {marketsObj};
+	var goodsPriceSet	= {goodsPriceSet};
+	var goodsStockSet	= {goodsStockSet};
+
+	//객체동결(변경금지)
+	Object.freeze(marketObj);
+	Object.freeze(goodsPriceSet);
+	Object.freeze(goodsStockSet);
+</script>
+<!--{? mode == 'renew'}-->
+<div class="th-setting">
+	계정 설정
+	<div class="set-btns">
+		<span class="btn medium gray"><button type="button" id="accountDeleteBtn"> 계정삭제 </button></span>
+	</div>
+</div>
+<!--{ / }-->
+
+<form id="accountForm" method="post">
+	<input type="hidden" name="mode" id="mode" value="{mode}"/>
+	<input type="hidden" name="market" id="market" value="{market}"/>
+	<div class="market_setting">
+		<ul class="account">
+			<!--li class="bold">계정 설정</li-->
+			<!--{ ? mode == 'renew' }-->
+			<li>
+				<span class="dt">아이디</span>
+				<span class="bold">{accountInfo.sellerId}</span>
+				<input type="hidden" name="sellerId" id="sellerId" value="{accountInfo.sellerId}"/>
+			</li>
+			<!--{ : }-->
+			<li>
+				<span class="dt">아이디</span>
+				<input type="text" name="sellerId" id="sellerId" value=""/>
+			</li>
+			<!--{ / }-->
+		</ul>
+		<!-- //계정 설정 -->
+		<ul class="account">
+			<li class="bold">인증정보 - <a href="#" onClick="javascript:marketAuthHelpLay('{market}');">발급안내</a></li>
+			<!--{ ? market == 'coupang' }-->
+			<!--쿠팡 인증정보 -->
+			<li>
+				<span class="dt-auth">업체코드</span>
+				<input type="text" name="marketAuthInfo[accessId]" class="authInfo" authLable="accessId" value="{accountInfo.marketAuthInfo.accessId}"/>
+			</li>
+			<li>
+				<span class="dt-auth">Access Key</span>
+				<input type="text" name="marketAuthInfo[accessKey]" class="authInfo" authLable="accessKey" value="{accountInfo.marketAuthInfo.accessKey}" style="width:240px"/>
+			</li>
+			<li>
+				<span class="dt-auth">Secret Key</span>
+				<input type="password" name="marketAuthInfo[secretKey]" class="authInfo" authLable="secretKey" value="{accountInfo.marketAuthInfo.secretKey}" style="width:240px"/>
+			</li>
+			<!--쿠팡 인증정보 -->
+
+			<!--{ : market == 'open11st' }-->
+			<!--11번가 인증정보 -->
+			<li>
+				<span class="dt-auth">accessKey</span>
+				<input type="password" name="marketAuthInfo[apiKey]" class="authInfo" authLable="apiKey" value="{accountInfo.marketAuthInfo.apiKey}" style="width:240px"/>
+			</li>
+			<!--11번가 인증정보 -->
+
+			<!--{ : market == 'storefarm' }-->
+			<!--스토어팜 인증정보 -->
+
+			<li>
+				<span class="dt-auth">스토어팜 API ID</span>
+				<input type="text" name="marketAuthInfo[ApiId]" class="authInfo" authLable="ApiId" value="{accountInfo.marketAuthInfo.ApiId}" style="width:240px"/>
+				<input type="hidden" name="marketAuthInfo[SellerId]" class="authInfo" authLable="SellerId" value="{accountInfo.marketAuthInfo.SellerId}" style="width:240px"/>
+			</li>
+
+			<li>
+				<span class="dt-auth">스토어팜 Url</span>
+				http://storefarm.naver.com/ <input type="text" name="marketOtherInfo[storefarmUrl]" class="otherInfo" authLable="storefarmUrl" value="{accountInfo.marketOtherInfo.storefarmUrl}" style="width:85px"/>
+			</li>
+
+			<!--li>
+				<span class="dt-auth">Access License</span>
+				<input type="text" name="marketAuthInfo[AccessLicense]" class="authInfo" authLable="AccessLicense" value="{accountInfo.marketAuthInfo.AccessLicense}" style="width:240px"/>
+			</li>
+			<li>
+				<span class="dt-auth">Secret Key</span>
+				<input type="password" name="marketAuthInfo[SecretKey]" class="authInfo" authLable="SecretKey" value="{accountInfo.marketAuthInfo.SecretKey}" style="width:240px"/>
+			</li-->
+			<!--스토어팜 인증정보 -->
+			<!--{ / }-->
+		</ul>
+		<ul class="account">
+			<li class="bold">판매가격</li>
+			<li><label><input type="radio" name="goodsPriceSet[adjustment][use]" class="goodsPriceSetAdjustmentUse variableCheck" value="N" checked/> 원상품 판매가격과 동일하게 전송<br/></label></li>
+			<li>
+				<label>
+					<input type="radio" name="goodsPriceSet[adjustment][use]" class="goodsPriceSetAdjustmentUse variableCheck" value="Y"/>
+					<input type="text" name="goodsPriceSet[adjustment][value]" class="priceAdjustmentUse" value="" style="width:50px" disabled/>
+					<span class="">
+						<select name="goodsPriceSet[adjustment][unit]" class="line priceAdjustmentUse" disabled>
+							<option value="PER"> % </option>
+							<option value="CUR"> 원 </option>
+						</select>
+						<select name="goodsPriceSet[adjustment][type]" class="line priceAdjustmentUse" disabled>
+							<option value="PLUS"> + 조정 </option>
+							<option value="MINUS"> - 조정 </option>
+						</select>
+					</span>
+				로 일괄 전송</label>
+			</li>
+			<li>
+				<label>
+					<input type="checkbox" name="goodsPriceSet[cutting][use]" id="goodsPriceSetCuttingUse" class="priceAdjustmentUse" value="Y" disabled/>
+					조정된 가격을
+					<select name="goodsPriceSet[cutting][unit]" class="line priceCuttingUse" disabled>
+						<option value="10"> 일원 단위 </option>
+						<option value="100"> 십원 단위 </option>
+						<option value="1000"> 백원 단위 </option>
+					</select>
+					에서
+					<select name="goodsPriceSet[cutting][type]" class="line priceCuttingUse" disabled>
+						<option value="DOWN"> 버림 </option>
+						<option value="UP"> 올림 </option>
+						<option value="ROUND"> 반올림 </option>
+					</select>
+					하여 절사 처리합니다.
+					<br/>
+				</label>
+			</li>
+
+		</ul>
+		<!-- //판매가격 -->
+
+		<ul class="account">
+			<li class="bold">재고수량 설정</li>
+			<li>
+				<label>
+					<input type="radio" name="goodsStockSet[adjustment][use]" class="goodsStockSetAdjustmentUse variableCheck" value="N" checked/>
+					원상품 재고수량과 동일하게 전송<br/>
+				</label>
+			</li>
+			<li>
+				<label>
+					<input type="radio" name="goodsStockSet[adjustment][use]" class="goodsStockSetAdjustmentUse number" value="Y"/>
+					재고수량을
+					<input type="text" name="goodsStockSet[adjustment][value]" class="stockAdjustmentUse" value="" style="width:50px" disabled/>
+					개로 일괄전송
+				</label>
+			</li>
+		</ul>
+		<!-- //재고수량 설정 -->
+
+		<!--{? mode == 'renew'}-->
+		<ul class="account">
+			<li class="bold">사용 설정</li>
+			<li>
+				
+				<div class="btn-onoff">
+					<!--button type="button" class="btn-off on" id="accountOnOff" value="off">버튼</button-->
+					<button type="button" class="on btn-on" id="accountOnOff" value="off">버튼</button>
+				</div>				
+			</li>
+		</ul>
+		<!--{ / }-->
+		<input type="hidden" name="accountUse" id="accountUseYn" value="{? accountInfo.accountUse == 'N'}N{ : }Y{ / }"/>
+		<!-- //사용 설정 -->
+		<div class="market-btn mb10">
+			<!--{? mode == 'renew'}-->
+			<span class="btn large black"><button type="button" style="width:80px" id="accountSetBtn"> 수 정 </button></span>
+			<!--{ : }-->
+			<span class="btn large black"><button type="button" style="width:80px" id="accountSetBtn"> 등록하기 </button></span>
+			<span class="btn large gray"><button type="button" style="width:80px" onClick="self.close();"> 닫 기 </button></span>
+			<!--{ / }-->
+		</div>
+		<!--{ ? mode == 'renew' }-->
+		<br/>
+		<textarea readonly style="width:99.5%; height:100px;">
+<!--{ @ accountInfo.accountLog }-->
+[{.logTime}]
+{.log}
+===============================================================
+<!--{ / }-->
+		</textarea>
+		<!--{ / }-->
+
+	</div>
+</form>
+
+
+<div id="marketAuthHelper" class="hide">
+	<div class="helperLay" id="helperLayContent"></div>
+</div>

@@ -1,0 +1,164 @@
+<style>
+table#tb_string_price th { height:40px; }
+table#tb_string_price td { height:50px; }
+#setting_guide_msg {height:34px;}
+</style>
+<table class="info-table-style" id="tb_string_price" style="width:100%">
+	<colgroup>
+		<col width="10%" />
+		<col width="45%" />
+		<col width="45%" />
+	</colgroup>
+
+	<thead>
+		<tr>
+			<th class="its-th-align center bold">구매 대상자</th>
+			<th class="its-th-align center bold">가격노출 제어</th>
+			<th class="its-th-align center bold">버튼노출 제어</th>
+		</tr>
+	</thead>
+	<tbody>
+		<tr>
+			<td class="its-td-align center pdl5">비회원<br/>(로그아웃)</td>
+			<td class="its-td-align left pdl5" nowrap="nowrap">
+				<div class="pdl5"><label style="display:inline-block;"><input type="radio" class="string_use_radio" name="string_price_use" value="0" { ? !string_price_use}checked{ / } /> 판매가격</label></div>
+				<div class="pd5">
+					<label style="display:inline-block;width:95px;"><input type="radio" class="string_use_radio" name="string_price_use" value="1" { ? string_price_use=='1' }checked{ / } /> 가격대체문구</label>
+					<input type="text" name="string_price" size="25" value="{string_price}" />
+					<input type="text" name="string_price_color" value="{ ? string_price_color }{string_price_color}{ : }#FF0000{ / }" class="colorpicker display-form"/>
+				</div>
+				<div style="padding-left:104px">
+					<input type="text" name="string_price_link_url" size="25" value="{string_price_link_url}" /></label>
+					<select name="string_price_link" class="string_link_select">
+						<option value='direct' { ? string_price_link == 'direct' || !string_price_link }selected{ / }>직접입력</option>
+						<option value='login' { ? string_price_link == 'login' }selected{ / }>로그인</option>
+						<option value='1:1' { ? string_price_link == '1:1' }selected{ / }>1:1문의</option>
+						<option value='none' { ? string_price_link == 'none' }selected{ / }>링크없음</option>
+					</select>
+					<select name="string_price_link_target">
+						<option value='NEW' { ? string_price_link_target != 'NOW' }selected{ / }>새창</option>
+						<option value='NOW' { ? string_price_link_target == 'NOW' }selected{ / }>현재창</option>
+					</select>
+				</div>
+			</td>
+			<td class="its-td-align left pdl5" nowrap="nowrap">
+				<div class="pdl5"><label style="display:inline-block;"><input type="radio" class="string_use_radio" name="string_button_use" value="0" { ? !string_button_use}checked{ / } /> [정상/품절/재고확보중/판매중지] 상태별 버튼 <span id="string_price_use_guide">노출</span></label></div>
+				<div class="pd5">
+					<label style="display:inline-block;width:95px;"><input type="radio" class="string_use_radio" name="string_button_use" value="1" { ? string_button_use=='1' }checked{ / } /> 버튼대체문구</label>
+					<input type="text" name="string_button" size="25" value="{string_button}" />
+					<input type="text" name="string_button_color" value="{ ? string_button_color }{string_button_color}{ : }#FF0000{ / }" class="colorpicker display-form"/>
+				</div>
+				<div style="padding-left:104px">
+					<input type="text" name="string_button_link_url" size="25" value="{string_button_link_url}" /></label>
+					<select name="string_button_link" class="string_link_select">
+						<option value='direct' { ? string_button_link == 'direct' || !string_price_link }selected{ / }>직접입력</option>
+						<option value='login' { ? string_button_link == 'login' }selected{ / }>로그인</option>
+						<option value='1:1' { ? string_button_link == '1:1' }selected{ / }>1:1문의</option>
+						<option value='none' { ? string_button_link == 'none' }selected{ / }>링크없음</option>
+					</select>
+					<select name="string_button_link_target">
+						<option value='NEW' { ? string_button_link_target != 'NOW' }selected{ / }>새창</option>
+						<option value='NOW' { ? string_button_link_target == 'NOW' }selected{ / }>현재창</option>
+					</select>
+				</div>
+			</td>
+		</tr>
+		<tr>
+			<td class="its-td-align center pdl5">일반등급</td>
+			<td class="its-td-align left pdl5" nowrap="nowrap">
+				<div class="pdl5"><label style="display:inline-block;"><input type="radio" class="string_use_radio" name="member_string_price_use" value="0" { ? !member_string_price_use}checked{ / } /> 판매가격</label></div>
+				<div class="pd5">
+					<label style="display:inline-block;width:95px;"><input type="radio" class="string_use_radio" name="member_string_price_use" value="1" { ? member_string_price_use=='1' }checked{ / } /> 가격대체문구</label>
+					<input type="text" name="member_string_price" size="25" value="{member_string_price}" />
+					<input type="text" name="member_string_price_color" value="{ ? member_string_price_color }{member_string_price_color}{ : }#FF0000{ / }" class="colorpicker display-form"/>
+				</div>
+				<div style="padding-left:104px">
+					<input type="text" name="member_string_price_link_url" size="25" value="{member_string_price_link_url}" /></label>
+					<select name="member_string_price_link" class="string_link_select">
+						<option value='direct' { ? member_string_price_link == 'direct' || !string_price_link }selected{ / }>직접입력</option>
+						<option value='login' { ? member_string_price_link == 'login' }selected{ / }>로그인</option>
+						<option value='1:1' { ? member_string_price_link == '1:1' }selected{ / }>1:1문의</option>
+						<option value='none' { ? member_string_price_link == 'none' }selected{ / }>링크없음</option>
+					</select>
+					<select name="member_string_price_link_target">
+						<option value='NEW' { ? member_string_price_link_target != 'NOW' }selected{ / }>새창</option>
+						<option value='NOW' { ? member_string_price_link_target == 'NOW' }selected{ / }>현재창</option>
+					</select>
+				</div>
+			</td>
+			<td class="its-td-align left pdl5" nowrap="nowrap">
+				<div class="pdl5"><label style="display:inline-block;"><input type="radio" class="string_use_radio" name="member_string_button_use" value="0" { ? !member_string_button_use}checked{ / } /> [정상/품절/재고확보중/판매중지] 상태별 버튼 <span id="member_string_price_use_guide">노출</span></label></div>
+				<div class="pd5">
+					<label style="display:inline-block;width:95px;"><input type="radio" class="string_use_radio" name="member_string_button_use" value="1" { ? member_string_button_use=='1' }checked{ / } /> 버튼대체문구</label>
+					<input type="text" name="member_string_button" size="25" value="{member_string_button}" />
+					<input type="text" name="member_string_button_color" value="{ ? member_string_button_color }{member_string_button_color}{ : }#FF0000{ / }" class="colorpicker display-form"/>
+				</div>
+				<div style="padding-left:104px">
+					<input type="text" name="member_string_button_link_url" size="25" value="{member_string_button_link_url}" /></label>
+					<select name="member_string_button_link" class="string_link_select">
+						<option value='direct' { ? member_string_button_link == 'direct' || !string_price_link }selected{ / }>직접입력</option>
+						<option value='login' { ? member_string_button_link == 'login' }selected{ / }>로그인</option>
+						<option value='1:1' { ? member_string_button_link == '1:1' }selected{ / }>1:1문의</option>
+						<option value='none' { ? member_string_button_link == 'none' }selected{ / }>링크없음</option>
+					</select>
+					<select name="member_string_button_link_target">
+						<option value='NEW' { ? member_string_button_link_target != 'NOW' }selected{ / }>새창</option>
+						<option value='NOW' { ? member_string_button_link_target == 'NOW' }selected{ / }>현재창</option>
+					</select>
+				</div>
+			</td>
+		</tr>
+		<tr>
+			<td class="its-td-align center pdl5">상위등급</td>
+			<td class="its-td-align left pdl5" nowrap="nowrap">
+				<div class="pdl5"><label style="display:inline-block;"><input type="radio" class="string_use_radio" name="allmember_string_price_use" value="0" { ? !allmember_string_price_use}checked{ / } /> 판매가격</label></div>
+				<div class="pd5">
+					<label style="display:inline-block;width:95px;"><input type="radio" class="string_use_radio" name="allmember_string_price_use" value="1" { ? allmember_string_price_use=='1' }checked{ / } /> 가격대체문구</label>
+					<input type="text" name="allmember_string_price" size="25" value="{allmember_string_price}" />
+					<input type="text" name="allmember_string_price_color" value="{ ? allmember_string_price_color }{allmember_string_price_color}{ : }#FF0000{ / }" class="colorpicker display-form"/>
+				</div>
+				<div style="padding-left:104px">
+					<input type="text" name="allmember_string_price_link_url" size="25" value="{allmember_string_price_link_url}" /></label>
+					<select name="allmember_string_price_link" class="string_link_select">
+						<option value='direct' { ? allmember_string_price_link == 'direct' || !string_price_link }selected{ / }>직접입력</option>
+						<option value='login' { ? allmember_string_price_link == 'login' }selected{ / }>로그인</option>
+						<option value='1:1' { ? allmember_string_price_link == '1:1' }selected{ / }>1:1문의</option>
+						<option value='none' { ? allmember_string_price_link == 'none' }selected{ / }>링크없음</option>
+					</select>
+					<select name="allmember_string_price_link_target">
+						<option value='NEW' { ? allmember_string_price_link_target != 'NOW' }selected{ / }>새창</option>
+						<option value='NOW' { ? allmember_string_price_link_target == 'NOW' }selected{ / }>현재창</option>
+					</select>
+				</div>
+			</td>
+			<td class="its-td-align left pdl5" nowrap="nowrap">
+				<div class="pdl5"><label style="display:inline-block;"><input type="radio" class="string_use_radio" name="allmember_string_button_use" value="0" { ? !allmember_string_button_use}checked{ / } /> [정상/품절/재고확보중/판매중지] 상태별 버튼 <span id="allmember_string_price_use_guide">노출</span></label></div>
+				<div class="pd5">
+					<label style="display:inline-block;width:95px;"><input type="radio" class="string_use_radio" name="allmember_string_button_use" value="1" { ? allmember_string_button_use=='1' }checked{ / } /> 버튼대체문구</label>
+					<input type="text" name="allmember_string_button" size="25" value="{allmember_string_button}" />
+					<input type="text" name="allmember_string_button_color" value="{ ? allmember_string_button_color }{allmember_string_button_color}{ : }#FF0000{ / }" class="colorpicker display-form"/>
+				</div>
+				<div style="padding-left:104px">
+					<input type="text" name="allmember_string_button_link_url" size="25" value="{allmember_string_button_link_url}" /></label>
+					<select name="allmember_string_button_link" class="string_link_select">
+						<option value='direct' { ? allmember_string_button_link == 'direct' || !string_price_link }selected{ / }>직접입력</option>
+						<option value='login' { ? allmember_string_button_link == 'login' }selected{ / }>로그인</option>
+						<option value='1:1' { ? allmember_string_button_link == '1:1' }selected{ / }>1:1문의</option>
+						<option value='none' { ? allmember_string_button_link == 'none' }selected{ / }>링크없음</option>
+					</select>
+					<select name="allmember_string_button_link_target">
+						<option value='NEW' { ? allmember_string_button_link_target != 'NOW' }selected{ / }>새창</option>
+						<option value='NOW' { ? allmember_string_button_link_target == 'NOW' }selected{ / }>현재창</option>
+					</select>
+				</div>
+			</td>
+		</tr>
+	</tbody>
+</table>
+<div id="setting_guide_msg" class="hide bold mt15 fx14 center"></div>
+<div class="center pdt10"><span class="btn large cyanblue"><button type="button" id="btn_apply_string" onclick='apply_string_price();'>적용하기</button></span></div>
+<script>
+$(".colorpicker").customColorPicker();
+check_string_price();
+//check_tb_string_price_select();
+</script>

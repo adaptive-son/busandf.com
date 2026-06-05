@@ -1,0 +1,46 @@
+{# HTML_HEADER }
+
+<!--{ ? mode == "mobile_goods" }-->
+<script type="text/javascript" src="http://pay.naver.com/customer/js/mobile/naverPayButton.js" charset="UTF-8"></script>
+<!--{ : }-->
+<script type="text/javascript" src="http://pay.naver.com/customer/js/naverPayButton.js" charset="UTF-8"></script>
+<!--{ / }-->
+
+<style>
+.btnstyle { padding:0px;margin:0px;}
+.btnstyle .btn_lay{padding:10px;border-bottom:1px solid #ddd;border-right:1px solid #ddd;}
+.btnstyle .btn_lay.first{border-top:1px solid #ddd;}
+.btnstyle .btn_lay.left{border-left:1px solid #ddd;}
+</style>
+<form name="npayFrm" method="post" action="../marketing_process/npay_btn_style" target="actionFrame">
+<div style="overflow:auto;width:100%;height:{? _GET['mode'] == 'mobile_goods'}455px{:}510px{/};">
+<input type="hidden" name="mode" value="{=_GET['mode']}">
+<table width="100%" class="btnstyle" cellpadding=0 cellspacing=0 border=0>
+<col width="20%"><col width="40%"><col width="40%">
+<!--{ @ npay_btn }-->
+<tr>
+	<td class="btn_lay {? .key_ == 0}first{/} left">
+		<label><input type="radio" name="style_code" value="{=.style}-{.color}-{.count}-{=.size}" {? sel_npay_style[0]==.style && sel_npay_style[1]==.color && sel_npay_style[2]==.count }checked{/}>
+		{=.style}-{.color}-{.count}<br />({=.size})</label>
+	</td>
+	<td class="btn_lay {? .key_ == 0}first{/}">
+	<div id="nhn_btn{=.key_}_1">
+		<img src="../images/common/npay/{=.style}-{.color}-{.count}_on.gif">
+	</div>
+	</td>
+
+	<td class="btn_lay {? .key_ == 0}first{/}">
+	<div id="nhn_btn{=.key_}_2">
+		<img src="../images/common/npay/{=.style}-{.color}-{.count}_off.gif">
+	</div>
+	</td>
+</tr>
+<!--{ / }-->
+</table>
+</div>
+
+<div style="width:100%;" class="mt25 center">
+	<span class="btn large "><button type="submit">저장</button></span>
+</div>
+<br /><br />
+</form>

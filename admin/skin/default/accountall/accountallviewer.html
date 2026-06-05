@@ -1,0 +1,1008 @@
+{ #layout_header }
+
+<script type="text/javascript" >
+	$(document).ready(function() {
+		//해더타이틀과 body 따라다니기 checked-tr-background
+		$(".account-table-grid-body").on("scroll", $.proxy(function(e) {
+			$(".account-table-grid-header").scrollLeft(e.target.scrollLeft);
+		}, this));
+
+		$("button[name='order_referer_btn']").click(function(){
+			var order_referer = $(this).attr("order_referer");
+			$("#order_referer").val(order_referer);
+			$("#accountsearch").submit();
+		});
+
+		$("select[name='s_year'] option[value='{_GET.s_year}']").attr('selected',true);
+		$("select[name='s_month'] option[value='{_GET.s_month}']").attr('selected',true);
+
+		$(".result_false_file").click(function(){
+			var result_excel_url = $(this).attr("result_excel_url");
+			$("iframe[name=actionFrame]").attr("src", result_excel_url);
+			//document.location.href=result_excel_url;
+		});
+		
+		set_provider();
+
+	});
+
+	function accountlallExcel(){
+		var formData		= $('[name="accountsearch"]').serialize();
+		actionFrame.location.href		= '../accountall/accountallviewerall?accountall_excel=1&'+formData;
+	}
+
+	function set_provider()
+	{
+		$.ajax({
+			type: "get",
+			url: "get_provider_for_viewer",
+			success: function(data){
+				$("select[name='provider_seq_selector'] option").remove();
+				$("select[name='provider_seq_selector']").append(data);
+			}
+		});
+
+		$( "select[name='provider_seq_selector']" )
+		.combobox()
+		.change(function(){
+			$("input[name='provider_base']").removeAttr('checked').change();
+			$("input[name='provider_seq']").val($(this).val());
+			$("input[name='provider_name']").val($("option:selected",this).text());
+		});
+	}
+
+$(function() {
+	var left_scroll_x;
+	var left_scroll_y;
+	var right_scroll_y;
+	var xxx = 0;
+	$('#rightScroll').mouseover(function() {
+		$('#leftScroll').off('scroll');
+		$('#rightScroll').on('scroll', function() {
+			left_scroll_x = $('#rightScroll').scrollLeft();
+			left_scroll_y = $('#rightScroll').scrollTop();
+			$('#topScroll').scrollLeft( left_scroll_x );
+			$('#leftScroll').scrollTop( left_scroll_y );
+		});
+	});
+
+	$('#leftScroll').mouseover(function() {
+		$('#rightScroll').off('scroll');
+		$('#leftScroll').on('scroll', function() {
+			right_scroll_y = $('#leftScroll').scrollTop();
+			$('#rightScroll').scrollTop( right_scroll_y );
+		});
+	});
+
+	$('#topScroll .calc-table-style colgroup col').each(function() {
+		xxx = xxx + parseInt( $(this).attr('width') );
+	});
+	$('#topScroll .calc-table-style').css( 'width', xxx + 'px' );
+	$('#rightScroll .calc-table-style').css( 'width', xxx + 'px' );
+
+});
+</script>
+
+<link rel="stylesheet" type="text/css" href="../css/accountall.css" />
+<style>
+
+/* 상세내역 레이어 팝업 스타일 */
+.ac_sale_price_layer { z-index:1000; border:1px solid #424242;background-color:#fff;padding:10px;}
+.ac_sale_price_layer div.title_line	{ width:100%;font-size:12px;color:#272727;font-weight:bold;text-align:left;}
+.ac_sale_price_layer table { border-top:1px solid #d8d8d8; }
+.ac_sale_price_layer table th, .ac_sale_price_layer table td {font-size:11px;color:#666;border-right:1px solid #d8d8d8;border-bottom:1px solid #d8d8d8;}
+.ac_sale_price_layer table th { font-weight:bold;height:30px;line-height:30px;background-color:#ebebeb;text-align:center;}
+.ac_sale_price_layer table td { font-weight:normal;height:24px;line-height:24px;background-color:#fff;text-align:left;padding-left:10px;}
+.ac_sale_price_layer table td.gr {background-color:#f7f7f7;}
+.ac_sale_price_layer table td.prices {text-align:right;padding:0;padding-right:10px;}
+.ac_sale_price_layer table th.bolds, .ac_sale_price_layer table td.bolds { color:#000;font-weight:bold; }
+.ac_sale_price_layer table th.ends, .ac_sale_price_layer table td.ends { border:none;border-bottom:1px solid #d8d8d8; }
+
+.account-table-title-carryoverloop {background:#c4c4c4;}
+.account-table-title-loop {background:#ffffff;}
+.account-table-title-overdrawloop {background:#c5b47f;}
+
+.accoun-table {position:relative; overflow:hidden; font-size:1em;}
+.accoun-table, .accoun-table *, .accoun-table *:before, .accoun-table *:after {box-sizing:border-box;}
+/*
+.account-table-grid-header {overflow-x:hidden; overflow-y:scroll; -webkit-user-select:none; -khtml-user-select:none; -moz-user-select:none; -ms-user-select:none; -o-user-select:none; user-select:none;}
+.account-table-grid-body {overflow-x:auto; overflow-y:scroll; -webkit-overflow-scrolling:touch;}
+*/
+.account-table-grid-left-header {overflow-x:hidden; overflow-y:hidden; -webkit-user-select:none; -khtml-user-select:none; -moz-user-select:none; -ms-user-select:none; -o-user-select:none; user-select:none;}
+.account-table-grid-right-header {overflow-x:hidden; overflow-y:scroll; -webkit-user-select:none; -khtml-user-select:none; -moz-user-select:none; -ms-user-select:none; -o-user-select:none; user-select:none;}
+.account-table-grid-left-body {overflow-x:scroll; overflow-y:scroll;} /* 180702 변경 */
+.account-table-grid-right-body {overflow:scroll; -webkit-overflow-scrolling:touch; background:#ffffff;}
+.left_scroll_wrap { margin-right:-17px; overflow-x:hidden; } /* 180702 추가 */
+
+.account-table-header-scrollbar {scrollbar-arrow-color:#f1f1f1; scrollbar-base-color:#f1f1f1; scrollbar-3dlight-color:#f1f1f1; scrollbar-highlight-color:#f1f1f1; scrollbar-track-color:#f1f1f1; scrollbar-shadow-color:#f1f1f1; scrollbar-dark-shadow-color:#f1f1f1;}
+.account-table-header-scrollbar::-webkit-scrollbar {visibility:hidden;}
+.account-table-header-scrollbar::-webkit-scrollbar-track {background:#f1f1f1;}
+.account-table-header-sortable:hover {cursor:pointer; background:#fcfcfc;}
+
+.rate {text-align:right;word-break:break-all;width:50px;}
+.out_ea {text-align:right;word-break:break-all;width:50px;}
+.price {text-align:right;word-break:break-all;width:70px;}
+
+.mso_number_format{mso-number-format:'@';}
+
+div.seller-account-container {background:#ffffff; padding:25px 0 0 0 !important; border-bottom:0px !important; margin-bottom:0;}
+div.seller-account-container table.seller-account-table {margin:auto; text-align:center; border-collapse:collapse; border-top:1px solid #aaa; border-right:1px solid #dadada;}
+div.seller-account-container table.seller-account-table .tl {text-align:left; border-left:1px solid #dadada; border-bottom:1px solid #dadada; padding:5px 0 5px 15px; line-height:180%; letter-spacing:0px;}
+div.seller-account-container table.seller-account-table .its-th {text-align:center;border-left:1px solid #dadada; border-bottom:1px solid #dadada; padding:8px 0px 8px 28px; background-color:#f1f1f1; font-weight:normal;}
+
+div.account-confirm-container {padding-top:5px; padding-left:10px; font-size:16px; font-weight:bold;}
+
+div.account-middle-container {padding-top:10px;padding-right:5px;padding-bottom:5px;text-align:right; font-size:12px;}
+
+.scroll_container { display:table; width:100%; table-layout:fixed; }
+.scroll_container>li { display:table-cell; vertical-align:top; }
+.scroll_container>li.account_left { width:841px; }
+.scroll_container>li.account_left .account-table-grid-left-body .calc-table-style { width:841px; }
+
+</style>
+
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar">
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2><span class="darkgray">정산 리스트 - 주문별</span></h2>
+		</div>
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right btn-large">
+			<li>
+				{?  loopcnt>0 || carryoverloopcnt>0 || overdrawloopcnt>0 }
+				<span class="btn large"><button type="button" onclick="accountlallExcel()"><span class="icon_excel"></span> 엑셀출력</button></span>
+				{:}
+				<span class="btn large"><button type="button" onclick="openDialogAlert('조회내역이 없습니다',300,180);"><span class="icon_excel"></span> 엑셀출력</button></span>
+				{/}
+				<!--span class="btn small"><input type="button" value="업체별 정산목록" onclick="document.location.href='../accountall/accountgroup?s_year={_GET.s_year}&s_month={_GET.s_month}';"></span-->
+			</li>
+		</ul>
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+<!-- 서브 레이아웃 영역 : 시작 -->
+<!-- 리스트검색폼 : 시작 -->
+<div class="search-form-container center">
+	<form name="accountsearch" id="accountsearch" >
+	<table width="100%" class="search-form-table">
+		<col width="20%" /><col />
+		<tr>
+			<th class="its-th">
+				기간
+			</th>
+			<td class="its-td tl">
+				<style>
+					.ui-combobox {
+						position: relative;
+						display: inline-block;
+					}
+					.ui-combobox-toggle {
+						position: absolute;
+						top: 0;
+						bottom: 0;
+						margin-left: -1px;
+						padding: 0;
+						/* adjust styles for IE 6/7 */
+						*height: 1.7em;
+						*top: 0.1em;
+					}
+					.ui-combobox-input {
+						margin: 0;
+						padding: 0.3em;
+					}
+					.ui-autocomplete {
+						max-height: 200px;
+						overflow-y: auto;
+						/* prevent horizontal scrollbar */
+						overflow-x: hidden;
+					}
+				</style>
+				<select name="s_year" class="ui-widget"   style="width:100px; height:24px !important;">
+					{@ year}
+					<option value="{.value_}" {? _GET.s_year == .value_ } selected="selected" {/} >{.value_}</option>
+					{ / }
+				</select>
+				<select name="s_month" class="ui-widget"   style="width:100px; height:24px !important;">
+					{@ month }
+					<option value="{.value_}" {? _GET.s_month == .value_ } selected="selected" {/} >{.value_}</option>
+					{ / }
+				</select>
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th">
+				입점사명
+			</th>
+			<td class="its-td tl">
+				<div>
+					<select name="provider_seq_selector" style="vertical-align:middle;">
+						<option value=""></option>
+						<option value="all" >전체</option>
+						<option value="1" >본사</option>
+						{@provider}
+						<option value="{.provider_seq}" pay_period="{.calcu_count}">{.provider_name}({.provider_id})</option>
+						{/}
+					</select>
+					<span style="margin-left:30px;"></span>
+					<input type="hidden" class="provider_seq" name="provider_seq" value="{_GET.provider_seq}" />
+					<input type="text" name="provider_name" value="{_GET.provider_name}" readonly />
+				</div>
+				<span class="ptc-charges hide"></span>
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th">
+				주문/환불번호
+			</th>
+			<td class="its-td tl">
+				<input type="hidden" name="order_referer" id="order_referer" value="{=_GET.order_referer}" size="20">
+				<input type="text" name="search_seq" value="{=_GET.search_seq}" size="20" >
+				<!--label > <input type="checkbox" name="account_hidden_name" value="hidden" {? _GET.account_hidden_name } checked="checked" {/}>기본숨김</label>
+				<label > <input type="checkbox" name="account_hidden_cal" value="hidden" {? _GET.account_hidden_cal } checked="checked" {/}>정산숨김</label>
+				<label > <input type="checkbox" name="account_hidden_sales" value="hidden" {? _GET.account_hidden_sales } checked="checked" {/}>매출숨김</label-->
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th">
+				결제 및 주문경로
+			</th>
+			<td class="its-td tl">
+				<label class="search_label"><input type="checkbox" name="order_referer[]" value="all" {? in_array('all',_GET.order_referer)}checked{/} /> 전체 </label>
+				<label class="search_label"><input type="checkbox" name="order_referer[]" value="shop" {? in_array('shop',_GET.order_referer)}checked{/} /> 무통장 </label>
+				<label class="search_label"><input type="checkbox" name="order_referer[]" value="pg" {? in_array('pg',_GET.order_referer)}checked{/} /> PG </label>
+				<label class="search_label"><input type="checkbox" name="order_referer[]" value="kakaopay" {? in_array('kakaopay',_GET.order_referer)}checked{/} /> 카카오페이 </label>
+				<label class="search_label"><input type="checkbox" name="order_referer[]" value="npay" {? in_array('npay',_GET.order_referer)}checked{/} /> 네이버페이 </label>
+				<label class="search_label"><input type="checkbox" name="order_referer[]" value="storefarm" {? in_array('storefarm',_GET.order_referer)}checked{/} /> 스마트스토어 </label>
+				<label class="search_label"><input type="checkbox" name="order_referer[]" value="open11st" {? in_array('open11st',_GET.order_referer)}checked{/} /> 11번가 </label>
+				<label class="search_label"><input type="checkbox" name="order_referer[]" value="coupang" {? in_array('coupang',_GET.order_referer)}checked{/} /> 쿠팡 </label>
+				<label class="search_label"><input type="checkbox" name="order_referer[]" value="shoplinker" {? in_array('shoplinker',_GET.order_referer)}checked{/} /> 샵링커 </label>
+			</td>
+		</tr>
+		<tr>
+			<th colspan="2" class="its-th">
+				<span class="btn large black"><button type="submit">검색</button></span>
+			</td>
+		</tr>
+	</table>
+	</form>
+</div>
+<div class="account-confirm-container">
+<!--{? accountConfirm}-->
+	{_GET.s_year}년 {_GET.s_month}월 정산마감일 : {accountConfirm.confirm_name}({accountConfirm.confirm_end_date} 마감실행)
+<!--{ : }-->
+	{_GET.s_year}년 {_GET.s_month}월 정산마감일 : {accountallConfirmSetting.confirm_name}({accountallConfirmSetting.confirm_date} <font color="red">마감실행예정</font>)
+<!--{ / }-->
+</div>
+
+<!--{? _GET.provider_seq && _GET.provider_seq != "all" && _GET.provider_seq != "1"}-->
+<div class="seller-account-container">
+	<table width="100%" class="seller-account-table">
+		<col width="20%" /><col />
+		<tr>
+			<th class="its-th">
+				입점사명
+			</th>
+			<td class="its-td tl">
+				{=provider_viewer.provider_name} (월 {=accountAllCount[provider_viewer.provider_id].calcu_count}회 정산)
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th">
+				정산금액
+			</th>
+			<td class="its-td tl">
+				{? accountAllCount[provider_viewer.provider_id].calcu_count == '2'}
+					01일 ~ 15일 ({=number_format(accountAllCount.account2[0])}원) <br />
+					16일 ~ 말일 ({=number_format(accountAllCount.account2[1])}원)
+				{: accountAllCount[provider_viewer.provider_id].calcu_count == '4'}
+					01일 ~ 07일 ({=number_format(accountAllCount.account4[0])}원) <br />
+					08일 ~ 14일 ({=number_format(accountAllCount.account4[1])}원) <br />
+					15일 ~ 21일 ({=number_format(accountAllCount.account4[2])}원) <br />
+					22일 ~ 말일 ({=number_format(accountAllCount.account4[3])}원)
+				{:}
+					01일 ~ 말일 ({=number_format(accountAllCount.account1[0])}원)
+				{/}
+			</td>
+		</tr>
+	</table>
+</div>
+<!--{/}-->
+
+<div class="account-middle-container">* 부가세(VAT) 포함</div>
+<ul class="scroll_container" style="height:30px;">
+	<li id="account_table" class="account_left account_table" style="opacity:1; position:relative; height:{=tableheight}px;">
+	  <div class="account-table-grid-left-header account-table-header-scrollbar">
+		<table width="100%" class="calc-left-table-style" cellpadding="0" cellspacing="0">
+			<!-- 테이블 헤더 : 시작 -->
+			<colgroup>
+				<!--col width="50" /--><!--발생월-->
+				<col width="80" /><!--순번-->
+				<col width="100" /><!--발 생 일<br />(결제/취소/환불)-->
+				<col width="130" /><!--완 료 일<br />(구매확정/취소/환불일)-->
+				<col width="150" /><!--주문/취소/환불 번호-->
+			{? !_GET.account_hidden_name }
+				<col width="80" /><!--구매자-->
+				<col width="130" /><!--입점사-->
+				<col width="150" /><!--상품/배송비/반품배송비-->
+			{ / }
+			</colgroup>
+			<thead>
+				<tr>
+					<!--th scope="col" rowspan="2">발생월</th-->
+					<th scope="col" rowspan="2">순번</th>
+					<th scope="col" rowspan="2">발 생 일<br />(결제/취소/환불)</th>
+					<th scope="col" rowspan="2">완 료 일<br />(구매확정/취소/환불)</th>
+					<th scope="col" rowspan="2">주문/환불 번호</th>
+				{? !_GET.account_hidden_name }
+					<th scope="col" rowspan="2">구매자</th>
+					<th scope="col" rowspan="2">입점사</th>
+					<th scope="col" rowspan="2">상품명/배송비/반품배송비</th>
+				{ / }
+				</tr>
+				<tr>
+				</tr>
+			</thead>
+		</table>
+	  </div>
+	  <div class="left_scroll_wrap"><!-- 180702 추가 -->
+		  <div class="account-table-grid-left-body" id="leftScroll" style="height:{=tableheight}px;">
+			<table width="100%" class="calc-table-style" cellpadding="0" cellspacing="0">
+				<!-- 테이블 헤더 : 시작 -->
+				<colgroup>
+					<!--col width="50" /--><!--발생월-->
+					<col width="80" /><!--순번-->
+					<col width="100" /><!--발생일<br />(결제/취소/환불)-->
+					<col width="130" /><!--완료일<br />(구매확정/취소/환불일)-->
+					<col width="150" /><!--주문/취소/환불 번호-->
+					{? !_GET.account_hidden_name }
+					<col width="80" /><!--구매자-->
+					<col width="130" /><!--입점사-->
+					<col width="150" /><!--상품/배송비/반품배송비-->
+					{/}
+				</colgroup>
+				<tbody>
+					{? carryoverloop }
+						{@ carryoverloop }
+						<tr>
+							<td class="{? .ac_type == 'cal_sales' } its_tr_carryover_not {/}">이월{=.out_num}<!-- /{.seq} --><!--순번--></td>
+							<td class="{? .ac_type == 'cal_sales' } its_tr_carryover_not {/}"><!-- 정산(전월:'carryover', 당월:'complete'), 매출(차월:'overdraw', 당월:'complete') -->{=.out_deposit_date}</td>
+							<td class="{? .ac_type == 'cal_sales' } its_tr_carryover_not {/}">{?.out_confirm_date}{=.out_confirm_date} ({.out_step}){/}</td>
+							{? .out_step == "환불완료"}
+							<td class="{? .ac_type == 'cal_sales' } its_tr_carryover_not {/}" style="mso-number-format:'@';" width="{? _GET.order_referer == 'npay' }134{:}134{/}"><a href="../refund/view?no={.refund_code}" target="_blank"><span class="order-step-color-{.status}">{.refund_code}</a></td>
+							{:}
+							<td class="{? .ac_type == 'cal_sales' } its_tr_carryover_not {/}" style="mso-number-format:'@';" width="{? _GET.order_referer == 'npay' }134{:}134{/}"><a href="../order/view?no={.order_seq}" target="_blank"><span class="order-step-color-{.status}">{.order_seq}</a></td>
+							{/}
+						{? !_GET.account_hidden_name }
+							<td class="{? .ac_type == 'cal_sales' } its_tr_carryover_not {/}"  width="{? _GET.order_referer == 'shop' || _GET.order_referer == 'npay'}80{:}78{/}" >{.order_user_name}</td>
+							<td class="{? .ac_type == 'cal_sales' } its_tr_carryover_not {/} left" width="{? _GET.order_referer == 'shop' }100{:}97{/}" >{=getstrcut(.out_provider_name,8)}{? .out_provider_name}({.provider_seq}){/}</td>
+							<td class="{? .ac_type == 'cal_sales' } its_tr_carryover_not {/} left" width="{? _GET.order_referer == 'all' ||  _GET.order_referer == 'pg'  || _GET.order_referer == 'npay'}134{: _GET.order_referer == 'shop'  }135{:}138{/}" >
+								<span alt="{.order_goods_name} {? .order_goods_name}<!--{?.title1}-->{.title1}:<!--{ / }-->{.option1}<!--{? .option2!=null }{?.title2}-->{.title2}:<!--{ / }-->{.option2}<!--{ / }--><!--{? .option3!=null }{?.title3}-->{.title3}:<!--{ / }-->{.option3}<!--{ / }--><!--{? .option4!=null }{?.title4}-->{.title4}:<!--{ / }-->{.option4}<!--{ / }--><!--{? .option5!=null }{?.title5}-->{.title5}:<!--{ / }-->{.option5}<!--{ / }-->{/}" title="{.order_goods_name} {? .order_goods_name}<!--{?.title1}-->{.title1}:<!--{ / }-->{.option1}<!--{? .option2!=null }{?.title2}-->{.title2}:<!--{ / }-->{.option2}<!--{ / }--><!--{? .option3!=null }{?.title3}-->{.title3}:<!--{ / }-->{.option3}<!--{ / }--><!--{? .option4!=null }{?.title4}-->{.title4}:<!--{ / }-->{.option4}<!--{ / }--><!--{? .option5!=null }{?.title5}-->{.title5}:<!--{ / }-->{.option5}<!--{ / }-->{/}">{? .out_order_goods_name}{=getstrcut(.out_order_goods_name,10)}{:}{.out_order_type}{/}</span>
+							</td>
+						{ / }
+						</tr>
+						{ / }
+						<tr class="its_tr_looptotal">
+							<td colspan="{? _GET.account_hidden_name }4{:}7{/}" class="right pdr20 bd_bt_4">합계</td>
+						</tr>
+					{ : }
+						<tr>
+							<td colspan="{? _GET.account_hidden_name }4{:}7{/}" class="right pdr20 nodata bd_bt_4">이월 조회 내역이 없습니다.</td>
+						</tr>
+					{ / }
+		
+					{? loop }
+						{@ loop }
+						<tr>
+							<td>당월{=.out_num}<!-- /{.seq} --><!--순번--></td>
+							<td><!-- 정산(전월:'carryover', 당월:'complete'), 매출(차월:'overdraw', 당월:'complete') -->
+							{=.out_deposit_date}
+							<!-- <br/>{.ac_type} -->
+							</td>
+							<td>{?.out_confirm_date}{=.out_confirm_date} ({.out_step}){/}</td>
+							{? .out_step == "환불완료"}
+							<td style="mso-number-format:'@';" width="{? _GET.order_referer == 'npay' }134{:}134{/}"><a href="../refund/view?no={.refund_code}" target="_blank"><span class="order-step-color-{.status}">{.refund_code}</a>
+							{:}
+							<td style="mso-number-format:'@';" width="{? _GET.order_referer == 'npay' }134{:}134{/}"><a href="../order/view?no={.order_seq}" target="_blank"><span class="order-step-color-{.status}">{.order_seq}</a>
+							{/}
+							</td>
+						{? !_GET.account_hidden_name }
+							<td  width="{? _GET.order_referer == 'shop' || _GET.order_referer == 'npay'}80{:}78{/}" >{.order_user_name}</td>
+							<td class="left" width="{? _GET.order_referer == 'shop' }100{:}97{/}" >{=getstrcut(.out_provider_name,8)}{? .out_provider_name}({.provider_seq}){/}</td>
+							<td class="left " width="{? _GET.order_referer == 'all' ||  _GET.order_referer == 'pg'  || _GET.order_referer == 'npay'}134{: _GET.order_referer == 'shop'  }135{:}138{/}" >
+								<span alt="{=.order_goods_name} {? .order_goods_name}<!--{?.title1}-->{.title1}:<!--{ / }-->{.option1}<!--{? .option2!=null }{?.title2}-->{.title2}:<!--{ / }-->{.option2}<!--{ / }--><!--{? .option3!=null }{?.title3}-->{.title3}:<!--{ / }-->{.option3}<!--{ / }--><!--{? .option4!=null }{?.title4}-->{.title4}:<!--{ / }-->{.option4}<!--{ / }--><!--{? .option5!=null }{?.title5}-->{.title5}:<!--{ / }-->{.option5}<!--{ / }-->{/}" title="{=.order_goods_name} {? .order_goods_name}<!--{?.title1}-->{.title1}:<!--{ / }-->{.option1}<!--{? .option2!=null }{?.title2}-->{.title2}:<!--{ / }-->{.option2}<!--{ / }--><!--{? .option3!=null }{?.title3}-->{.title3}:<!--{ / }-->{.option3}<!--{ / }--><!--{? .option4!=null }{?.title4}-->{.title4}:<!--{ / }-->{.option4}<!--{ / }--><!--{? .option5!=null }{?.title5}-->{.title5}:<!--{ / }-->{.option5}<!--{ / }-->{/}">{? .out_order_goods_name}{=getstrcut(.out_order_goods_name,10)}{:}{.out_order_type}{/}</span>
+							</td>
+						{/}
+						</tr>
+						{ / }
+						<tr  class="its_tr_looptotal">
+							<td colspan="{? _GET.account_hidden_name }4{:}7{/}" class="right pdr20">합계</td>
+						</tr>
+						<tr class="its_tr_loopname">
+							<td colspan="{? _GET.account_hidden_name }4{:}7{/}"></td>
+						</tr>
+					{ : }
+						<tr>
+							<td colspan="{? _GET.account_hidden_name }4{:}7{/}" class="right pdr20 nodata">당월 조회 내역이 없습니다.</td>
+						</tr>
+					{ / }
+		
+					{? overdrawloopview }
+						{? overdrawloop}
+							{@ overdrawloop }
+							<tr>
+								<td>차월{=.out_num}<!-- /{.seq} --><!--순번--></td>
+								<td><!-- 정산(전월:'carryover', 당월:'complete'), 매출(차월:'overdraw', 당월:'complete') -->
+								{=.out_deposit_date}</td>
+								<td>{?.out_confirm_date}{=.out_confirm_date} ({.out_step}){/}</td>
+								{? .out_step == "환불완료"}
+								<td style="mso-number-format:'@';" width="{? _GET.order_referer == 'npay' }134{:}134{/}"><a href="../refund/view?no={.refund_code}" target="_blank"><span class="order-step-color-{.status}">{.refund_code}</a>
+								{:}
+								<td style="mso-number-format:'@';" width="{? _GET.order_referer == 'npay' }134{:}134{/}"><a href="../order/view?no={.order_seq}" target="_blank"><span class="order-step-color-{.status}">{.order_seq}</a>
+								{/}
+								</td>
+							{? !_GET.account_hidden_name }
+								<td  width="{? _GET.order_referer == 'shop' || _GET.order_referer == 'npay'}80{:}78{/}" >{.order_user_name}</td>
+								<td class="left" width="{? _GET.order_referer == 'shop' }100{:}97{/}" >{=getstrcut(.out_provider_name,8)}{? .out_provider_name}({.provider_seq}){/}</td>
+								<td class="left" width="{? _GET.order_referer == 'all' ||  _GET.order_referer == 'pg'  || _GET.order_referer == 'npay'}134{: _GET.order_referer == 'shop'  }135{:}138{/}" >
+									<span alt="{.order_goods_name} {? .order_goods_name}<!--{?.title1}-->{.title1}:<!--{ / }-->{.option1}<!--{? .option2!=null }{?.title2}-->{.title2}:<!--{ / }-->{.option2}<!--{ / }--><!--{? .option3!=null }{?.title3}-->{.title3}:<!--{ / }-->{.option3}<!--{ / }--><!--{? .option4!=null }{?.title4}-->{.title4}:<!--{ / }-->{.option4}<!--{ / }--><!--{? .option5!=null }{?.title5}-->{.title5}:<!--{ / }-->{.option5}<!--{ / }-->{/}" title="{.order_goods_name} {? .order_goods_name}<!--{?.title1}-->{.title1}:<!--{ / }-->{.option1}<!--{? .option2!=null }{?.title2}-->{.title2}:<!--{ / }-->{.option2}<!--{ / }--><!--{? .option3!=null }{?.title3}-->{.title3}:<!--{ / }-->{.option3}<!--{ / }--><!--{? .option4!=null }{?.title4}-->{.title4}:<!--{ / }-->{.option4}<!--{ / }--><!--{? .option5!=null }{?.title5}-->{.title5}:<!--{ / }-->{.option5}<!--{ / }-->{/}">{? .out_order_goods_name}{=getstrcut(.out_order_goods_name,10)}{:}{.out_order_type}{/}</span>
+								</td>
+							{ / }
+							</tr>
+							{ / }
+							<tr  class="its_tr_looptotal">
+								<td colspan="{? _GET.account_hidden_name }4{:}7{/}" class="right pdr20">합계</td>
+							</tr>
+						{ : }
+							<tr>
+								<td colspan="{? _GET.account_hidden_name }4{:}7{/}" class="right pdr20 nodata">차월 조회 내역이 없습니다.</td>
+							</tr>
+						{ / }
+					{ / }
+				</tbody>
+			</table>
+		  </div>
+		</div>
+	</li>
+
+	<li id="account_table" class="account_right account_table" style="opacity:1; position:relative; height:{=tableheight}px;">
+	  <div class="account-table-grid-right-header account-table-header-scrollbar" id="topScroll">
+		<table width="100%" class="calc-table-style" cellpadding="0" cellspacing="0">
+			<!-- 테이블 헤더 : 시작 -->
+			<colgroup>
+			{? !_GET.account_hidden_sales }
+				<col width="50" /><!--판매수량-->
+				<col width="80" /><!--판매금액-->
+				<col width="80" /><!--할인-본사-->
+				<col width="80" /><!--할인-제휴사-->
+				<col width="80" /><!--할인-입점사-->
+				<col width="80" /><!--결제금액(A)-->
+				<col width="80" /><!--실결제액-->
+				<col width="80" /><!--예치금-->
+			{ / }
+			{? !_GET.account_hidden_cal }
+				<col width="50" /><!--정산수량-->
+				<col width="80" /><!--정산대상금액-->
+				<col width="80" /><!--정산대상금액-결제금액-->
+				<col width="80" /><!--정산대상금액-본사-->
+				<col width="80" /><!--정산대상금액-제휴사-->
+				<col width="80" /><!--공급금액-->
+				<col width="80" /><!--수수료율(%)-->
+				<col width="80" /><!--수수료-->
+				<col width="80" /><!--정산금액(B)-->
+				<col width="80" /><!--이익금액(C)-(C)=(A)-(B)-->
+				<col width="80" /><!--이익금액(C)-이익율(%)-->
+				<col width="80" style="display:none;" /><!--매입가-->
+			{ / }
+				<col width="180" /><!--제휴사(PG)<br/>주문번호-->
+				<col width="100" /><!--주문경로-->
+				<col width="100" /><!--결제수단-->
+			</colgroup>
+			<thead>
+				<tr>
+				{? !_GET.account_hidden_sales }
+					<th scope="col" rowspan="2">판매<br/>수량</th>
+					<th scope="col" rowspan="2" style="font-weight:bold;">판매금액</th>
+					<th scope="col" colspan="3">할인</th>
+					<th scope="col" colspan="3" class="nobottom" style="font-weight:bold;">결제금액(A)</th>
+				{ / }
+				{? !_GET.account_hidden_cal }
+					<th scope="col" rowspan="2">정산<br/>수량</th>
+					<th scope="col" colspan="4" class="nobottom" style="font-weight:bold;">정산대상금액</th>
+					<th scope="col" rowspan="2">공급금액</th>
+					<th scope="col" rowspan="2">수수료율(%)</th>
+					<th scope="col" rowspan="2">수수료</th>
+					<th scope="col" rowspan="2" style="font-weight:bold;">정산금액(B)</th>
+					<th scope="col" colspan="2" class="nobottom" style="font-weight:bold;">이익금액(C)</th>
+					<th scope="col" rowspan="2" style="display:none;">매입가</th>
+				{ / }
+					<th scope="col" rowspan="2">제휴사(PG)<br/>주문번호</th>
+					<th scope="col" rowspan="2">주문경로</th>
+					<th scope="col" rowspan="2">결제수단</th>
+				</tr>
+				<tr>
+				{? !_GET.account_hidden_sales }
+					<th scope="col">본사</th>
+					<th scope="col">제휴사</th>
+					<th scope="col">입점사</th>
+					<th scope="col"></th>
+					<th scope="col" class="bordertop">실결제액</th>
+					<th scope="col" class="bordertop">예치금</th>
+				{ / }
+				{? !_GET.account_hidden_cal }
+					<th scope="col"></th>
+					<th scope="col" class="bordertop">결제금액</th>
+					<th scope="col" class="bordertop">본사할인</th>
+					<th scope="col" class="bordertop">제휴사할인</th>
+					<th scope="col">(C)=(A)-(B)</th>
+					<th scope="col" class="bordertop">이익율(%)</th>
+				{ / }
+				</tr>
+			</thead>
+		</table>
+	  </div>
+	  <div class="account-table-grid-right-body" style="height:{=tableheight}px;" id="rightScroll">
+		<table width="100%" class="calc-table-style" cellpadding="0" cellspacing="0">
+			<!-- 테이블 헤더 : 시작 -->
+			<colgroup>
+				{? !_GET.account_hidden_sales }
+				<col width="50" /><!--판매수량-->
+				<col width="80" /><!--판매금액-->
+				<col width="80" /><!--할인-본사-->
+				<col width="80" /><!--할인-제휴사-->
+				<col width="80" /><!--할인-입점사-->
+				<col width="80" /><!--결제금액(A)-->
+				<col width="80" /><!--실결제액-->
+				<col width="80" /><!--이머니-->
+				{/}
+				{? !_GET.account_hidden_cal }
+				<col width="50" /><!--정산수량-->
+				<col width="80" /><!--정산대상금액-->
+				<col width="80" /><!--정산대상금액-결제금액-->
+				<col width="80" /><!--정산대상금액-본사할인-->
+				<col width="80" /><!--정산대상금액-제휴사할인-->
+				<col width="80" /><!--공급금액-->
+				<col width="80" /><!--수수료율(%)-->
+				<col width="80" /><!--수수료-->
+				<col width="80" /><!--정산금액(B)-->
+				<col width="80" /><!--(C)=(A)-(B)-->
+				<col width="80" /><!--이익율(%)-->
+				<col width="80" style="display:none;" /><!--매입가-->
+				{/}
+				<col width="180" /><!--제휴사(PG)<br/>주문번호-->
+				<col width="100" /><!--주문경로-->
+				<col width="100" /><!--결제수단-->
+			</colgroup>
+			<tbody>
+				{? carryoverloop }
+					{@ carryoverloop }
+					<tr>
+					{? !_GET.account_hidden_sales }
+						<td class="{? .ac_type == 'cal_sales' } its_tr_carryover_not {/}">{? ( .account_type == 'refund' || .account_type == 'rollback' )&& .out_ea>0 }-{/}{.out_ea}<!-- 판매수량 --></td>
+						<td class="{? .ac_type == 'cal_sales' } its_tr_carryover_not {/} right fwbd {? ( .account_type == 'refund' || .account_type == 'rollback' )}red{/}">{? ( .account_type == 'refund' || .account_type == 'rollback' )&& .out_price>0 }-{/}{=number_format(.out_price)}<!-- 판매금액 --></td>
+						<td class="{? .ac_type == 'cal_sales' } its_tr_carryover_not {/} right {? ( .account_type == 'refund' || .account_type == 'rollback' )}red{/}"><!-- 할인(본사) -->
+						{? ( .account_type == 'refund' || .account_type == 'rollback' )&& .out_salescost_admin>0 }-{/}{=number_format(.out_salescost_admin)}
+						</td>
+						<td class="{? .ac_type == 'cal_sales' } its_tr_carryover_not {/}  right  {? ( .account_type == 'refund' || .account_type == 'rollback' )}red{/}"><!-- 제휴사(무통장:0/pg) -->
+						{? ( .account_type == 'refund' || .account_type == 'rollback' ) && .out_pg_sale_price>0 }-{/}{=number_format(.out_pg_sale_price)}
+						</td>
+						<td class="{? .ac_type == 'cal_sales' } its_tr_carryover_not {/} right {? ( .account_type == 'refund' || .account_type == 'rollback' )}red{/}"><!-- 할인(입점사) -->
+						{? ( .account_type == 'refund' || .account_type == 'rollback' )&& .out_salescost_provider>0 }-{/}{=number_format(.out_salescost_provider)}
+						</td>
+						<td class="{? .ac_type == 'cal_sales' } its_tr_carryover_not {/}  right fwbd {? ( .account_type == 'refund' || .account_type == 'rollback' ) }red{/}">{? ( .account_type == 'refund' || .account_type == 'rollback' ) && (.out_sale_price + .out_cash_use)>0  }-{/}{=number_format(.out_sale_price + .out_cash_use)}<!-- 결제금액(A) --></td>
+						<td class="{? .ac_type == 'cal_sales' } its_tr_carryover_not {/}  right  {? ( .account_type == 'refund' || .account_type == 'rollback' ) }red{/}">{? ( .account_type == 'refund' || .account_type == 'rollback' ) && .out_sale_price>0  }-{/}{=number_format(.out_sale_price)}<!-- 실결제액 --></td>
+						<td class="{? .ac_type == 'cal_sales' } its_tr_carryover_not {/}  right  {? ( .account_type == 'refund' || .account_type == 'rollback' ) }red{/}">{? ( .account_type == 'refund' || .account_type == 'rollback' ) && .out_cash_use>0 }-{/}{=number_format(.out_cash_use)}<!-- 이머니 --></td>
+					{ / }
+					{? !_GET.account_hidden_cal }
+						{? .out_ac_acc_status == 'ing_acc'}
+						<td class=" {? .index_ == 0}cal_top{/} cal_bg cal_left">-
+						<!-- 정산수량 --></td>
+						<td class="right {? .index_ == 0}cal_top{/} cal_bg">-
+						<!-- 정산대상금액 --></td>
+						<td class="right {? .index_ == 0}cal_top{/} cal_bg">-
+						<!-- 정산대상-결제금액 --></td>
+						<td class="right {? .index_ == 0}cal_top{/} cal_bg">-
+						<!-- 정산대상-본사할인 --></td>
+						<td class="right {? .index_ == 0}cal_top{/} cal_bg">-
+						<!-- 정산대상-제휴사할인 --></td>
+						<td class="right {? .index_ == 0}cal_top{/} cal_bg">-
+						<!-- 공급금액 --></td>
+						<td class="right {? .index_ == 0}cal_top{/} cal_bg">-
+						<!-- 수수료율(%) --></td>
+						<td class="right {? .index_ == 0}cal_top{/} cal_bg">-
+						<!-- 수수료 -->
+						</td>
+						<td class="right {? .index_ == 0}cal_top{/} cal_bg cal_right">-
+						<!-- 정산금액(B) -->
+						</td>
+						{ : }
+						<td class="center {? .ac_type == 'cal_sales' } its_tr_carryover_not {/}  {? ( .account_type == 'refund' || .account_type == 'rollback' ) }red{/} {? .index_ == 0}cal_top{/} cal_bg cal_left">{.out_exp_ea}
+						<!-- 정산수량 --></td>
+						<td class="{? .ac_type == 'cal_sales' } its_tr_carryover_not {/}  right fwbd {? ( .account_type == 'refund' || .account_type == 'rollback' ) }red{/} {? .index_ == 0}cal_top{/} cal_bg">{? ( .account_type == 'refund' || .account_type == 'rollback' ) && .out_total_ac_price>0  }-{/}{=number_format(.out_total_ac_price)}
+						<!-- 정산대상금액 --></td>
+						<td class="{? .ac_type == 'cal_sales' } its_tr_carryover_not {/}  right  {? ( .account_type == 'refund' || .account_type == 'rollback' ) }red{/} {? .index_ == 0}cal_top{/} cal_bg">{? ( .account_type == 'refund' || .account_type == 'rollback' ) && .out_pg_default_price>0  }-{/}{=number_format(.out_pg_default_price)}
+						<!-- 정산대상-결제금액 --></td>
+						<td class="{? .ac_type == 'cal_sales' } its_tr_carryover_not {/}  right  {? ( .account_type == 'refund' || .account_type == 'rollback' ) }red{/} {? .index_ == 0}cal_top{/} cal_bg">{? ( .account_type == 'refund' || .account_type == 'rollback' ) && .out_ac_salescost_admin>0  }-{/}{=number_format(.out_ac_salescost_admin)}
+						<!-- 정산대상-본사할인 --></td>
+						<td class="{? .ac_type == 'cal_sales' } its_tr_carryover_not {/}  right  {? ( .account_type == 'refund' || .account_type == 'rollback' ) }red{/} {? .index_ == 0}cal_top{/} cal_bg">{? ( .account_type == 'refund' || .account_type == 'rollback' ) && .out_ac_pg_price>0  }-{/}{=number_format(.out_ac_pg_price)}
+						<!-- 정산대상-제휴사할인 --></td>
+						<td class="{? .ac_type == 'cal_sales' } its_tr_carryover_not {/}  right  {? ( .account_type == 'refund' || .account_type == 'rollback' ) }red{/} {? .index_ == 0}cal_top{/} cal_bg">{? ( .account_type == 'refund' || .account_type == 'rollback' ) && .out_ac_consumer_real_price>0  }-{/}{=number_format(.out_ac_consumer_real_price)}
+						<!-- 공급금액 --></td>
+						<td class="{? .ac_type == 'cal_sales' } its_tr_carryover_not {/}  right  {? ( .account_type == 'refund' || .account_type == 'rollback' ) }red{/} {? .index_ == 0}cal_top{/} cal_bg">{? ( .account_type == 'refund' || .account_type == 'rollback' ) && .out_ac_fee_rate != 0 }-{/}{? .out_ac_fee_rate != 0}{=.out_ac_fee_rate}%{/}
+						<!-- 수수료율(%) --></td>
+						<td class="{? .ac_type == 'cal_sales' } its_tr_carryover_not {/}  right  {? ( .account_type == 'refund' || .account_type == 'rollback' ) }red{/} {? .index_ == 0}cal_top{/} cal_bg" title="({.sales_unit_feeprice}*{.out_ea})+{.sales_unit_minfee}+{.sales_feeprice_rest}">{? ( .account_type == 'refund' || .account_type == 'rollback' ) && (.out_sales_unit_feeprice)>0  }-{/}{=number_format(.out_sales_unit_feeprice)}
+						<!-- 수수료 -->
+						</td>
+						<td class="{? .ac_type == 'cal_sales' } its_tr_carryover_not {/}  right fwbd {? ( .account_type == 'refund' || .account_type == 'rollback' ) }red{/} {? .index_ == 0}cal_top{/} cal_bg cal_right">{? .account_type == 'refund' }-{/}{=number_format(.out_commission_price)}
+						<!-- 정산금액(B) -->
+							<!-- (B) : {=number_format(.commission_price)}*{=.out_ea}+{=number_format(.commission_price_rest)}  -->
+							 <!-- p>
+								{=number_format((.out_sales_unit_feeprice)+(.out_commission_price))}
+							</p -->
+							<!---->
+						</td>
+						{ / }
+						<td class="{? .ac_type == 'cal_sales' } its_tr_carryover_not {/}  right fwbd {? ( .account_type == 'refund' || .account_type == 'rollback' ) }red{/} {? .index_ == 0}profit_top{/} profit_bg profit_left profit_right">{? ( .account_type == 'refund' || .account_type == 'rollback' ) && .ac_type != 'cal_sales' && (.status == 'complete' || .status == 'carryover' || .provider_seq == '1' || .shipping_provider_seq == '1') && .out_ac_profit_price && .out_ac_profit_price >= 0 }-{/}{? .ac_type != 'cal_sales' && (.status == 'complete' || .status == 'carryover' || .provider_seq == '1' || .shipping_provider_seq == '1')}{? ( .account_type == 'refund' || .account_type == 'rollback' ) && .out_ac_profit_price < 0}{=number_format((- .out_ac_profit_price))}{:}{=number_format(.out_ac_profit_price)}{/}{/}
+						<!-- 이익금액(C)>(C)=(A)-(B) -->
+						</td>
+						<td class="{? .ac_type == 'cal_sales' } its_tr_carryover_not {/}  right  {? ( .account_type == 'refund' || .account_type == 'rollback' ) }red{/}">{? ( .account_type == 'refund' || .account_type == 'rollback' )&& .out_ac_profit_rate && .out_ac_profit_rate > 0 }-{/}{? .out_ac_profit_rate != 0}{? ( .account_type == 'refund' || .account_type == 'rollback' ) && .out_ac_profit_rate < 0}{=(- .out_ac_profit_rate)}{:}{=.out_ac_profit_rate}{/}%{/}
+						<!-- 이익금액(C)>이익율(%) -->
+						</td>
+						<td style="display:none;" class="{? .ac_type == 'cal_sales' } its_tr_carryover_not {/}  right  {? ( .account_type == 'refund' || .account_type == 'rollback' ) }red{/}">{? ( .account_type == 'refund' || .account_type == 'rollback' )&& .out_ac_supply_price && .out_ac_supply_price > 0 }-{/}{? .out_ac_supply_price != 0}{? ( .account_type == 'refund' || .account_type == 'rollback' ) && .out_ac_supply_price < 0}{=(- .out_ac_supply_price)}{:}{=.out_ac_supply_price}{/}{/}
+						<!-- 매입가 -->
+						</td>
+					{ / }
+						<td class="{? .ac_type == 'cal_sales' } its_tr_carryover_not {/} left"  style=" mso-number-format:'@';" >{=getstrcut(.out_pg_ordernum,24)}	<!-- <br/>{.order_seq} --></td>
+						<td class="{? .ac_type == 'cal_sales' } its_tr_carryover_not {/}">{.out_order_referer_viewer}</td>
+						<td class="{? .ac_type == 'cal_sales' } its_tr_carryover_not {/} ">{=getstrcut(.out_payment,8)}</td>
+					</tr>
+					{ / }
+					<tr class="its_tr_looptotal">
+					{? !_GET.account_hidden_sales }
+						<td class="bd_bt_4">{=number_format(carryovertot.out_ea-carryovertot.refund_out_ea)}<!-- 수량 --></td>
+						<td class="right bd_bt_4" style="font-size:13px;font-weight:bold;">{=number_format(carryovertot.out_price-carryovertot.refund_out_price)}<!-- ={=number_format(carryovertot.out_price)}-{carryovertot.refund_out_price} --><!-- 판매금액 --></td>
+						<td class="right bd_bt_4">{=number_format(carryovertot.out_salescost_admin-carryovertot.refund_salescost_admin)}<!-- 할인>본사 --></td>
+						<td class="right bd_bt_4">{=number_format(carryovertot.out_pg_sale_price-carryovertot.refund_pg_sale_price)}<!-- 할인>제휴사 --></td>
+						<td class="right bd_bt_4">{=number_format(carryovertot.out_salescost_provider-carryovertot.refund_salescost_provider)}<!-- 할인>입점사 --></td>
+						<td class="right bd_bt_4" style="font-size:13px;font-weight:bold;">{=number_format((carryovertot.out_sale_price+carryovertot.out_cash_use)-(carryovertot.refund_out_sale_price+carryovertot.refund_out_cash_use))}<!-- 결제금액(A) --></td>
+						<td class="right bd_bt_4">{=number_format(carryovertot.out_sale_price-carryovertot.refund_out_sale_price)}<!-- 실결제액 --></td>
+						<td class="right bd_bt_4">{=number_format(carryovertot.out_cash_use-carryovertot.refund_out_cash_use)}<!-- 이머니 --></td>
+					{ / }
+					{? !_GET.account_hidden_cal }
+						<td class="pdr20 {? !loop }cal_bottom{/} cal_bg cal_left bd_bt_4">{=number_format(carryovertot.out_exp_ea-carryovertot.refund_out_exp_ea)}
+						<!-- 정산수량 --></td>
+						<td class="right {? !loop }cal_bottom{/} cal_bg bd_bt_4" style="font-size:13px;font-weight:bold;">{=number_format(carryovertot.out_total_ac_price-carryovertot.refund_out_total_ac_price)}
+						<!-- 정산대상금액 --></td>
+						<td class="right {? !loop }cal_bottom{/} cal_bg bd_bt_4">{=number_format(carryovertot.out_pg_default_price-carryovertot.refund_out_pg_default_price)}
+						<!-- 정산대상금액-결제금액 --></td>
+						<td class="right {? !loop }cal_bottom{/} cal_bg bd_bt_4">{=number_format(carryovertot.out_ac_salescost_admin-carryovertot.refund_out_ac_salescost_admin)}
+						<!-- 정산대상금액-본사할인 --></td>
+						<td class="right {? !loop }cal_bottom{/} cal_bg bd_bt_4">{=number_format(carryovertot.out_ac_pg_price-carryovertot.refund_out_out_ac_pg_price)}
+						<!-- 정산대상금액-제휴사할인 --></td>
+						<td class="right {? !loop }cal_bottom{/} cal_bg bd_bt_4">{=number_format(carryovertot.out_ac_consumer_real_price-carryovertot.refund_out_ac_consumer_real_price)}
+						<!-- 공급금액 --></td>
+						<td class="right {? !loop }cal_bottom{/} cal_bg bd_bt_4">{? carryovertot.out_ac_fee_rate != 0}{=carryovertot.out_ac_fee_rate}%{:}0{/}
+						<!-- 수수료율(%) --></td>
+						<td class="right {? !loop }cal_bottom{/} cal_bg bd_bt_4">{=number_format(carryovertot.out_sales_unit_feeprice-carryovertot.refund_sales_unit_feeprice)}
+						<!-- 수수료 -->
+						</td>
+						<td class="right {? !loop }cal_bottom{/} cal_bg cal_right bd_bt_4" style="font-size:13px;font-weight:bold;">{=number_format(carryovertot.out_commission_price-carryovertot.refund_out_commission_price)}
+							<!-- ={=number_format(carryovertot.out_commission_price)}-{carryovertot.refund_out_commission_price} -->
+							<!-- p>{=number_format((carryovertot.out_sales_unit_feeprice-carryovertot.refund_sales_unit_feeprice)+carryovertot.out_commission_price-carryovertot.refund_out_commission_price)}
+							</p -->
+							<!--  -->
+						<!-- 정산금액(B) --></td>
+						<td class="right {? !loop }profit_bottom{/} profit_bg profit_left profit_right bd_bt_4" style="font-size:13px;font-weight:bold;">{=number_format(carryovertot.out_ac_profit_price-carryovertot.refund_out_ac_profit_price)}
+						<!-- 이익금액(C)>(C)=(A)-(B) -->
+						</td>
+						<td class="right bd_bt_4">{? carryovertot.out_ac_profit_rate != 0}{=carryovertot.out_ac_profit_rate}%{/}
+						<!-- 이익금액(C)>이익율(%) -->
+						</td>
+						<td class="right bd_bt_4" style="display:none;">
+						<!-- 매입가 -->
+						</td>
+					{ / }
+						<td class="bd_bt_4"></td>
+						<td class="bd_bt_4"></td>
+						<td class="bd_bt_4"></td>
+					</tr>
+				{ : }
+					<tr>
+						<td colspan="{=(totalcolspan-8)}" class="nodata bd_bt_4"><!-- 조회 내역이 없습니다. --></td>
+					</tr>
+				{ / }
+
+				{? loop }
+					{@ loop }
+					<tr>
+					{? !_GET.account_hidden_sales }
+						<td class="{? ( .account_type == 'refund' || .account_type == 'rollback' ) }red{/} {? .index_ == 0}acc_top{/} acc_bg acc_left">{? ( .account_type == 'refund' || .account_type == 'rollback' )&& .out_ea>0 }-{/}{.out_ea}<!-- 수량 --></td>
+						<td nowrap class="right fwbd {? ( .account_type == 'refund' || .account_type == 'rollback' ) }red{/} {? .index_ == 0}acc_top{/} acc_bg">{? ( .account_type == 'refund' || .account_type == 'rollback' ) && .out_price>0 }-{/}{=number_format(.out_price)}<!-- 판매금액 --></td>
+						<td class="right  {? ( .account_type == 'refund' || .account_type == 'rollback' )}red{/} {? .index_ == 0}acc_top{/} acc_bg">
+							{? ( .account_type == 'refund' || .account_type == 'rollback' )&& .out_salescost_admin>0 }-{/}{=number_format(.out_salescost_admin)}<!-- 할인(본사) -->
+						</td>
+						<td class="right  {? ( .account_type == 'refund' || .account_type == 'rollback' )}red{/} {? .index_ == 0}acc_top{/} acc_bg">
+							{? ( .account_type == 'refund' || .account_type == 'rollback' )&& .out_pg_sale_price>0 }-{/}{=number_format(.out_pg_sale_price)}<!-- 제휴사(무통장:0/pg) -->
+						</td>
+						<td class="right  {? ( .account_type == 'refund' || .account_type == 'rollback' )}red{/} {? .index_ == 0}acc_top{/} acc_bg">
+							{? ( .account_type == 'refund' || .account_type == 'rollback' )&& .out_salescost_provider>0 }-{/}{=number_format(.out_salescost_provider)}<!-- 할인(입점사) -->
+						</td>
+						<td class="right fwbd {? ( .account_type == 'refund' || .account_type == 'rollback' )}red{/} {? .index_ == 0}acc_top{/} acc_bg">{? ( .account_type == 'refund' || .account_type == 'rollback' )&& (.out_sale_price + .out_cash_use) > 0  }-{/}{=number_format(.out_sale_price + .out_cash_use)}<!-- 결제금액(A) --></td>
+						<td class="right  {? ( .account_type == 'refund' || .account_type == 'rollback' )}red{/} {? .index_ == 0}acc_top{/} acc_bg">{? ( .account_type == 'refund' || .account_type == 'rollback' )&& .out_sale_price>0  }-{/}{=number_format(.out_sale_price)}<!-- 실결제액 --></td>
+						<td class="right  {? ( .account_type == 'refund' || .account_type == 'rollback' )}red{/} {? .index_ == 0}acc_top{/} acc_bg acc_right">{? ( .account_type == 'refund' || .account_type == 'rollback' )&& .out_cash_use>0 }-{/}{=number_format(.out_cash_use)}<!-- 이머니 --></td>
+					{ / }
+					{? !_GET.account_hidden_cal }
+						{? .out_ac_acc_status == 'no_acc'}
+						<td class=" {? .index_ == 0 && !carryoverloop}cal_top{/} cal_no_acc_bg cal_left">
+						<!-- 정산수량 --></td>
+						<td class="right {? .index_ == 0 && !carryoverloop}cal_top{/} cal_no_acc_bg">
+						<!-- 정산대상금액 --></td>
+						<td class="right {? .index_ == 0 && !carryoverloop}cal_top{/} cal_no_acc_bg">
+						<!-- 정산대상-결제금액 --></td>
+						<td class="right {? .index_ == 0 && !carryoverloop}cal_top{/} cal_no_acc_bg">
+						<!-- 정산대상-본사할인 --></td>
+						<td class="right {? .index_ == 0 && !carryoverloop}cal_top{/} cal_no_acc_bg">
+						<!-- 정산대상-제휴사할인 --></td>
+						<td class="right {? .index_ == 0 && !carryoverloop}cal_top{/} cal_no_acc_bg">
+						<!-- 공급금액 --></td>
+						<td class="right {? .index_ == 0 && !carryoverloop}cal_top{/} cal_no_acc_bg">
+						<!-- 수수료율(%) --></td>
+						<td class="right {? .index_ == 0 && !carryoverloop}cal_top{/} cal_no_acc_bg">
+						<!-- 수수료 -->
+						</td>
+						<td class="right {? .index_ == 0 && !carryoverloop}cal_top{/} cal_no_acc_bg cal_right">
+						<!-- 정산금액(B) -->
+						</td>
+						{: .out_ac_acc_status == 'ing_acc'}
+						<td class=" {? .index_ == 0 && !carryoverloop}cal_top{/} cal_bg cal_left">-
+						<!-- 정산수량 --></td>
+						<td class="right {? .index_ == 0 && !carryoverloop}cal_top{/} cal_bg">-
+						<!-- 정산대상금액 --></td>
+						<td class="right {? .index_ == 0 && !carryoverloop}cal_top{/} cal_bg">-
+						<!-- 정산대상-결제금액 --></td>
+						<td class="right {? .index_ == 0 && !carryoverloop}cal_top{/} cal_bg">-
+						<!-- 정산대상-본사할인 --></td>
+						<td class="right {? .index_ == 0 && !carryoverloop}cal_top{/} cal_bg">-
+						<!-- 정산대상-제휴사할인 --></td>
+						<td class="right {? .index_ == 0 && !carryoverloop}cal_top{/} cal_bg">-
+						<!-- 공급금액 --></td>
+						<td class="right {? .index_ == 0 && !carryoverloop}cal_top{/} cal_bg">-
+						<!-- 수수료율(%) --></td>
+						<td class="right {? .index_ == 0 && !carryoverloop}cal_top{/} cal_bg">-
+						<!-- 수수료 -->
+						</td>
+						<td class="right {? .index_ == 0 && !carryoverloop}cal_top{/} cal_bg cal_right">-
+						<!-- 정산금액(B) -->
+						</td>
+						{ : }
+						<td class=" {? ( .account_type == 'refund' || .account_type == 'rollback' )}red{/} {? .index_ == 0 && !carryoverloop}cal_top{/} cal_bg cal_left">{.out_exp_ea}
+						<!-- 정산수량 --></td>
+						<td class="right fwbd {? ( .account_type == 'refund' || .account_type == 'rollback' )}red{/} {? .index_ == 0 && !carryoverloop}cal_top{/} cal_bg">{? ( .account_type == 'refund' || .account_type == 'rollback' )&& .out_total_ac_price>0  }-{/}{=number_format(.out_total_ac_price)}
+						<!-- 정산대상금액 --></td>
+						<td class="right  {? ( .account_type == 'refund' || .account_type == 'rollback' )}red{/} {? .index_ == 0 && !carryoverloop}cal_top{/} cal_bg">{? ( .account_type == 'refund' || .account_type == 'rollback' )&& .out_pg_default_price>0  }-{/}{=number_format(.out_pg_default_price)}
+						<!-- 정산대상-결제금액 --></td>
+						<td class="right  {? ( .account_type == 'refund' || .account_type == 'rollback' )}red{/} {? .index_ == 0 && !carryoverloop}cal_top{/} cal_bg">{? ( .account_type == 'refund' || .account_type == 'rollback' )&& .out_ac_salescost_admin>0  }-{/}{=number_format(.out_ac_salescost_admin)}
+						<!-- 정산대상-본사할인 --></td>
+						<td class="right  {? ( .account_type == 'refund' || .account_type == 'rollback' )}red{/} {? .index_ == 0 && !carryoverloop}cal_top{/} cal_bg">{? ( .account_type == 'refund' || .account_type == 'rollback' )&& .out_ac_pg_price>0  }-{/}{=number_format(.out_ac_pg_price)}
+						<!-- 정산대상-제휴사할인 --></td>
+						<td class="right  {? ( .account_type == 'refund' || .account_type == 'rollback' )}red{/} {? .index_ == 0 && !carryoverloop}cal_top{/} cal_bg">{? ( .account_type == 'refund' || .account_type == 'rollback' )&& .out_ac_consumer_real_price>0  }-{/}{=number_format(.out_ac_consumer_real_price)}
+						<!-- 공급금액 --></td>
+						<td class="right  {? ( .account_type == 'refund' || .account_type == 'rollback' )}red{/} {? .index_ == 0 && !carryoverloop}cal_top{/} cal_bg">{? ( .account_type == 'refund' || .account_type == 'rollback' )&& .out_ac_fee_rate != 0 }-{/}{? .out_ac_fee_rate != 0}{=.out_ac_fee_rate}%{/}
+						<!-- 수수료율(%) --></td>
+						<td class="right  {? ( .account_type == 'refund' || .account_type == 'rollback' )}red{/} {? .index_ == 0 && !carryoverloop}cal_top{/} cal_bg" title="({.sales_unit_feeprice}*{.out_ea})+{.sales_unit_minfee}+{.sales_feeprice_rest}">{? ( .account_type == 'refund' || .account_type == 'rollback' )&& (.out_sales_unit_feeprice)>0  }-{/}{=number_format(.out_sales_unit_feeprice)}
+						<!-- 수수료 -->
+						</td>
+						<td class="right fwbd {? ( .account_type == 'refund' || .account_type == 'rollback' )}red{/} {? .index_ == 0 && !carryoverloop}cal_top{/} cal_bg cal_right">{? ( .account_type == 'refund' || .account_type == 'rollback' )}-{/}{=number_format(.out_commission_price)}
+						<!-- 정산금액(B) -->
+						<!-- <br/>   (B) : {=number_format(.commission_price)}*{=.out_ea}+{=(.commission_price_rest)} -->
+						<!-- p>{=number_format((.out_sales_unit_feeprice)+(.out_commission_price))}</p -->
+						<!-- -->
+						</td>
+						{ / }
+						<td class="right fwbd {? ( .account_type == 'refund' || .account_type == 'rollback' )}red{/} {? .index_ == 0 && !carryoverloop}profit_top{/} profit_bg profit_left profit_right">{? ( .account_type == 'refund' || .account_type == 'rollback' ) && .ac_type != 'cal_sales' && (.status == 'complete' || .status == 'carryover' || .provider_seq == '1' || .shipping_provider_seq == '1') && .out_ac_profit_price && .out_ac_profit_price >= 0 }-{/}{? .ac_type != 'cal_sales' && (.status == 'complete' || .status == 'carryover' || .provider_seq == '1' || .shipping_provider_seq == '1')}{? ( .account_type == 'refund' || .account_type == 'rollback' ) && .out_ac_profit_price < 0}{=number_format((- .out_ac_profit_price))}{:}{=number_format(.out_ac_profit_price)}{/}{/}
+						<!-- 이익금액(C)>(C)=(A)-(B) -->
+						</td>
+						<td class="right {? ( .account_type == 'refund' || .account_type == 'rollback' )}red{/}">{? ( .account_type == 'refund' || .account_type == 'rollback' )&& .out_ac_profit_rate && .out_ac_profit_rate > 0 }-{/}{? .out_ac_profit_rate != 0}{? ( .account_type == 'refund' || .account_type == 'rollback' ) && .out_ac_profit_rate < 0}{=(- .out_ac_profit_rate)}{:}{=.out_ac_profit_rate}{/}%{/}
+						<!-- 이익금액(C)>이익율(%) -->
+						</td>
+						<td style="display:none;" class="right {? ( .account_type == 'refund' || .account_type == 'rollback' )}red{/}">{? ( .account_type == 'refund' || .account_type == 'rollback' )&& .out_ac_supply_price && .out_ac_supply_price > 0 }-{/}{? .out_ac_supply_price != 0}{? ( .account_type == 'refund' || .account_type == 'rollback' ) && .out_ac_supply_price < 0}{=(- .out_ac_supply_price)}{:}{=.out_ac_supply_price}{/}{/}
+						<!-- 매입가 -->
+						</td>
+					{ / }
+						<td class="left"  style=" mso-number-format:'@';">{=getstrcut(.out_pg_ordernum,24)}	<!-- <br/>{.order_seq} --></td>
+						<td>{.out_order_referer_viewer}</td>
+						<td>{=getstrcut(.out_payment,8)}</td>
+					</tr>
+					{ / }
+					<tr class="its_tr_looptotal">
+					{? !_GET.account_hidden_sales }
+						<td  class="{? !overdrawloop }acc_bottom{/} acc_left acc_bg">{=number_format(tot.out_ea-tot.refund_out_ea)}<!-- 수량 --></td>
+						<td class="right {? !overdrawloop }acc_bottom{/} acc_bg " style="font-size:13px; font-weight:bolder;">{=number_format(tot.out_price-tot.refund_out_price)}
+						<!--={=number_format(tot.out_price)}-{tot.refund_out_price}  --><!-- 판매금액 --></td>
+						<td class="right {? !overdrawloop }acc_bottom{/} acc_bg">{=number_format(tot.out_salescost_admin-tot.refund_salescost_admin)}<!-- 할인>본사 --></td>
+						<td class="right {? !overdrawloop }acc_bottom{/} acc_bg">{=number_format(tot.out_pg_sale_price-tot.refund_pg_sale_price)}<!-- 할인>제휴사 --></td>
+						<td class="right {? !overdrawloop }acc_bottom{/} acc_bg">{=number_format(tot.out_salescost_provider-tot.refund_salescost_provider)}<!-- 할인>입점사 --></td>
+						<td class="right {? !overdrawloop }acc_bottom{/} acc_bg" style="font-size:13px; font-weight:bolder;">{=number_format((tot.out_sale_price+tot.out_cash_use)-(tot.refund_out_sale_price+tot.refund_out_cash_use))}<!-- 결제금액(A) --></td>
+						<td class="right {? !overdrawloop }acc_bottom{/} acc_bg">{=number_format(tot.out_sale_price-tot.refund_out_sale_price)}<!-- 실결제액 --></td>
+						<td class="right {? !overdrawloop }acc_bottom{/} acc_bg acc_right">{=number_format(tot.out_cash_use-tot.refund_out_cash_use)}<!-- 이머니 --></td>
+					{ / }
+					{? !_GET.account_hidden_cal }
+						<td class="cal_bottom cal_bg cal_left">{=number_format(alltot.ac_out_exp_ea)}
+						<!-- 정산수량 --></td>
+						<td class="right cal_bottom cal_bg" style="font-size:13px; font-weight:bolder;">{=number_format(alltot.ac_out_total_ac_price)}
+						<!-- 정산대상금액 --></td>
+						<td class="right cal_bottom cal_bg">{=number_format(alltot.ac_out_pg_default_price)}
+						<!-- 정산대상금액-결제금액 --></td>
+						<td class="right cal_bottom cal_bg">{=number_format(alltot.ac_out_salescost_admin)}
+						<!-- 정산대상금액-본사할인 --></td>
+						<td class="right cal_bottom cal_bg">{=number_format(alltot.ac_out_ac_pg_price)}
+						<!-- 정산대상금액-제휴사할인 --></td>
+						<td class="right cal_bottom cal_bg">{=number_format(alltot.ac_out_consumer_real_price)}
+						<!-- 공급금액 --></td>
+						<td class="right cal_bottom cal_bg">{? alltot.ac_out_fee_rate != 0}{=alltot.ac_out_fee_rate}%{/}
+						<!-- 수수료율(%) --></td>
+						<td class="right cal_bottom cal_bg">{=number_format(alltot.ac_out_sales_unit_feeprice)}
+						<!-- 수수료 --></td>
+						<td class="right cal_bottom cal_bg cal_right" style="font-size:13px; font-weight:bolder;">{=number_format(alltot.ac_out_commission_price)}<!-- ={=number_format(tot.out_commission_price)}-{tot.refund_out_commission_price} -->
+						<!-- p>{=number_format((tot.out_sales_unit_feeprice-tot.refund_sales_unit_feeprice)+tot.out_commission_price-tot.refund_out_commission_price)}</p -->
+						<!-- 정산금액(B) --></td>
+						<td class="right profit_bottom profit_bg profit_left profit_right" style="font-size:13px; font-weight:bolder;">{=number_format(alltot.ac_out_profit_price)}
+						<!-- 이익금액(C)>(C)=(A)-(B) --></td>
+						<td class="right">{? alltot.ac_out_profit_rate != 0}{=alltot.ac_out_profit_rate}%{/}
+						<!-- 이익금액(C)>이익율(%) --></td>
+						<td class="right" style="display:none;">
+						<!-- 매입가 --></td>
+					{ / }
+						<td></td>
+						<td></td>
+						<td></td>
+					</tr>
+					<tr class="its_tr_loopname">
+					{? !_GET.account_hidden_sales }
+						<td colspan="8" class="acc_name acc_bottom acc_left acc_right">당월 판매 합계</td>
+					{ / }
+					{? !_GET.account_hidden_cal }
+						<td colspan="9" class="cal_name cal_bottom cal_left cal_right">당월 정산 합계</td>
+						<td class="profit_name profit_bottom profit_left profit_right">이익 합계</td>
+					{ / }
+						<td colspan="4"></td>
+					</tr>
+				{ : }
+					<tr>
+						<td colspan="{=(totalcolspan-8)}" class="nodata"><!-- 조회 내역이 없습니다. --></td>
+					</tr>
+				{ / }
+	
+				{? overdrawloopview }
+					{? overdrawloop}
+						{@ overdrawloop }
+						<tr>
+						{? !_GET.account_hidden_sales }
+							<td  class="{? ( .account_type == 'refund' || .account_type == 'rollback' )}red{/} {? .index_ == 0 && !loop }acc_top{/} acc_bg acc_left">{? ( .account_type == 'refund' || .account_type == 'rollback' )&& .out_ea>0 }-{/}{.out_ea}<!-- 수량 --></td>
+							<td class="right fwbd {? ( .account_type == 'refund' || .account_type == 'rollback' )}red{/} {? .index_ == 0 && !loop }acc_top{/} acc_bg">{? ( .account_type == 'refund' || .account_type == 'rollback' )&& .out_price>0 }-{/}{=number_format(.out_price)}<!-- 판매금액 --></td>
+							<td class="right {? ( .account_type == 'refund' || .account_type == 'rollback' )}red{/} {? .index_ == 0 && !loop }acc_top{/} acc_bg">
+								{? ( .account_type == 'refund' || .account_type == 'rollback' )&& .out_salescost_admin>0 }-{/}{=number_format(.out_salescost_admin)}<!-- 할인(본사) -->
+							</td>
+							<td class="right  {? ( .account_type == 'refund' || .account_type == 'rollback' )}red{/} {? .index_ == 0 && !loop }acc_top{/} acc_bg">{? ( .account_type == 'refund' || .account_type == 'rollback' )&& .out_pg_sale_price>0 }-{/}{=number_format(.out_pg_sale_price)}<!-- 제휴사(무통장:0/pg) --></td>
+							<td class="right {? ( .account_type == 'refund' || .account_type == 'rollback' )}red{/} {? .index_ == 0 && !loop }acc_top{/} acc_bg">
+								{? ( .account_type == 'refund' || .account_type == 'rollback' )&& .out_salescost_provider>0 }-{/}{=number_format(.out_salescost_provider)}<!-- 할인(입점사) -->
+							</td>
+							<td class="right fwbd {? ( .account_type == 'refund' || .account_type == 'rollback' )}red{/} {? .index_ == 0 && !loop }acc_top{/} acc_bg">{? ( .account_type == 'refund' || .account_type == 'rollback' )&& (.out_sale_price + .out_cash_use)>0  }-{/}{=number_format(.out_sale_price + .out_cash_use)}<!-- 결제금액(A) --></td>
+							<td class="right  {? ( .account_type == 'refund' || .account_type == 'rollback' )}red{/} {? .index_ == 0 && !loop }acc_top{/} acc_bg">{? ( .account_type == 'refund' || .account_type == 'rollback' )&& .out_sale_price>0  }-{/}{=number_format(.out_sale_price)}<!-- 실결제액 --></td>
+							<td class="right  {? ( .account_type == 'refund' || .account_type == 'rollback' )}red{/} {? .index_ == 0 && !loop }acc_top{/} acc_bg acc_right">{? ( .account_type == 'refund' || .account_type == 'rollback' )&& .out_cash_use>0 }-{/}{=number_format(.out_cash_use)}<!-- 이머니 --></td>
+						{ / }
+						{? !_GET.account_hidden_cal }
+							<td class=" {? ( .account_type == 'refund' || .account_type == 'rollback' )}red{/}">{.out_exp_ea}
+							<!-- 정산수량 --></td>
+							<td class="right fwbd {? ( .account_type == 'refund' || .account_type == 'rollback' )}red{/}">{? ( .account_type == 'refund' || .account_type == 'rollback' )&& .out_total_ac_price>0  }-{/}0
+							<!-- {=number_format(.out_total_ac_price)} -->
+							<!-- 정산대상금액 --></td>
+							<td class="right  {? ( .account_type == 'refund' || .account_type == 'rollback' )}red{/}">{? ( .account_type == 'refund' || .account_type == 'rollback' )&& .out_pg_default_price>0  }-{/}0
+							<!-- {=number_format(.out_pg_default_price)} -->
+							<!-- 정산대상금액-결제금액 --></td>
+							<td class="right  {? ( .account_type == 'refund' || .account_type == 'rollback' )}red{/}">{? ( .account_type == 'refund' || .account_type == 'rollback' )&& .out_ac_salescost_admin>0  }-{/}0
+							<!-- {=number_format(.out_ac_salescost_admin)} -->
+							<!-- 정산대상금액-본사할인 --></td>
+							<td class="right  {? ( .account_type == 'refund' || .account_type == 'rollback' )}red{/}">{? ( .account_type == 'refund' || .account_type == 'rollback' )&& .out_ac_pg_price>0  }-{/}0
+							<!-- {=number_format(.out_ac_pg_price)} -->
+							<!-- 정산대상금액-제휴사할인 --></td>
+							<td class="right  {? ( .account_type == 'refund' || .account_type == 'rollback' )}red{/}">{? ( .account_type == 'refund' || .account_type == 'rollback' )&& .out_pg_add_price>0  }-{/}0
+							<!-- {=number_format(.out_pg_add_price)} -->
+							<!-- 공급금액 --></td>
+							<td class="right  {? ( .account_type == 'refund' || .account_type == 'rollback' )}red{/}">{? ( .account_type == 'refund' || .account_type == 'rollback' )&& .out_ac_cash_use>0 }-{/}0
+							<!-- {=number_format(.out_ac_cash_use)} -->
+							<!-- 수수료율(%) --></td>
+							<td class="right  {? ( .account_type == 'refund' || .account_type == 'rollback' )}red{/}" title="({.sales_unit_feeprice}*{.out_ea})+{.sales_unit_minfee}+{.sales_feeprice_rest}">{? ( .account_type == 'refund' || .account_type == 'rollback' )&& (.out_sales_unit_feeprice)>0  }-{/}0
+							<!-- {=number_format(.out_sales_unit_feeprice)} -->
+							<!-- 수수료 --></td>
+							<td class="right fwbd {? ( .account_type == 'refund' || .account_type == 'rollback' )}red{/}"  >{? ( .account_type == 'refund' || .account_type == 'rollback' )}-{/}0
+							<!-- {=number_format(.out_commission_price)} -->
+							<!-- 정산금액(B) -->
+							<!-- {=number_format(.commission_price)}*{=.out_ea}-{=number_format(.commission_price_rest)}-->
+							 <!-- <p class="{? ((.out_sales_unit_feeprice)+(.out_commission_price)) != .out_pg_default_price }blue bold{/}">
+								{=number_format((.out_sales_unit_feeprice)+(.out_commission_price))}</p>  -->
+							</td>
+							<td class="right fwbd {? ( .account_type == 'refund' || .account_type == 'rollback' )}red{/}">
+							<!--  -->
+							<!-- 이익금액(C)>(C)=(A)-(B) --></td>
+							<td class="right  {? ( .account_type == 'refund' || .account_type == 'rollback' )}red{/}">
+							<!--  -->
+							<!-- 이익금액(C)>이익율(%) --></td>
+						{ / }
+							<td class="left"  style="mso-number-format:'@';" >{=getstrcut(.out_pg_ordernum,24)}	<!-- <br/>{.order_seq} --></td>
+							<td>{.out_order_referer_viewer}</td>
+							<td>{=getstrcut(.out_payment,8)}</td>
+						</tr>
+						{ / }
+						<tr  class="its_tr_looptotal">
+						{? !_GET.account_hidden_sales }
+							<td  class=" acc_bottom acc_bg acc_left">{=number_format(overdrawtot.out_ea-overdrawtot.refund_out_ea)}<!-- 수량 --></td>
+							<td class="right fwbdr acc_bottom acc_bg">{=number_format(overdrawtot.out_price-overdrawtot.refund_out_price)}<!-- ={=number_format(overdrawtot.out_price)}-{overdrawtot.refund_out_price} --><!-- 판매금액 --></td>
+							<td class="right acc_bsottom acc_bg">{=number_format(overdrawtot.out_salescost_admin-overdrawtot.refund_salescost_admin)}<!-- 할인>본사 --></td>
+							<td class="right acc_bottom acc_bg">{=number_format(overdrawtot.out_pg_sale_price-overdrawtot.refund_pg_sale_price)}<!-- 할인>제휴사 --></td>
+							<td class="right acc_bottom acc_bg">{=number_format(overdrawtot.out_salescost_provider-overdrawtot.out_salescost_provider)}<!-- 할인>입점사 --></td>
+							<td class="right acc_bottom acc_bg">{=number_format((overdrawtot.out_sale_price+overdrawtot.out_cash_use)-(overdrawtot.refund_out_sale_price+overdrawtot.refund_out_cash_use))}<!-- 결제금액(A) --></td>
+							<td class="right acc_bottom acc_bg">{=number_format(overdrawtot.out_sale_price-overdrawtot.refund_out_sale_price)}<!-- 실결제액 --></td>
+							<td class="right acc_bottom acc_bg acc_right">{=number_format(overdrawtot.out_cash_use-overdrawtot.refund_out_cash_use)}<!-- 이머니 --></td>
+						{ / }
+						{? !_GET.account_hidden_cal }
+							<td class="">-
+							<!-- 정산수량 --></td>
+							<td class="right">-
+							<!-- {=number_format(overdrawtot.out_total_ac_price-overdrawtot.refund_out_total_ac_price)} -->
+							<!-- 정산대상금액 --></td>
+							<td class="right">-
+							<!-- {=number_format(overdrawtot.out_pg_default_price-overdrawtot.refund_out_pg_default_price)} -->
+							<!-- 정산대상금액-결제금액 --></td>
+							<td class="right">-
+							<!-- {=number_format(overdrawtot.out_salescost_admin-overdrawtot.refund_out_salescost_admin)} -->
+							<!-- 정산대상금액-본사할인 --></td>
+							<td class="right">-
+							<!-- {=number_format(overdrawtot.out_ac_pg_price-overdrawtot.refund_out_out_ac_pg_price)} -->
+							<!-- 정산대상금액-제휴사할인 --></td>
+							<td class="right">-
+							<!-- {=number_format(overdrawtot.out_pg_add_price-overdrawtot.refund_out_pg_add_price)} -->
+							<!-- 공급금액 --></td>
+							<td class="right">-
+							<!-- {=number_format(overdrawtot.out_ac_cash_use-overdrawtot.refund_out_ac_cash_use)} -->
+							<!-- 수수료율(%) --></td>
+							<td class="right">-
+							<!-- {=number_format(overdrawtot.out_sales_unit_feeprice-overdrawtot.refund_sales_unit_feeprice)} -->
+							<!-- 수수료 --></td>
+							<td class="right">-
+							<!--
+							{=number_format(overdrawtot.out_commission_price-overdrawtot.refund_out_commission_price)}
+							{=number_format(overdrawtot.out_commission_price)}-{overdrawtot.refund_out_commission_price}
+							<br/>
+								{=number_format((overdrawtot.out_sales_unit_feeprice-overdrawtot.refund_sales_unit_feeprice)+overdrawtot.out_commission_price)}
+								-->
+							<!-- 정산금액(B) --></td>
+							<td class="right">-
+							<!--  -->
+							<!-- 이익금액(C)>(C)=(A)-(B) --></td>
+							<td class="right">-
+							<!--  -->
+							<!-- 이익금액(C)>이익율(%) --></td>
+						{ / }
+							<td></td>
+							<td></td>
+							<td></td>
+						</tr>
+					{ : }
+						<tr>
+							<td colspan="{=(totalcolspan-8)}" class="nodata"><!-- 조회 내역이 없습니다. --></td>
+						</tr>
+					{ / }
+				{ / }
+			</tbody>
+		</table>
+	  </div>
+	</li>
+</ul>
+<!-- 서브 레이아웃 영역 : 끝 -->
+
+<div class="clearbox" style="padding:20px;"></div>
+
+{ #layout_footer }

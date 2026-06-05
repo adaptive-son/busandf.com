@@ -1,0 +1,923 @@
+{ #layout_header }
+
+<link rel="stylesheet" type="text/css" href="/app/javascript/plugin/jquploadify/uploadify.css" />
+<style type="text/css">
+.ui-combobox {position: relative;display: inline-block;}
+.ui-combobox-toggle {position: absolute;top: 0;bottom: 0;margin-left: -1px;padding: 0; *height: 1.7em;*top: 0.1em;}
+.ui-combobox-input {margin: 0;padding: 0.3em;}
+.ui-autocomplete {max-height: 200px;overflow-y: auto; overflow-x: hidden;}
+</style>
+
+<script type="text/javascript" src="/app/javascript/plugin/zeroclipboard/ZeroClipboard.js"></script>
+<script type="text/javascript" src="/app/javascript/plugin/jquploadify/swfobject.js"></script>
+<script type="text/javascript" src="/app/javascript/plugin/jquploadify/jquery.uploadify.v2.1.4.js"></script>
+<script type="text/javascript" src="/app/javascript/plugin/jquery.colorpicker.min.js"></script>
+<script type="text/javascript" src="/app/javascript/plugin/custom-color-picker.js"></script>
+<script type="text/javascript" src="/app/javascript/plugin/jquery.colorpicker.min.js"></script>
+<script type="text/javascript" src="/app/javascript/plugin/custom-color-picker.js"></script>
+<script type="text/javascript" src="/app/javascript/plugin/editor/js/editor_loader.js?dummy=120824"></script>
+<script type="text/javascript" src="/app/javascript/plugin/editor/js/daum_editor_loader.js?dummy=120824"></script>
+
+<script>
+$(function(){
+        // 서브밋 발생시 딤드처리
+        $(":submit").on("click",function(){
+            loadingStart();
+        });
+        
+	$(".colorpicker").customColorPicker();
+
+	// 배너이미지 버튼
+	setUploadifyButton('bannerUploadButton');
+	setUploadifyButton('eventBannerUploadButton');
+	setUploadifyButton('m_eventBannerUploadButton');
+
+	$("[name='select_date']").click(function() {
+		switch($(this).attr("id")) {
+			case 'today' :
+				$("input[name='start_date']").val(getDate(0));
+				$("input[name='end_date']").val(getDate(0));
+				break;
+			case '3day' :
+				$("input[name='start_date']").val(getDate(0));
+				$("input[name='end_date']").val(getDate(-3));
+				break;
+			case '1week' :
+				$("input[name='start_date']").val(getDate(0));
+				$("input[name='end_date']").val(getDate(-7));
+				break;
+			case '1month' :
+				$("input[name='start_date']").val(getDate(0));
+				$("input[name='end_date']").val(getDate(-30));
+				break;
+			case '3month' :
+				$("input[name='start_date']").val(getDate(0));
+				$("input[name='end_date']").val(getDate(-90));
+				break;
+			default :
+				$("input[name='start_date']").val('');
+				$("input[name='end_date']").val('');
+				break;
+		}
+	});
+
+	<!--{ ? event.gift_rule }-->
+	$("input[name='goods_rule'][value='{event.goods_rule}']").attr('checked',true);
+	$("input[name='gift_rule'][value='{event.gift_rule}']").attr('checked',true);
+	goods_rule_type();
+	<!--{ / }-->
+
+	<!--{ ? event.provider_seq }-->
+	$("select[name='provider_seq']").find("option[value='{ event.provider_seq }']").attr('selected', true);
+	<!--{ / }-->
+
+	$(".event_view_btn").click(function(){
+		window.open("/link/etc/"+encodeURIComponent($(".event_view_btn").attr("tpl_path")));
+	});
+
+	var tagCopyClip = new ZeroClipboard.Client();
+	tagCopyClip.setHandCursor( true );
+	tagCopyClip.setCSSEffects( true );
+	tagCopyClip.setText("/link/etc/"+encodeURIComponent($(".event_view_btn").attr("tpl_path")));
+	tagCopyClip.addEventListener( 'complete', function(client, text) {
+		alert("주소가 복사되었습니다.\nHTML소스의 원하시는 위치에 Ctrl+V로 붙여넣기 하세요.");
+	} );
+	tagCopyClip.glue('url_copy','page-buttons-right');
+
+
+
+
+	$("#default_select_gift").bind("click",function(){
+		set_gift_list("defaultGiftSelect","defaultGift");
+	});
+	$("#qty_select_gift").bind("click",function(){
+		set_gift_list("qtyGiftSelect","qtyGift");
+	});
+	$(".price_select_gift").live("click",function(){
+		var num = $(this).attr("num");
+		set_gift_list("priceGiftSelect"+num,"priceGift"+num);
+	});
+
+	$("#priceAdd").click(function(){
+		add_table();
+	});
+	$(".priceDel").live('click',function(){
+		del_table();
+	});
+
+	var qtyClone = $("#qtyTable tbody tr").eq(0).clone();
+	$("#qtyAdd").click(function(){
+		var newClone = qtyClone.clone();
+		newClone.find("#qtyAdd").attr("id","").addClass("qtyDel");
+		newClone.find("span").removeClass("btn-plus");
+		newClone.find("span").addClass("btn-minus");
+		var trObj = $("#qtyTable tbody tr");
+		trObj.parent().append(newClone);
+		apply_input_style(newClone.find("input[type='text']"));
+	});
+	$(".qtyDel").live('click',function(){
+		$(this).parent().parent().parent().remove();
+	});
+
+
+	$("input[name='goods_rule']").click(function(){
+		goods_rule_type();
+	});
+
+	$("form#eventRegist button#issueGoodsButton").bind("click",function(){
+		set_goods_list("issueGoodsSelect","issueGoods");
+	});
+	$("#issueGoods").sortable();
+	$("#issueGoods").disableSelection();
+
+	/* 카테고리 불러오기 */
+	category_admin_select_load('','category1','');
+	$("select[name='category1']").bind("change",function(){
+		category_admin_select_load('category1','category2',$(this).val());
+		category_admin_select_load('category2','category3',"");
+		category_admin_select_load('category3','category4',"");
+	});
+	$("select[name='category2']").bind("change",function(){
+		category_admin_select_load('category2','category3',$(this).val());
+		category_admin_select_load('category3','category4',"");
+	});
+	$("select[name='category3']").bind("change",function(){
+		category_admin_select_load('category3','category4',$(this).val());
+	});
+
+	$("button#issueCategoryButton").bind("click",function(){
+		//if($("input:radio[name='sale_use']:checked").val()=='N') return;
+		var obj;
+		var category;
+		var categoryCode;
+
+		obj = $("select[name='category1']");
+		if(obj.val()){
+			category = $("select[name='category1'] option[value='"+obj.val()+"']").html();
+			categoryCode = obj.val();
+		}
+		obj = $("select[name='category2']");
+		if(obj.val()){
+			category += " > " + $("select[name='category2'] option[value='"+obj.val()+"']").html();
+			categoryCode = obj.val();
+		}
+		obj = $("select[name='category3']");
+		if(obj.val()){
+			category += " > " + $("select[name='category3'] option[value='"+obj.val()+"']").html();
+			categoryCode = obj.val();
+		}
+		var obj = $("select[name='category4']");
+		if(obj.val()){
+			category += " > " + $("select[name='category4'] option[value='"+obj.val()+"']").html();
+			categoryCode = obj.val();
+		}
+
+		if(category){
+			if($("input[name='issueCategoryCode[]'][value='"+categoryCode+"']").length == 0){
+				var tag = "<div style='padding:5px;'><span style='display:inline-block;width:300px'>"+category+"</span>";
+				tag += "<span class='btn-minus'><button type='button' class='delCategory'></button></span>";
+				tag += "<input type='hidden' name='issueCategoryCode[]' value='"+categoryCode+"' /></div>";
+				$("div#issueCategory").append(tag);
+			}
+		}
+	});
+
+	$("form#eventRegist button.delCategory").live("click",function(){
+		$(this).parent().parent().remove();
+	});
+
+	{? gift_gb == 'order' }
+	$("input[name='goods_rule']").bind("change", function(){
+		var provider_seq	= $(".provider_seq").val();
+		var ship_grp_seq	= $("#ship_grp_seq").val();
+		var flag			= false;
+		if(!provider_seq)	{ alert('보내는 판매자를 먼저 지정해주세요.');	flag = true; }
+		if(!ship_grp_seq)	{ alert('배송그룹을 선택해주세요.');			flag = true; }
+		if(flag) $("input[name='goods_rule']").eq(0).prop("checked",true).trigger("click");
+	});
+	{ / }
+
+	// 보내는 판매자 선택 :: 2016-11-08 lwh
+	$("select[name='provider_seq_selector']").combobox().change(function(){
+		$("#ship_grp_seq").html('<option value="">배송그룹 선택</option>');
+		if( $(this).val() > 0 ){
+			$("input[name='provider_seq']").val($(this).val());
+			$("input[name='provider_name']").val($("option:selected",this).text());
+			$("input[name='goods_rule']").eq(0).prop("checked",true).trigger("click");
+
+			// 배송그룹 검색
+			$.ajax({
+				'type': "get",
+				'url': "../event/ship_grp_ajax",
+				'data': "provider_seq="+$(this).val(),
+				'dataType': 'json',
+				success: function(res){
+					$.each(res, function(){
+						var opt = '<option value="' + this.shipping_group_seq + '">' + this.shipping_group_name + '</option>'
+						$("#ship_grp_seq").append(opt);
+					});
+				}
+			});
+		}else{
+			$("input[name='provider_seq']").val('');
+			$("input[name='provider_name']").val('');
+		}
+	})
+	.next(".ui-combobox").children("input")
+	.bind('focus',function(){
+		if($(this).val()==$("select[name='provider_seq_selector'] option:first-child" ).text()){
+			$(this).val('');
+		}
+	});
+
+	// 초기화
+	$("#ship_grp_seq").on("change", function(){
+		$(".gift_area").html('');
+	});
+});
+
+function goods_rule_type(){
+	var value = $("input[name='goods_rule']:checked").val();
+	if(value=='all'){
+		$("#select_category").hide();
+		$("#select_goods").hide();
+	}else if(value=='category'){
+		$("#select_category").show();
+		$("#select_goods").hide();
+	}else if(value=='goods'){
+		$("#select_category").hide();
+		$("#select_goods").show();
+	}
+}
+
+function set_goods_list(displayId,inputGoods){
+	$.ajax({
+		type: "get",
+		url: "../goods/select_for_provider",
+		data: "page=1&inputGoods="+inputGoods+"&displayId="+displayId+"&provider_list=|"+$(".provider_seq").val()+"|&salescost="+$("input[name='salescost_provider']").val()+"&ship_grp_seq="+ $("#ship_grp_seq").val(),
+		success: function(result){
+			$("div#"+displayId).html(result);
+		}
+	});
+	openDialog("상품 검색", displayId, {"width":"1000","height":"700","show" : "fade","hide" : "fade"});
+}
+
+function set_gift_list(displayId, inputGoods){
+	var provider_seq = $("#provider_seq").val();
+	var ship_grp_seq = $("#ship_grp_seq").val();
+	var params = '';
+
+	{? gift_gb == 'order' }
+	if(provider_seq && ship_grp_seq){
+		params = "&provider_seq="+provider_seq;
+		
+	}else{
+		alert('보내는 판매자 및 배송그룹을 선택하여 주세요.');
+		return false;
+	}
+	{ / }
+	
+	$.ajax({
+		type: "get",
+		url: "../goods/gift",
+		data: "page=1&inputGoods="+inputGoods+"&displayId="+displayId+params,
+		success: function(result){
+			$("div#"+displayId).html(result);
+		}
+	});
+	openDialog("사은품 검색", displayId, {"width":"1000","height":"700","show" : "fade","hide" : "fade"});
+}
+
+
+function add_table(){
+	var table = document.getElementById("priceTable");
+	var row = table.insertRow();
+	row.onmouseover=function(){table.clickedRowIndex=this.rowIndex;};
+
+	var cell1 = row.insertCell();
+	var cell2 = row.insertCell();
+	cell1.className = "its-th-align center";
+	cell1.innerHTML = "<span class=\"btn-minus\"><button type=\"button\" class=\"priceDel\"></button></span>";
+	cell2.className = "its-th";
+
+	{? gift_gb=='buy' }
+	cell2.innerHTML = "교환 대상 금액이 <input type=\"text\" name=\"sprice2[]\" size=\"8\" class=\"onlyfloat\" />{=config_system['basic_currency']}이면 ↓아래의 사은품 중 1개 증정";
+	{ : }
+	cell2.innerHTML = "&#123;상품 할인가(판매가) x 수량&#125;+&#123;좌동&#125;+&#123;좌동&#125; 합이... <input type=\"text\" name=\"sprice2[]\" size=\"5\" class=\"onlyfloat\" />{=config_system['basic_currency']} ~ <input type=\"text\" name=\"eprice2[]\" size=\"5\" class=\"onlyfloat\" />{=config_system['basic_currency']}이면 ↓아래의 사은품 중 1개 증정";
+	{ / }
+
+	var obj = document.getElementsByName("sprice2[]");
+	var num = obj.length;
+
+	var row = table.insertRow();
+	var cell1 = row.insertCell();
+	var cell2 = row.insertCell();
+	cell1.className = "its-th-align center";
+	cell1.innerHTML = "<span class=\"btn small gray\"><button type=\"button\" class=\"price_select_gift\" num='"+num+"'>사은품 선택</button></span>";
+	cell2.className = "its-td";
+	cell2.innerHTML = "<div id='priceGift"+num+"' class='gift_area'></div><div id='priceGiftSelect"+num+"' class='hide'></div>";
+}
+
+
+function del_table(){
+	var bum_table = document.getElementById("priceTable");
+	var row_length = bum_table.rows.length;
+	var idx = bum_table.clickedRowIndex;
+
+	if(row_length > (idx+2)){
+		alert("하단부터 삭제해 주세요.");
+		return;
+	}
+
+	bum_table.deleteRow(idx);
+	bum_table.deleteRow(idx);
+}
+
+function deleteTr(num){
+	$("#pTr1_"+num).remove();
+	$("#pTr2_"+num).remove();
+}
+
+function gift_summary(){
+	openDialog("주문하기 페이지 노출 위치", "gift_summary", {"width":"830","height":"530","show" : "fade","hide" : "fade"});
+}
+</script>
+
+<style type="text/css">
+.info_item {min-height:30px;line-height:30px;padding:0 3px;border:1px solid #ddd;background-color:#fff;margin:1px;}
+.info_item_holder {min-height:30px;line-height:30px;padding:0 3px;border:1px solid #ddd;background-color:#ffeecc;margin:1px;}
+div .connectCategory { width:97%; float:left; cursor:hand; }
+span.divcostper	{ color:red; }
+.selectedseller	{width:99%;height:100px;text-align:left;overflow-x:hidden;}
+</style>
+
+<form name="eventRegist" id="eventRegist" method="post" enctype="multipart/form-data" action="../event_process/gift_regist" target="actionFrame">
+<input type="hidden" name="gift_gb" value="{gift_gb}" />
+<!--{ ? event.gift_seq }-->
+<input type="hidden" name="gift_seq" value="{event.gift_seq}" />
+<!--{ / }-->
+
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar">
+
+		<!-- 타이틀 -->
+		<div class="page-title">
+		<!-- { ? event.event_seq } -->
+			<h2>{=getstrcut(event.title,20)} <span style="color:blue;padding-left:20px;">{event.status} / {=number_format(event.page_view)}</span></h2>
+		<!-- { : } -->
+			<h2>사은품 이벤트 등록</h2>
+		<!-- { / } -->
+		</div>
+
+		<!-- 좌측 버튼 -->
+		<ul class="page-buttons-left">
+			<li><span class="btn large white"><button type="button" onclick="document.location.href='./gift_catalog?{query_string}';">사은품 이벤트리스트<span class="arrowright"></span></button></span></li>
+		</ul>
+
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right" id="page-buttons-right">
+			<li><span class="btn large white"><button type="button" id="url_copy">주소복사</button></span></li>
+			<!-- { ? event.gift_seq } -->
+			<li><span class="btn large white"><button type="button" class="event_view_btn" tpl_path="{event.tpl_path}">화면보기<span class="arrowright"></span></button></span></li>
+			<!-- { / } -->
+			<li><span class="btn large black"><button type="submit" onclick="submitEditorForm(document.eventRegist);">저장하기<span class="arrowright"></span></button></span></li>
+		</ul>
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+<!--{ ? event.event_seq }-->
+<div style="text-align:center"></div>
+<!--{ / }-->
+
+<div class="item-title">사은품 이벤트 정보</div>
+<table class="info-table-style" style="width:100%">
+<colgroup>
+	<col width="10%" />
+	<col width="10%" />
+	<col />
+</colgroup>
+
+<tbody>
+<tr>
+	<th class="its-th-align center" colspan="2">사은품 이벤트 명</th>
+	<td class="its-td">
+		<input type="text" name="title" class="line" size="50" value="{event.title}" />
+	</td>
+</tr>
+<tr>
+	<th class="its-th-align center" colspan="2">사은품 이벤트 기간</th>
+	<td class="its-td">
+		<input type="text" name="start_date"  id="start_date" value="{?event.start_date}{event.start_date}{:}{=date('Y-m-d')}{/}" class="datepicker line"  maxlength="10" size="10" />
+		&nbsp;&nbsp;<span class="gray">-</span>&nbsp;&nbsp;
+		<input type="text" name="end_date" id="end_date" value="{?event.end_date}{event.end_date}{:}{=date('Y-m-d',strtotime('1 month'))}{/}" class="datepicker line" maxlength="10" size="10" />
+		&nbsp;&nbsp;
+		<span class="btn small"><input type="button" value="오늘" id="today" name="select_date"/></span>
+		<span class="btn small"><input type="button" value="3일간" id="3day" name="select_date"/></span>
+		<span class="btn small"><input type="button" value="일주일" id="1week" name="select_date"/></span>
+		<span class="btn small"><input type="button" value="1개월" id="1month" name="select_date"/></span>
+		<span class="btn small"><input type="button" value="3개월" id="3month" name="select_date"/></span>
+
+		<p>
+			이벤트 기간이 종료 후 이벤트 페이지를 접속하였을 때<br />
+			<b>방문자</b> : 이벤트가 종료되었습니다!라고 안내되어집니다.<br />
+			<b>관리자</b> : 계속해서 이벤트의 페이지의 내용을 확인 할 수 있습니다.
+		</p>
+	</td>
+</tr>
+<tr>
+	<th class="its-th-align center" rowspan="{?event.event_seq}3{:}2{/}">이벤트 페이지</th>
+	<th class="its-th-align center">접속</th>
+	<td class="its-td">
+		<!--{ ? event.event_seq }-->
+		<div class="case1 {?event.status == '진행 중' || event.status == '종료'}hide{/}">이벤트가 시작 전입니다. 이벤트 페이지를 볼 수 없습니다. 단, 관리자는 볼 수 있습니다.</div>
+		<div class="case2 {?event.status != '진행 중'}hide{/}">
+			이벤트가 진행 중입니다. 이벤트 페이지를 볼 수 있습니다.<br/>
+			<label><input type="checkbox" name="display" value="n" {?event.display=='n'}checked{/} /> 강제로 볼 수 없도록 합니다. 단, 관리자는 볼 수 있습니다.</label>
+		</div>
+		<div class="case3 {?event.status != '종료'}hide{/}">이벤트가 종료되었습니다. 이벤트 페이지를 볼 수 없습니다. 단, 관리자는 볼 수 있습니다.</div>
+		<!--{ : }-->
+		<div class="case">
+			<label><input type="checkbox" name="display" value="n" {?event.display=='n'}checked{/} /> 강제로 볼 수 없도록 합니다. 단, 관리자는 볼 수 있습니다.</label>
+		</div>
+		<!--{ / }-->
+	</td>
+</tr>
+<tr>
+	<th class="its-th-align center">SNS치환코드</th>
+	<td class="its-td">
+		<table width="100%"  class="info-table-style" >
+			<tr>
+				<th  class="its-th-align center">전체</th>
+				<th  class="its-th-align center">페이스북</th>
+				<th  class="its-th-align center">트위터</th>
+				<th  class="its-th-align center">google+</th>
+				<th  class="its-th-align center">카카오톡</th>
+				<th  class="its-th-align center">카카오스토리</th>
+				<th  class="its-th-align center">LINE</th>
+			</tr>
+			<tr>
+				<td  class="its-td-align center">{=snslinkurl('event', '이벤트명')//SNS전체}
+					<br />
+					<span class="btn small"><button type="button" class="copy_qrcode_btn" code="{=snslinkurl('{snsevent}', '이벤트명')}"  onclick="copyContent($(this).attr('code'))">치환코드복사</button></span></td>
+				<td  class="its-td-align center">{=snslinkurl('event', '이벤트명','fa')//페이스북}
+					<br />
+					<span class="btn small"><button type="button" class="copy_qrcode_btn" code="{=snslinkurl('{snsevent}', '이벤트명','fa')//페이스북}"  onclick="copyContent($(this).attr('code'))">치환코드복사</button></span></td>
+				<td  class="its-td-align center">{=snslinkurl('event', '이벤트명','tw')//트위터}
+					<br />
+					<span class="btn small"><button type="button" class="copy_qrcode_btn" code="{=snslinkurl('{snsevent}', '이벤트명','tw')//트위터}"  onclick="copyContent($(this).attr('code'))">치환코드복사</button></span></td>
+				<td  class="its-td-align center">{=snslinkurl('event', '이벤트명','go')//google+}
+					<br />
+					<span class="btn small"><button type="button" class="copy_qrcode_btn" code="{=snslinkurl('{snsevent}', '이벤트명','go')//google+}"  onclick="copyContent($(this).attr('code'))">치환코드복사</button></span></td>
+				<td  class="its-td-align center">{=snslinkurl('event', '이벤트명','ka')//카카오톡}
+					<br />
+					<span class="btn small"><button type="button" class="copy_qrcode_btn" code="{=snslinkurl('{snsevent}', '이벤트명','ka')//카카오톡}"  onclick="copyContent($(this).attr('code'))">치환코드복사</button></span></td>
+				<td  class="its-td-align center">{=snslinkurl('event', '이벤트명','kakaostory')//카카오스토리}
+				<br />
+					<span class="btn small"><button type="button" class="copy_qrcode_btn" code="{=snslinkurl('{snsevent}', '이벤트명','kakaostory')//카카오스토리}"  onclick="copyContent($(this).attr('code'))">치환코드복사</button></span></td>
+				<td  class="its-td-align center">{=snslinkurl('event', '이벤트명','line')//LINE}
+					<br />
+					<span class="btn small"><button type="button" class="copy_qrcode_btn" code="{=snslinkurl('{snsevent}', '이벤트명','line')//LINE}"  onclick="copyContent($(this).attr('code'))">치환코드복사</button></span></td>
+			</tr>
+		</table>
+	</td>
+</tr>
+
+
+<!--{ ? event.event_seq }-->
+<tr>
+	<th class="its-th">QR 코드</th>
+	<td class="its-td">
+		{=qrcode("event",event.event_seq,4)}
+		<a href="javascript:;" class="qrcodeGuideBtn fx11 lsp-1" key="event" value="{event.event_seq}">자세히▶</a>
+	</td>
+</tr>
+<!--{ / }-->
+<tr>
+	<th class="its-th" rowspan="5">전체<br/>이벤트 페이지<br/><br/><a href="/admin/event/event_view?mode=sale_event" target='event_view'/>설정 ></a></th>
+	<th class="its-th">노출</th>
+	<td class="its-td"><label><input type="checkbox" name="event_view" value="n" {?event.event_view=='n'}checked{/} > PC와 모바일의 전체 이벤트 페이지에 이 이벤트를 노출하지 않습니다.</label></td>
+</tr>
+<tr>
+	<th class="its-th">배너 (PC)</th>
+	<td class="its-td">
+		<div class="webftpFormItem">
+			<div><img src="{?event.event_banner}/data/event/{event.event_banner}?{=time()}{:}{/}" class="webftpFormItemPreview hand" onerror="$(this).hide()"  onclick="window.open(this.src)" style="margin-bottom:5px" /></div>
+			<input type="hidden" class="webftpFormItemInput" name="event_banner" value="{event.event_banner}" size="30" maxlength="255" />
+			{?event.event_banner}<a href="#" style="text-decoration:underline;" onclick="$(this).parent().find('.webftpFormItemInput').val('').end().find('.webftpFormItemPreview').hide();return false;$(this).hide();">삭제</a>{/}
+			<input id="eventBannerUploadButton" type="file" value="" class="uploadify" />
+		</div>
+	</td>
+</tr>
+<tr>
+	<th class="its-th">이벤트타이틀 (PC)</th>
+	<td class="its-td"><input type="text" name="event_introduce" class="line" size="50" value="{event.event_introduce}"/>
+	<input type="text" name="event_introduce_color" value="{? event.event_introduce_color}{event.event_introduce_color}{:}#333333{/}" class="colorpicker"/> <span class="helpicon" title="타이틀 색상을 변경할 수 있습니다."></td>
+</tr>
+<tr>
+	<th class="its-th">배너 (모바일)</th>
+	<td class="its-td">
+		<div class="webftpFormItem">
+			<div><img src="{?event.m_event_banner}/data/event/{event.m_event_banner}?{=time()}{:}{/}" class="webftpFormItemPreview hand" onerror="$(this).hide()"  onclick="window.open(this.src)" style="margin-bottom:5px" /></div>
+			<input type="hidden" class="webftpFormItemInput" name="m_event_banner" value="{event.m_event_banner}" size="30" maxlength="255" />
+			{?event.m_event_banner}<a href="#" style="text-decoration:underline;" onclick="$(this).parent().find('.webftpFormItemInput').val('').end().find('.webftpFormItemPreview').hide();return false;$(this).hide();">삭제</a>{/}
+			<input id="m_eventBannerUploadButton" type="file" value="" class="uploadify" />
+		</div>
+	</td>
+</tr>
+<tr>
+	<th class="its-th">이벤트타이틀<br/>(모바일)</th>
+	<td class="its-td"><input type="text" name="m_event_introduce" class="line" size="50" value="{event.m_event_introduce}" />
+	<input type="text" name="m_event_introduce_color" value="{? event.m_event_introduce_color}{event.m_event_introduce_color}{:}#333333{/}" class="colorpicker"/> <span class="helpicon" title="타이틀 색상을 변경할 수 있습니다."></td>
+</tr>
+<tr>
+	<th class="its-th" rowspan="2">상품상세<br/>페이지</th>
+	<th class="its-th">이벤트 영역</th>
+	<td class="its-td">
+		<label><input type="checkbox" name="banner_view" value="y" {?event.banner_view=='y'}checked{/} /> 이벤트 기간 동안 이벤트 상품의 상세페이지에서 → 등록된 이벤트 배너를 노출 (배너 클릭 시 [새창]이벤트 페이지로 이동)</label>
+		<div class="webftpFormItem">
+			<div><img src="{?event.banner_filename}/data/event/{event.banner_filename}?{=time()}{:}{/}" class="webftpFormItemPreview hand" onerror="$(this).hide()"  onclick="window.open(this.src)" style="margin-bottom:5px" /></div>
+			<input type="hidden" class="webftpFormItemInput" name="banner_filename" value="{event.banner_filename}" size="30" maxlength="255" />
+			{?event.banner_filename}<a href="#" style="text-decoration:underline;" onclick="$(this).parent().find('.webftpFormItemInput').val('').end().find('.webftpFormItemPreview').hide();$(this).hide();return false;">삭제</a>{/}
+			<input id="bannerUploadButton" type="file" value="" class="uploadify" />
+		</div>
+	</td>
+</tr>
+<tr>
+	<th class="its-th">간략소개 팝업</th>
+	<td class="its-td">
+		<textarea style="width:90%;" name="goods_desc_popup">{event.goods_desc_popup}</textarea>
+	</td>
+</tr>
+<tr>
+	<th class="its-th">주문하기<br/>페이지</th>
+	<th class="its-th">
+		<span class="btn small orange"><button class="order_page_helper" type="button" onclick="gift_summary();">안내) 노출위치</button></span>
+	</th>
+	<td class="its-td">
+		<textarea name="gift_contents" id="gift_contents" class="daumeditor" style="width:98%;height:200px;" contentHeight="150px">{event.gift_contents}</textarea>
+	</td>
+</tr>
+</tbody>
+</table>
+
+
+<!--{ ? gift_gb=='buy' // 교환 조건 }-->
+<table class="info-table-style" style="width:100%;border-top:0px;">
+<colgroup>
+	<col width="10%" />
+	<col width="90%" />
+</colgroup>
+<tbody>
+<tr>
+	<th class="its-th-align center">구매 대상 상품</th>
+	<td class="its-td" colspan="2">
+		회원이 보유한 마일리지
+		<input type="hidden" name="goods_rule" value="reserve">
+	</td>
+</tr>
+<tr class="all category goods_view">
+	<th class="its-th-align center">사은품 증정 방식</th>
+	<td class="its-td" colspan="2">
+	<ul>
+		<label><input type="radio" name="gift_rule" value="price" checked/>↑위 기준의 교환 대상 금액이 높으면 → 더 좋은 사은품 선택 가능</label><br>
+		<table class="info-table-style" style="width:90%" id="priceTable">
+		<colgroup><col width="150" /><col /></colgroup>
+		<tbody>
+		<!--{ ? priceLoop }-->
+			<!--{ @ priceLoop }-->
+		<tr id="pTr1_{.num}">
+			<th class="its-th-align center">{?.index_==0}<span class="btn-plus"><button type="button" id="priceAdd"></button></span>{:}<span class="btn-minus"><button type="button" onclick="deleteTr('{.num}');"></button></span>{/}</th>
+			<th class="its-th">교환 대상 금액이 <input type="text" name="sprice2[]" value="{.sprice}" size="5" class="onlyfloat" />{=config_system['basic_currency']} 이면 ↓아래의 사은품 중 1개 증정
+			</th>
+		</tr>
+		<tr id="pTr2_{.num}">
+			<th class="its-th-align center"><span class="btn small gray"><button type="button" class="price_select_gift" num="{.num}">사은품 선택</button></span></th>
+			<th class="its-td">
+				<div id="priceGift{.num}" class="gift_area">
+				<!--{ @ .gifts }-->
+					<div class='goods' style='float:left;'>
+						<div align='center' class='image'>
+							<img class="goodsThumbView" alt="" src="{=viewImg(..goods_seq,'thumbView')}" width="50" height="50">
+						</div>
+						<div align='center' class='name' style='width:70px;overflow:hidden;white-space:nowrap;'>{..goods_name}</div>
+						<input type='hidden' name='priceGift{.num}[]' value='{..goods_seq}' />
+						<input type="hidden" name="priceGiftSeq{.num}[{..goods_seq}]" value="{..issuegoods_seq}" />
+					</div>
+				<!--{ / }-->
+				</div>
+				<div id="priceGiftSelect{.num}" class="hide"></div>
+			</th>
+		</tr>
+			<!--{ / }-->
+		<!--{ : }-->
+		<tr>
+			<th class="its-th-align center"><span class="btn-plus"><button type="button" id="priceAdd"></button></span></th>
+			<th class="its-th">교환 대상 금액이 <input type="text" name="sprice2[]" value="" size="5"/>이면 ↓아래의 사은품 중 1개 증정
+			</th>
+		</tr>
+		<tr>
+			<th class="its-th-align center"><span class="btn small gray"><button type="button" class="price_select_gift" num="1">사은품 선택</button></span></th>
+			<th class="its-td">
+				<div id="priceGift1" class="gift_area">
+				<!--{ @ defaultGifts1 }-->
+					<div class='goods' style='float:left;'>
+						<div align='center' class='image'>
+							<img class="goodsThumbView" alt="" src="{=viewImg(.goods_seq,'thumbView')}" width="50" height="50">
+						</div>
+						<div align='center' class='name' style='width:70px;overflow:hidden;white-space:nowrap;'>{.goods_name}</div>
+						<div align='center' class='price'>{=number_format(.price)}</div>
+						<input type='hidden' name='priceGift1[]' value='{.goods_seq}' />
+						<input type="hidden" name="priceGiftSeq1[{.goods_seq}]" value="{.issuegoods_seq}" />
+					</div>
+				<!--{ / }-->
+				</div>
+				<div id="priceGiftSelect1" class="hide"></div>
+			</th>
+		</tr>
+		<!--{ / }-->
+		</tbody>
+		</table>
+		<br />
+	</ul>
+	</td>
+</tr>
+</tbody>
+</table>
+<!--{ : // 구매 조건 }-->
+<div class="item-title">증정 사은품</div>
+
+<table class="info-table-style" style="width:100%">
+<colgroup>
+	<col width="150" />
+</colgroup>
+<tbody>
+<tr {?serviceLimit('H_NAD')}class="hide"{/}>
+	<th class="its-th-align center">보내는 판매자</th>
+	<td class="its-td" colspan="2">
+		<!--{ ? provider }-->
+			<div class="ui-widget">
+				<select name="provider_seq_selector" id="provider_seq_selector" style="vertical-align:middle;height:200px;">
+					<option value="0">- 검색 -</option>
+					<option value="1" {?event.provider_seq == '1'}selected{/}>본사</option>
+					<!--{ @ provider }-->
+					<option value="{.provider_seq}" {?event.provider_seq == .provider_seq}selected{/}>{.provider_name}({.provider_id})</option>
+					<!--{ / }-->
+				</select>
+				&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+				<input type="hidden" class="provider_seq" name="provider_seq" id="provider_seq" value="{event.provider_seq}" />
+				<input type="text" name="provider_name" value="{event.provider_name}" readonly />
+			</div>
+		<!--{ : }-->
+		<input type="hidden" class="provider_seq" id="provider_seq" name="provider_seq" value="{provider_info.provider_seq}" />
+		<input type="hidden" name="provider_name" value="{provider_info.provider_name}" readonly />
+		{provider_info.provider_name}
+		<!--{ / }-->
+	</td>
+</tr>
+<tr>
+	<th class="its-th-align center">구매 대상 상품</th>
+	<td class="its-td" colspan="2">
+		<!--{ ? serviceLimit('H_AD') }-->
+		↑ 상기 보내는 판매자의 &nbsp;
+		<!--{ / }-->
+		<select name="ship_grp_seq" id="ship_grp_seq" style="height:22px;">
+			<option value="">배송그룹 선택</option>
+			<!--{ ? ship_grp_list }-->
+				<!--{ @ ship_grp_list }-->
+				<option value="{.shipping_group_seq}" {?event.shipping_group_seq == .shipping_group_seq}selected{/}>{.shipping_group_name}</option>
+				<!--{ / }-->
+			<!--{ / }-->
+		</select> &nbsp;
+		속한 상품 중 &nbsp;
+		<label><input type="radio" name="goods_rule" value="all" {?event.goods_rule=='all'}checked{/} /> 전체 상품</label>
+		<label><input type="radio" name="goods_rule" value="category" {?event.goods_rule=='category'}checked{/} /> 특정 카테고리</label>
+		<label><input type="radio" name="goods_rule" value="goods" {?event.goods_rule=='goods'}checked{/} /> 특정 상품</label>
+
+		<div id="select_category" class="hide">
+			<div>
+			<select class="line" name="category1">
+				<option value="">1차 카테고리</option>
+			</select>
+			<select class="line" name="category2">
+				<option value="">2차 카테고리</option>
+			</select>
+			<select class="line" name="category3">
+				<option value="">3차 카테고리</option>
+			</select>
+			<select class="line" name="category4">
+				<option value="">4차 카테고리</option>
+			</select>
+			<span class="btn small gray"><button type="button" id="issueCategoryButton">카테고리 선택</button></span>
+			</div>
+			<div id="issueCategory">
+			<!--{ @ issuecategorys }-->
+			<div style='padding:5px;'>
+			<span style='display:inline-block;width:300px'>{.title}</span>
+			<span class='btn-minus'><button type='button' class='delCategory'></button></span>
+			<input type='hidden' name='issueCategoryCode[]' value='{.category_code}' />
+			<input type="hidden" name="issueCategoryCodeSeq[{.category_code}]" value="{.issuecategory_seq}" />
+			</div>
+			<!--{ / }-->
+			</div>
+		</div>
+
+		<div id="select_goods" class="hide">
+			<div><span class="btn small gray"><button type="button" id="issueGoodsButton">상품 등록</button></span></div>
+			<div class="clearbox" style="height:5px;"></div>
+			<div id="issueGoods">
+			<!--{ @ issuegoods }-->
+			<div class='goods' style='float:left;'>
+			<div align='center' class='image'>
+				<img class="goodsThumbView" alt="" src="{=viewImg(.goods_seq,'thumbView')}" width="50" height="50">
+			</div>
+			<div align='center' class='name' style='width:70px;overflow:hidden;white-space:nowrap;'>{.goods_name}</div>
+			<div align='center' class='price'>{=number_format(.price)}</div>
+			<input type='hidden' name='issueGoods[]' value='{.goods_seq}' />
+			<input type="hidden" name="issueGoodsSeq[{.goods_seq}]" value="{.issuegoods_seq}" />
+			</div>
+			<!--{ / }-->
+			</div>
+			<div id="issueGoodsSelect" class="hide"></div>
+		</div>
+
+	</td>
+</tr>
+<tr class="all category goods_view">
+	<th class="its-th-align center">사은품 증정 방식</th>
+	<td class="its-td" colspan="2">
+	<ul>
+		<label><input type="radio" name="gift_rule" value="default" checked/> ↑위 기준의 구매 대상 상품을 얼마 이상 구매하면 → 사은품 선택 가능</label><br>
+		<table class="info-table-style" style="width:90%">
+		<colgroup><col width="150" /><col /></colgroup>
+		<tbody>
+		<tr>
+			<th class="its-th"></th>
+			<th class="its-th">
+			&#123;상품 할인가(판매가) x 수량&#125;+&#123;좌동&#125;+&#123;좌동&#125; 합이... <input type="text" name="sprice1[]" value="{default.sprice}" size="5" class="onlyfloat"/>{=config_system['basic_currency']} 이상이면 ↓아래의 사은품 중 1개 증정
+			</th>
+		</tr>
+		<tr>
+			<th class="its-th-align center"><span class="btn small gray"><button type="button" id="default_select_gift">사은품 선택</button></span></th>
+			<th class="its-td">
+				<div id="defaultGift" class="gift_area">
+				<!--{ @ defaultGifts }-->
+					<div class='goods' style='float:left;'>
+						<div align='center' class='image'>
+							<img class="goodsThumbView" alt="" src="{=viewImg(.goods_seq,'thumbView')}" width="50" height="50">
+						</div>
+						<div align='center' class='name' style='width:70px;overflow:hidden;white-space:nowrap;'>
+							{.goods_name}
+						</div>
+						<div align='center' class='price'>{=number_format(.price)}</div>
+						<input type='hidden' name='defaultGift[]' value='{.goods_seq}' />
+						<input type="hidden" name="defaultGiftSeq[{.goods_seq}]" value="{.issuegoods_seq}" />
+					</div>
+				<!--{ / }-->
+				</div>
+				<div id="defaultGiftSelect" class="hide"></div>
+			</th>
+		</tr>
+		</tbody>
+		</table>
+		<br>
+
+		<label><input type="radio" name="gift_rule" value="price" /> ↑위 기준의 구매 대상 상품을 얼마 이상 구매하면 → 더 좋은 사은품 선택 가능</label><br>
+		<table class="info-table-style" style="width:90%" id="priceTable">
+		<colgroup><col width="150" /><col /></colgroup>
+		<tbody>
+		{? priceLoop }
+		{@ priceLoop }
+		<tr id="pTr1_{.num}">
+			<th class="its-th-align center">{?.index_==0}<span class="btn-plus"><button type="button" id="priceAdd"></button></span>{:}<span class="btn-minus"><button type="button" onclick="deleteTr('{.num}');"></button></span>{/}</th>
+			<th class="its-th">&#123;상품 할인가(판매가) x 수량&#125;+&#123;좌동&#125;+&#123;좌동&#125; 합이... <input type="text" name="sprice2[]" value="{.sprice}" size="5" class="onlyfloat" />{=config_system['basic_currency']} ~ <input type="text" name="eprice2[]" value="{.eprice}" size="5" class="onlyfloat" />{=config_system['basic_currency']}이면 ↓아래의 사은품 중 1개 증정
+			</th>
+		</tr>
+		<tr id="pTr2_{.num}">
+			<th class="its-th-align center"><span class="btn small gray"><button type="button" class="price_select_gift" num="{.num}">사은품 선택</button></span></th>
+			<th class="its-td">
+				<div id="priceGift{.num}" class="gift_area">
+				<!--{ @ .gifts }-->
+					<div class='goods' style='float:left;'>
+						<div align='center' class='image'>
+							<img class="goodsThumbView" alt="" src="{=viewImg(..goods_seq,'thumbView')}" width="50" height="50">
+						</div>
+						<div align='center' class='name' style='width:70px;overflow:hidden;white-space:nowrap;'>{..goods_name}</div>
+						<input type='hidden' name='priceGift{.num}[]' value='{..goods_seq}' />
+						<input type="hidden" name="priceGiftSeq{.num}[{..goods_seq}]" value="{..issuegoods_seq}" />
+					</div>
+				<!--{ / }-->
+				</div>
+				<div id="priceGiftSelect{.num}" class="hide"></div>
+			</th>
+		</tr>
+		{ / }
+		{ : }
+		<tr>
+			<th class="its-th-align center"><span class="btn-plus"><button type="button" id="priceAdd"></button></span></th>
+			<th class="its-th">	&#123;상품 할인가(판매가) x 수량&#125;+&#123;좌동&#125;+&#123;좌동&#125; 합이... <input type="text" name="sprice2[]" value="" size="5" class="onlyfloat" />{=config_system['basic_currency']} ~ <input type="text" name="eprice2[]" value="" size="5" class="onlyfloat" />{=config_system['basic_currency']}이면 ↓아래의 사은품 중 1개 증정
+			</th>
+		</tr>
+		<tr>
+			<th class="its-th-align center"><span class="btn small gray"><button type="button" class="price_select_gift" num="1">사은품 선택</button></span></th>
+			<th class="its-td">
+				<div id="priceGift1" class="gift_area">
+				<!--{ @ defaultGifts1 }-->
+					<div class='goods' style='float:left;'>
+						<div align='center' class='image'>
+							<img class="goodsThumbView" alt="" src="{=viewImg(.goods_seq,'thumbView')}" width="50" height="50">
+						</div>
+						<div align='center' class='name' style='width:70px;overflow:hidden;white-space:nowrap;'>{.goods_name}</div>
+						<div align='center' class='price'>{=number_format(.price)}</div>
+						<input type='hidden' name='priceGift1[]' value='{.goods_seq}' />
+						<input type="hidden" name="priceGiftSeq1[{.goods_seq}]" value="{.issuegoods_seq}" />
+					</div>
+				<!--{ / }-->
+				</div>
+				<div id="priceGiftSelect1" class="hide"></div>
+			</th>
+		</tr>
+		{ / }
+		</tbody>
+		</table>
+
+		<br>
+
+		<label><input type="radio" name="gift_rule" value="quantity" /> ↑위 기준의 구매 대상 상품을 얼마 이상 구매하면 → 더 많은 사은품 선택 가능</label>
+		<table class="info-table-style" style="width:90%" id="qtyTable">
+		<colgroup><col width="150" /><col /></colgroup>
+		<tbody>
+
+		{? qtyLoop }
+		{@ qtyLoop }
+		<tr>
+			<th class="its-th-align center">{?.index_==0}<span class="btn-plus"><button type="button" id="qtyAdd"></button></span>{:}<span class="btn-minus"><button type="button" id="qtyAdd" class="qtyDel"></button></span>{/}</th>
+			<th class="its-th">
+			&#123;상품 할인가(판매가) x 수량&#125;+&#123;좌동&#125;+&#123;좌동&#125; 합이... <input type="text" name="sprice3[]" value="{.sprice}" size="5" class="onlyfloat" />{=config_system['basic_currency']} ~ <input type="text" name="eprice3[]" value="{.eprice}" size="5" class="onlyfloat" />{=config_system['basic_currency']}이면 ↓아래의 사은품 중 <input type="text" name="ea3[]" value="{.ea}" size="3"/>개 증정
+			</th>
+		</tr>
+		{ / }
+		{ : }
+		<tr>
+			<th class="its-th-align center"><span class="btn-plus"><button type="button" id="qtyAdd"></button></span></th>
+			<th class="its-th">
+			&#123;상품 할인가(판매가) x 수량&#125;+&#123;좌동&#125;+&#123;좌동&#125; 합이... <input type="text" name="sprice3[]" value="" size="5" class="onlyfloat" />{=config_system['basic_currency']} ~ <input type="text" name="eprice3[]" value="" size="5" class="onlyfloat" />{=config_system['basic_currency']}이면 ↓아래의 사은품 중 <input type="text" name="ea3[]" value="" size="3"/>개 증정
+			</th>
+		</tr>
+		{ / }
+
+
+		</table>
+		<table class="info-table-style" style="width:90%">
+		<colgroup><col width="150" /><col /></colgroup>
+		<tr>
+			<th class="its-th-align center"><span class="btn small gray"><button type="button" id="qty_select_gift">사은품 선택</button></span></th>
+			<th class="its-td">
+				<div id="qtyGift" class="gift_area">
+				<!--{ @ qtyGifts }-->
+					<div class='goods' style='float:left;'>
+						<div align='center' class='image'>
+							<img class="goodsThumbView" alt="" src="{=viewImg(.goods_seq,'thumbView')}" width="50" height="50">
+						</div>
+						<div align='center' class='name' style='width:70px;overflow:hidden;white-space:nowrap;'>{.goods_name}</div>
+						<div align='center' class='price'>{=number_format(.price)}</div>
+						<input type='hidden' name='qtyGift[]' value='{.goods_seq}' />
+						<input type="hidden" name="qtyGiftSeq[{.goods_seq}]" value="{.issuegoods_seq}" />
+					</div>
+				<!--{ / }-->
+				</div>
+				<div id="qtyGiftSelect" class="hide"></div>
+			</th>
+		</tr>
+		</tbody>
+		</table>
+	</ul>
+	</td>
+</tr>
+</tbody>
+</table>
+<!--{ / // 구매조건 END }-->
+
+</form>
+
+
+<div id="seller_select"></div>
+<div id="gift_summary" class="hide">
+	<table cellspacing="0" cellpadding="0">
+		<tr>
+			<td><b>주문페이지 샘플화면) 사은품을 선택하는 이벤트일 경우</b></td>
+			<td width="10"></td>
+			<td><b>주문페이지 샘플화면) 사은품을 증정하는 이벤트일 경우</b></td>
+		</tr>
+		<tr>
+			<td><img src="../images/design/gift_smp1.gif" style="padding-top:10px;"></td>
+			<td width="10"></td>
+			<td><img src="../images/design/gift_smp2.gif" style="padding-top:10px;"></td>
+		</tr>
+
+	</table>
+</div>
+
+
+{ #layout_footer }

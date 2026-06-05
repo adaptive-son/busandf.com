@@ -1,0 +1,347 @@
+{ #layout_header }
+
+<style type="text/css">
+	.th-color-yellow {background-color:#ffffcc !important;}
+	div.exchange-info-lay {position:absolute;top:15px;left:0;width:200px;line-height:27px;border:1px solid #4d4d4d;background-color:#fff;text-align:center;color:#000;display:none;}
+	table.list-table-style tbody.ltb td {word-break:break-all;}
+	/* 기본검색설정 글자 */
+	#search_set, #btn_search_detail {color:#636363;font-size:12px;text-decoration: underline;}
+</style>
+<script type="text/javascript" src="/app/javascript/js/scm.common.js"></script>
+<script type="text/javascript" src="/app/javascript/plugin/jquery.search.keyword.dropdown.js"></script>
+<script type="text/javascript" src="/app/javascript/plugin/jquery.fmfixedtabletitle.js"></script>
+<script type="text/javascript">
+	/* default search */
+	var default_search_pageid	= "autoorder";
+	var default_obj_width		= 970;
+	var default_obj_height		= 470;
+
+	$(document).ready(function(){
+		$("#src_keyword_lay").fmsrckeyword({
+			'border'		: '1px solid #3385d4', 
+			'defaultStype'	: '{_GET.keyword_sType}'
+		});
+
+		$('thead.fixed-top').fmfixedtabletitle({
+			'runPoint'	: '250', 
+			'cellTag'	: 'th', 
+			'height'	: 12, 
+			'padding'	: 8, 
+			'addTop'	: 56, 
+			'addStyle'	: {'border'	: '1px solid #d7d7d7' } 
+		});
+	});
+
+	// 자동발주 처리 후 openDialog 호출
+	function openAutoOrderSuccess(){
+		loadingStop();
+		openDialog('발주서 등록', 'regist_success_popup', {'width':550,'height':220,'close':function(){location.reload();}});
+	}
+</script>
+
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar">
+
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2>자동발주상품</h2>
+		</div>
+
+		<!-- 좌측 버튼 -->
+		<ul class="page-buttons-left">
+			<li><span class="btn large deepblue"><button type="button" onclick="auto_cond_popup();">
+				자동발주상품조건 : 
+				<!--{ ? auto_order_condition == '0' }-->
+					재고 - 주문수량 < 안전재고
+				<!--{ : auto_order_condition == '1' }-->
+					재고 - 불량 - 주문수량 < 안전재고
+				<!--{ : auto_order_condition == '2' }-->
+					가용재고 - 주문수량 < 안전재고
+				<!--{ : auto_order_condition == '3' }-->
+					무조건 자동발주상품으로 등록
+				<!--{ : }-->
+					재고 - 주문수량 < 안전재고
+				<!--{ / }-->
+		</ul>
+
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right">
+			<li><span class="btn large black"><button type="button" onclick="autoOrderSubmit();">정규 발주</button></span></li>
+		</ul>
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+<!-- 리스트검색폼 : 시작 -->
+<div class="search-form-container">
+	<form name="listSrcForm" method="get" action="">
+	<table class="search-form-table">
+		<tr>
+			<td>
+				<table>
+					<colgroup>
+						<col width="405"/>
+						<col width="60"/>
+						<col />
+					</colgroup>
+					<tr>
+						<td><div id="src_keyword_lay"><input type="text" name="keyword" class="src-keyword-input" value="{_GET.keyword}" title="{keyword_title}" /></div></td>
+						<td><span class="src-keyword-button"><button type="submit">검색</button></span></td>
+						<td>
+							<span id="set_default_button"><button type="button" id="search_set" class="ml10" title="기본검색설정"></button></span>
+							<button type="button" id="get_default_button" onclick="set_search_form('autoorder', 'scm')" title="기본검색적용"></button>
+						</td>
+					</tr>
+				</table>
+			</td>
+		</tr>
+		<tr>
+			<td height="10"></td>
+		</tr>
+		<tr>
+			<td>
+				<table id="search_detail_table" class="sf-option-table">
+					<colgroup>
+						<col width="60" /><col width="330" />
+						<col width="50" /><col />
+					</colgroup>
+					<tr>
+						<th>거래처</th>
+						<td>
+							<select name="sc_trader_group" class="simple line" size="1" style="width:100px;" onchange="get_trader_to_group(this);">
+								<option value="">전체</option>
+								<!--{ @ tradersGroup }-->
+								<option value="{.value_}" {?_GET.sc_trader_group==.value_}selected{/}>{.value_}</option>
+								<!--{ / }-->
+							</select>
+							<select name="sc_trader" class="simple line" size="1" style="width:100px;">
+								<option value="">전체</option>
+								<!--{ @ traders }-->
+								<option value="{.trader_seq}" { ? _GET.sc_trader  == .trader_seq }selected{ / }>{.trader_name}</option>
+								<!--{ / }-->
+							</select>
+							<label><input type="checkbox" name="sc_exists_info" value="1" {?_GET.sc_exists_info=='1'}checked{/}/> 거래처 없음</label>
+						</td>
+						<th>재고</th>
+						<td>
+							<select name="sc_warehouse" class="simple line" size="1" style="width:98px;">
+								<option value="">전체</option>
+								<!--{ @ warehouses }-->
+								<option value="{.wh_seq}" { ? _GET.sc_warehouse  == .wh_seq }selected{ / }>{.wh_name}</option>
+								<!--{ / }-->
+							</select>
+							<input type="text" name="sc_sstock" size="5" value="{_GET.sc_sstock}" /> ~
+							<input type="text" name="sc_estock" size="5" value="{_GET.sc_estock}" />
+						</td>
+					</tr>
+					<tr>
+						<th>등록일</th>
+						<td colspan="3">
+							<input type="hidden" name="date_selected" value="{?_GET.date_selected}{_GET.date_selected}{:}today{/}" />
+							<input type="text" name="sc_sdate" value="{?_GET.sc_sdate}{_GET.sc_sdate}{:}{=date('Y-m-d')}{/}" class="datepicker line" maxlength="10" style="width:90px;" default_none/>
+							&nbsp;<span class="gray">-</span>&nbsp;
+							<input type="text" name="sc_edate" value="{?_GET.sc_edate}{_GET.sc_edate}{:}{=date('Y-m-d')}{/}" class="datepicker line" maxlength="10" style="width:90px;"  default_none/>
+							&nbsp;&nbsp;
+							<span class="btn-list">
+								<span class="btn small {?!_GET.date_selected || _GET.date_selected == 'today'}lightblue{/}"><input type="button" onclick="set_date(this, 'today');" id="today" class="select_date" value="오늘"/></span>
+								<span class="btn small {?_GET.date_selected == 'yesterday'}lightblue{/}"><input type="button" onclick="set_date(this, 'yesterday');" id="yesterday" class="select_date" value="전일"/></span>
+								<span class="btn small {?_GET.date_selected == 'work_thisweek'}lightblue{/}"><input type="button" onclick="set_date(this, 'work_thisweek');" id="work_thisweek" class="select_date" value="금주"/></span>
+								<span class="btn small {?_GET.date_selected == 'work_lastweek'}lightblue{/}"><input type="button" onclick="set_date(this, 'work_lastweek');" id="work_lastweek" class="select_date" value="전주"/></span>
+								<span class="btn small {?_GET.date_selected == 'thismonth'}lightblue{/}"><input type="button" onclick="set_date(this, 'thismonth');" id="thismonth" class="select_date" value="금월"/></span>
+								<span class="btn small {?_GET.date_selected == 'lastmonth'}lightblue{/}"><input type="button" onclick="set_date(this, 'lastmonth');" id="lastmonth" class="select_date" value="전월"/></span>
+							</span>
+						</td>
+					</tr>
+				</table>
+			</td>
+		</tr>
+	</table>
+	</form>
+</div>
+
+<div class="clearbox">
+	<ul class="left-btns clearbox">
+		<li><span class="btn small black"><button type="button" onclick="autoRemoveOrder();">삭제</button></span></li>
+	</ul>
+	<ul class="right-btns clearbox">
+		<li style="margin-top:5px;color:#868686;">자동발주상품이란? 조건에 따라 발주상품과 발주수량을 일자별로 누적하여 자동 제공함으로써 손쉽게 거래처별 발주서를 일괄 작성할 수 있게 합니다.</li>
+	</ul>
+</div>
+
+<!-- 리스트 테이블 : 시작 -->
+<form name="listFrm" method="post" action="../scm_process/save_auto_order" target="actionFrame">
+<input type="hidden" name="substitute_trader_seq" value="" />
+<table class="list-table-style" cellspacing="0">
+<colgroup>
+	<col width="30" />
+	<col width="70" />
+	<col />
+	<col />
+	<col />
+	<col width="100" />
+	<col width="100" />
+	<col width="50" />
+	<col width="80" />
+	<col width="70" />
+	<col width="70" />
+	<col width="80" />
+	<col width="70" />
+	<col width="100" />
+</colgroup>
+<thead class="lth fixed-top">
+<tr class="double-row">
+	<th><input type="checkbox" id="chkAll" onclick="scmAllCheck(this);" /></th>
+	<th>등록일</th>
+	<th><div>상품번호</div><div>바코드</div></th>
+	<th>상품명 / 매입용 상품명</th>
+	<th>옵션</th>
+	<th>거래처</th>
+	<th>
+		<select name="sc_warehouse" class="simple line">
+			<option value="">전체</option>
+			<!--{ @ warehouses }-->
+			<option value="{.wh_seq}" { ? _GET.sc_warehouse  == .wh_seq }selected{ / }>{.wh_name}</option>
+			<!--{ / }-->
+		</select>
+	</th>
+	<th>주문수량</th>
+	<th><div>쇼핑몰<span class="helpicon" title="주문이 발생한 해당 쇼핑몰 해당 상품의  안전재고"></span></div><div>안전재고</div></th>
+	<th>수량</th>
+	<th>단가</th>
+	<th>금액</th>
+	<th>부가세</th>
+	<th>비고</th>
+</tr>
+</thead>
+<tbody class="ltb">
+<!--{ ? autoOrder }-->
+	<!--{ @ autoOrder }-->
+	<tr class="list-row" style="height:25px;">
+		<td align="center"><input type="checkbox" class="chk" name="aooSeqArr[]" value="{.aoo_seq_list}" /></td>
+		<td class="ctd">{=date('Y-m-d', strtotime(.regist_date))}</td>
+		<td class="ltd pdl5">
+			<div><span class="red">{.goods_seq}</span><span>{.option_seq}</span></div>
+			<!--{ ? .goods_code }-->
+			<div>{.goods_code}</div>
+			<!--{ / }-->
+		</td>
+		<td class="ltd pdl5">
+			<div><a href="../scm_manage/goods_set?no={.goods_seq}" target="_blank"><span class="click-lay">{.goods_name}</span></a></div>
+			<!--{ ? .supply_goods_name }-->
+			<div style="color:#777;">{ .supply_goods_name }</div>
+			<!--{ / }-->
+		</td>
+		<td class="ltd pdl5">{.option_name}</td>
+		<td class="ltd pdl5">
+			<!--{ ? .trader_seq > 0 }-->
+			<div class="click-lay" onclick="window.open('../scm_basic/trader_regist?no={.trader_seq}');">{.trader_name}({.currency_unit})</div>
+			<!--{ / }-->
+			<input type="hidden" class="trader_seq" value="{.trader_seq}" />
+		</td>
+		<td class="rtd pdr5 bg-lightyellow click-lay" onclick="openGoodsWarehouseStock('scmWarehouseStock', '', '{.goods_seq}', '{.option_type}', '{.option_seq}');">
+			<span class="display-stock-lay">{=number_format(.total_stock)}</span>
+			(<span class="display-badstock-lay">{=number_format(.total_badstock)}</span>)
+			<input type="hidden" class="stock" value="{.total_stock}" />
+			<input type="hidden" class="badstock" value="{.total_badstock}" />
+		</td>
+		<td class="rtd pdr5 bg-lightyellow">{=number_format(.sum_ea)}</td>
+		<td class="rtd pdr5 { ? .total_stock < .safe_stock }bg-pastelred{ : }bg-lightyellow{ / }"  onclick="openGoodsStoreSaleInfo('goods_scm_store_sale_info', '{.goods_seq}', '', '');"><span class="click-lay">{=number_format(.safe_stock)}</span></td>
+		<td class="rtd pdr5 bg-lightblue">
+			<input type="text" size="3" name="ea[]" value="{.sum_ea}" />
+		</td>
+		<td class="rtd pdr5 bg-lightblue">{=number_format(.supply_price, 2)}</td>
+		<td class="rtd pdr5 bg-lightblue">{=number_format(.sum_supply_price, 2)}</td>
+		<td class="rtd pdr5 bg-lightblue">{=number_format(.supply_tax)}</td>
+		<td class="ctd">{.order_link}</td>
+	</tr>
+	<!--{ / }-->
+<!--{ : }-->
+	<tr class="list-row" >
+		<td align="center" class="pdr5" colspan="14">검색결과가 없습니다.</td>
+	</tr>
+<!--{ / }-->
+</tbody>
+</table>
+</form>
+
+<br style="line-height:10px;" />
+
+<!-- 페이징 -->
+<div class="paging_navigation" style="margin:auto;">{page.html}</div>
+
+<!--자동발주조건 팝업-->
+<div id="auto_condition_popup" class="hide highlight-lay">
+	<form name="registTraderFrm" method="post" action="../scm_process/save_auto_order_condition" target="actionFrame" >
+		<div><label {? auto_order_condition == '0'}class="red"{/} onclick="chgHighLight('red', 'red', this);"><input type="radio" name="auto_condition" value="0" {? auto_order_condition == '0'}checked="checked"{/} /> ⓐ (쇼핑몰사용창고)재고 - 주문수량 < (쇼핑몰)안전재고 보다 작으면 </label></div>
+		<div><label {? auto_order_condition == '1'}class="red"{/} onclick="chgHighLight('red', 'red', this);"><input type="radio" name="auto_condition" value="1" {? auto_order_condition == '1'}checked="checked"{/} /> ⓑ (쇼핑몰사용창고)재고 - (쇼핑몰사용창고)불량재고 - 주문수량 < (쇼핑몰)안전재고 보다 작으면 </label></div>
+		<div><label {? auto_order_condition == '2'}class="red"{/} onclick="chgHighLight('red', 'red', this);"><input type="radio" name="auto_condition" value="2" {? auto_order_condition == '2'}checked="checked"{/} /> ⓒ (쇼핑몰사용창고)가용재고 - 주문수량 < (쇼핑몰)안전재고 보다 작으면 </label></div>
+		<div><label {? auto_order_condition == '3'}class="red"{/} onclick="chgHighLight('red', 'red', this);"><input type="radio" name="auto_condition" value="3" {? auto_order_condition == '3'}checked="checked"{/} /> ⓓ 주문상품이 ‘결제확인’ 되면 무조건 자동발주상품으로 등록 </label></div>
+
+		<div style="margin:15px 0;">
+			주문 상품이 ‘결제확인’되는 시점에 재고가 발주점(ⓐ~ⓓ)에 이르면<br/>
+			해당 일자에 해당 상품의 주문수량이 자동발주상품으로 자동 등록됩니다.<br/>
+			만약 동일 일자에 해당 상품이 다시 주문되어 등록될 경우 수량만 증가하게 됩니다. (일자/상품별 수량 증가)
+		</div>
+
+		<div style="margin-top: 15px;">
+		<ul>
+			<li>[용어 정의]</li>
+			<li>1. 재고      : 창고에 보관중인 상품을 의미합니다.</li>
+			<li style="margin-left:20px;">수요예측이 불확실하기 때문에 재고로써 변화하는 수요에 대응하기 위하여 미리 확보합니다</li>
+			<li>2. 가용재고 : 사용 가능한 재고로 [가용재고 = 재고 – 불량재고 – 출고예약량]의 수식으로 계산됩니다.</li>
+			<li>3. 주문수량 : ‘결제확인’된 해당 상품의 주문수량입니다.</li>
+			<li>4. 안전재고 : 수요와 공급의 불확실성으로 인한 재고부족에 대비하여 보유하는 적정 재고입니다.</li>
+		</ul>
+		</div>
+		<div style="margin: 30px 0 10px 0; text-align: center;">
+			<span class="btn large black"><button type="submit">저장</button></span>
+		</div>	
+	</form>
+</div>
+
+<!--발주서등록 결과 팝업-->
+<div id="regist_fail_popup" class="hide">
+	선택된 자동 발주 상품 중에 거래처 정보가 없는 상품이 있습니다.<br/>
+	<span class="red">거래처를 선택하여 발주서를 등록해 주십시오.</span><br/>
+	<table>
+		<tr>
+			<td>
+				거래처가 없는 상품 <span id="no_trader">0</span>종 →
+				<select name="sc_trader_group" class="simple line" size="1" style="width:98px;" onchange="get_trader_to_group(this);">
+					<option value="">전체</option>
+					<!--{ @ tradersGroup }-->
+					<option value="{.value_}" >{.value_}</option>
+					<!--{ / }-->
+				</select>
+				<select name="select_trader_seq" class="simple line" size="1" style="width:98px;">
+					<option value="">전체</option>
+				</select>
+			</td>
+		</tr>
+	</table>
+	<div style="margin: 10px 0px; text-align: center;">
+		<span class="btn small cyanblue"><button type="button" onclick="set_substitute_trader_seq();">발주서 등록</button></span>
+	</div>
+</div>
+
+<div id="regist_success_popup" class="hide">
+	<div style="margin-bottom:30px;">정상적으로 발주서가 등록되었습니다.<br/>
+	등록된 발주서의 상품별 수량, 단가를 최종 확인하여 발주완료 처리해 주세요.</div>
+	<div style="margin: 10px 0px; text-align: center;">
+		<span class="btn large "><button type="button" onclick="location.reload();">발주서 나중에 보기</button></span>
+		<span class="btn large black"><button type="button" onclick="location.href='../scm_warehousing/sorder';">발주서 지금 보기</button></span>
+	</div>	
+</div>
+<div id="scmWarehouseStock" class="hide"></div>
+<div id="goods_scm_store_sale_info" class="hide"></div>
+
+<!-- 기본검색설정 -->
+<script type="text/javascript" src="/app/javascript/js/admin-searchDefaultConfig.js"></script>
+<script type="text/javascript">
+$(document).ready(function(){
+	$('.select_date').unbind('click');
+});
+</script>
+
+{ #layout_footer }

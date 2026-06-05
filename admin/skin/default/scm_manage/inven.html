@@ -1,0 +1,324 @@
+{ #layout_header }
+
+<style type="text/css">
+	#select_trader_lay .page-html-lay {width:100%;text-align:center;margin:10px 0;}
+	#select_trader_lay .page-html-lay span {cursor:pointer;margin:0 5px;color:#000;}
+	#select_trader_lay .page-html-lay span:hover {text-decoration:underline;color:#0276df;}
+	#select_trader_lay .page-html-lay span.current:hover {text-decoration:none;color:#000;}
+	.simpledata-table-style tbody td {word-break:break-all;}
+	.min100 {min-width:100px;}
+
+	/* 기본검색설정 글자 */
+	#search_set, #btn_search_detail {color:#636363;font-size:12px;text-decoration: underline;}
+</style>
+<script type="text/javascript" src="/app/javascript/js/scm.common.js"></script>
+<script type="text/javascript" src="/app/javascript/plugin/jquery.search.keyword.dropdown.js"></script>
+<script type="text/javascript" src="/app/javascript/plugin/jquery.fmfixedtabletitle.js"></script>
+<script type="text/javascript">
+	/* default search */
+	var default_search_pageid	= "inven";
+	var default_obj_width		= 640;
+	var default_obj_height		= 320;
+
+	$(document).ready(function(){
+		$("#src_keyword_lay").fmsrckeyword({
+			'border'		: '1px solid #3385d4', 
+			'defaultStype'	: '{_GET.keyword_sType}'
+		});
+
+		$('thead.fixed-top').fmfixedtabletitle({
+			'runPoint'	: '294', 
+			'cellTag'	: 'td', 
+			'height'	: 12, 
+			'padding'	: 5, 
+			'addTop'	: 56, 
+			'addStyle'	: {'border-bottom'	: '1px solid #d7d7d7' } 
+		});
+
+		$(window).css('overflow', 'scroll');
+		$(window).scroll(function(){
+			if	($(window).scrollTop() == ($(document).height() - $(window).height())){
+				get_scm_ajax();
+			}
+		});
+	});
+
+	// 스크롤 페이징
+	var npage		= 1;
+	var nnum		= '{?_GET.perpage}{_GET.perpage}{:}20{/}';
+	var totalCnt	= '{page.totalcount}';
+	var loading_status	= 'n';
+	function get_scm_ajax(){
+		if	(loading_status == 'n'){
+			loading_status	= 'y';
+			npage++;
+
+			var queryString			= '{_SERVER.QUERY_STRING}';
+
+			$("#ajaxLoadingLayer").ajaxStart(function() { loadingStop(this); });
+
+			$.ajax({
+				'url'		: './inven_pagin',
+				'data'		: {{?unfinished}'unfinished':'1',{/}'npage':npage,'nnum':nnum,'queryString':queryString},
+				'type'		: 'post',
+				'dataType'	: 'html',
+				'success'	: function(result) {
+					if(result){
+						$(".scm-ajax-list").append(result);
+						loading_status = 'n';
+					}else{
+						loading_status = 'e';
+					}
+				}
+			});
+			$("#ajaxLoadingLayer").ajaxStart(function() { loadingStart(this); });
+		}
+	}
+	// 월 검색 버튼 클릭시
+	function chgSorderWhsSearchMonth(month){
+		$("input[name=sc_month]").val(month);
+		$("form[name='listSrcForm']").submit();
+	}
+	// 기타 검색조건 변경시
+	function searchformchange(){
+		$("form[name='listSrcForm']").submit();
+	}
+</script>
+
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar">
+
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2>재고자산명세서</h2>
+		</div>
+
+		<!-- 좌측 버튼 -->
+		<ul class="page-buttons-left">
+			<li></li>
+		</ul>
+
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right">
+			<li></li>
+		</ul>
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+<form name="listSrcForm" method="get" action="./inven">
+<input type="hidden" name="excel_form" value="stock"/>
+<input type="hidden" name="actionURL" value="../scm_process/defaultinfo_excel_download" target="actionFrame"/>
+<!-- 리스트검색폼 : 시작 -->
+<div class="search-form-container">
+	<table class="search-form-table">
+		<tr>
+			<td>
+				<table>
+					<colgroup>
+						<col width="445"/>
+						<col width="60"/>
+						<col />
+					</colgroup>
+					<tr>
+						<td><div id="src_keyword_lay" style="z-index:1;"><input type="text" name="keyword" class="src-keyword-input" value="{_GET.keyword}" title="{keyword_title}" /></div></td>
+						<td><span class="src-keyword-button"><button type="submit">검색</button></span></td>
+						<td>
+							<span id="set_default_button"><button type="button" id="search_set" class="ml10" title="기본검색설정"></button></span>
+							<button type="button" id="get_default_button" onclick="set_search_form('inven', 'scm')" title="기본검색적용"></button>
+						</td>
+					</tr>
+				</table>
+			</td>
+		</tr>
+		<tr>
+			<td height="10"></td>
+		</tr>
+		<tr>
+			<td>
+				<table id="search_detail_table" class="sf-option-table">
+					<colgroup>
+						<col width="60" /><col width="190" />
+						<col width="50" /><col />
+					</colgroup>
+					<tr>
+						<th>창고</th>
+						<td no='0'>
+							<select name="sc_wh_seq" class="simple" size="1" style="width:100px;">
+								<option value="">전체</option>
+								<!--{ @ warehouses }-->
+								<option value="{.wh_seq}" { ? _GET.sc_wh_seq  == .wh_seq }selected{ / }>{.wh_name}</option>
+								<!--{ / }-->
+							</select>
+						</td>
+						<th>재고</th>
+						<td no='1'>
+							<label><input type="checkbox" name="sc_all_goods" value="1" { ? _GET.sc_all_goods }checked{ / } /> 기준일에 재고 ‘0’인 상품 포함</label>
+						</td>
+					</tr>
+					<tr>
+						<th>기준일</th>
+						<td no='2' colspan="3">
+							<select name="sc_year" class="simple" style="width:100px;" onchange="chgYearVal(this);">
+								<!--{ @ yearArr }-->
+								<option value="{.value_}" {?_GET['sc_year']==.value_}selected{/}>{.value_}년</option>
+								<!--{ / }-->
+							</select>
+							<select name="sc_month_type" class="simple" style="width:100px;" onchange="chgMonthQuaterArea(this);">
+								<option value="month" {?_GET['sc_month_type']=='month'}selected{/}>월별</option>
+								<option value="quater" {?_GET['sc_month_type']=='quater'}selected{/}>분기별</option>
+							</select>
+							<span class="sc-month-select-area {?_GET['sc_month_type']=='quater'}hide{/}">
+								<input type="hidden" name="sc_month" class="sc_month" value="{_GET.sc_month}" />
+								<!--{ @ range(1, 12) }-->
+								<span class="btn small {?_GET.sc_month==.value_}lightblue{/}"><button type="button" onclick="selected_sc_month(this);" m="{.value_}" class="select_date">{.value_}월</button></span>
+								<!--{ / }-->
+							</span>
+							<span class="sc-quater-select-area {?_GET['sc_month_type']!='quater'}hide{/}">
+								<input type="hidden" name="sc_quater" class="sc_quater" value="{_GET.sc_quater}" />
+								<!--{ @ range(1, 4) }-->
+								<span class="btn small {?_GET.sc_quater==.value_}lightblue{/}"><button type="button" onclick="selected_sc_quater(this);" q="{.value_}">{.value_}분기</button></span>
+								<!--{ / }-->
+								<span class="btn small {?_GET.sc_quater=='first_half'}lightblue{/}"><button type="button" onclick="selected_sc_quater(this);" q="first_half">상반기</button></span>
+								<span class="btn small {?_GET.sc_quater=='second_half'}lightblue{/}"><button type="button" onclick="selected_sc_quater(this);" q="second_half">하반기</button></span>
+								<span class="btn small {?_GET.sc_quater=='year'}lightblue{/}"><button type="button" onclick="selected_sc_quater(this);" q="year"><span class="vYear">{_GET.sc_year}</span>년</button></span>
+							</span>
+						</td>
+					</tr>
+				</table>
+			</td>
+		</tr>
+	</table>
+</div>
+
+<div class="clearbox">
+	<ul class="left-btns clearbox">
+		<li>
+			<span class="btn small" onclick="DirectExcelDownload('재고자산명세서', 'inven', '{_SERVER.QUERY_STRING}');"><button type="button" name="excel_down"><img src="../images/common/btn_img_ex.gif" align="absmiddle" /> 검색 다운로드</button></span>
+			<!-- <span class="btn small"><button type="button" onclick="excel_download('list');"><img src="../images/common/btn_img_ex.gif" align="absmiddle" /> 검색 다운로드</button></span> -->
+		</li>
+	</ul>
+	<ul class="right-btns clearbox">
+		<li>
+			{_GET.sc_year}년 
+		<!--{ ? _GET.sc_month_type == 'quater' }-->
+			{ ? _GET.sc_quater == 'first_half' }상반기
+			{ : _GET.sc_quater == 'second_half' }하반기
+			{ : }{_GET.sc_quater}분기{ / }
+		<!--{ : }-->
+			{_GET.sc_month}월
+		<!--{ / }-->
+
+			(부가세 미포함, 
+		<!--{ ? unfinished }-->
+			미마감<span class="helpicon" title="평균원가는 해당기간 기말에 산출되며 이후 확인 가능합니다."></span>, 
+		<!--{ / }-->
+			재고평가방식 : 총평균법<span class="helpicon" title="총평균법 안내" onclick="openTotalAverageMethodInfo();"></span>
+			)
+		<!--{ ? search_yn == 'y' }-->
+			검색 <b>{=number_format(page.totalcount)}</b> 개
+		<!--{ : }-->
+			총 <b>{=number_format(page.totalcount)}</b> 개
+		<!--{ / }-->
+			<select class="custom-select-box-multi" name="orderby" onchange="searchformchange();">
+				<option value="desc_goods_seq" {?_GET.orderby=='desc_goods_seq'}selected{/}>상품번호↓</option>
+				<option value="asc_goods_seq" {?_GET.orderby=='asc_goods_seq'}selected{/}>상품번호↑</option>
+				<option value="desc_goods_code" {?_GET.orderby=='desc_goods_code'}selected{/}>상품코드↓</option>
+				<option value="asc_goods_code" {?_GET.orderby=='asc_goods_code'}selected{/}>상품코드↑</option>
+				<option value="desc_goods_name" {?_GET.orderby=='desc_goods_name'}selected{/}>상품명↓</option>
+				<option value="asc_goods_name" {?_GET.orderby=='asc_goods_name'}selected{/}>상품명↑</option>
+			</select>
+		</li>
+	</ul>
+</div>
+</form>
+
+<!-- 리스트 테이블 : 시작 -->
+<table class="simpledata-table-style" width="100%" cellspacing="0">
+	<colgroup>
+		<col width="40" /><!--번호-->
+		<col width="150" /><!--상품번호/바코드-->
+		<col /><!--상품-->
+		<col /><!--옵션-->
+		<col width="100" /><!--로케이션-->
+		<col width="100" /><!--수량-->
+		<col width="150" /><!--단가-->
+		<col width="150" /><!--금액-->
+	</colgroup>
+	<thead class="lth fixed-top">
+		<tr>
+			<th class="toptitle" rowspan="2">번호</th>
+			<th class="toptitle" rowspan="2" style="line-height:1.4;">상품번호<br/>바코드</th>
+			<th class="toptitle min100" rowspan="2">상품</th>
+			<th class="toptitle min100 rbd" rowspan="2">옵션</th>	
+			<th class="toptitle" colspan="4">
+				<!--{ ? _GET.sc_wh_seq > 0 }-->
+				{_GET.sc_wh_name}
+				<!--{ : }-->
+				전체창고
+				<!--{ / }-->
+			</th>
+		</tr>
+		<tr>
+			<th class="toptitle">로케이션</th>
+			<th class="toptitle">수량</th>
+			<th class="toptitle">단가</th>
+			<th class="toptitle">금액</th>
+		</tr>
+	</thead>
+	<tbody class="ltb scm-ajax-list">
+		<!--{ @ loop }-->
+		<tr class="list-row" style="height:45px;">
+			<td class="center">{._rno}</td>
+			<td class="left">
+				<font color="red">{.goods_seq}</font>{.option_seq}<br/>{.goods_code}
+			</td>
+			<td class="left">{.goods_name}</td>
+			<td class="left rbd">{.option_name}</td>
+			<td class="center">
+				<!--{ ? _GET.sc_wh_seq > 0 }-->
+				{.location_code}
+				<!--{ : }-->
+				창고미선택
+				<!--{ / }-->
+			</td>
+			<td class="right col_td_ea">{=number_format(.cur_ea)}</td>
+			<td class="right col_td">
+				{ ? unfinished }<span class="desc">미마감</span>{ : }{=number_format(.cur_supply_price, 1)}{ / }
+			</td>
+			<td class="right col_td_sum">
+				{ ? unfinished }<span class="desc">미마감</span>{ : }{=number_format(.cur_price)}{ / }
+			</td>
+		</tr>
+		<!--{ : }-->
+		<tr class="list-row" style="height:50px;">
+			<td class="center" colspan="8">검색된 재고자산명세서가 없습니다.</td>
+		</tr>
+		<!--{ / }-->
+		</tbody>
+		<!--{ ? loop }-->
+		<tr class="list-row" style="height:50px; background-color:#FFFFE8;">
+			<td class="center bold rbd" colspan="5">합 계</td>
+			<td class="right col_td_ea">{=number_format(total.cur_ea)}</td>
+			<td class="right col_td">
+				{ ? unfinished }<span class="desc">미마감</span>{ : }{=number_format(total.cur_supply_price)}{ / }
+			</td>
+			<td class="right col_td_sum">
+				{ ? unfinished }<span class="desc">미마감</span>{ : }{=number_format(total.cur_price)}{ / }
+			</td>
+		</tr>
+		<!--{ / }-->
+	</tbody>
+</table>
+<br style="line-height:10px;" />
+
+<!-- 기본검색설정 -->
+<script type="text/javascript" src="/app/javascript/js/admin-searchDefaultConfig.js"></script>
+<script type="text/javascript">
+	$(document).ready(function(){
+		$('.select_date').unbind('click');
+	});
+</script>
+
+{ #layout_footer }

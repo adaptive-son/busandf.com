@@ -1,0 +1,340 @@
+<script type="text/javascript">
+	$(document).ready(function() {
+
+		// 재고 정책 선택시
+		$("select.runout_type").bind("change",function(){ chk_runout_type(); });
+
+		// 재고연동판매 체크
+		$("select.runout_policy").bind("change",function(){ chk_runout_policy(); });
+
+		//상품승인 -> 미승인시 판매중지자동
+		$(".provider_status").bind("change",function(){
+			if( $(this).val() != '1' ) {
+				openDialogAlert("'미승인' 처리되며, 상품 상태는 '판매중지'가 됩니다.",400,150,function(){},'');
+				$(this).parent().parent().find(".goods_status option[value='unsold']").attr("selected",true);
+			}else{ }
+		});
+
+		//상품상태 -> 미승인시 판매중지만가능
+		$(".goods_status").bind("change",function(){
+			if( $(this).closest("tr").find(".provider_status").val() == '0' && $(this).val() != 'unsold' ) {//미승인시
+
+				openDialogAlert("'미승인' 상품이며, 먼저 '승인' 처리해 주세요.",400,150,function(){},'');
+				$(this).find("option[value='unsold']").attr("selected",true);
+			}
+		});
+		chk_runout_type();
+		chk_runout_policy();
+	});
+
+
+	function all_runout_type(obj){
+		chk_runout_type();
+		chk_runout_policy();
+
+		return true;
+	}
+</script>
+<style>
+	/*입점몰에만 버튼 css가 적용되지 않아 추가*/
+	#dialog_confirm .ui-state-default { border: 1px solid #777777; background: #111111 url(images/ui-bg_glass_40_111111_1x400.png) 50% 50% repeat-x; font-weight: normal; color: #e3e3e3; }
+
+	.ui-dialog-buttonset {text-align:center; margin-top:10px;}
+	.ui-dialog-buttonset #btn_normal_gname {width:120px;font-size:12px;margin-right:25px;}
+	.ui-dialog-buttonset #btn_runout_gname {width:120px;font-size:12px;}
+	.ui-dialog-buttonset #btn_pop_close,#btn_pop_normal_close,#btn_pop_runout_close {width:80px;border-color:#eee;font-size:12px;height:32px;background:url('../images/common/btnBg.gif') no-repeat;background-position:0 -3699px;color:#fff;}
+
+	.info_stock_status_table {width:90%;border: 1px solid #bcbcbc;border-collapse:collapse;}
+	.info_stock_status_table th, .info_stock_status_table td{padding:8px 0 8px 0;border: 1px solid #bcbcbc;}
+	.info_stock_status_table th{background-color:#f1f1f1;}
+	.info_stock_status_table tr td:first-child {text-align:center;}
+	.info_stock_status_table tr td:last-child {padding-left:20px;}
+</style>
+
+<div class="clearbox">
+	<ul class="right-btns">
+		<li>
+			<select class="custom-select-box-multi" name="orderby">
+				<option value="goods_seq" {?orderby=='goods_seq'}selected{/}>최근등록순</option>
+				<option value="goods_name" {?orderby=='goods_name'}selected{/}>상품명순</option>
+				<option value="page_view" {?orderby=='page_view'}selected{/}>페이지뷰순</option>
+			</select>
+		</li>
+		<li>
+			<select  class="custom-select-box-multi" name="perpage">
+				<option id="dp_qty10" value="10" {? perpage == 10 } selected{/} >10개씩</option>
+				<option id="dp_qty50" value="50" {? perpage == 50 } selected{/} >50개씩</option>
+				<option id="dp_qty100" value="100" {? perpage == 100 } selected{/} >100개씩</option>
+				<option id="dp_qty200" value="200" {? perpage == 200 } selected{/} >200개씩</option>
+			</select>
+		</li>
+	</ul>
+</div>
+
+<table class="list-table-style" cellspacing="0">
+	<colgroup>
+		<col width="30" /><!--체크-->
+		{ ? serviceLimit('H_AD') }<col width="100" /><!--입점-->{ / }
+		<col width="60" /><!--상품이미지-->
+		<col  /><!--상품명-->
+		{ ? serviceLimit('H_AD') }<col width="110" /><!--승인/미승인-->{ / }
+		<col width="110" /><!--노출/미노출-->
+		<col width="130" /><!--상태-->
+		<col width="140" /><!--재고에따른판매여부-->
+		<col width="100" /><!--성인-->
+		<col width="100" /><!--해외구매대행-->
+		<col width="250" /><!--청약철회-->
+	</colgroup>
+	<thead class="lth">
+	<tr>
+		<th></th>
+		{ ? serviceLimit('H_AD') }<th></th>{ / }
+		<th colspan="2"></th>
+		<!--{ ? serviceLimit('H_AD') }-->
+		<th>
+			<select name="all_provider_status" class="all_provider_status_value line" style="width:55%;" apply_target="provider_status" apply_text="승인/미승인">
+			<option value="1">승인</option>
+			<option value="0">미승인</option>
+			</select><span class="btn small gray ml3"><button type="button" class="applyAllBtn" id="btn_all_provider_status" apply_type='all_provider_status'>▼</button></span>
+		</th>
+		<!--{ / }-->
+		<th>
+			<select name="all_goods_view" class="all_goods_view_value line" apply_target="goods_view" apply_text="노출/미노출" style="width:55%;">
+			<option value="look">노출</option>
+			<option value="notLook">미노출</option>
+			</select><span class="btn small gray ml3"><button type="button" class="applyAllBtn" id="btn_all_goods_view" apply_type='all_goods_view'>▼</button></span>
+			<div class="mt3 desc">('수동' 상품만 적용)</div>
+		</th>
+		<th>
+			<select name="all_goods_status" class="all_goods_status_value line" apply_target="goods_status" apply_text="상품상태" style="width:65%;">
+			<option value="normal_runout">정상/품절</option>
+			<option value="purchasing">재고확보중</option>
+			<option value="unsold">판매중지</option>
+			</select><span class="btn small gray ml3"><button type="button" class="applyAllBtn" id="btn_all_goods_status" apply_type='all_goods_status'>▼</button></span>
+		</th>
+		<th>
+			<div class="left" style="margin:3px;">
+				<!--재고연동판매-->
+				<select name="all_runout_type" class="all_runout_type_value runout_type line" apply_target="runout_type" apply_text="재고정책" style="width:95px;">
+					<option value='shop'>통합정책</option>
+					<option value='goods'>개별정책</option>
+				</select><span class="btn small gray ml3"><button type="button" class="applyAllBtn" id="btn_all_runout_type" apply_type='all_runout_type' done_function="all_runout_type()">▼</button></span>
+				<div class="runout_span mt2">
+					<select name="all_runout_policy" class="all_runout_type_value runout_policy line" apply_target="runout_policy" apply_text="재고연동" style="width:83px;">
+						<option value='stock'>재고연동</option>
+						<option value='ableStock'>가용재고연동</option>
+						<option value='unlimited'>재고무관</option>
+					</select>
+					<input type="text" size="4" name="all_able_stock_limit" class="all_runout_type_value" apply_target="able_stock_limit" apply_text="재고연동 수량" style="text-align:right" value="0" />
+				</div>
+				<div class="runout_span2 pd3 desc">
+				{? config_runout == "stock"}
+					재고가 1 이상일 때 판매
+				{: config_runout == "ableStock" }
+					가용재고가 {=config_ableStockLimit} 이상일 때 판매
+				{: } 재고와 상관없이 판매
+				{ / }
+				</div>
+			</div>
+		</th>
+		<th>
+			<select name="all_adult_goods" class="all_adult_goods_value line" apply_target="adult_goods" apply_text="성인" style="width:55%;">
+				<option value="N">일반</option>
+				<option value="Y">성인</option>
+			</select><span class="btn small gray ml3"><button type="button" class="applyAllBtn" id="btn_all_adult_goods" apply_type='all_adult_goods'>▼</button></span>
+		</th>
+		<th>
+			<select name="all_option_international_shipping_status" class="all_option_international_shipping_status_value line"  apply_target="option_international_shipping_status" apply_text="해외구매대행" style="width:55%;">
+				<option value="N">일반</option>
+				<option value="Y">구매대행</option>
+			</select><span class="btn small gray ml3"><button type="button" class="applyAllBtn"  apply_type='all_option_international_shipping_status'>▼</button></span>
+		</th>
+		<th>
+			<select name="all_cancel_type" class="all_cancel_type_value line" apply_target="cancel_type" apply_text="청약철회" style="width:65%;">
+				<option value="1">청약철회불가</option>
+				<option value="0">청약철회가능</option>
+			</select><span class="btn small gray ml3"><button type="button" class="applyAllBtn"  apply_type='all_cancel_type'>▼</button></span>
+		</th>
+	</tr>
+	</thead>
+</table>
+<br style="line-height:2px;" />
+<table class="list-table-style" cellspacing="0">
+	<!-- 테이블 헤더 : 시작 -->
+	<colgroup>
+		<col width="30" /><!--체크-->
+		{ ? serviceLimit('H_AD') }<col width="100" /><!--입점-->{ / }
+		<col width="55" /><!--상품이미지-->
+		<col  /><!--상품명-->
+		{ ? serviceLimit('H_AD') }<col width="110" /><!--승인/미승인-->{ / }
+		<col width="110" /><!--노출/미노출-->
+		<col width="130" /><!--상태-->
+		<col width="140" /><!--재고에따른판매여부-->
+		<col width="100" /><!--성인-->
+		<col width="100" /><!--해외구매대행-->
+		<col width="255" /><!--청약철회-->
+	</colgroup>
+	<thead class="lth">
+	<tr>
+		<th><input type="checkbox" id="chkAll" /></th>
+		{ ? serviceLimit('H_AD') }<th>입점</th>{ / }
+		<th colspan="2">상품명</th>
+		{ ? serviceLimit('H_AD') }<th>승인/미승인</th>{ / }
+		<th>노출/미노출</th>
+		<th>상태</th>
+		<th>재고에따른판매여부</th>
+		<th>성인</th>
+		<th>해외구매대행</th>
+		<th>청약철회</th>
+	</tr>
+	</thead>
+	<!-- 테이블 헤더 : 끝 -->
+
+	<!-- 리스트 : 시작 -->
+	<tbody class="ltb">
+	<!--{? loop }-->
+	<!--{@ loop }-->
+		<tr class="list-row" style="height:70px;" goods_seq='{.goods_seq}'>
+			<td class="center"><input type="checkbox" class="chk" name="goods_seq[]" value="{.goods_seq}" /></td>
+			<!--{ ? serviceLimit('H_AD') }-->
+			{?.provider_seq=='1'}
+			<td class="bg-blue white bold center">
+				{?.lastest_supplier_name}
+				매입 - {.lastest_supplier_name}
+				{:}
+				매입
+				{/}
+			</td>
+			{:}
+			<td class="bg-red white bold center">{.provider_name}</td>
+			{/}
+			<!--{ / }-->
+			<td class="center">
+				<a href="/goods/view?no={.goods_seq}" target="_blank"><img src="{=viewImg(.goods_seq,'thumbView')}" width="50"></a>
+			</td>
+			<td class="left" style="padding-left:10px;">
+				{? .goods_code }<div class="goods_option fx11 goods_code_icon">[상품코드: {.goods_code}]</div>{/}
+				<a href="../goods/regist?no={.goods_seq}" target="_blank">{.goods_name}</a>
+				<div style="padding-top:5px;">{.catename}</div>
+			</td>
+			<!--{ ? serviceLimit('H_AD') }-->
+			<!-- 승인/미승인 -->
+			<td align="center">
+				<select name="provider_status[{.goods_seq}]" class="provider_status line" apply_type="provider_status_{.goods_seq}">
+					<option value="1" { ? .provider_status == '1'}selected{ / }>승인</option>
+					<option value="0" { ? .provider_status == '0' || .provider_status == ''}selected{ / }>미승인</option>
+				</select>
+				<input type="hidden" name="option_seq[{.option_seq}]" value="{.goods_seq}" />
+			</td>
+			<!--{ / }-->
+			<!-- 노출/미노출 -->
+			<td align="center">
+				<!--{ ? .display_terms == 'AUTO' }-->
+				<span class="click-lay display-terms-{.goods_seq}" style="color:#ff9900 !important;" onclick="openGoodsDisplayTerms('{.goods_seq}');">자동노출</span>
+				<!--{ / }-->
+				<span class="display-goods-view-{.goods_seq} { ? .display_terms == 'AUTO' }hide{ / }">
+					<select name="goods_view[{.goods_seq}]" class="goods_view line" apply_type="goods_view{.goods_seq}">
+						<option value="look" { ? .goods_view == 'look'}selected{ / }>노출</option>
+						<option value="notLook" { ? .goods_view != 'look'}selected{ / }>미노출</option>
+					</select>
+				</span>
+			</td>
+			<!-- 상태 -->
+			<td align="center">
+				<div class="goods_status_text desc">{.goods_status_text}</div>
+				<div class="mt3">
+				<select name="goods_status[{.goods_seq}]" class="goods_status line" apply_type="goods_status{.goods_seq}">
+					<option value="normal_runout" { ? .goods_status == 'normal' || .goods_status == 'runout' }selected{ / }>정상/품절</option>
+					<option value="purchasing" { ? .goods_status == 'purchasing'}selected{ / }>재고확보중</option>
+					<option value="unsold" { ? .goods_status == 'unsold'}selected{ / }>판매중지</option>
+				</select>
+				</div>
+			</td>
+
+			<!-- 재고에따른판매여부 -->
+			<td align="left" class="option_td pdl5">
+				<select name="runout_type[{.goods_seq}]" class="runout_type line" style="width:80px;" apply_type="runout_type_{.goods_seq}">
+					<option value='shop' { ? !.runout_policy } selected{ / } >통합정책</option>
+					<option value='goods' { ? .runout_policy } selected{ / } >개별정책</option>
+				</select>
+				<div></div><!--삭제금지-->
+				<div class="runout_span mt2">
+					<select name="runout_policy[{.goods_seq}]" class="runout_policy line" style="width:80px;" apply_type="runout_policy{.goods_seq}">
+						<option value='stock' { ? .runout_policy=='stock' } selected{ / } >재고연동</option>
+						<option value='ableStock' { ? .runout_policy=='ableStock' } selected{ / } >가용재고연동</option>
+						<option value='unlimited' { ? .runout_policy=='unlimited' } selected{ / } >재고무관</option>
+					</select>
+					<input type="text" size="4" name="able_stock_limit[{.goods_seq}]" style="text-align:right" value="{.able_stock_limit}" class="able_stock_limit onlynumber" apply_type="able_stock_limit{.goods_seq}" />
+				</div>
+			</td>
+
+			<!--성인-->
+			<td align="center">
+				<select name="adult_goods[{.goods_seq}]" class="adult_goods line" apply_type="adult_goods{.goods_seq}"v>
+					<option value="N" {? .adult_goods == "N"}selected{/}>일반</option>
+					<option value="Y" {? .adult_goods == "Y"}selected{/}>성인</option>
+				</select>
+			</td>
+
+			<!--해외구매대행-->
+			<td align="center">
+				<select name="option_international_shipping_status[{.goods_seq}]" class="option_international_shipping_status line" apply_type="option_international_shipping_status{.goods_seq}">
+					<option value="N" {? .option_international_shipping_status == "n"}selected{/}>일반</option>
+					<option value="Y" {? .option_international_shipping_status == "y"}selected{/}>구매대행</option>
+				</select>
+			</td>
+
+			<!--청약철회-->
+			<td align="center">
+				<select name="cancel_type[{.goods_seq}]" class="cancel_type line" apply_type="cancel_type{.goods_seq}">
+					<option value="1" {? .cancel_type == "1"}selected{/}>청약철회불가</option>
+					<option value="0" {? .cancel_type == "0"}selected{/}>청약철회가능</option>
+				</select>
+			</td>
+		</tr>
+	<!--{ / }-->
+	<!--{ : }-->
+	<tr class="list-row">
+		<td align="center" colspan="11">
+			<!--{ ? search_text }-->
+				'{search_text}' 검색된 상품이 없습니다.
+			<!--{:}-->
+				등록된 상품이 없습니다.
+			<!--{/}-->
+		</td>
+	</tr>
+	<!--{ / }-->
+	</tbody>
+	<!-- 리스트 : 끝 -->
+
+
+
+</table>
+<!-- 주문리스트 테이블 : 끝 -->
+
+
+<div id="dialog_confirm" class="hide">
+	<div align="center" id="dialog_confirm_msg"></div>
+	<div class="ui-dialog-buttonset">
+		<button class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only" role="button" aria-disabled="false" type="button" id="btn_normal_gname"><span class="ui-button-text">품절⇒정상<br/>변경 상품</span></button>
+		<button class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only" role="button" aria-disabled="false" type="button" id="btn_runout_gname"><span class="ui-button-text">정상⇒품절<br/>변경 상품</span></button>
+		<br /><br />
+		<button class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only" role="button" aria-disabled="false" type="button" id="btn_pop_close"><span class="ui-button-text">닫기</span></button>
+	</div>
+</div>
+
+<div id="dialog_confirm_normal" class="hide">
+	<div align="left" id="dialog_normal_table">아래 상품은 ‘품절’에서 ‘정상’으로 변경된 상품입니다.<br /><br /></div>
+	<br /><br />
+	<div class="ui-dialog-buttonset">
+		<button class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only" role="button" aria-disabled="false" type="button" id="btn_pop_normal_close"><span class="ui-button-text">닫기</span></button>
+	</div>
+</div>
+
+<div id="dialog_confirm_runout" class="hide">
+	<div align="left" id="dialog_runout_table">아래 상품은 ‘정상’에서 ‘품절’로 변경된 상품입니다.<br /><br /></div>
+	<br /><br />
+	<div class="ui-dialog-buttonset">
+		<button class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only" role="button" aria-disabled="false" type="button" id="btn_pop_runout_close"><span class="ui-button-text">닫기</span></button>
+	</div>
+</div>

@@ -1,0 +1,167 @@
+<style>
+.manager_alert_history_pager {margin-top:5px;}
+.manager_alert_history_pager .pages {text-align:center;}
+.manager_alert_history_pager .pages span {display:inline-block; padding:3px; font-size:13px; color:#666; cursor:pointer;}
+.manager_alert_history_pager .pages span.first {width:10px; padding:5px 0 3px 0; background:url("/admin/skin/default/images/main/btn_memo_prev.gif") repeat-x 0px center;}
+.manager_alert_history_pager .pages span.prev {padding-top:5px; padding-right:12px; background:url("/admin/skin/default/images/main/btn_memo_prev.gif") no-repeat center center;}
+.manager_alert_history_pager .pages span.next {padding-top:5px; padding-left:12px; background:url("/admin/skin/default/images/main/btn_memo_next.gif") no-repeat center center;}
+.manager_alert_history_pager .pages span.last {width:10px; padding:5px 0 3px 0; background:url("/admin/skin/default/images/main/btn_memo_next.gif") repeat-x 0px center;}
+.manager_alert_history_pager .pages span.pgCurrent {font-weight:bold;}
+
+
+</style>
+<script type="text/javascript" src="/app/javascript/plugin/jquery_pagination/jquery.pager.js" charset="utf8"></script>
+<script>
+$(function(){
+	apply_input_style();
+
+	$("form[name='alert_history_form']").submit(function(){
+		ajax_call_alert_history(1);
+		return false;
+	});
+	ajax_call_alert_history(1);
+
+	$("form[name='alert_history_form'] [name='select_date']").click(function() {
+		var frm = $("form[name='alert_history_form']");
+		switch($(this).attr("id")) {
+			case 'today' :
+				$("input[name='sdate']",frm).val(getDate(0));
+				$("input[name='edate']",frm).val(getDate(0));
+				break;
+			case '3day' :
+				$("input[name='sdate']",frm).val(getDate(3));
+				$("input[name='edate']",frm).val(getDate(0));
+				break;
+			case '1week' :
+				$("input[name='sdate']",frm).val(getDate(7));
+				$("input[name='edate']",frm).val(getDate(0));
+				break;
+			case '1month' :
+				$("input[name='sdate']",frm).val(getDate(30));
+				$("input[name='edate']",frm).val(getDate(0));
+				break;
+			case '3month' :
+				$("input[name='sdate']",frm).val(getDate(90));
+				$("input[name='edate']",frm).val(getDate(0));
+				break;
+			default :
+				$("input[name='sdate']",frm).val('');
+				$("input[name='edate']",frm).val('');
+				break;
+		}
+	});
+});
+
+function ajax_call_alert_history(page){
+	var frm = $("form[name='alert_history_form']");
+
+	if($("input[name='keyword']",frm).val() == $("input[name='keyword']",frm).attr('title')){
+		$("input[name='keyword']",frm).val('');
+	}
+
+	$.ajax({
+		'url' : '/admin/common/manager_alert_history_ajax_lsit',
+		'type' : 'post',
+		'data' : {'page':page,'keyword':$("input[name='keyword']",frm).val(),'sdate':$("input[name='sdate']",frm).val(),'edate':$("input[name='edate']",frm).val()},
+		'dataType' : 'json',
+		'success' : function(result){
+			var html = "";
+
+			$(".mah_search_cnt").html(comma(result.record.length));
+			$(".mah_now_page").html(comma(result.page.nowpage));
+			$(".mah_total_page").html(comma(result.page.totalpage));
+
+			for(var i=0;i<result.record.length;i++){
+				html += "<tr>";
+				html += "<td class='its-td-align center'>"+result.record[i].regist_date+"</td>";
+				html += "<td class='its-td-align center'>"+result.record[i].mname+"("+result.record[i].manager_id+")</td>";
+				html += "<td class='its-td-align center'>"+result.record[i].ip+"</td>";
+				html += "<td class='its-td-align left pdl5'>"+result.record[i].action_message+"</td>";
+				html += "</tr>";
+			}
+
+			$(".alert_history_table tbody").empty().append(html);
+
+			$(".manager_alert_history_pager").show().pager({pagenumber: result.page.nowpage, pagecount: result.page.totalpage, buttonClickCallback:function(clicked_page){
+				ajax_call_alert_history(clicked_page);
+			}});
+		}
+	});
+	
+}
+</script>
+
+<div class="pdb10 fx12" style="line-height:17px">
+중요한 행위 발생 시 대표관리자에게 알려 드립니다.<br />
+<span class="desc">
+- 중요행위 알림창을 통해 7일동안 표시(7일 경과 시 자동 미노출)<br />
+- 중요행위로그는 대표 관리자 계정정보에서 계속 확인 가능&nbsp;&nbsp;<a href="../setting/manager_reg?manager_seq={managerInfo.manager_seq}"  ><span class="highlight-link">바로가기</span></a>
+</span>
+</div>
+
+<form name="alert_history_form">
+	<div class="search-form-container">
+		<table class="search-form-table">
+		<tr>
+			<td>
+				<table>
+				<tr>
+					<td>
+						<table class="sf-keyword-table">
+						<tr>
+							<td class="sfk-td-txt"><input type="text" name="keyword" value="{_GET.keyword}" title="관리아이디" /></td>
+							<td class="sfk-td-btn"><button type="submit"><span>검색</span></button></td>
+						</tr>
+						</table>
+					</td>
+				</tr>
+				</table>
+			</td>
+		</tr>
+		</table>
+		<table class="search-form-table" align="center">
+		<tr>
+		<tr>
+			<td>
+				<table class="sf-option-table">
+				<tr>
+					<td>
+						<input type="text" name="sdate" value="" class="datepicker line"  maxlength="10" size="10" />
+						&nbsp;&nbsp;<span class="gray">-</span>&nbsp;&nbsp;
+						<input type="text" name="edate" value="" class="datepicker line" maxlength="10" size="10" />
+						&nbsp;&nbsp;
+						<span class="btn small"><input type="button" value="오늘" id="today" name="select_date"/></span>
+						<span class="btn small"><input type="button" value="3일간" id="3day" name="select_date"/></span>
+						<span class="btn small"><input type="button" value="일주일" id="1week" name="select_date"/></span>
+						<span class="btn small"><input type="button" value="1개월" id="1month" name="select_date"/></span>
+						<span class="btn small"><input type="button" value="3개월" id="3month" name="select_date"/></span>
+						<span class="btn small"><input type="button" value="전체" id="all" name="select_date"/></span>
+					</td>
+				</tr>
+				</table>
+			</td>
+		</tr>
+		</table>
+			
+	</div>
+</form>
+
+<div class="mt5">검색 <span class="mah_search_cnt bold"></span>개(현재 <span class="mah_now_page bold"></span> 페이지)</div>
+
+<table class="alert_history_table info-table-style mt10" width="100%">
+<col width="130" />
+<col width="130" />
+<col width="110" />
+<col />
+<thead>
+	<tr>
+		<th class="its-th-align center">행위일시</th>
+		<th class="its-th-align center">행위자</th>
+		<th class="its-th-align center">IP</th>
+		<th class="its-th-align center">내용</th>		
+	</tr>
+</thead>
+<tbody></tbody>
+</table>
+
+<div class="manager_alert_history_pager center pdt10"></div>

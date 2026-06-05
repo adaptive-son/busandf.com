@@ -1,0 +1,346 @@
+{ #layout_header }
+
+<script type="text/javascript">
+	/* 계좌 사용여부에 따라 배경색상 변경 */
+	function set_tr_bgcolor(){
+		var obj = $("table.simplelist-table-style tbody tr");
+		obj.css("background-color","#ffffff");
+		obj.find("select[name='accountUse[]'] option[value='y']:selected").parent().parent().parent().css("background-color","#ffffe8");
+	}
+	$(document).ready(function() {
+		/* 계좌순서변경 */
+		$("table.simplelist-table-style tbody").sortable({items:'tr'});
+
+		/* 계좌 사용여부에 따라 배경색상 변경 */
+		$("table.simplelist-table-style tbody tr select[name='accountUse[]'],table.simplelist-table-style tbody tr select[name='accountUseReturn[]']").live("change",function(){
+			set_tr_bgcolor();
+		});
+
+		/* 계좌추가 */
+		$("#addBank").live("click",function(){
+			{? isdemo.isdemo }
+				{isdemo.isdemojs2}
+			{:}
+
+			var obj = $("#bankTable tbody tr").eq(0).clone();
+			obj.find("input").val("");
+			obj.find("select option").eq(0).attr("selected",true);
+			$("#bankTable tbody").append(obj);
+			/* 인풋박스 타이틀 표기 */
+			setDefaultText();
+			/* 계좌 사용여부에 따라 배경색상 변경 */
+			set_tr_bgcolor();
+			{/}
+		});
+
+		/* 계좌삭제 */
+		$("#bankTable tbody tr .removeBank").live("click",function(){
+			{? isdemo.isdemo }
+				{isdemo.isdemojs2}
+			{:}
+			if($("#bankTable tbody tr .removeBank").length > 1){
+				$(this).parent().parent().parent().remove();
+			}else{
+				$(this).parent().parent().parent().find("input").val("");
+				$(this).parent().parent().parent().find("select option").eq(0).attr("selected",true);
+				/* 인풋박스 타이틀 표기 */
+				setDefaultText();
+				/* 계좌 사용여부에 따라 배경색상 변경 */
+				set_tr_bgcolor();
+			}
+			{/}
+		});
+
+		/* 반품배송비 입금계좌추가 */
+		$("#addBankReturn").live("click",function(){
+			{? isdemo.isdemo }
+				{isdemo.isdemojs2}
+			{:}
+
+			var obj = $("#bankReturnTable tbody tr").eq(0).clone();
+			obj.find("input").val("");
+			obj.find("select option").eq(0).attr("selected",true);
+			$("#bankReturnTable tbody").append(obj);
+			/* 인풋박스 타이틀 표기 */
+			setDefaultText();
+			/* 계좌 사용여부에 따라 배경색상 변경 */
+			set_tr_bgcolor();
+
+			{/}
+		});
+
+		/* 반품배송비 입금계좌삭제 */
+		$("#bankReturnTable tbody tr .removeBankReturn").live("click",function(){
+			{? isdemo.isdemo }
+				{isdemo.isdemojs2}
+			{:}
+
+			if($("#bankReturnTable tbody tr .removeBankReturn").length > 1){
+				$(this).parent().parent().parent().remove();
+			}else{
+				$(this).parent().parent().parent().find("input").val("");
+				$(this).parent().parent().parent().find("select option").eq(0).attr("selected",true);
+				/* 인풋박스 타이틀 표기 */
+				setDefaultText();
+				/* 계좌 사용여부에 따라 배경색상 변경 */
+				set_tr_bgcolor();
+			}
+
+			{/}
+		});
+
+		$("#autodeposit_request").click(function(){
+			$.get('bank_payment', function(data) {
+				$('#popup').html(data);
+				openDialog("자동입금 신청 <span class='desc'>&nbsp;</span>", "popup", {"width":"800","height":"630"});
+			});
+		});
+
+		$("#autodeposit_list").click(function(){
+			$.get('bank_history', function(data) {
+				$('#popup').html(data);
+				openDialog("자동입금 서비스 신청 내역 <span class='desc'>&nbsp;</span>", "popup", {"width":"800","height":"550"});
+			});
+		});
+
+		set_tr_bgcolor();
+	});
+</script>
+<style type="text/css">
+	.simplelist-table-style thead th {padding:3px 0;}
+</style>
+<form name="pgSettingForm" method="post" enctype="multipart/form-data" action="../setting_process/bank" target="actionFrame">
+
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar" class="gray-bar">
+
+		{#require_info}
+
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2><span class="darkgray">설정 →</span> 무통장</h2>
+		</div>
+
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right">
+			<li><span class="btn large black"><button type="submit">저장하기<span class="arrowright"></span></button></span></li>
+		</ul>
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+<!-- 서브 레이아웃 영역 : 시작 -->
+<div class="sub-layout-container">
+
+	<!-- 서브메뉴 탭 : 시작 -->
+	{ #setting_menu }
+	<!-- 서브메뉴 탭 : 끝 -->
+
+	<!-- 서브메뉴 바디 : 시작-->
+	<div class='slc-body-wrap'>
+		<div class="slc-body">
+
+			<table style="margin:10px auto 0;">
+				<tr>
+					<td><img src="../images/common/icon_setting_now.gif" align="absmiddle" hspace="5" /></td>
+					<td>
+						<span class="bold fx16">현재설정 : </span>
+						<span class="bold fx16 blue" id="now_operating">
+						<!--{ ? config_system.bank == "n" }-->
+						무통장입금 미사용
+						<!--{ : }-->
+						무통장입금 사용
+						<!--{ / }-->
+						</span>
+					</td>
+				</tr>
+			</table>
+
+			<div class="clearbox">
+				<div class="item-title" style="float:left;width:92%">무통장 입금 수단 <span class="helpicon" title="쇼핑몰의 무통장 입금 수단을 설정합니다."></span></div>
+				<div align="right" style="float:right;width:5%;padding-top:5px;">
+					<span class="btn small gray">
+					<button type="button" id="addBank">+</button>
+					</span>
+				</div>
+			</div>
+			<div class="clearbox">
+				<table id="bankTable" class="simplelist-table-style" style="width:100%">
+					<colgroup>
+						<col width="5%" />
+						<col width="25%" />
+						<col width="25%" />
+						<col width="25%" />
+						<col width="10%" />
+						<col width="10%" />
+					</colgroup>
+					<thead>
+						<tr>
+							<th>순서</th>
+							<th>은행</th>
+							<th>예금주</th>
+							<th>계좌번호</th>
+							<th>사용 여부</th>
+							<th>삭제</th>
+						</tr>
+					</thead>
+					<tbody>
+					<!--{ @ loop }-->
+					<tr>
+						<td align="center">↕</td>
+						<td align="center">
+							<select name="bank[]">
+								<!--{ @ code_load('bankCode') }-->
+								<!--{ ? ..codecd == .bank }-->
+								<option value='{..codecd}' selected>{..value}</option>
+								<!--{ : }-->
+								<option value='{..codecd}'>{..value}</option>
+								<!--{ / }-->
+								<!--{ / }-->
+							</select>
+						</td>
+						<td align="center">
+							<input type="text" name="bankUser[]" class="line" title="예금주" size="30" value="{.bankUser}"/>
+						</td>
+						<td align="center">
+							<input type="text" name="account[]" class="line" title="계좌번호" size="30" value="{.account}"/>
+						</td>
+						<td align="center">
+							<select name="accountUse[]">
+								<!--{ ? .accountUse == 'n'  }-->
+								<option value="y">사용</option>
+								<option value="n" selected>미사용</option>
+								<!--{ : }-->
+								<option value="y" selected>사용</option>
+								<option value="n">미사용</option>
+								<!--{ / }-->
+							</select>
+						</td>
+						<td align="center">
+							<span class="btn small gray">
+							<button type="button" class="removeBank">-</button>
+							</span>
+						</td>
+					</tr>
+					<!--{ / }-->
+					</tbody>
+				</table>
+			</div>
+			<br class="table-gap" />
+
+			<div class="clearbox">
+				<div class="item-title" style="float:left;width:92%">반품배송비 입금계좌</div>
+				<div align="right" style="float:right;width:5%;padding-top:5px;">
+					<span class="btn small gray">
+					<button type="button" id="addBankReturn">+</button>
+					</span>
+				</div>
+			</div>
+			<div class="clearbox">
+				<table id="bankReturnTable" class="simplelist-table-style" style="width:100%">
+					<colgroup>
+						<col width="5%" />
+						<col width="25%" />
+						<col width="25%" />
+						<col width="25%" />
+						<col width="10%" />
+						<col width="10%" />
+					</colgroup>
+					<thead>
+						<tr>
+							<th>순서</th>
+							<th>은행</th>
+							<th>예금주</th>
+							<th>계좌번호</th>
+							<th>사용 여부</th>
+							<th>삭제</th>
+						</tr>
+					</thead>
+					<tbody>
+						<!--{ @ loop2 }-->
+						<tr>
+							<td align="center">↕</td>
+							<td align="center">
+								<select name="bankReturn[]">
+									<!--{ @ code_load('bankCode') }-->
+									<!--{ ? ..codecd == .bankReturn }-->
+									<option value='{..codecd}' selected>{..value}</option>
+									<!--{ : }-->
+									<option value='{..codecd}'>{..value}</option>
+									<!--{ / }-->
+									<!--{ / }-->
+								</select>
+							</td>
+							<td align="center">
+								<input type="text" name="bankUserReturn[]" class="line" title="예금주" size="30" value="{.bankUserReturn}"/>
+							</td>
+							<td align="center">
+								<input type="text" name="accountReturn[]" class="line" title="계좌번호" size="30" value="{.accountReturn}"/>
+							</td>
+							<td align="center">
+								<select name="accountUseReturn[]">
+									<!--{ ? .accountUseReturn == 'n'  }-->
+									<option value="y">사용</option>
+									<option value="n" selected>미사용</option>
+									<!--{ : }-->
+									<option value="y" selected>사용</option>
+									<option value="n">미사용</option>
+									<!--{ / }-->
+								</select>
+							</td>
+							<td align="center">
+								<span class="btn small gray">
+								<button type="button" class="removeBankReturn">-</button>
+								</span>
+							</td>
+						</tr>
+						<!--{ / }-->
+					</tbody>
+				</table>
+			</div>
+			<br class="table-gap" />
+
+			<div class="clearbox">
+				<div class="item-title" style="float:left;width:80%">무통장 자동 입금 확인 <span class="desc" style="font-weight:normal;">무통장 자동 입금을 이용하기 위해서 먼저 신청을 하셔야 합니다. </span></div>
+			</div>
+			<div style="border:2px #dddddd solid;padding:10px;line-height:20px;">
+				<span  style="line-height:20px;">
+					자동입금확인은 약 1시간마다 수집한 은행의 입금내역을 매시 20분마다 주문내역과 매칭함으로써 자동으로 입급확인이 이루어 집니다.<br/>
+					매시 20분마다 실행되는 입금내역과 주문내역의 매칭 작업은 수동으로 실행하실 수도 있습니다.<br/><br/>
+					<!--{? autodeposit_status == 'S' }-->
+					서비스 신청을 하셨습니다.<br/>  
+						<!--{ ? status_code == 0 }-->
+					입금대기중입니다. 입금을 해주시길 바랍니다. (마이퍼스트몰에서 결제 가능)
+						<!--{ : }-->
+					서비스 설치대기 상태입니다. 자세한 문의는 퍼스트몰 고객센터 1544-3270 으로 해주시길 바랍니다.
+						<!--{ / }-->
+					<!--{ : }-->
+						무통장 입금 주문건에 대하여 자동으로 입금확인이 되고자 하시면 서비스를 신청해 주세요.
+						{? bankChk=='Y' || bankChk=='END' }
+							<span style="padding-left:8px;padding-top:13px;"><span class="btn small black"><button type="button" id="autodeposit_request">연장신청</button></span></span>
+							<span style="padding-left:8px;padding-top:13px;"><span class="btn small black"><button type="button" id="autodeposit_list">서비스 내역</button></span></span>
+						{ : }
+							<span style="padding-left:8px;padding-top:13px;"><span class="btn small black"><button type="button"  {? isdemo.isdemo }  {isdemo.isdemojs1} {:} id="autodeposit_request" {/} />신청하기</button></span></span>
+						{ / }
+					<!--{ / }-->
+				</span>
+			</div>
+
+			{? bankChk=='Y' }
+			<div class="clearbox">
+			<div style="width:98%;padding-left:15px;">
+			<iframe style="width:100%; height:800px;" src="http://bankda.firstmall.kr/?cid={cid}" frameborder="0"></iframe>
+			</div>
+			</div>
+			{ / }
+
+		</div>
+	</div>
+	<!-- 서브메뉴 바디 : 끝 -->
+</div>
+<!-- 서브 레이아웃 영역 : 끝 -->
+
+<div id="popup" class="hide"></div>
+
+{ #layout_footer }

@@ -1,0 +1,299 @@
+<script>
+location.href="/adbank/admin_exchange.php";
+</script>
+{ #layout_header }
+
+<div id="orderAdminSettle" class="hide"></div>
+<div id="issueGoodsSelect" class="hide"></div>
+<link rel="stylesheet" type="text/css" href="../css/layer_stock.css" />
+<style>
+	.search_label 	{display:inline-block;width:90px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-o-text-overflow:ellipsis;vertical-align:middle}
+	span.step_title { font-weight:normal;padding:0 5px 0 5px; }
+	span.export-list { display:inline-block;background-url("../images/common/btn_list_release.gif");width:60px;height:15px; }
+	div.btn-open-all{ position:absolute;top:3px;left:-62px;}
+	div.btn-open-all img { cursor:pointer; }
+	.ft11	{ font-size:11px; }
+
+	.barcode-btn {position:absolute; top:-35px; left:5px; cursor:pointer}
+	.barcode-btn .openImg{display:block;}
+	.barcode-btn .closeImg{display:none;}
+	.barcode-btn.opened .openImg{display:none;}
+	.barcode-btn.opened .closeImg{display:block;}
+	.barcode-description {display:none; background-color:#d2d8d8; border-top:5px solid #f9fbfc; border-bottom:10px solid #f9fbfc; text-align:center}
+
+	.darkgreen { color:#009900; }
+	table {border-collapse:collapse}
+	table.export_table {border-collapse:collapse;border:1px solid #c8c8c8;width:100%}
+	table.export_table th {padding:5px; border:1px solid #c8c8c8;}
+	table.export_table td {padding:5px; border:1px solid #c8c8c8;}
+	table.export_table th {background-color:#efefef;}
+
+	.price {padding-right:5px;text-align:right}
+	table.order-inner-table td,table.order-inner-table th {height:9px !important; border:0 !important;}
+	.ea {font-family:dotum; color:#a400ff;}
+	.title_order_number {font-family:dotum;font-size:13px;}
+
+	table.order-summary-table tbody td.pvtd{border:1px solid #dcdde1;text-align:center;background-color:#fff;}
+	.coupon_status{color:red}
+	.coupon_status_all{color:red}
+	.coupon_order_status{color:gray}
+	.coupon_status_use{color:blue}
+	.coupon_input_value{color:green}
+
+	.url-helper{border:1px solid #424242;background-color:#fff;line-height: 14px;}
+	.open-link a:link, a:active, a:visited{color: #a7a7a7;}
+	.open-link a:hover {color:#f63;}
+	.warehouse-info-lay { padding:5px;margin:2px 10px 5px 0;border:1px solid #c5c5c5;background-color:#fff; }
+
+	td.package-option {background-color:#F3FCFF;}
+	td.package-option span.title {color:#FF0000;}
+	td.package-option div.ea {color:#A400FF;}
+	td.package-option div.stock {color:#0066CC;}
+	td.package-option div.ablestock {color:#0066CC;}
+
+
+	div.sub-choose-lay div.choose-form-lay {top:-10px;right:100px;width:200px;}
+</style>
+<script type="text/javascript">
+	/* default search */
+	var default_search_pageid	= "{?sc.shipping_provider_seq==1}order_company{:}order{/}";
+	var default_obj_width		= 970;
+	var default_obj_height		= "{?sc.shipping_provider_seq==1}360{:}530{/}";
+
+	/* variable for ajax list */
+	var npage					= 1;
+	var nstep					= '';
+	var nnum					= '';
+	var stepArr					= new Array();
+	var allOpenStep				= new Array();
+	var npay_use				= "{=npay_use}";
+	var start_search_date		= "{=date('Y-m-d',strtotime('-7 day'))}";
+	var end_search_date			= "{=date('Y-m-d')}";
+	var loading_status			= 'n';
+	var searchTime				= "{=date('Y-m-d H:i:s')}";
+	var linkage_mallnames_cnt	= "{=count(linkage_mallnames_for_search)}";
+	var linkage_mallnames		= '{linkage_mallnames_for_search[0].mall_code}';
+
+	var pagemode				= '{=pagemode}';
+	var detailmode				= '{=detailmode}';
+	var shipping_provider_seq	= '{=sc.shipping_provider_seq}';
+	var bankChk					= '{bankChk}';
+
+	{? _SERVER.QUERY_STRING}
+	var queryString			= '{_SERVER.QUERY_STRING}';
+	{:}
+	var queryString			= 'noquery=true';
+	{/}
+
+	/* 스타일적용 */
+	apply_input_style();
+
+	function down_list(obj)
+	{
+		location.href='../order/download_list';
+	}
+
+	/*######################## 16.12.15 gcs yjy : 검색조건 유지되도록 s */
+		function orderView(order_seq){
+			$("input[name='keyword']").focus();
+			$("input[name='no']").val(order_seq);
+			var search = location.search;
+			search = search.substring(1,search.length);
+			$("input[name='query_string']").val(search);
+			$("form[name='search-form']").attr('action','view');
+			$("form[name='search-form']").submit();
+		}
+
+	/*######################## 16.12.15 gcs yjy : 검색조건 유지되도록 e */
+</script>
+<script type="text/javascript" src="/app/javascript/js/admin-goodsRegist.js?dummy={=date('YmdHis')}"></script>
+<script type="text/javascript" src="/app/javascript/js/admin-orderCatalog.js?dummy={=date('YmdHis')}"></script>
+
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar">
+		
+
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<!--<a href="../setting/order" target="_blank"><img src="../images/common/btn_now_prcs.gif" align="absmiddle" style="margin-left:-115px;" /></a>-->
+			<h2>명세표/교환권출력</h2>
+		</div>
+		</ul>
+
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+<p style="font-weight:bold;">고종현/정혜인은 테스트 용입니다. 인쇄하지 마세요.</p>
+<!-- 주문리스트 검색폼 : 시작 -->
+<div class="search-form-container-new">
+	<form name="search-form" method="get">
+<!--######################## 16.12.15 gcs yjy : 검색조건 유지되도록  -->
+	<input type="hidden" name="query_string"/>
+	<input type="hidden" name="no" />
+	{#search_form}
+	</form>
+</div>
+<!-- 주문리스트 검색폼 : 끝 -->
+<div class="clearbox">
+	<ul class="left-btns">
+		<li>
+			<div class="left-btns-txt" id="search_count" class="hide">
+				총 <b>0</b> 개
+			</div>
+		</li>
+	</ul>
+	<ul class="right-btns">
+		<li>
+			<select  class="custom-select-box-multi" name="perpage" onchange="searchformchange();">
+				<option id="dp_qty10" value="10" {? perpage == 10 } selected{/} >10개씩</option>
+				<option id="dp_qty50" value="50" {? perpage == 50 } selected{/} >50개씩</option>
+				<option id="dp_qty100" value="100" {? perpage == 100 } selected{/} >100개씩</option>
+				<option id="dp_qty200" value="200" {? perpage == 200 } selected{/} >200개씩</option>
+			</select>
+		</li>
+	</ul>	
+</div>
+<!-- 주문리스트 테이블 : 시작 -->
+<table class="list-table-style" cellspacing="0">
+	<!-- 테이블 헤더 : 시작 -->
+	<colgroup>		
+		<col style="width:250px" />
+		<col />
+		<col style="width:100px" />
+		<col style="width:250px" />
+		<col style="width:100px;" />
+		<col style="width:100px;" />
+		<col style="width:100px;" />
+		<col style="width:100px;" />
+	</colgroup>
+	<thead class="lth">
+		<tr>
+			<th scope="col" rowspan="2">교환권번호/출국일</th>
+			<th scope="col" rowspan="2">주문상품</th>
+			<th scope="col" rowspan="2">수량</th>
+			<th scope="col" rowspan="2">교환권 종류</th>
+			<th scope="col" colspan="2">명세표</th>
+			<th scope="col" colspan="2">교환권</th>
+		</tr>
+		<tr>
+			<th scope="col">출력여부</th>
+			<th scope="col">명세표출력</th>
+			<th scope="col">출력여부</th>
+			<th scope="col">교환권출력</th>
+		</tr>
+	</thead>
+	<!-- 테이블 헤더 : 끝 -->
+	<!-- 리스트 : 시작 -->
+	<tbody class="ltb">
+	<!--{? loop }-->
+		<!--{@ loop }-->
+		<tr class="list-row" style="height:70px;">
+			<td class="center">
+			{.exchNo}/{.d_date}<br />
+			{.order_user_name}
+			</td>
+			<td class="left">
+			{? .item}
+				<table width="100%">
+				<colgroup>
+					<col width="80px" />
+					<col width="*" />
+				</colgroup>
+				<tbody>
+				{@ .item}
+					<tr>
+						<td style="height:30px;{? count(.item)==.idx}border:none;{ / }"><img src="{..thumb}" style="height:30px;"/></td>
+						<td style="{? count(.item)==.idx}border:none;{ / }">{..goods_name} <span style="color:red">({..goods_code} - {..ref_no})</span></td>
+					</tr>
+				{ / }
+				</tbody>
+				</table>
+			{/}
+			</td>
+			
+			<td class="center">
+			{? .item}
+			
+				<table width="100%">
+				<tbody>				
+				{@ .item}
+				
+					<tr>
+						<td style="height:38px;{? count(.item)==.idx}border:none;{ / }">{..ea}</td>
+					</tr>
+				{ / }
+				</tbody>
+				</table>
+			{/}
+			</td>
+			<td class="center">
+			{? .tosanYN=="Y"}
+			토산
+			{ : }
+			외산
+			{ / }
+			{? .waterTy=="1"}(액체류){/}			
+			</td>
+			<td class="center">
+			{? .print_yn=="N"}
+				미출력
+			{ : }
+				출력완료
+			{ / }
+			</td>
+			<td class="center">
+				<span class="btn small gray">
+				<?php 
+				$total = {=ceil(count(.item)/8)};
+				for($i=1;$i<=$total;$i++){
+				?>
+				<button type="button" onclick="print_specification('{.exchNo}',<?php echo $i?>)">명세표<?php echo $i?></button>
+				<?php } ?>
+				</span>
+			</td>
+			
+			<td class="center">
+			{? .print1_yn=="N"}
+				미출력
+			{ : }
+				출력완료
+			{ / }
+			</td>
+			<td class="center"><span class="btn small gray"><button type="button" onclick="print_exchange('{.exchNo}','{.order_seq}')">교환권</button></span></td>
+		</tr>
+		<!--{ / }-->
+	<!--{ : }-->
+	<tr class="list-row">
+		<td align="center" colspan="5">
+			<!--{ ? search_text }-->
+				'{search_text}' 검색된 교환권이 없습니다.
+			<!--{ : }-->
+				등록된 교환권이 없습니다.
+			<!--{ / }-->
+		</td>
+	</tr>
+	<!--{ / }-->
+	</tbody>
+	<!-- 리스트 : 끝 -->
+</table>
+<!-- 주문리스트 테이블 : 끝 -->
+<div class="clearbox">
+	<!-- 페이징 -->
+	<div class="paging_navigation">{page.html}</div>
+</div>
+</form>
+<script type="text/javascript">
+	function print_specification(exchNo,page){
+		var left = (screen.width-100)/2;
+		var top = (screen.height-120)/2;
+		window.open("/exchange/print_specification.php?exchNo="+exchNo+"&page="+page,'printS','left='+left+',top='+top+',toolbar=0,scrollbars=0,location=no,status=0,menubar=0,width=420,height=982');
+	}
+
+	function print_exchange(exchNo,order_seq){
+		var left = (screen.width-100)/2;
+		var top = (screen.height-120)/2;
+		window.open("/exchange/print_admin_exchange.php?exchNo="+exchNo+"&order_seq="+order_seq,'printS','left='+left+',top='+top+',toolbar=0,scrollbars=0,location=no,status=0,menubar=0,width=480,height=982');
+	}
+</script>
+{ #layout_footer }

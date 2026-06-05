@@ -1,0 +1,64 @@
+				<!--{? pageMode == 'FirstSet'}-->
+				<div class="market_regist">
+					<!--{? MarketConnectorClause == 'NOT_YET' }-->
+					{# CLAUSE}
+					<!--{ : }-->
+					<div class="icon" onclick="addNewAccount('');">판매마켓을 등록하세요.</div>
+					<!--{ / }-->
+				</div>
+				<!--{ : }-->
+				<div>
+					<ul class="market_tab">
+					<!--{@ useMarketList}-->
+						<!--{? market == .key_}-->
+						<li class="active"><span onclick="moveMenu('./market_setting?market={.key_}')"><img src="../images/common/ico_connector_{.key_}.png" align="absmiddle" alt="{.value_}"> {.value_}</span></li>
+						<!--{ : }-->
+						<li><span onclick="moveMenu('./market_setting?market={.key_}')"><img src="../images/common/ico_connector_{.key_}.png" align="absmiddle" alt="{.value_}"> {.value_}</span></li>
+						<!--{ / }-->
+					<!--{ / }-->
+					</ul>
+	
+					<!-- //탭메뉴 -->
+					<table class="market-table-style" width="100%"  cellpadding="0" cellspacing="0">
+						<colgroup>
+							<col width="200" /><col />
+						</colgroup>
+						<tbody>
+						<tr valign="top">
+							<td>
+								<div class="th-seller">판매자 아이디</div>
+								<dl class="market_seller">
+								<!--{@ accountList}-->
+									<!--{? sellerId == .sellerId}-->
+									<dt class="active">{.sellerId}</dt>
+									<dd style="display:block">
+										<ul>
+											<li class="act {? pageMode == 'AccountSet'}on{ / }" onclick="moveMenu('./market_setting?market={market}&sellerId={.sellerId}&accountSeq={.accountSeq}&pageMode=AccountSet')">
+												계정설정
+											</li>
+											<li class="add {? pageMode == 'AddInfoListSet' || pageMode == 'AddInfoRegistSet'}on{ / }" onclick="moveMenu('./market_setting?market={market}&sellerId={.sellerId}&pageMode=AddInfoListSet')">
+												필수정보 설정
+											</li>
+											<li class="ctg {? pageMode == 'CategoryMatchingListSet'}on{ / }" onclick="moveMenu('./market_setting?market={market}&sellerId={.sellerId}&pageMode=CategoryMatchingListSet')">
+												카테고리 매칭
+											</li>
+										</ul>
+									</dd>
+									<!--{ : }-->
+									<dt onclick="moveMenu('./market_setting?market={market}&sellerId={.sellerId}&accountSeq={.accountSeq}&pageMode=AccountSet')">
+										{.sellerId}
+									</dt>
+									<!--{ / }-->
+								<!--{ / }-->
+								</dl>
+							</td>
+							<td>
+								<div id="rightContentLay" style="min-height:630px;">
+									{# RIGHT_CONTENT}
+								</div>
+							</td>
+						</tr>
+						</tbody>
+					</table>
+				</div>
+				<!--{ / }-->

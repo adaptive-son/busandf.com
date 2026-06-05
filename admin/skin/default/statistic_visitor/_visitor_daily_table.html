@@ -1,0 +1,29 @@
+<table width="100%" class="simpledata-table-style" style="margin:auto;">
+	<col width="13%" /><col width="13%" /><col width="" /><col width="13%" /><col width="" /><col width="13%" />
+	<tr>
+		<th>일</th>
+		<th>페이지뷰</th>
+		<th>전일대비 증감율(페이지뷰)</th>
+		<th>방문자수</th>
+		<th>전일대비 증감율(방문자수)</th>
+		<th>인당페이지뷰</th>
+	</tr>
+	<tr>
+		<td align="center">합계</td>
+		<td align="center"><font color="{seriesColors[0]}">{=number_format(dataForTableSum.pv)}</font></td>
+		<td align="center"></td>
+		<td align="center"><font color="{seriesColors[1]}">{=number_format(dataForTableSum.visit)}</font></td>
+		<td align="center"></td>
+		<td align="center">{dataForTableSum.pvPerVisit}</td>
+	</tr>
+	{@dataForTable}
+	<tr>
+		<td align="center">{.key_+1}일</td>
+		<td align="center"><font color="{seriesColors[0]}">{=number_format(.pv)}</font></td>
+		<td align="center">{=round(abs(.pvGrowth),1)}% {?.pvGrowth>0}<font color=blue>▲</font>{:.pvGrowth<0}<font color=red>▼</font>{/}</td>
+		<td align="center"><font color="{seriesColors[1]}">{=number_format(.visit)}</font></td>
+		<td align="center">{=round(abs(.visitGrowth),1)}% {?.visitGrowth>0}<font color=blue>▲</font>{:.visitGrowth<0}<font color=red>▼</font>{/}</td>
+		<td align="center">{.pvPerVisit}</td>
+	</tr>
+	{/}
+</table>

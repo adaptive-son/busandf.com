@@ -1,0 +1,672 @@
+{ #layout_header }
+
+<style style="text/css">
+	.btnhelp {display:inline-block; width:14px; height:14px; cursor:pointer; background:url('../images/common/bg_icon.png'); vertical-align:middle;margin-bottom:2px}
+</style>
+<script type="text/javascript" src="/app/javascript/plugin/jquery.fmdomsaver.js"></script>
+<script type="text/javascript" src="/app/javascript/plugin/jquery.colorpicker.min.js"></script>
+<script type="text/javascript" src="/app/javascript/plugin/custom-color-picker.js"></script>
+<script type="text/javascript" src="/app/javascript/js/scm.common.js"></script>
+<script type="text/javascript" src="/app/javascript/js/admin-goodsQuickRegist.js"></script>
+<script type="text/javascript">
+	$(document).ready(function(){
+		quick_regist_js_init(
+			'{loadStatus}', 
+			'{cfg_order.runout}', 
+			'{cfg_order.ableStockLimit}', 
+			'{scm_cfg.use}', 
+			'{scm_cfg.set_default_date}', 
+			{=json_encode(whData['warehouse'])}, 
+			{=json_encode(whData['location'])} 
+		);
+	});
+</script>
+
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar">
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2>[실물] 일반상품 빠른등록</h2>
+		</div>
+
+		<!-- 좌측 버튼 -->
+		<ul class="page-buttons-left"></ul>
+
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right">
+			<li><span class="btn large"><button type="button" onclick="saveGoodsData();">빠른 등록</button></span></li>
+		</ul>
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+<br style="line-height:30px;" />
+
+<form name="batchRegistFrm" method="post" action="../goods_process/save_tmp_goods_row" target="actionFrame">
+<input type="hidden" name="tmp_seq" value="{tmpData.tmp_seq}" />
+<input type="hidden" name="act_type" value="add" />
+<input type="hidden" class="provider_seq" name="provider_seq" value="{tmpData.provider_seq}" />
+<input type="hidden" class="commission_type" name="commission_type" value="{current_provider['commission_type']}" />
+<!--{ ? tmpData.provider_seq > 1 || scm_cfg.use != 'Y' || !scm_cfg.set_default_date && !sellermode }-->
+<input type="hidden" name="stock_type" value="" />
+<!--{ : }-->
+<input type="hidden" name="stock_type" value="scm" />
+<!--{ / }-->
+<table class="info-table-style" width="100%">
+	<colgroup>
+		<col width="12%" /><col width="20%"  />
+		<col width="12%" /><col width="30%" />
+		<col width="12%" /><col />
+	</colgroup>
+	<tbody>
+		<!--{ ? serviceLimit('H_AD') && !sellermode }-->
+		<tr>
+			<th class="its-th-align center">승인 여부</th>
+			<td class="its-td-align left pdl5">
+				<label><input type="radio" name="provider_status" value="1" {?tmpData.provider_status}checked{/} onclick="domSaverSendData(this);" /> 승인</label>
+				<label><input type="radio" name="provider_status" value="0" {?!tmpData.provider_status}checked{/} onclick="domSaverSendData(this);" /> 미승인</label>
+			</td>
+			<th class="its-th-align center">판매자</th>
+			<td class="its-td-align left pdl5">
+				<div class="ui-widget">
+					<select name="provider_seq_selector" style="vertical-align:middle;">
+					<option value="1" {?tmpData.provider_seq==1}selected{/}>본사</option>
+					<!--{ @ provider_list }-->
+					<option value="{.provider_seq}" commissionType="{.commission_type}" providerStatus="{.provider_status}" {?tmpData.provider_seq==.provider_seq}selected{/}>{.provider_name}({.provider_id})</option>
+					<!--{ / }-->
+					</select>
+					&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+					<input type="text" name="provider_name" value="{current_provider['provider_name']}" readonly />
+				</div>
+			</td>
+			<th class="its-th-align center"></th>
+			<td class="its-td-align left pdl5"></td>
+		</tr>
+		<!--{ / }-->
+		<tr>
+			<th class="its-th-align center">과세 여부</th>
+			<td class="its-td-align left pdl5">
+				<label><input type="radio" name="tax" value="tax" {?tmpData.tax!='exempt'}checked{/} onclick="domSaverSendData(this);" /> 과세</label>
+				<!--{ ? serviceLimit('H_NFR') }-->
+				<label><input type="radio" name="tax" value="exempt" {?tmpData.tax=='exempt'}checked{/} onclick="domSaverSendData(this);" /> 비과세</label>
+				<!--{ / }-->
+			</td>
+			<th class="its-th-align center">
+				재고에 따른 판매
+				<span class="btn small whiteblue"><button type="button" onclick="{?serviceLimit('H_FR')}{=serviceLimit('A1')}{:}open_runout_setting_popup();{/}">설정</button></span>
+			</th>
+			<td class="its-td-align left pdl5">
+				<span class="runout-msg-lay"></span>
+				<input type="hidden" name="runout_policy" value="{tmpData.runout_policy}" />
+				<input type="hidden" name="able_stock_limit" value="{tmpData.able_stock_limit}" />
+			</td>
+			<th class="its-th-align center">
+				배송정책
+				<span class="btn small whiteblue"><button type="button" onclick="open_shipping_setting_popup('set_provider_shipping_setting', 'selected_provider_shipping_group');">선택</button></span>
+			</th>
+			<td class="its-td-align left pdl5">
+				<font class="shipping-group-name">{shippingData.shipping_group_name}</font>
+				(<span class="shipping-group-seq">{shippingData.shipping_group_seq}</span>)
+				<span class="shipping-default-yn { ? shippingData.default_yn != 'Y' }hide{ / } basic_black_box">기본</span>
+				<input type="hidden" name="shipping_group_seq" value="{shippingData.shipping_group_seq}" />
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th-align center">노출 여부</th>
+			<td class="its-td-align left pdl5">
+				<label><input type="radio" name="goods_view" value="look" {?tmpData.goods_view=='look'}checked{/} onclick="domSaverSendData(this);" /> 노출</label>
+				<label><input type="radio" name="goods_view" value="notLook" {?tmpData.goods_view!='look'}checked{/} onclick="domSaverSendData(this);" /> 미노출</label>
+			</td>
+			<th class="its-th-align center">
+				상태
+				<span class="btnhelp" onclick="helpOpenDialog('goods_satatus');"></span>
+			</th>
+			<td class="its-td-align left pdl5">
+				↑상기 ‘재고에 따른 판매’에 따라 자동 등록
+			</td>
+			<th class="its-th-align center"></th>
+			<td class="its-td-align left pdl5"></td>
+		</tr>
+		<!--{ ? scm_cfg.use == 'Y' && !sellermode }-->
+		<tr class="scm-box {?tmpData.provider_seq>1}hide{/}">
+			<th class="its-th-align center">
+				기초재고 기초일자
+				<span class="btnhelp"onclick="helpOpenDialog('default_revision_date');"></span>
+			</th>
+			<td class="its-td-align left pdl5">
+				<!--{ ? scm_cfg.set_default_date }-->
+				{scm_cfg.set_default_date}
+				<!--{ : }-->
+				재고기초 > <span class="click-lay" onclick="window.open('../scm_basic/config');">절사/환율, 기초일자</span>에서 설정
+				<!--{ / }-->
+			</td>
+			<th class="its-th-align center">재고관리 분류</th>
+			<td class="its-td-align left pdl5">
+				<!--{ @ range(1, 4) }-->
+				<select name="scm_catagory[]" class="simple scm-category" depth="{.value_}" onchange="getChildScmCategory(this, 'scm-category');scmCategorySendData(this);">
+					<option value="">{.value_}차 분류</option>
+					<!--{ @ categoryinfo[.value_] }-->
+					<option value="{..category_code}" {?scmCategory[.value_]==..category_code}selected{/}>{..title}</option>
+					<!--{ / }-->
+				</select>
+				<!--{ / }-->
+			</td>
+			<th class="its-th-align center"></th>
+			<td class="its-td-align left pdl5"></td>
+		</tr>
+		<!--{ / }-->
+	</tbody>
+</table>
+
+<div class="clearbox">
+	<ul class="left-btns clearbox">
+		<li>
+			<span class="btn small black"><button type="button" onclick="save_tmp_goods_row('remove');">삭제</button></span>
+			<span class="btn small black"><button type="button" onclick="save_tmp_goods_row('copy');">복사</button></span>
+			<span class="btn small black"><button type="button" onclick="save_tmp_goods_row('add');">추가</button></span>
+		</li>
+	</ul>
+</div>
+<table class="info-table-style quick-goods-regist-table" width="100%">
+<thead>
+<tr>
+	<th class="its-th-align center" rowspan="2" width="30"><input type="checkbox" class="allChk" /></th>
+	<th class="its-th-align center" rowspan="2" width="170">상품명</th>
+	<th class="its-th-align center" rowspan="2">옵션</th>
+	<th class="its-th-align center" rowspan="2" width="80">
+		무게(kg)<br/>
+		<div class="all-batch-lay">
+			<input type="text" size="2" class="all-batch-weight" />
+			<span class="btn small gray"><button type="button" onclick="allBatchSave(this, 'all');">▼</button></span>
+		</div>
+	</th>
+	<!--{ ? tmpData.provider_seq == 1 && scm_cfg.use == 'Y' && scm_cfg.set_default_date }-->
+	<th class="its-th-align center option-box-title-lay" colspan="4">기초재고 <span class="btnhelp"onclick="helpOpenDialog('default_revision');"></span></th>
+	<!--{ : tmpData.provider_seq == 1 }-->
+	<th class="its-th-align center option-box-title-lay" colspan="3">기초재고 <span class="btnhelp"onclick="helpOpenDialog('default_revision');"></span></th>
+	<!--{ : }-->
+	<th class="its-th-align center option-box-title-lay" colspan="2">기초재고 <span class="btnhelp"onclick="helpOpenDialog('default_revision');"></span></th>
+	<!--{ / }-->
+	<th class="its-th-align center" width="70" rowspan="2">
+		안전<br/>
+		<div class="all-batch-lay" style="display:inline-block;">
+			<input type="text" size="2" class="all-batch-safe_stock" />
+			<span class="btn small gray"><button type="button" onclick="allBatchSave(this, 'all');">▼</button></span>
+		</div>
+	</th>
+	<!--{ ? serviceLimit('H_AD') }-->
+	<th class="its-th-align center seller-box {?tmpData.provider_seq==1}hide{/}" width="60" rowspan="2">정산금액</th>
+	<th class="its-th-align center seller-box {?tmpData.provider_seq==1}hide{/}" width="80" rowspan="2">
+		수수료
+		<!--{ ? !sellermode }-->
+		<br/>
+		<div class="all-batch-lay" style="display:inline-block;">
+			<input type="text" size="2" class="all-batch-commission_rate" />
+			<span class="commission-type-unit">
+				<!--{ ? current_provider['commission_type'] == 'SUPR' }-->원<!--{ : }-->%<!--{ / }-->
+			</span>
+			<span class="btn small gray"><button type="button" onclick="allBatchSave(this, 'all');">▼</button></span>
+		</div>
+		<!--{ / }-->
+	</th>
+	<!--{ / }-->
+	<th class="its-th-align center" rowspan="2" width="170">
+		정가→판매가(KRW)<br/>
+		<div class="all-batch-lay" style="display:inline-block;">
+			<input type="text" size="5" class="all-batch-consumer_price" />
+			<span class="btn small gray"><button type="button" onclick="allBatchSave(this, 'all');">▼</button></span>
+		</div>
+		<div class="all-batch-lay" style="display:inline-block;">
+			<input type="text" size="5" class="all-batch-price" />
+			<span class="btn small gray"><button type="button" onclick="allBatchSave(this, 'all');">▼</button></span>
+		</div>
+	</th>
+	<th class="its-th-align center" rowspan="2" width="80">
+		옵션노출<br/>
+		<div class="all-batch-lay" style="display:inline-block;">
+			<select class="simple all-batch-option_view">
+				<option value="N">N</option>
+				<option value="Y">Y</option>
+			</select>
+			<span class="btn small gray"><button type="button" onclick="allBatchSave(this, 'all');">▼</button></span>
+		</div>
+	</th>
+</tr>
+<tr>
+	<!--{ ? scm_cfg.use == 'Y' && scm_cfg.set_default_date && !sellermode }-->
+	<th class="its-th-align left pdl5 option-box-subtitle-lay scm-box {?tmpData.provider_seq>1}hide{/}" width="300">
+		<center>창고 및 로케이션</center>
+		<div class="all-batch-lay" style="display:inline-block;">
+			<select class="simple all-batch-warehouse warehouse" onchange="select_warehouse(this, 'nosave');">
+				<!--{ @ whData['warehouse'] }-->
+				<option value="{.wh_seq}">{.wh_name}</option>
+				<!--{ / }-->
+			</select>
+			<select class="simple all-batch-location_w location_w">
+				<!--{ @ whData['location'] }-->
+				<option value="{.key_}">{.key_}</option>
+				<!--{ / }-->
+			</select>
+			<select class="simple all-batch-location_l location_l">
+				<!--{ @ whData['location'][1] }-->
+				<option value="{.key_}">{.key_}</option>
+				<!--{ / }-->
+			</select>
+			<select class="simple all-batch-location_h location_h">
+				<!--{ @ whData['location'][1][1] }-->
+				<option value="{.key_}">{.key_}</option>
+				<!--{ / }-->
+			</select>
+			<span class="btn small gray"><button type="button" onclick="allBatchSave(this, 'all');">▼</button></span>
+		</div>
+	</th>
+	<!--{ / }-->
+	<th class="its-th-align center option-box-subtitle-lay" width="70">
+		재고<br/>
+		<div class="all-batch-lay" style="display:inline-block;">
+			<input type="text" size="2" class="all-batch-stock" {?!scm_cfg.set_default_date}disabled{/} />
+			<!--{ ? scm_cfg.set_default_date }-->
+			<span class="btn small gray"><button type="button" onclick="allBatchSave(this, 'all');">▼</button></span>
+			<!--{ / }-->
+		</div>
+	</th>
+	<th class="its-th-align center option-box-subtitle-lay" width="70">
+		불량<br/>
+		<div class="all-batch-lay" style="display:inline-block;">
+			<input type="text" size="2" class="all-batch-badstock" {?!scm_cfg.set_default_date}disabled{/} />
+			<!--{ ? scm_cfg.set_default_date }-->
+			<span class="btn small gray"><button type="button" onclick="allBatchSave(this, 'all');">▼</button></span>
+			<!--{ / }-->
+		</div>
+	</th>
+	<th class="its-th-align center option-box-subtitle-lay admin-box {?tmpData.provider_seq>1}hide{/}" width="80">
+		매입가(KRW)<br/>
+		<div class="all-batch-lay" style="display:inline-block;">
+			<input type="text" size="2" class="all-batch-supply_price" {?!scm_cfg.set_default_date}disabled{/} />
+			<!--{ ? scm_cfg.set_default_date }-->
+			<span class="btn small gray"><button type="button" onclick="allBatchSave(this, 'all');">▼</button></span>
+			<!--{ / }-->
+		</div>
+	</th>
+</tr>
+</thead>
+<tbody class="quick-goods-regist-tbody">
+<!--{ @ tmpData.goods }-->
+	<!--{ @ .options }-->
+<tr class="option-row-{.goods_seq} option-rows" goodsSeq="{.goods_seq}">
+		<!--{ ? ..index_ == 0 }-->
+	<td class="its-td-align center goods-seq-td" rowspan="{=count(.options)}">
+		<input type="checkbox" name="goods_seq[]" class="chk" value="{.goods_seq}" />
+	</td>
+	<td class="its-td-align left pdl5 goods-name-td" style="vertical-align:top;" rowspan="{=count(.options)}">
+		<div class="right" style="width:98%;">
+			<input type="text" name="goods_name[{.goods_seq}]" class="goods_name" style="width:50%;" value="{.goods_name}" title="상품명" onblur="domSaverSendData(this);" />
+			<input type="text" name="goods_code[{.goods_seq}]" class="goods_code" style="width:30%;" value="{.goods_code}" title="기본코드" onblur="domSaverSendData(this);" />
+			<div style="margin-top:5px;">
+				<input type="hidden" name="option_use[{.goods_seq}]" class="option_use" value="{.option_use}" />
+			<!--{ ? .option_use == 'Y' }-->
+				<span class="btn small whiteblue"><button type="button" onclick="open_options_create_popup('create_option_popup', '{.goods_seq}', 'create_option_batch_regist', '{tmpData.tmp_seq}');">옵션 : 있음</button></span>
+			<!--{ : }-->
+				<span class="btn small whiteblue"><button type="button" onclick="open_options_create_popup('create_option_popup', '{.goods_seq}', 'create_option_batch_regist', '{tmpData.tmp_seq}');">옵션 : 없음</button></span>
+			<!--{ / }-->
+			</div>
+		</div>
+	</td>
+		<!--{ / }-->
+	<td class="its-td-align center">
+		<table width="90%" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;">
+		<!--{ @ ..opt_values }-->
+		<tr>
+			<td width="55" height="20">{...value_}</td>
+			<td width="12" style="text-align:center;">
+			<!--{ ? ..newtype[...key_] == 'color' }-->
+				<div style="background-color:{..color};border:1px solid #c5c5c5;width:10px;height:10px;"></div>
+			<!--{ / }-->
+			</td>
+			<td class="left pdl5" height="20">{..opt_codes[...key_]}</td>
+		</tr>
+		<!--{ / }-->
+		</table>
+		<input type="hidden" name="option_seq[{.goods_seq}][]" class="option_seq" value="{..option_seq}" />
+	</td>
+	<td class="its-td-align left pdl5" style="vertical-align:top;">
+		<input type="text" name="weight[{..option_seq}]" class="weight" style="width:40%;" value="{..weight}" onblur="domSaverSendData(this);" />
+		<!--{ ? ..index_ == 0 && .option_use == 'Y' }-->
+		<span class="btn small gray"><button type="button" onclick="allBatchSave(this, 'goods');">▼</button></span>
+		<!--{ / }-->
+	</td>
+	<!--{ ? scm_cfg.use == 'Y' && scm_cfg.set_default_date && !sellermode }-->
+	<td class="its-td-align left pdl5 bg-pastelred scm-box {?tmpData.provider_seq>1}hide{/}" style="vertical-align:top;">
+		<!--{ @ ..revision }-->
+		<div class="warehouse-lay-{..option_seq} revision-row-{...revision_seq}" rseq="{...revision_seq}" style="height:25px;">
+			<input type="hidden" name="revision_seq[{..option_seq}][]" class="revision_seq" value="{...revision_seq}" />
+			<select name="warehouse[{..option_seq}][]" class="simple warehouse" onchange="select_warehouse(this, '');" whSeq="{...wh_seq}">
+				<option value="">창고 선택</option>
+				<!--{ @ whData['warehouse'] }-->
+				<option value="{....wh_seq}" {?....wh_seq==...wh_seq}selected{/}>{....wh_name}</option>
+				<!--{ / }-->
+			</select>
+			<select name="location_w[{..option_seq}][]" class="simple location_w" onchange="scmLocationSendData(this);" {?!...wh_seq}disabled style="background-color:#efefef;"{/}>
+				<!--{ @ ...location }-->
+				<option value="{....key_}" {?...position_arr[0]==....key_}selected{/}>{....key_}</option>
+				<!--{ / }-->
+			</select>
+			<select name="location_l[{..option_seq}][]" class="simple location_l" onchange="scmLocationSendData(this);" {?!...wh_seq}disabled style="background-color:#efefef;"{/}>
+				<!--{ @ ...location[...position_arr[0]] }-->
+				<option value="{....key_}" {?...position_arr[1]==....key_}selected{/}>{....key_}</option>
+				<!--{ / }-->
+			</select>
+			<select name="location_h[{..option_seq}][]" class="simple location_h" onchange="scmLocationSendData(this);" {?!...wh_seq}disabled style="background-color:#efefef;"{/}>
+				<!--{ @ ...location[...position_arr[0]][...position_arr[1]] }-->
+				<option value="{....key_}" {?...position_arr[2]==....key_}selected{/}>{....key_}</option>
+				<!--{ / }-->
+			</select>
+			<!--{ ? ...index_ == 0 }-->
+			<span class="btn small"><button type="button" onclick="add_tmp_revision_data(this);">┿</button></span>
+			<!--{ : }-->
+			<span class="btn small"><button type="button" onclick="remove_tmp_revision_data(this);">━</button></span>
+			<!--{ / }-->
+		</div>
+		<!--{ / }-->
+	</td>
+	<!--{ / }-->
+	<td class="its-td-align left pdl5 bg-pastelred" style="vertical-align:top;">
+		<!--{ ? tmpData.provider_seq == 1 && scm_cfg.use == 'Y' && !sellermode }-->
+			<!--{ @ ..revision }-->
+		<div class="stock-lay-{..option_seq} revision-row-{...revision_seq}" rseq="{...revision_seq}" style="height:25px;">
+			<input type="text" size="3" name="stock[{..option_seq}][]" class="stock" style="width:40%;" value="{...stock}" {?!...wh_seq || !scm_cfg.set_default_date}disabled{/} onblur="domSaverSendData(this);"/>
+				<!--{ ? ..index_ == 0 && ...index_ == 0 && .option_use == 'Y' }-->
+			<span class="btn small gray"><button type="button" onclick="allBatchSave(this, 'goods');">▼</button></span>
+				<!--{ / }-->
+		</div>
+			<!--{ / }-->
+		<!--{ : }-->
+		<input type="text" size="3" name="stock[{..option_seq}][]" class="stock" style="width:40%;" value="{..stock}" onblur="domSaverSendData(this);" />
+			<!--{ ? ..index_ == 0 && .option_use == 'Y' }-->
+		<span class="btn small gray"><button type="button" onclick="allBatchSave(this, 'goods');">▼</button></span>
+			<!--{ / }-->
+		<!--{ / }-->
+	</td>
+	<td class="its-td-align left pdl5 bg-pastelred" style="vertical-align:top;">
+		<!--{ ? tmpData.provider_seq == 1 && scm_cfg.use == 'Y' && !sellermode }-->
+			<!--{ @ ..revision }-->
+		<div class="badstock-lay-{..option_seq} revision-row-{...revision_seq}" rseq="{...revision_seq}" style="height:25px;">
+			<input type="text" size="3" name="badstock[{..option_seq}][]" class="badstock" style="width:40%;" value="{...badstock}" {?!...wh_seq || !scm_cfg.set_default_date}disabled{/} onblur="domSaverSendData(this);" />
+				<!--{ ? ..index_ == 0 && ...index_ == 0 && .option_use == 'Y' }-->
+			<span class="btn small gray"><button type="button" onclick="allBatchSave(this, 'goods');">▼</button></span>
+				<!--{ / }-->
+		</div>
+			<!--{ / }-->
+		<!--{ : }-->
+		<input type="text" size="3" name="badstock[{..option_seq}][]" class="badstock" style="width:40%;" value="{..badstock}" onblur="domSaverSendData(this);" />
+			<!--{ ? ..index_ == 0 && .option_use == 'Y' }-->
+		<span class="btn small gray"><button type="button" onclick="allBatchSave(this, 'goods');">▼</button></span>
+			<!--{ / }-->
+		<!--{ / }-->
+	</td>
+	<td class="its-td-align left pdl5 bg-pastelred admin-box {?tmpData.provider_seq>1}hide{/}" style="vertical-align:top;">
+		<!--{ ? tmpData.provider_seq == 1 && scm_cfg.use == 'Y' && !sellermode }-->
+			<!--{ @ ..revision }-->
+		<div class="supplyprice-lay-{..option_seq} revision-row-{...revision_seq}" rseq="{...revision_seq}" style="height:25px;">
+			<input type="text" size="3" name="supply_price[{..option_seq}][]" class="supply_price" style="width:40%;" value="{...supply_price}" {?!...wh_seq || !scm_cfg.set_default_date}disabled{/} onblur="domSaverSendData(this);" />
+				<!--{ ? ..index_ == 0 && ...index_ == 0 && .option_use == 'Y' }-->
+			<span class="btn small gray"><button type="button" onclick="allBatchSave(this, 'goods');">▼</button></span>
+				<!--{ / }-->
+		</div>
+			<!--{ / }-->
+		<!--{ : }-->
+		<input type="text" size="3" name="supply_price[{..option_seq}][]" class="supply_price" style="width:40%;" value="{..supply_price}" onblur="domSaverSendData(this);" />
+			<!--{ ? ..index_ == 0 && .option_use == 'Y' }-->
+		<span class="btn small gray"><button type="button" onclick="allBatchSave(this, 'goods');">▼</button></span>
+			<!--{ / }-->
+		<!--{ / }-->
+	</td>
+	<td class="its-td-align left pdl5" style="vertical-align:top;">
+		<input type="text" size="3" name="safe_stock[{..option_seq}]" class="safe_stock" style="width:40%;" value="{..safe_stock}" onblur="domSaverSendData(this);" />
+		<!--{ ? ..index_ == 0 && .option_use == 'Y' }-->
+		<span class="btn small gray"><button type="button" onclick="allBatchSave(this, 'goods');">▼</button></span>
+		<!--{ / }-->
+	</td>
+	<!--{ ? serviceLimit('H_AD') }-->
+	<td class="its-td-align right pdr5 seller-box {?tmpData.provider_seq==1}hide{/}" style="vertical-align:top;">
+		<span class="commission_price_lay">{=number_format(..commission_price, 2)}</span>
+	</td>
+	<td class="its-td-align left pdl5 seller-box {?tmpData.provider_seq==1}hide{/}" style="vertical-align:top;">
+		<!--{ ? sellermode }-->
+			{..commission_rate}
+				<!--{ ? current_provider['commission_type'] == 'SUPR' }-->원<!--{ : }-->%<!--{ / }-->
+		<!--{ : }-->
+		<input type="text" size="3" name="commission_rate[{..option_seq}]" class="commission_rate" style="width:40%;" value="{..commission_rate}" onblur="calculate_commission(this);" />
+			<!--{ ? ..index_ == 0 && .option_use == 'Y' }-->
+		<span class="btn small gray"><button type="button" onclick="allBatchSave(this, 'goods');">▼</button></span>
+			<!--{ / }-->
+		<!--{ / }-->
+	</td>
+	<!--{ / }-->
+	<td class="its-td-align left pdl5 bg-lightyellow" style="vertical-align:top;">
+		<table width="100%" cellpadding="0" cellspacing="0" border="0">
+		<tr>
+			<td>
+				<input type="text" size="10" name="consumer_price[{..option_seq}]" class="consumer_price" style="width:50%;" value="{..consumer_price}" onblur="calculate_commission(this);" />
+				<!--{ ? ..index_ == 0 && .option_use == 'Y' }-->
+				<span class="btn small gray"><button type="button" onclick="allBatchSave(this, 'goods');">▼</button></span>
+				<!--{ / }-->
+			</td>
+			<td>
+				<input type="text" size="10" name="price[{..option_seq}]" class="price" style="width:50%;"  value="{..price}" onblur="calculate_commission(this);" />
+				<!--{ ? ..index_ == 0 && .option_use == 'Y' }-->
+				<span class="btn small gray"><button type="button" onclick="allBatchSave(this, 'goods');">▼</button></span>
+				<!--{ / }-->
+			</td>
+		</tr>
+		</table>
+	</td>
+	<td class="its-td-align left pdl5" style="vertical-align:top;">
+		<select name="option_view[{..option_seq}]" class="simple option_view"  onchange="domSaverSendData(this);">
+			<option value="N" {?..option_view=='N'}selected{/}>N</option>
+			<option value="Y" {?..option_view=='Y'}selected{/}>Y</option>
+		</select>
+		<!--{ ? ..index_ == 0 && .option_use == 'Y' }-->
+		<span class="btn small gray"><button type="button" onclick="allBatchSave(this, 'goods');">▼</button></span>
+		<!--{ / }-->
+	</td>
+</tr>
+	<!--{ / }-->
+<!--{ / }-->
+</tbody>
+</table>
+</form>
+
+
+
+
+
+
+
+
+
+
+
+
+<div id="popup_shipping_setting" class="hide">
+	<table class="info-table-style" width="100%">
+	<thead>
+	<tr>
+		<th class="its-th-align center">배송그룹명 (배송그룹번호)</th>
+		<th class="its-th-align center">배송비계산기준</th>
+	</tr>
+	</thead>
+	<tbody>
+	<tr class="default-row hide">
+		<td class="its-td-align left pdl5">
+			<label><input type="radio" name="sel_shipping_group" value="[:SHIPPING_GROUP_SEQ:]" />
+			<span class="sel_shipping_group_name">[:SHIPPING_GROUP_NAME:]</span>
+			([:SHIPPING_GROUP_SEQ:])
+			<span class="sel_shipping_default_yn basic_black_box [:SHIPPING_DEFAULT_CLASS:]">[:SHIPPING_DEFAULT_YN:]</span>
+			</label>
+		</td>
+		<td class="its-td-align left pdl5">[:SHIPPING_CALCULATE_TYPE:]</td>
+	</tr>
+	</tbody>
+	</table>
+	<div style="width:100%;text-align:center;margin-top:20px;">
+		<span class="btn large cyanblue"><button type="button" class="shipping-apply-button">적용</button></span>
+	</div>
+</div>
+<div id="popup_runout_setting" class="hide">
+	<div style="padding-bottom:5px;">
+		<label style="width:80px;display:inline-block;"><input type="radio" name="runout_type" value="shop" { ? !tmpData.runout_policy  }checked{ / } onclick="chk_runout_policy('{cfg_order.runout}', '{cfg_order.ableStockLimit}');" /> 통합세팅</label>
+		(설정><a href="../setting/order" target="_blank"><span class=" highlight-link hand">주문</span></a>)
+	</div>
+	<table width="100%" class="info-table-style stock-qa-table" id="shop_runout">
+	<col width="180" /><col width="300" /><col width="230" /><col width="280" /><col />
+	<tr>
+		<td class="its-td center">판매 방식</td>
+		<td class="its-td center">상황의 발생</td>
+		<td class="its-td center">재고(가용재고)의 변화</td>
+		<td class="its-td center">상품의 상태 처리	</td>
+		<td class="its-td center">결과</td>
+	</tr>
+	<!--{ ? cfg_order.runout == 'stock' }-->
+	<tr>
+		<td class="its-td" rowspan="2">재고가 있으면 판매</td>
+		<td class="its-td">[좋은일] 상품을 발송(출고완료)하여</td>
+		<td class="its-td">재고가 0 이 될 때</td>
+		<td class="its-td">품절(또는 재고확보중)로 자동 업데이트되어</td>
+		<td class="its-td">판매 중지</td>
+	</tr>
+	<tr>
+		<td class="its-td">[나쁜일] 결제취소/반품/주문처리되돌리기로</td>
+		<td class="its-td">재고가 1 이상이 될 때</td>
+		<td class="its-td">정상으로 자동 업데이트되어</td>
+		<td class="its-td">판매 가능</td>
+	</tr>
+	<!--{ / }-->
+	<!--{ ? cfg_order.runout == 'ableStock' }-->
+	<tr>
+		<td class="its-td" rowspan="2">가용재고가 있으면 판매</td>
+		<td class="its-td">[좋은일] 상품의 주문으로</td>
+		<td class="its-td">가용재고가 {cfg_order.ableStockLimit} 이하로 될 때</td>
+		<td class="its-td">품절(또는 재고확보중)로 자동 업데이트되어</td>
+		<td class="its-td">판매 중지</td>
+	</tr>
+	<tr>
+		<td class="its-td">[나쁜일] 결제취소/반품/주문처리되돌리기로</td>
+		<td class="its-td">가용재고가 {cfg_order.ableStockLimit+1} 이상이 될 </td>
+		<td class="its-td">정상으로 자동 업데이트되어</td>
+		<td class="its-td">판매 가능</td>
+	</tr>
+	<!--{ / }-->
+	<!--{ ? cfg_order.runout == 'unlimited' }-->
+	<tr>
+		<td class="its-td" rowspan="2">재고와 상관없이 판매</td>
+		<td class="its-td">[좋은일] 상품을 발송(출고완료)하여</td>
+		<td class="its-td">재고가 차감되어도</td>
+		<td class="its-td">정상으로 유지되어</td>
+		<td class="its-td">판매 중지되지 않고 판매 가능</td>
+	</tr>
+	<tr>
+		<td class="its-td">[나쁜일] 결제취소/반품/주문처리되돌리기로</td>
+		<td class="its-td">재고와 가용재고가 증가되면 </td>
+		<td class="its-td">당연히 정상으로 유지되어</td>
+		<td class="its-td">판매 가능</td>
+	</tr>
+	<!--{ / }-->
+	</table>
+	<br/><br/>
+	<div style="padding-bottom:5px;">
+		<label><input type="radio" name="runout_type" value="goods" { ? tmpData.runout_policy  }checked{ / }  onclick="chk_runout_policy('{cfg_order.runout}', '{cfg_order.ableStockLimit}');" /> 개별세팅</label>
+	</div>
+	<table width="100%" class="info-table-style stock-qa-table" id="goods_runout">
+	<col width="180" /><col width="300" /><col width="230" /><col width="280" /><col />
+	<tr>
+		<td class="its-td center">판매 방식</td>
+		<td class="its-td center">상황의 발생</td>
+		<td class="its-td center">재고(가용재고)의 변화</td>
+		<td class="its-td center">상품의 상태 처리	</td>
+		<td class="its-td center">결과</td>
+	</tr>
+	<tr>
+		<td class="its-td" rowspan="2"><label><input type="radio" name="runout" value="stock" { ? tmpData.runout_policy == 'stock' }checked{ / } onclick="chk_runout_policy('{cfg_order.runout}', '{cfg_order.ableStockLimit}');" /> 재고가 있으면 판매</label></td>
+		<td class="its-td">[좋은일] 상품을 발송(출고완료)하여</td>
+		<td class="its-td">재고가  <strong>0</strong> 이 될 때</td>
+		<td class="its-td">품절(또는 재고확보중)로 자동 업데이트되어</td>
+		<td class="its-td">판매 중지</td>
+	</tr>
+	<tr>
+		<td class="its-td">[나쁜일] 결제취소/반품/주문처리되돌리기로</td>
+		<td class="its-td">재고가 <strong>1</strong> 이상이 될 때</td>
+		<td class="its-td">정상으로 자동 업데이트되어</td>
+		<td class="its-td">판매 가능</td>
+	</tr>
+	<tr>
+		<td class="its-td" rowspan="2"><label><input type="radio" name="runout" value="ableStock" { ? tmpData.runout_policy == 'ableStock' }checked{ / } onclick="chk_runout_policy('{cfg_order.runout}', '{cfg_order.ableStockLimit}');" /> 가용재고가 있으면 판매</label></td>
+		<td class="its-td">[좋은일] 상품의 주문으로</td>
+		<td class="its-td">가용재고가  <input type="text" name="ableStockLimit" size="5" value="{tmpData.able_stock_limit}" class="right line onlynumber_signed"  onblur="chk_runout_policy('{cfg_order.runout}', '{cfg_order.ableStockLimit}');"/> 이하로 될 때</td>
+		<td class="its-td">품절(또는 재고확보중)로 자동 업데이트되어</td>
+		<td class="its-td">판매 중지</td>
+	</tr>
+	<tr>
+		<td class="its-td">[나쁜일] 결제취소/반품/주문처리되돌리기로</td>
+		<td class="its-td">가용재고가     <span id="ableStockLimitMsg" style="font-weight:bold"></span> 이상이 될 때</td>
+		<td class="its-td">정상으로 자동 업데이트되어</td>
+		<td class="its-td">판매 가능</td>
+	</tr>
+	<tr>
+		<td class="its-td" rowspan="2"><label><input type="radio" name="runout" value="unlimited" { ? tmpData.runout_policy == 'unlimited' || !tmpData.runout_policy }checked{ / } onclick="chk_runout_policy('{cfg_order.runout}', '{cfg_order.ableStockLimit}');" /> 재고와 상관없이 판매</label></td>
+		<td class="its-td">[좋은일] 상품을 발송(출고완료)하여</td>
+		<td class="its-td">재고가 차감되어도</td>
+		<td class="its-td">정상으로 유지되어</td>
+		<td class="its-td">판매 중지되지 않고 판매 가능</td>
+	</tr>
+	<tr>
+		<td class="its-td">[나쁜일] 결제취소/반품/주문처리되돌리기로</td>
+		<td class="its-td">재고와 가용재고가 증가되면</td>
+		<td class="its-td">당연히 정상으로 유지되어</td>
+		<td class="its-td">판매 가능</td>
+	</tr>
+	</table>
+</div>
+<div id="help_goods_satatus" class="hide">
+	<table class="info-table-style" width="100%">
+	<colgroup>
+		<col width="40%" />
+		<col />
+		<col />
+	</colgroup>
+	<thead>
+	<tr>
+		<th class="its-th-align left pdl5"></th>
+		<th class="its-th-align left pdl5">재고 있음</th>
+		<th class="its-th-align left pdl5">재고 없음</th>
+	</tr>
+	</thead>
+	<tbody>
+	<tr>
+		<th class="its-th-align left pdl5">재고 상관없이 판매함</th>
+		<td class="its-td-align left pdl5">정상</td>
+		<td class="its-td-align left pdl5">정상</td>
+	</tr>
+	<tr>
+		<th class="its-th-align left pdl5">재고 1개 이상 있을때 판매함</th>
+		<td class="its-td-align left pdl5">정상</td>
+		<td class="its-td-align left pdl5">판매중지</td>
+	</tr>
+	<tr>
+		<th class="its-th-align left pdl5">가용재고 ○○개 이상 있을때 판매함</th>
+		<td class="its-td-align left pdl5">정상(재고 >= 가용재고)</td>
+		<td class="its-td-align left pdl5">판매중지(재고 < 가용재고)</td>
+	</tr>
+	</tbody>
+	</table>
+</div>
+<div id="help_default_revision_date" class="hide">
+	기초재고가 있을 경우 입력된 기초재고 기초일자의 기말재고로 등록됩니다.
+</div>
+<div id="help_default_revision" class="hide">
+	기초재고는 시스템 도입 전 보유하고 있는 재고가 있을 경우에만 등록하십시오. <br/>
+	기초재고를 등록함으로써 보유하고 있는 실제 재고와 전산상의 재고가 동일하게 됩니다.
+</div>
+<div id="create_option_popup" class="hide"></div>
+
+{ #layout_footer }

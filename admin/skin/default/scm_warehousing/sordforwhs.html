@@ -1,0 +1,408 @@
+{ #layout_header }
+
+<style type="text/css">
+	#select_trader_lay .page-html-lay {width:100%;text-align:center;margin:10px 0;}
+	#select_trader_lay .page-html-lay span {cursor:pointer;margin:0 5px;color:#000;}
+	#select_trader_lay .page-html-lay span:hover {text-decoration:underline;color:#0276df;}
+	#select_trader_lay .page-html-lay span.current:hover {text-decoration:none;color:#000;}
+</style>
+<script type="text/javascript" src="/app/javascript/js/scm.common.js"></script>
+<script type="text/javascript" src="/app/javascript/plugin/jquery.search.keyword.dropdown.js"></script>
+<script type="text/javascript" src="/app/javascript/plugin/jquery.fmfixedtabletitle.js"></script>
+<script type="text/javascript">
+	$(document).ready(function(){
+		$("#src_keyword_lay").fmsrckeyword({
+			'border'		: '1px solid #3385d4', 
+			'defaultStype'	: '{_GET.keyword_sType}'
+		});
+
+		$('div.fixed-table-lay').css('overflow-y', 'scroll');
+		$('div.fixed-table-lay').scroll(function(){
+			var scrollMax	= $(this).prop('scrollHeight') - $(this).height();
+			if	($(this).scrollTop() >= scrollMax){
+				get_scm_ajax();
+			}
+		});
+
+		$('thead.fixed-top').fmfixedtabletitle({
+			'wrap'			: $('div.fixed-table-lay'), 
+			'positionType'	: 'absolute', 
+			'runPoint'		: '1', 
+			'cellTag'		: 'td', 
+			'height'		: 12, 
+			'padding'		: 5, 
+			'addTop'		: 0, 
+			'addStyle'		: {'border'	: '1px solid #d7d7d7' } 
+		});
+	});
+
+	// 스크롤 페이징
+	var npage		= 1;
+	var nnum		= '{?_GET.perpage}{_GET.perpage}{:}10{/}';
+	var totalCnt	= '{page.totalcount}';
+	var last_cnt	= '{last_cnt}';
+	var loading_status	= 'n';
+	function get_scm_ajax(){
+
+		if	(loading_status == 'n'){
+			loading_status	= 'y';
+			npage++;
+
+			var queryString			= '{_SERVER.QUERY_STRING}';
+			var numbering			= $(".list-row:last").attr('number');
+
+			$("#ajaxLoadingLayer").ajaxStart(function() { loadingStop(this); });
+
+			$.ajax({
+				'url'		: './sordforwhs_pagin',
+				'data'		: {'npage':npage,'nnum':nnum,'queryString':queryString,'numbering':numbering},
+				'type'		: 'post',
+				'dataType'	: 'html',
+				'success'	: function(result) {
+					if(result){
+						$(".scm-ajax-list").append(result);
+						loading_status = 'n';
+					}else{
+						loading_status = 'e';
+					}
+				}
+			});
+			$("#ajaxLoadingLayer").ajaxStart(function() { loadingStart(this); });
+		}
+	}
+	// 월 검색 버튼 클릭시
+	function chgSorderWhsSearchMonth(month){
+		$("input[name=sc_month]").val(month);
+		$("form[name='listSrcForm']").submit();
+	}
+	// 기타 검색조건 변경시
+	function searchformchange(){
+		$("form[name='listSrcForm']").submit();
+	}
+</script>
+
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar">
+
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2>발주대비 입고현황</h2>
+		</div>
+
+		<!-- 좌측 버튼 -->
+		<ul class="page-buttons-left">
+			<li></li>
+		</ul>
+
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right">
+			<li></li>
+		</ul>
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+<form name="listSrcForm" method="get" action="./sordforwhs">
+<!-- 리스트검색폼 : 시작 -->
+<div class="search-form-container">
+	<table class="search-form-table">
+		<tr>
+			<td>
+				<table class="sf-option-table">
+					<colgroup>
+						<col width="70" /><col width="350" />
+						<col width="70" /><col />
+					</colgroup>
+					<tr>
+						<th>발주기간</th>
+						<td colspan="3">
+							<select name="sc_year" class="simple line" style="width:100px;">
+							<!--{ @ range(2015, date('Y')) }-->
+								<option value="{.value_}" { ? _GET.sc_year == .value_ || (!_GET.sc_year && date('Y') == .value_) }selected{/}>{.value_}년</option>
+							<!--{ / }-->
+							</select>
+							<input type="hidden" name="sc_month" value="{_GET.sc_month}" />
+							<!--{ @ range(1, 12) }-->
+								<!--{ ? _GET.sc_month == .value_ }-->
+							<span class="btn small lightblue"><button type="button" onclick="chgSorderWhsSearchMonth('{.value_}');">{=str_pad(.value_, '0', 2, STR_PAD_LEFT)}월</button></span>
+								<!--{ : }-->
+							<span class="btn small"><button type="button" onclick="chgSorderWhsSearchMonth('{.value_}');">{=str_pad(.value_, '0', 2, STR_PAD_LEFT)}월</button></span>
+								<!--{ / }-->
+							<!--{ / }-->
+						</td>
+					</tr>
+					<tr>
+						<th>거래처</th>
+						<td>
+							<select name="sc_currency" class="simple line" style="width:100px;">
+								<!--{ @ currency_list }-->
+								<option value="{.code}" {?_GET.sc_currency==.code}selected{/}>{.code}, {.currency_name}</option>
+								<!--{ / }-->
+							</select>
+							<select name="sc_trader_group" class="simple line" size="1" style="width:100px;" onchange="get_trader_to_group(this);" afterfunc="trader_set">
+								<option value="">그룹</option>
+								<!--{ @ tradersGroup }-->
+								<option value="{.value_}" {?_GET.sc_trader_group==.value_}selected{/}>{.value_}</option>
+								<!--{ / }-->
+							</select>
+							<select name="sc_trader" class="simple line" size="1" style="width:100px;">
+								<option value="">전체</option>
+								<!--{ @ traders }-->
+								<option value="{.trader_seq}" { ? _GET.sc_trader  == .trader_seq }selected{ / }>{.trader_name} {.currency_unit}</option>
+								<!--{ / }-->
+							</select>
+						</td>
+						<th>입고기간</th>
+						<td>
+							<label><input type="radio" name="whs_type" value="Y" {?_GET.whs_type=='Y' || !_GET.whs_type}checked{/} /> 발주 기간과 동일</label>
+							<label><input type="radio" name="whs_type" value="N" {?_GET.whs_type=='N'}checked{/} /> 발주 기간부터 현재일까지</label>
+						</td>
+					</tr>
+				</table>
+			</td>
+		</tr>
+		<tr>
+			<td class="pdt5 center">
+				<span class="src-keyword-button"><button type="submit">검색</button></span>
+			</td>
+		</tr>
+	</table>
+</div>
+
+<div class="clearbox">
+	<ul class="left-btns clearbox">
+		<li>
+			<span class="btn small" onclick="DirectExcelDownload('발주대비입고현황', 'sordforwhs', '{_SERVER.QUERY_STRING}');"><button type="button" name="excel_down"><img src="../images/common/btn_img_ex.gif" align="absmiddle" /> 다운로드</button></span>
+		</li>
+	</ul>
+	<ul class="right-btns clearbox">
+		<li>
+			{? _GET.sc_year }{_GET.sc_year}{ : }{=date('Y')}{ / }년 
+			{? _GET.sc_month }{_GET.sc_month}{ : }{=date('m')}{ / }월
+			{? _GET.sc_currency }
+				{_GET.sc_currency}, {currency_list[_GET.sc_currency]['currency_name']}
+			{ / }
+			(부가세 미포함)
+			&nbsp;&nbsp;&nbsp;
+			<!--{ ? search_yn == 'y' }-->
+			검색 <b>{=number_format(page.totalcount)}</b> 개
+			<!--{ : }-->
+			총 <b>{=number_format(page.totalcount)}</b> 개
+			<!--{ / }-->
+			<select class="custom-select-box-multi" name="orderby" onchange="searchformchange();">
+				<option value="desc_complete_date" {?_GET.orderby=='desc_complete_date'}selected{/}>발주일↓</option>
+				<option value="asc_complete_date" {?_GET.orderby=='asc_complete_date'}selected{/}>발주일↑</option>
+			</select>
+		</li>
+	</ul>
+</div>
+</form>
+
+<!-- 리스트 테이블 : 시작 -->
+<div class="fixed-table-lay" style="position:relative;width:100%;height:570px;{? _GET.sc_currency == 'KRW'}overflow-x:hidden;{ : }overflow-y:scroll;{ / }">
+	<table class="simpledata-table-style" width="{? _GET.sc_currency == 'KRW'}100%{ : }2000{ / }" cellspacing="0">
+		<colgroup>
+			<col width="50" />
+			<col width="150" />
+			<col width="150" />
+			<col width="200" />
+			<!--{ ? _GET.sc_currency == 'KRW' }-->
+			<col width="100" />
+			<col width="150" />
+			<col width="100" />
+			<col width="150" />
+			<!--{ : }-->
+			<col width="70" />
+			<col width="100" />
+			<col width="100" />
+			<col width="100" />
+			<col width="100" />
+			<col width="100" />
+			<col width="100" />
+			<col width="100" />
+			<col width="70" />
+			<col width="100" />
+			<col width="100" />
+			<col width="100" />
+			<col width="100" />
+			<col width="100" />
+			<col width="100" />
+			<col width="100" />
+			<col width="100" />
+			<col width="100" />
+			<!--{ / }-->
+		</colgroup>
+		<thead class="lth fixed-top">
+			<tr>
+				<th class="toptitle" rowspan="{? _GET.sc_currency == 'KRW'}2{ : }4{ / }">번호</th>
+				<th class="toptitle" rowspan="{? _GET.sc_currency == 'KRW'}2{ : }4{ / }" style="line-height:1.4;">발주서번호<br/>거래처</th>
+				<th class="toptitle" rowspan="{? _GET.sc_currency == 'KRW'}2{ : }4{ / }" style="line-height:1.4;">상품번호<br/>바코드</th>
+				<th class="toptitle" rowspan="{? _GET.sc_currency == 'KRW'}2{ : }4{ / }">상품/옵션</th>
+				<th class="toptitle rbd" colspan="{? _GET.sc_currency == 'KRW'}2{ : }8{ / }">발주</th>
+				<th class="toptitle" colspan="{? _GET.sc_currency == 'KRW'}2{ : }8{ / }">입고</th>
+				<th class="toptitle" colspan="2">미입고</th>
+			</tr>
+			<tr>
+				<th class="toptitle" rowspan="{? _GET.sc_currency == 'KRW'}1{ : }3{ / }">수량</th>
+				<!--{ ? _GET.sc_currency != 'KRW' }-->
+				<th class="toptitle" colspan="6">수입내역</th>
+				<!--{ / }-->
+				<th class="toptitle rbd" rowspan="{? _GET.sc_currency == 'KRW'}1{ : }3{ / }">금액</th>
+				<th class="toptitle" rowspan="{? _GET.sc_currency == 'KRW'}1{ : }3{ / }">수량</th>
+				<!--{ ? _GET.sc_currency != 'KRW' }-->
+				<th class="toptitle" colspan="6">수입내역</th>
+				<!--{ / }-->
+				<th class="toptitle" rowspan="{? _GET.sc_currency == 'KRW'}1{ : }3{ / }">금액</th>
+				<th class="toptitle" rowspan="{? _GET.sc_currency == 'KRW'}1{ : }3{ / }">수량</th>
+				<th class="toptitle" rowspan="{? _GET.sc_currency == 'KRW'}1{ : }3{ / }">금액</th>
+			</tr>
+			<!--{ ? _GET.sc_currency != 'KRW' }-->
+			<tr>
+				<th class="toptitle" colspan="3">외화</th>
+				<th class="toptitle" colspan="3">원화</th>
+				<th class="toptitle" colspan="3">외화</th>
+				<th class="toptitle" colspan="3">원화</th>
+			</tr>
+			<tr>
+				<th class="toptitle">상품</th>
+				<th class="toptitle">운임</th>
+				<th class="toptitle">보험</th>
+				<th class="toptitle">CIF</th>
+				<th class="toptitle">관세</th>
+				<th class="toptitle">부대비용</th>
+				<th class="toptitle">상품</th>
+				<th class="toptitle">운임</th>
+				<th class="toptitle">보험</th>
+				<th class="toptitle">CIF</th>
+				<th class="toptitle">관세</th>
+				<th class="toptitle">부대비용</th>
+			</tr>
+			<!--{ / }-->
+		</thead>
+		<tbody class="ltb scm-ajax-list">
+			<!--{ ? loop }-->
+				<!--{ @ loop }-->
+					<!--{ ? .data }-->
+						<!--{ @ .data }-->
+			<tr class="list-row" style="height:45px;">
+				<td class="center">{.._rno}</td>
+							<!--{ ? ..index_ == 0 }-->
+				<td class="left">
+					<div class="click-lay" onclick="window.open('../scm_warehousing/sorder_regist?sono={..sorder_seq}');">{..sorder_code}</div>
+					<div class="click-lay" onclick="window.open('../scm_basic/trader_regist?no={..trader_seq}');">{..trader_name}({..currency})</div>
+				</td>
+							<!--{ : }-->
+				<td class="left">&nbsp;</td>
+							<!--{ / }-->
+				<td class="left">
+					<div><span class="red">{..goods_seq}</span>{..option_seq}</div>
+							<!--{ ? ..goods_code }-->
+					<div>{..goods_code}</div>
+							<!--{ / }-->
+				</td>
+				<td class="left click-lay" onclick="window.open('../scm_manage/goods_set?no={..goods_seq}');">
+					<div>{..goods_name}</div>
+					<div>{..option_name}</div>
+				</td>
+				<td class="right">{=number_format(..ea)}</td>
+							<!--{ ? _GET.sc_currency != 'KRW' }-->
+				<td class="right">{=number_format(..goods_price, 2)}</td>
+				<td class="right">{=number_format(..freight_price, 2)}</td>
+				<td class="right">{=number_format(..insurance_price, 2)}</td>
+				<td class="right">{=number_format(..cif_price)}</td>
+				<td class="right">{=number_format(..duty_price)}</td>
+				<td class="right">{=number_format(..accessorial_price)}</td>
+							<!--{ / }-->
+				<td class="right rbd">{=number_format(..krw_supply_price)}</td>
+				<td class="right">{=number_format(..whs.ea)}</td>
+							<!--{ ? _GET.sc_currency != 'KRW' }-->
+				<td class="right">{=number_format(..whs.goods_price, 2)}</td>
+				<td class="right">{=number_format(..whs.freight_price, 2)}</td>
+				<td class="right">{=number_format(..whs.insurance_price, 2)}</td>
+				<td class="right">{=number_format(..whs.cif_price)}</td>
+				<td class="right">{=number_format(..whs.duty_price)}</td>
+				<td class="right">{=number_format(..whs.accessorial_price)}</td>
+							<!--{ / }-->
+				<td class="right rbd">{=number_format(..whs.krw_supply_price)}</td>
+				<td class="right">{=number_format(..ea - ..whs.ea)}</td>
+				<td class="right">{=number_format(..krw_supply_price - ..whs.krw_supply_price)}</td>
+			</tr>
+						<!--{ / }-->
+					<!--{ / }-->
+			<tr class="list-row" style="height:50px; background-color:#FFFFE8;">
+				<td class="center bold rbd" colspan="4">소계</td>
+				<td class="right bold">{=number_format(.order.ea)}</td>
+					<!--{ ? _GET.sc_currency != 'KRW' }-->
+				<td class="right bold">{=number_format(.order.goods_price, 2)}</td>
+				<td class="right bold">{=number_format(.order.freight_price, 2)}</td>
+				<td class="right bold">{=number_format(.order.insurance_price, 2)}</td>
+				<td class="right bold">{=number_format(.order.cif_price)}</td>
+				<td class="right bold">{=number_format(.order.duty_price)}</td>
+				<td class="right bold">{=number_format(.order.accessorial_price)}</td>
+					<!--{ / }-->
+				<td class="right bold rbd">{=number_format(.order.krw_supply_price)}</td>
+				<td class="right bold">{=number_format(.whs.ea)}</td>
+					<!--{ ? _GET.sc_currency != 'KRW' }-->
+				<td class="right bold">{=number_format(.whs.goods_price, 2)}</td>
+				<td class="right bold">{=number_format(.whs.freight_price, 2)}</td>
+				<td class="right bold">{=number_format(.whs.insurance_price, 2)}</td>
+				<td class="right bold">{=number_format(.whs.cif_price)}</td>
+				<td class="right bold">{=number_format(.whs.duty_price)}</td>
+				<td class="right bold">{=number_format(.whs.accessorial_price)}</td>
+					<!--{ / }-->
+				<td class="right bold">{=number_format(.whs.krw_supply_price)}</td>
+				<td class="right bold">{=number_format(.order.ea - .whs.ea)}</td>
+				<td class="right bold">{=number_format(.order.krw_supply_price - .whs.krw_supply_price)}</td>
+			</tr>
+				<!--{ / }-->
+			<!--{ : }-->
+			<tr class="list-row" style="height:50px;">
+				<td align="center" colspan="20">검색된 발주대비입고현황이 없습니다.</td>
+			</tr>
+			<!--{ / }-->
+		</tbody>
+	</table>
+</div>
+<br style="line-height:10px;" />
+
+<div id="select_trader_lay" class="hide">
+	<table border="0" align="center">
+		<tr>
+			<td><div id="src_keyword_lay"><input type="text" name="keyword" class="src-keyword-input" value="{_GET.keyword}" title="{keyword_title}" style="width:500px;" /></div></td>
+			<td><span class="src-keyword-button"><button type="submit">검색</button></span></td>
+		</tr>
+	</table>
+	<br style="line-height:5px;" />
+
+	<table class="info-table-style" style="width:100%">
+		<colgroup>
+			<col width="40" />
+			<col width="80" />
+			<col width="40" />
+			<col width="80" />
+			<col width="80" />
+			<col />
+			<col width="80" />
+			<col width="50" />
+		</colgroup>
+		<thead>
+			<tr>
+				<th class="its-th-align center">번호</th>
+				<th class="its-th-align center">분류</th>
+				<th class="its-th-align center">구분</th>
+				<th class="its-th-align center">국내/해외</th>
+				<th class="its-th-align center">아이디</th>
+				<th class="its-th-align center">거래처명</th>
+				<th class="its-th-align center">대표자</th>
+				<th class="its-th-align center">선택</th>
+			</tr>
+		</thead>
+		<tbody class="trader-list">
+		</tbody>
+	</table>
+
+	<div class="page-html-lay"></div>
+</div>
+
+{ #layout_footer }

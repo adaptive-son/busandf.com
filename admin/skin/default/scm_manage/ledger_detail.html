@@ -1,0 +1,160 @@
+{ #common_html_header }
+<style type="text/css">
+.simpledata-table-style .toptitle { text-align:center; font-weight:bold; background-color:#eee; }
+.simpledata-table-style .subtit { text-align:center; font-weight:bold; background-color:#FDEADA; }
+.rbd {border-right:2px solid #d7d7d7 !important;}
+.ledger_detail_table { width:100%; margin-top:30px; }
+.ledger_detail_table .detail_item { padding-top:30px; width:98%; margin: 0 auto;}
+.ledger_detail_table .detail_item table tfoot td { font-weight:bold; }
+.btn_print_lay {text-align:right;width:100%;line-height:50px;border:1px solid #626262;margin-bottom:10px;}
+div.top_btn {position:fixed;top:0;left:0;width:100%;background-color:#fff;text-align:right;border:1px solid #6c6c6c;padding:5px 0;}
+</style>
+<script type="text/javascript" src="/app/javascript/plugin/jquery.fmfixedtabletitle.js"></script>
+<script type="text/javascript">
+$(document).ready(function(){
+	$('thead.fixed-top').fmfixedtabletitle({
+		'runPoint'	: '100', 
+		'cellTag'	: 'td', 
+		'height'	: 12, 
+		'padding'	: 5, 
+		'addTop'	: 42, 
+		'addStyle'	: {'border'	: '1px solid #d7d7d7' } 
+	});
+});
+
+function ledger_detail_print(){
+	$(document).scrollTop(0);
+	setTimeout(function(){thisPagePrint()}, 100);	// 동시 실행되어 인쇄화면 깨짐 방지
+}
+</script>
+<div class="top_btn unprints">
+	<span class="btn large cyanblue" style="margin-right:20px;"><button type="button" onclick="ledger_detail_print();" style="padding:0 40px;">인쇄</button></span>
+</div>
+<br class="unprints" style="line-height:50px;" />
+<h2 class="center">재고수불부</h2>
+<div class="detail_item" id="item_{goods_seq}_{option_type}_{option_seq}">
+	<div class="clearbox">
+		<ul class="left-btns clearbox">
+			<li>
+				[{goods_seq}]{goods_name}
+				&nbsp;&nbsp;&nbsp;
+				[{option_seq}]{option_name}
+				&nbsp;&nbsp;&nbsp;
+				<!--{ ? goods_code }-->
+				[{goods_code}]
+				<!--{ / }-->
+				&nbsp;&nbsp;:&nbsp;&nbsp;
+				<!--{ ? warehouseinfo['wh_seq'] > 0 }-->
+				<span style="color:#f28000;">{warehouseinfo['wh_name']} 기준</span>
+				<!--{ : }-->
+				<span>전체창고 기준</span>
+				<!--{ / }-->
+			</li>
+		</ul>
+		<ul class="right-btns clearbox">
+			<li>
+			<!--{ ? _GET.sc_date_type == 'day' }-->
+				{?_GET.sc_sdate}{_GET.sc_sdate}{:}{=date('Y-m-d')}{/}
+				~
+				{?_GET.sc_edate}{_GET.sc_edate}{:}{=date('Y-m-d')}{/}
+			<!--{ : }-->
+				{_GET.sc_year}년 
+				<!--{ ? _GET.sc_month_type == 'quater' }-->
+					<!--{ ? _GET.sc_quater == 'first_half' }-->
+					상반기
+					<!--{ : _GET.sc_quater == 'second_half' }-->
+					하반기
+					<!--{ : _GET.sc_quater != 'year' }-->
+					{_GET.sc_quater}분기
+					<!--{ / }-->
+				<!--{ : }-->
+				{_GET.sc_month}월 
+				<!--{ / }-->
+			<!--{ / }-->
+			</li>
+		</ul>
+	</div>
+	<table class="simpledata-table-style" width="100%" cellspacing="0">
+	<thead class="lth fixed-top">
+	<tr>
+		<td class="toptitle" rowspan="2" width="100">일자</td>
+		<td class="toptitle" rowspan="2" width="100">거래처</td>
+		<td class="toptitle rbd" rowspan="2" width="350">적요</td>
+		<td class="toptitle rbd" colspan="3">당기(월) 입고(반출)</td>
+		<td class="toptitle rbd" colspan="3">당기(월) 출고(반입)</td>
+		<td class="toptitle" colspan="3">당기(월) 재고</td>
+	</tr>
+	<tr>
+		<!--당기(월)입고-->
+		<td class="toptitle" width="60">수량</td>
+		<td class="toptitle" width="70">단가</td>
+		<td class="toptitle rbd" width="80">금액</td>
+		<!--당기(월)출고-->
+		<td class="toptitle" width="60">수량</td>
+		<td class="toptitle" width="70">단가</td>
+		<td class="toptitle rbd" width="80">금액</td>
+		<!--당기(월)재고-->
+		<td class="toptitle" width="60">수량</td>
+		<td class="toptitle" width="70">단가</td>
+		<td class="toptitle rbd">금액</td>
+	</tr>
+	</thead>
+	<tbody class="ltb">
+	<tr class="list-row subtit" style="height:30px;">
+		<td class="center rbd" colspan="9">전기(월)이월</td>
+		<td class="right">{=number_format(total.pre_ea)}</td>
+		<td class="right">{=number_format(total.pre_supply_price)}</td>
+		<td class="right">{=number_format(total.pre_price)}</td>	
+	</tr>
+	<!--{ @ loop }-->
+	<tr class="list-row " style="height:30px;">
+		<td class="center">
+			<!--{ ? .link_url }-->
+			<a href="{.link_url}" target="_blank">{.ldg_date}</a>
+			<!--{ : }-->
+			{.ldg_date}
+			<!--{ / }-->
+		</td>
+		<td class="left">{.trader_name}</td>
+		<td class="left rbd">
+			<!--{ ? actArray[.change_kind][.change_type] }-->
+			{actArray[.change_kind][.change_type]} {.add_change_kind}
+			<!--{ : }-->
+			기타 ({.change_kind})
+			<!--{ / }-->
+		</td>
+		<td class="right">{=number_format(.in_ea)}</td>
+		<td class="right">{=number_format(.in_supply_price, 1)}</td>
+		<td class="right rbd">{=number_format(.in_price)}</td>	
+		
+		<td class="right">{=number_format(.out_ea)}</td>
+		<td class="right">{=number_format(.out_supply_price, 1)}</td>
+		<td class="right rbd">{=number_format(.out_price)}</td>	
+		
+		<td class="right">{=number_format(.cur_ea)}</td>
+		<td class="right">{=number_format(.cur_supply_price, 1)}</td>
+		<td class="right">{=number_format(.cur_price)}</td>		
+	</tr>
+	<!--{ / }-->
+	</tbody>
+	<tfoot>
+	<tr class="list-row" style="height:35px; background-color:#DBEEF4;">
+		<td class="center bold rbd" colspan="3">합계</td>
+
+		<td class="right bold">{=number_format(total.in_ea)}</td>
+		<td class="right bold">{=number_format(total.in_supply_price)}</td>
+		<td class="right bold rbd">{=number_format(total.in_price)}</td>		
+
+		<td class="right bold">{=number_format(total.out_ea)}</td>
+		<td class="right bold">{=number_format(total.out_supply_price)}</td>
+		<td class="right bold rbd">{=number_format(total.out_price)}</td>
+
+		<td class="right bold">{=number_format(total.cur_ea)}</td>
+		<td class="right bold">{=number_format(total.cur_supply_price)}</td>
+		<td class="right bold rbd">{=number_format(total.cur_price)}</td>
+
+	</tr>
+	</tfoot>
+	</table>
+</div>
+{ #common_html_footer }

@@ -1,0 +1,147 @@
+<script type="text/javascript">
+var onInterestSettingButtonIndex = 0;
+
+$(document).ready(function() {
+
+	/* 세팅값 출력 */
+	{? interestTerms }
+	$("select[name='interestTerms'] option[value='{=interestTerms}']").attr('selected',true);
+	{ / }
+
+	kakao_sync_height();
+
+	// 카드에 체크가 되어있을 때만 할부기간 활성화
+	interestTermsDisabled();
+	$("input[name^=payment_opt]").bind("click",function(){
+		interestTermsDisabled();
+	});
+});
+
+function interestTermsDisabled(){
+	$("select[name='interestTerms']").attr("disabled", true);
+	$("input[name^=payment_opt]").each(function(){
+		if($(this).attr("checked") == "checked" && $(this).val()=="CARD"){
+			$("select[name='interestTerms']").attr("disabled", false);
+		}
+	});
+}
+
+// 모바일/pc플랫폼 테이블간의 높의 조절
+function kakao_sync_height(){
+	$("div.daumkakaoinputPgSetting table.info-table-style").eq(1).height( $("div.daumkakaoinputPgSetting table.info-table-style").eq(0).height()+1 );
+}
+
+// 신용카드 무이자 할부 기간 체크
+function kakao_check_nonInterest(){
+	$("select[name='kakaopay_nonInterestTerms'] option").each(function(){
+		if( $(this).attr('selected') ){
+			if( $(this).val() == 'automatic' ){
+				$(this).parent().next().hide().next().find("span:eq(0)").show();
+				$(this).parent().next().next().find("span:eq(1)").hide();
+				$(this).parent().next().next().next().hide();
+			}else{
+				$(this).parent().next().show().next().find("span:eq(1)").show();
+				$(this).parent().next().next().find("span:eq(0)").hide();
+				$(this).parent().next().next().next().show();
+			}
+		}
+	});
+}
+
+</script>
+<div class="clearbox daumkakaoinputPgSetting">
+	<div style="float:left;width:50%">
+	<input type="hidden" name="nonActiveXUse" value="Y" />
+	<table width="100%" height="285px" class="info-table-style">
+		<col width="10%" /><col width="10%" /><col width="30%" />
+		<tr>
+			<th class="its-th center bold" colspan="3"  height="20">PC (Facebook쇼핑몰 포함)</th>
+		</tr>
+		<tr>
+			<th class="its-th" rowspan="3">일반</th>
+			<td class="its-td">사용여부</td>			
+			<td class="its-td">
+				<input type="radio" name="not_use_daumkakaopay" id="not_use_kakao_n" value='n' { ? config_system.not_use_daumkakaopay == 'n'}checked{/}><label for="not_use_kakao_n">카카오 페이 사용</label><br/>
+				<input type="radio" name="not_use_daumkakaopay" id="not_use_kakao_y" value='y' { ? config_system.not_use_daumkakaopay == 'y' || !config_system.not_use_daumkakaopay}checked{/}><label for="not_use_kakao_y">카카오 페이 미사용</label>
+			</td>			
+		</tr>
+		<tr>
+			<td class="its-td">세팅 정보 등록</td>
+			<td class="its-td">
+				<table cellpadding="0" cellspacing="0" border="0" width="100%">
+				<tr>
+					<td>CID : </td>
+					<td>
+						<input type="text" name="kakao_cid" class="line" value="{cid}" title="CID" /> <span class="red cid_require">!필수</span>
+					</td>
+				</tr>
+				</table>
+			</td>
+		</tr>
+		<tr>
+			<td class="its-td">결제방법</td>
+			<td class="its-td">
+				<div>
+					<label><input type="checkbox" name="payment_opt[]" value="CARD" {?in_array('CARD',payment_opt)}checked{/} /> 카드</label>
+					&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+					<label><input type="checkbox" name="payment_opt[]" value="MONEY" {?in_array('MONEY',payment_opt)}checked{/} /> 카카오머니</label>
+				</div>
+				<div style="padding-top:5px;">
+					할부기간 :
+					<select name="interestTerms" >
+						<option value="auto">자동</option>
+						<option value="01">일시불</option>
+						<option value="02">2개월</option>
+						<option value="03">3개월</option>
+						<option value="04">4개월</option>
+						<option value="05">5개월</option>
+						<option value="06">6개월</option>
+						<option value="07">7개월</option>
+						<option value="08">8개월</option>
+						<option value="09">9개월</option>
+						<option value="10">10개월</option>
+						<option value="11">11개월</option>
+						<option value="12">12개월</option>
+					</select>
+					<span class="desc">고정할부값 미사용 시 `자동` 선택</span>
+				</div>
+			</td>
+		</tr>
+	</table>
+	</div>
+	<div style="float:left;width:50%;">
+	<table width="100%" height="285px" class="info-table-style daumkakaoinputPgSetting">
+		<col width="10%" /><col width="10%" /><col width="30%" />
+		<tr>
+			<th class="its-th center bold" colspan="3" height="20">Mobile/Tablet (Facebook쇼핑몰 포함)</th>
+		</tr>
+		<tr>
+			<th class="its-th" rowspan="3">일반</th>
+			<td class="its-td">사용여부</td>			
+			<td class="its-td">PC플랫폼과 동일</td>	
+		</tr>
+		<tr>
+			<td class="its-td">세팅 정보 등록</td>
+			<td class="its-td">PC플랫폼과 동일</td>
+		</tr>
+		<tr>
+			<td class="its-td">결제방법</td>
+			<td class="its-td">PC플랫폼과 동일</td>
+		</tr>
+	</table>
+	</div>
+</div>
+</form>
+<script type="text/javascript">
+$(".helpicon").poshytip({
+	className: 'tip-darkgray',
+	bgImageFrameSize: 8,
+	alignTo: 'target',
+	alignX: 'right',
+	alignY: 'center',
+	offsetX: 10,
+	allowTipHover: false,
+	slide: false,
+	showTimeout : 0
+});
+</script>

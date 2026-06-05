@@ -1,0 +1,239 @@
+<html>
+<head>
+<meta http-equiv="Cache-Control" content="no-cache"> 
+<meta http-equiv="Pragma" content="no-cache"> 
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width,user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0" >
+<title>*** 스마트폰 웹 결제창 ****</title>
+<style type="text/css">
+	BODY{font-size:9pt; line-height:100%; font-family:"나눔고딕"}
+	TD{font-size:9pt; line-height:100%; font-family:"나눔고딕"}
+	A {color:blue;line-height:100%; background-color:#E0EFFE; font-family:"나눔고딕"}
+	INPUT{font-size:9pt; font-family:"나눔고딕"}
+	SELECT{font-size:9pt; font-family:"나눔고딕";}
+	.kspayform { margin:10px auto; }
+	.kspayform th { padding:5px; background-color:#eee; font-size:12px; text-align:right; }
+	.kspayform td { padding:5px; background-color:#fff; font-size:12px; text-align:left; }
+</style>
+</head>
+<script language="javascript">
+
+	function _pay(_frm) 
+	{
+		// sndReply는 kspay_wh_rcv.php (결제승인 후 결과값들을 본창의 KSPayWeb Form에 넘겨주는 페이지)의 절대경로를 넣어줍니다. 
+ 		_frm.sndReply.value           = getLocalUrl("kspay_wh_result") ;
+
+		var agent = navigator.userAgent;
+		var midx		= agent.indexOf("MSIE");
+		var out_size	= (midx != -1 && agent.charAt(midx+5) < '7');
+		_frm.action		='http://kspay.ksnet.to/store/mb2/KSPayPWeb_utf8.jsp';
+		_frm.target		= '_top';
+		_frm.submit();
+    }
+	function getLocalUrl(mypage) 
+	{ 
+		var myloc = location.href; 
+		return myloc.substring(0, myloc.lastIndexOf('order')) + 'kspay_mobile/' + mypage;
+	} 
+	/*
+		function _pay(){
+
+			var agent			= navigator.userAgent;
+			var midx			= agent.indexOf("MSIE");
+			var out_size		= (midx != -1 && agent.charAt(midx+5) < '7');
+
+			{? _POST['mobilenew'] == 'y' }
+			//parent.document.getElementById("payprocessing").style.display = "none";
+			{ / }
+			// sndReply는 kspay_wh_rcv.php (결제승인 후 결과값들을 본창의 KSPayWeb Form에 넘겨주는 페이지)의 절대경로를 넣어줍니다. 
+			document.KSPayWeb.sndReply.value	= getLocalUrl("kspay_wh_rcv");
+			{? _POST['mobilenew'] == 'y' }
+			document.KSPayWeb.target			= 'tar_opener';
+			{ : }
+			document.KSPayWeb.target			= 'tar_opener';
+			{ / }
+			document.KSPayWeb.action			= 'http://kspay.ksnet.to/store/mb2/KSPayPWeb_utf8.jsp';
+			document.KSPayWeb.submit();
+			{? _POST['mobilenew'] == 'y' }
+			//document.getElementById("layer_card").style.display = "block";
+			{ / }
+		}
+
+		function getLocalUrl(mypage){
+			var myloc	= location.href;
+			return myloc.substring(0, myloc.lastIndexOf('/')) + '/' + mypage;
+		}
+
+		// goResult() - 함수설명 : 결재완료후 결과값을 지정된 결과페이지(kspay_wh_result.php)로 전송합니다.
+		function goResult(){
+			document.KSPayWeb.target	= "_top";
+			document.KSPayWeb.action	= "../payment/kspay";
+			document.KSPayWeb.submit();
+		}
+
+		// eparamSet() - 함수설명 : 결재완료후 (kspay_wh_rcv.php로부터)결과값을 받아 지정된 결과페이지(kspay_wh_result.php)로 전송될 form에 세팅합니다.
+		function eparamSet(rcid, rctype, rhash){
+			document.KSPayWeb.reWHCid.value 	= rcid;
+			document.KSPayWeb.reWHCtype.value   = rctype;
+			document.KSPayWeb.reWHHash.value 	= rhash;
+		}
+	*/
+</script>
+<body onload="_pay(document.authFrmFrame)" topmargin=0 leftmargin=0 style="margin:0px;padding:0px;">
+<!-------------------------------------------------------------------------------------------->
+<!-- Part 1. authFrmFrame Form: 결과페이지주소 설정 ------------------------------------------>
+<!-- 결제 완료후 결과값을 받아처리할 결과페이지의 주소---------------------------------------->
+<form name=authFrmFrame method=post>
+<!-- 결과값 수신 파라메터, value값을 채우지마십시오. KSPayRcv.asp가 실행되면서 채워주는 값입니다-->
+<!----------------------------------------------------------------------------------------------->
+<table border=0 width=100%>
+<tr>
+	<td><hr noshade size=1><b>KSPay 지불 샘플</b><hr noshade size=1></td>
+</tr>
+</table>
+<br />
+
+<table border=0 width=100%>
+<tr>
+	<td align=center>
+	<table width=100% cellspacing=0 cellpadding=0 border=0 bgcolor=#4F9AFF>
+	<tr bgcolor=#4F9AFF height=25>
+		<td align=center style="color:#FFFFFF">정보를 기입하신 후 지불버튼을 눌러주십시오</font></td>
+	</tr>
+	<tr bgcolor=#FFFFFF>
+		<td valign=top align="center">
+		<!--------- < Part 2. 고객에게 보여지지 않는 항목 > ------------------------------------>
+		<!--이부분은 결제를 위해 상점에서 기본정보를 세팅해야 하는 부분입니다.					-->
+		<!--단 고객에게는 보여지면 안되는 항목이니 테스트 후 필히 hidden으로 변경해주시길 바랍니다.	-->
+		<div>고객에게 보여지지 않아야 하는 설정값 항목</div>
+
+		<table cellspacing=0 cellpadding=2 class="kspayform">
+		<tr>
+			<th>결제수단 : </th>
+			<td><input type="text" name="sndPaymethod" value="{paymentCode}"></td>
+		</tr>
+		<tr>
+			<th>상점아이디 : </th>
+			<td><input type='text' name='sndStoreid' value='{mallId}' size='10' maxlength='10'></td>
+		<tr>
+		<!-- 화폐단위 원화로 설정 : 410 또는 WON -->
+			<th>화폐단위 : </th>
+			<td><input type="text" name="sndCurrencytype" size="30" maxlength="3" value="WON"></td>
+		</tr>
+		<tr>
+		<!--상품명은 30Byte(한글 15자) 입니다. 특수문자 ' " - ` 는 사용하실수 없습니다. 따옴표,쌍따옴표,빼기,백쿼테이션 -->
+			<th>주문번호 : </th>
+			<td><input type="text" name="sndOrdernumber" value="{order_seq}" size="30" maxlength="30"></td>
+		</tr>
+		<tr>
+		<!--주민등록번호는 필수값이 아닙니다.-->
+			<th>주민번호 : </th>
+			<td><input type="text" name="sndAllregid" size="30" maxlength="13" value=""></td>
+		</td>
+		</tr>
+		<tr>
+			<td colspan=2><hr></td></tr>
+		<tr>
+			<td colspan=2>신용카드 기본항목</td>
+		</tr>
+		<tr>
+		<!--상점에서 적용할 할부개월수를 세팅합니다. 여기서 세팅하신 값은 KSPAY결재팝업창에서 고객이 스크롤선택하게 됩니다 -->
+		<!--아래의 예의경우 고객은 0~12개월의 할부거래를 선택할수있게 됩니다. -->
+			<th>할부개월수  : </th>
+			<td><input type="text" name="sndInstallmenttype" size="30" maxlength="30" value="{interestTermsStr}"></td>
+		</tr>
+		<tr>
+		<!--무이자 구분값은 중요합니다. 무이자 선택하게 되면 상점쪽에서 이자를 내셔야합니다.-->
+		<!--무이자 할부를 적용하지 않는 업체는 value='NONE" 로 넘겨주셔야 합니다. -->
+		<!--예 : 모두 무이자 적용할 때는 value="ALL" / 무이자 미적용할 때는 value="NONE" -->
+		<!--예 : 3,4,5,6개월 무이자 적용할 때는 value="3:4:5:6" -->
+			<th>무이자구분  : </th>
+			<td><input type="text" name="sndInteresttype" size="30" maxlength="30" value="{kspay_noint_quota}"></td>
+		</tr>
+		<tr>
+			<th>신용카드표시구분  : </th>
+			<td><input type="text" name="sndShowcard" size="30" maxlength="30" value="I,M"></td>
+		</tr>
+		<tr>
+			<td colspan=2><hr></td></tr>
+		<tr>
+		<!----------------------------------------------- <Part 3. 고객에게 보여주는 항목 > ----------------------------------------------->
+			<td colspan=2>고객에게 보여주는 항목</td>
+		</tr>
+		<tr>
+		<!--상품명은 30Byte(한글 15자)입니다. 특수문자 ' " - ` 는 사용하실수 없습니다. 따옴표,쌍따옴표,빼기,백쿼테이션 -->
+			<th>상품명 : </th>
+			<td><input type="text" name="sndGoodname" size="30" maxlength="30" value="{goods_name}"></td>
+		</tr>
+		<tr>
+			<th>가격 : </th>
+			<td>
+				<input type="text" name="sndAmount" size="30" maxlength="9" value="{settle_price}">
+				<input type="hidden" name="sndCardfiller" value="DF2={comm_free_mny}:{comm_tax_mny}">
+			</td>
+		</tr>
+		<tr>
+			<th>성명 : </th>
+			<td><input type="text" name="sndOrdername" size="30" maxlength="20" value="{order_user_name}"></td>
+		</tr>
+		<!--KSPAY에서 결제정보를 메일로 보내줍니다.(신용카드거래에만 해당)-->
+		<tr>
+			<th>전자우편 : </th>
+			<td>
+			<td><input type="text" name="sndEmail" size="30" maxlength="50" value="{order_email}"></td>
+			</td>
+		</tr>	
+		<!--카드사에 SMS 서비스를 등록하신 고객에 한해서 SMS 문자메세지를 전송해 드립니다.-->
+		<!--전화번호 value 값에 숫자만 넣게 해주시길 바랍니다. : '-' 가 들어가면 안됩니다.-->
+		<tr>
+			<th>이동전화 : </th>
+			<td>
+			<td><input type="text" name="sndMobile" size="30" maxlength="12" value="{order_cellphone}"></td>
+			</td>
+		</tr>
+
+		<tr>
+			<td colspan=2 align=center>
+			<br>
+				<input type="button" value=" 지 불 " onClick="javascript:_pay(document.authFrmFrame);">
+			<br><br>
+			</td>
+		</tr>
+		</table>
+		</td>
+	</tr>
+	</table>
+	</td>
+</tr>
+</table>
+<br>
+
+	<input type="text" name="sndReply" value="">	
+	<!--에스크로적용여부-- 0: 적용안함, 1: 적용함 -->
+	<input type="hidden" name="sndEscrow" value="{escrow}">
+	<!-- 가상계좌마감일시 -->
+	<input type="hidden" name="sndVirExpDt" value="">
+	<!-- 가상계좌마감시간 -->
+	<input type="hidden" name="sndVirExpTm" value="">
+	<!--회사명을 한글로 넣어주세요(최대20byte)-->
+	<input type="hidden" name="sndStoreName" value="{shopName}">
+	<!--회사명을 영어로 넣어주세요(최대20byte)-->
+	<input type="hidden" name="sndStoreNameEng" value="">
+	<!-- 회사 도메인을 http://를 포함해서 넣어주세요-->
+	<input type="hidden" name="sndStoreDomain" value="{domain}">
+	<!--실물(1) / 디지털(2) -->
+	<input type="hidden" name="sndGoodType" value="1">
+	<!-- 포인트거래시 60 -->
+	<input type="hidden" name="sndUseBonusPoint" value="">
+	<!--계좌이체시 현금영수증 발급여부 (0: 발급안함, 1:발급)      -->
+	<input type=hidden  name="sndCashReceipt" value="0">
+	<!-- 하이브리드APP 형태로 개발시 사용하는 변수 -->
+	<input type=hidden name=sndRtApp		   	value="">
+	<!-- 가상계좌 마감일자 설정 -->
+	<input type=hidden name=sndVirExpDt value="{vcard_date}">
+	<input type=hidden name=sndVirExpTm value="{vcard_time}">
+
+</form>
+</body>
+</html>
+

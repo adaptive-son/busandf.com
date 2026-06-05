@@ -1,0 +1,432 @@
+{ #layout_header }
+
+<style type="text/css">
+	.log-td {height:100px;padding:0 !important;background-color:#f6f6f6 !important;}
+	.log-textarea {border:0;width:98%;height:100px;background-color:#f6f6f6 !important;}
+	#location_lay {min-height:250px; padding:10px 0 20px 0;}
+	.location_box_list tr td {text-align:center;line-height:18px;border:1px solid #dbdbdb;min-width:42px;cursor:pointer;}
+	.location_result_list tr td {text-align:center;line-height:18px;border:1px solid #dbdbdb;min-width:42px;cursor:pointer;}
+	.blind-lay {position:absolute;top:0;left:0;background-color:#aaaaaa;opacity: 0.4;filter:Alpha(Opacity=40);display:none;z-index:12000;}
+	.location-modify-lay {position:absolute;top:0;left:0;background-color:#ffffff;border:1px solid #888888;padding:10px;display:none;z-index:12001;}
+	.location-config-lay {font-size:11px;color:#888888;}
+	#location_detail_lay .page-html-lay {width:100%;text-align:center;margin:10px 0;}
+	#location_detail_lay .page-html-lay span {cursor:pointer;margin:0 5px;color:#000;}
+	#location_detail_lay .page-html-lay span:hover {text-decoration:underline;color:#0276df;}
+	#location_detail_lay .page-html-lay span.current {text-decoration:underline;color:#ff3c41;}
+	#location_detail_lay .page-html-lay span.current:hover {text-decoration:underline;color:#ff3c41;}
+	div.location-select-over-lay {position:absolute;width:100%;height:100%;top:0;left:0;background-color:#0baaff;filter:alpha(opacity=50); -khtml-opacity:0.5;-mozopacity:0.5;opacity:0.5;cursor:pointer;display:none;}
+</style>
+<script type="text/javascript" src="/app/javascript/js/scm.common.js"></script>
+
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar">
+
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2>창고 등록</h2>
+		</div>
+
+		<!-- 좌측 버튼 -->
+		<ul class="page-buttons-left">
+			<li><span class="btn large"><button type="button" onclick="location.href='warehouse';">창고리스트</button></span></li>
+		</ul>
+
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right">
+			<li><span class="btn large black"><button type="button" onclick="submitWarehouse();">저장하기</button></span></li>
+		</ul>
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+<form name="detailForm" method="post" action="../scm_process/save_warehouse" target="actionFrame">
+	<input type="hidden" name="wh_seq" value="{warehouse.wh_seq}" />
+	<div class="item-title">기본 정보</div>
+	<table class="info-table-style" style="width:100%">
+		<colgroup>
+			<col width="12%" />
+			<col />
+			<col width="12%" />
+			<col width="21%" />
+			<col width="12%" />
+			<col width="21%" />
+		</colgroup>
+		<tbody>
+			<tr>
+				<th class="its-th-align center">분류</th>
+				<td class="its-td">
+					<select name="wh_group_sel" class="simple" onchange="chgWarehouseGroup(this);">
+						<option value="direct">직접등록</option>
+						<!--{ @ whGroup }-->
+						<option value="{.value_}" { ? warehouse.wh_group  == .value_ }selected{ / }>{.value_}</option>
+						<!--{ / }-->
+					</select>
+					<span { ? warehouse.wh_group }class="hide"{ / }><input type="text" class="line" name="wh_group" value="{warehouse.wh_group}" isrequired="분류" /></span>
+				</td>
+				<th class="its-th-align center">창고코드</th>
+				<td class="its-td">
+					<!--{ ? warehouse.wh_seq > 0}-->
+					{warehouse.wh_seq} ( 등록일 : {warehouse.wh_regist_date} )
+					<!--{ : }-->
+					자동
+					<!--{ / }-->
+				</td>
+				<th class="its-th-align center">창고명</th>
+				<td class="its-td">
+					<input type="text" class="line" name="wh_name" value="{warehouse.wh_name}" isrequired="창고명" placeholder="창고명" />
+				</td>
+			</tr>
+			<tr>
+				<th class="its-th-align center">주소</th>
+				<td class="its-td" colspan="5">
+					<table cellpadding="0" cellspacing="0" border="0">
+						<tr>
+							<td colspan="2">
+								<input type="hidden" name="Address_type" value="{warehouse.wh_address_type}" />
+								<input type="text" name="Zipcode[]" size="10" value="{warehouse.wh_zipcode}" placeholder="우편번호">
+								<span class="btn small"><button type="button" onclick="openDialogZipcode('');">우편번호</button></span>
+							</td>
+						</tr>
+						<tr>
+							<td style="padding-top:2px;padding-right:5px;">(지번)</td>
+							<td style="padding-top:2px;">
+								<input type="text" name="Address" size="60" value="{warehouse.wh_address}" placeholder="지번"/>
+							</td>
+						</tr>
+						<tr>
+							<td style="padding-top:2px;padding-right:5px;">(도로명)</td>
+							<td style="padding-top:2px;">
+								<input type="text" name="Address_street" size="60" value="{warehouse.wh_address_street}" placeholder="도로명"/>
+							</td>
+						</tr>
+						<tr>
+							<td style="padding-top:2px;padding-right:5px;">(공통상세)</td>
+							<td style="padding-top:2px;">
+								<input type="text" name="address_detail" size="60" value="{warehouse.wh_address_detail}" placeholder="공통상세"/>
+							</td>
+						</tr>
+					</table>
+				</td>
+			</tr>
+		</tbody>
+	</table>
+
+	<div class="item-title">담당자 정보</div>
+	<table class="info-table-style" style="width:100%">
+		<colgroup>
+			<col width="12%" />
+			<col />
+			<col width="12%" />
+			<col width="21%" />
+			<col width="12%" />
+			<col width="21%" />
+		</colgroup>
+		<tbody>
+			<tr>
+				<th class="its-th-align center">담당자명</th>
+				<td class="its-td">
+					<input type="hidden" name="manager[0][seq]" value="{manager.manager_seq}" />
+					<input type="text" class="line" name="manager[0][name]" value="{manager.manager_name}" placeholder="담당자명"/>
+				</td>
+				<th class="its-th-align center">부서명</th>
+				<td class="its-td">
+					<input type="text" class="line" name="manager[0][partname]" value="{manager.manager_partname}" placeholder="부서명"/>
+				</td>
+				<th class="its-th-align center">담당업무</th>
+				<td class="its-td">
+					<input type="text" class="line" name="manager[0][charge]" value="{manager.manager_charge}" placeholder="담당업무"/>
+				</td>
+			</tr>
+			<tr>
+				<th class="its-th-align center">전화번호</th>
+				<td class="its-td">
+					<input type="text" class="line" name="manager[0][phone_number]" value="{manager.phone_number}" placeholder="전화번호"/>
+					<input type="text" class="line" size="5" name="manager[0][extension_number]" value="{manager.extension_number}" />
+				</td>
+				<th class="its-th-align center">휴대폰</th>
+				<td class="its-td">
+					<input type="text" class="line" name="manager[0][cellphone_number]" value="{manager.cellphone_number}" placeholder="휴대폰"/>
+				</td>
+				<th class="its-th-align center">이메일</th>
+				<td class="its-td">
+					<input type="text" class="line" name="manager[0][email]" value="{manager.email}" placeholder="이메일"/>
+				</td>
+			</tr>
+		</tbody>
+	</table>
+
+	<div class="item-title">
+		로케이션
+		<span class="btn small black"><button type="button" onclick="openLocation();">생성</button></span>
+		<span class="desc">로케이션을 클릭하면 해당 로케이션에 있는 상품을 검색할 수 있습니다.</span>
+	</div>
+
+	<table width="100%" class="info-table-style">
+		<colgroup>
+			<col width="12%" />
+			<col />
+		</colgroup>
+		<tbody>
+			<tr>
+				<th class="its-th-align center">로케이션 구조</th>
+				<td class="its-td">
+					<span class="location-config-lay">
+						<!--{ ? warehouse }-->
+						( 가로 {warehouse.location_width}
+						x 세로 {warehouse.location_length}
+						x 높이 {warehouse.location_height} )
+						<!--{ : }-->
+						설정된 로케이션 구조가 없습니다.
+						<!--{ / }-->
+					</span>
+					<input type="hidden" size="3" name="location_width" value="{warehouse.location_width}" />
+					<input type="hidden" size="3" name="location_length" value="{warehouse.location_length}" />
+					<input type="hidden" size="3" name="location_height" value="{warehouse.location_height}" />
+				</td>
+			</tr>
+			<tr>
+				<th class="its-th-align center">로케이션 레이블</th>
+				<td class="its-td">
+					가로
+					<select name="location_width_type" onchange="crtLocationBox();">
+						<option value="1" {?warehouse.location_width_type=='1'}selected{/}>123</option>
+						<option value="a" {?warehouse.location_width_type=='a'}selected{/}>abc</option>
+						<option value="A" {?warehouse.location_width_type=='A'}selected{/}>ABC</option>
+					</select>
+					X
+					세로
+					<select name="location_length_type" onchange="crtLocationBox();">
+						<option value="1" {?warehouse.location_length_type=='1'}selected{/}>123</option>
+						<option value="a" {?warehouse.location_length_type=='a'}selected{/}>abc</option>
+						<option value="A" {?warehouse.location_length_type=='A'}selected{/}>ABC</option>
+					</select>
+					X
+					높이
+					<select name="location_height_type" onchange="crtLocationBox();">
+						<option value="1" {?warehouse.location_height_type=='1'}selected{/}>123</option>
+						<option value="a" {?warehouse.location_height_type=='a'}selected{/}>abc</option>
+						<option value="A" {?warehouse.location_height_type=='A'}selected{/}>ABC</option>
+					</select>
+				</td>
+			</tr>
+		</tbody>
+	</table>
+
+	<div id="location_lay">
+		<table width="100%" class="info-table-style">
+			<colgroup>
+				<col width="50px" />
+				<col width="50px" />
+				<!--{ @ location[1] }-->
+				<col />
+				<!--{ / }-->
+			</colgroup>
+			<thead class="location-draw-lay">
+				<tr>
+					<th class="its-th-align center" rowspan="2" colspan="2">구분</th>
+					<th class="its-th-align center th-title-width" colspan="{=count(location[1])}">가로</th>
+				</tr>
+				<tr class="tr-title-width">
+					<!--{ @ location[1] }-->
+					<th class="its-th-align center">{.key_}</th>
+					<!--{ / }-->
+				</tr>
+			</thead>
+			<tbody class="location-draw-lay">
+				<!--{ @ location }-->
+				<tr>
+					<!--{ ? .index_ == 0 }-->
+					<th class="its-th-align center" rowspan="{=count(location)}">세로</th>
+					<!--{ / }-->
+					<th class="its-th-align center">{.key_}</th>
+					<!--{ @ .value_ }-->
+					<td class="its-td-align center" style="position:relative;">
+						<div class="location-select-over-lay"></div>
+						<table width="90%" class="info-table-style" align="center" style="margin:0 auto;border-top:1px solid #d7d7d7;">
+							<col width="60%" /><col />
+							<thead>
+								<tr>
+									<th class="its-th-align center">가로-세로</th>
+									<th class="its-th-align center">높이</th>
+								</tr>
+							</thead>
+							<tbody>
+								<!--{ @ ..value_ }-->
+								<tr>
+									<!--{ ? ...index_ == 0 }-->
+									<td class="its-td-align center location-code-wl" rowspan="{=count(..value_)}" code="{...value_['org_location_w']}-{...value_['org_location_l']}" position="{..key_}-{.key_}">
+										<span class="location-code-wl">{...value_['location_w']}-{...value_['location_l']}</span>
+										<br/><span style="color:#005cc4;cursor:pointer;" onclick="getLocationDetail(this);">상품 검색 ></span>
+									</td>
+									<!--{ / }-->
+									<td class="its-td-align center location-code-h" code="{...value_['org_location_h']}" position="{..key_}-{.key_}-{...key_}">{...value_['location_h']}</td>
+								</tr>
+								<!--{ / }-->
+							</tbody>
+						</table>
+					</td>
+					<!--{ / }-->
+				</tr>
+				<!--{ / }-->
+			</tbody>
+		</table>
+	</div>
+
+	<table class="info-table-style" style="width:100%">
+		<colgroup>
+			<col width="50%" />
+			<col />
+		</colgroup>
+		<thead>
+			<tr>
+				<th class="its-th-align center">로그</th>
+				<th class="its-th-align center">관리 메모</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>
+				<td class="its-td log-td" style="vertical-align:top;">
+					{warehouse.wh_log}
+				</td>
+				<td class="its-td log-td">
+					<textarea name="wh_admin_memo" class="log-textarea">{warehouse.wh_admin_memo}</textarea>
+				</td>
+			</tr>
+		</tbody>
+	</table>
+</form>
+<!-- //페이지 끝 -->
+
+
+<!-- 로케이션 설정 팝업 -->
+<div id="set_location_lay" class="hide">
+	<table class="info-table-style" style="width:100%">
+		<colgroup>
+			<col width="20%" />
+			<col />
+			<col width="30%" />
+		</colgroup>
+		<tbody>
+			<tr>
+				<th class="its-th-align center">로케이션 생성</th>
+				<td class="its-td">
+					가로 <input type="text" size="3" class="set_location_width" value="{warehouse.location_width}" />
+					X
+					세로 <input type="text" size="3" class="set_location_length" value="{warehouse.location_length}" />
+					X
+					높이 <input type="text" size="3" class="set_location_height" value="{warehouse.location_height}" />
+
+					<div style="color:red;">
+						창고의 로케이션 생성 후 해당 창고의 재고수량이 있을 경우<br/>
+						현재의 로케이션 구조 보다 협소하게 로케이션을 변경할 수 없습니다.
+					</div>
+				</td>
+			</tr>
+			<tr>
+				<th class="its-th-align center">로케이션 번호</th>
+				<td class="its-td">
+					가로
+					<select class="set_location_width_type">
+						<option value="1" {?warehouse.location_width_type=='1'}selected{/}>123</option>
+						<option value="a" {?warehouse.location_width_type=='a'}selected{/}>abc</option>
+						<option value="A" {?warehouse.location_width_type=='A'}selected{/}>ABC</option>
+					</select>
+					X
+					세로
+					<select class="set_location_length_type">
+						<option value="1" {?warehouse.location_length_type=='1'}selected{/}>123</option>
+						<option value="a" {?warehouse.location_length_type=='a'}selected{/}>abc</option>
+						<option value="A" {?warehouse.location_length_type=='A'}selected{/}>ABC</option>
+					</select>
+					X
+					높이
+					<select class="set_location_height_type">
+						<option value="1" {?warehouse.location_height_type=='1'}selected{/}>123</option>
+						<option value="a" {?warehouse.location_height_type=='a'}selected{/}>abc</option>
+						<option value="A" {?warehouse.location_height_type=='A'}selected{/}>ABC</option>
+					</select>
+				</td>
+			</tr>
+		</tbody>
+	</table>
+	<br style="line-height:10px;" />
+
+	<div style="width:100%;text-align:center;">
+		<span class="btn large black"><button type="button" onclick="locationApply();">생성</button></span>
+	</div>
+
+	<br style="line-height:10px;" />
+</div>
+<!-- //로케이션 설정 팝업 -->
+
+<!-- 창고별 상품 검색 -->
+<div id="location_detail_lay" class="hide">
+	<div>
+		<table style="width:100%">
+			<tr>
+				<td>
+					<select name="src_wh_seq" class="simple">
+						<!--{ @ whList }-->
+						<option value="{.wh_seq}" { ? warehouse.wh_seq == .wh_seq}selected{ / }>{.wh_name}</option>
+						<!--{ / }-->
+					</select>
+				</td>
+				<td><input type="text" class="src_location_code" value="" title="로케이션 일련번호" style="width:90%;" /></td>
+				<td><input type="text" class="src_goods_name" value="" title="상품명" style="width:90%;" /></td>
+				<td><span class="btn small black"><button type="button" onclick="ajaxSubmitLocationSearch(1);">검색</button></span></td>
+			</tr>
+		</table>
+	</div>
+	<table class="info-table-style" style="width:100%">
+		<colgroup>
+			<col width="8%" />
+			<col width="8%" />
+			<col />
+			<col />
+			<col width="10%" />
+			<col width="8%" />
+			<col width="10%" />
+			<col width="10%" />
+		</colgroup>
+		<thead>
+			<tr>
+				<th class="its-th-align center">상품번호</th>
+				<th class="its-th-align center">옵션번호</th>
+				<th class="its-th-align center">상품명</th>
+				<th class="its-th-align center">옵션</th>
+				<th class="its-th-align center">로케이션</th>
+				<th class="its-th-align center">수량</th>
+				<th class="its-th-align center">단가</th>
+				<th class="its-th-align center">금액</th>
+			</tr>
+		</thead>
+		<tbody class="location-detail-list">
+			<tr><td class="its-td-align center" colspan="8">검색된 데이터가 없습니다.</td></tr>
+		</tbody>
+	</table>
+
+	<div class="page-html-lay"></div>
+</div>
+<!-- //창고별 상품 검색 -->
+
+<!-- 상품 옵션 상세 목록 -->
+<div id="goods_option_detail_lay" class="hide">
+	<table class="info-table-style" style="width:100%">
+		<thead class="option_list_thead">
+			<tr>
+				<th class="its-th-align center">옵션</th>
+				<th class="its-th-align center" colspan="3">현재재고</th>
+			</tr>
+			<tr>
+				<th class="its-th-align center">창고</th>
+				<th class="its-th-align center">재고</th>
+				<th class="its-th-align center">불량</th>
+			</tr>
+		</thead>
+		<tbody class="option_list_tbody">
+		</tbody>
+	</table>
+</div>
+
+{ #layout_footer }

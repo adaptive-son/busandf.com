@@ -1,0 +1,234 @@
+<style type="text/css">
+	/* 기본검색적용 버튼
+	button#search_set {border: none;width:84px;height:24px;background:url('../images/common/icon/admin_nbt01_2.png') no-repeat; cursor:pointer;}
+	button#get_default_button {border: none;width:84px;height:24px;background:url('../images/common/icon/admin_nbt01.png') no-repeat; cursor:pointer;}
+	button#btn_search_detail.open {border: none;width:84px;height:24px;background:url('../images/common/icon/admin_nbt03_1.png') no-repeat; cursor:pointer;}
+	button#btn_search_detail.close {border: none;width:84px;height:24px;background:url('../images/common/icon/admin_nbt03_2.png') no-repeat; cursor:pointer;}
+	button#btn-reset { width: 74px; height: 24px; background: url(../images/common/icon/admin_nbt02_1.png) no-repeat; } */
+	div.search-form-container-new {margin:-20px -20px 0; border-top-left-radius:20px;  border-top-right-radius:20px; padding-top:30px !important; }
+</style>
+<script type="text/javascript">
+	var keyword		= "{_GET.keyword}";
+	var search_type = "{_GET.search_type}";
+	$(document).ready(function() {
+		// 무료화 활성화
+		$(".calcul_type_box").unbind().bind('change', function(){
+			free_chk_enr($(this));
+		});
+
+		// 기본 검색 설정
+		$("#search_set").unbind().bind("click", function(){
+			var title = '기본검색 설정<span class="desc"> - 아래서 원하는 검색조건을 설정하여 편하게 쇼핑몰을 운영하세요</span>';
+			openDialog(title, "search_detail_dialog", {"width":"880","height":"390"});
+		});
+
+		// 기본 검색 적용
+		$("#get_default_button").unbind().bind("click", function(){
+			$.getJSON('get_search_default?search_page={search_page}', function(result) {
+				$("div.search-form-container-new input[type='checkbox']").removeAttr("checked");
+				$("div.search-form-container-new input[type='text']").val('');
+				for(var i=0;i<result.length;i++){
+					if ( result[i][0] == 'shipping_calcul_type' || result[i][0] == 'shipping_calcul_free_yn' ) {
+						$.each(result[i][1], function(idx, val){
+							$("input[name='"+result[i][0]+"["+idx+"]'][value='"+val+"']").attr("checked",true);
+						});
+					} else if ( typeof(result[i][1]) == 'object' ) {
+						$.each(result[i][1], function(idx, val){
+							$("input[name='"+result[i][0]+"[]'][value='"+val+"']").attr("checked",true);
+						});
+					} else {
+						$("input[name='"+result[i][0]+"'][value='"+result[i][1]+"']").attr("checked",true);
+					}
+				}
+			});
+		});
+
+		$("#btn-reset").off().on("click", function(event){
+			event.preventDefault();
+			var obj = $(this).closest('form .search-form-container-new');
+
+			obj.find('select, textarea, input[type=text]').val('');
+			obj.find('input:radio, input:checkbox').removeAttr('checked').removeAttr('selected');
+
+			// 아이콘 검색
+			obj.find(".msg_select_icon").text('');
+
+			var chk_except = false;
+			obj.find('input:text, input:hidden').each(function() {
+				chk_except = false;
+				if (this.name == 'malllist[]') chk_except = true;
+				if (this.name == 'show_search_form') chk_except = true;
+
+				if (this.name != '') {
+					if (!chk_except) $(this).val('');
+				} else {
+					// - 입점사 검색 - 셀렉트박스 제외
+					$(this).val('');
+					$(this).val($("select[name='provider_seq_selector'] option:first-child").text());
+				}
+			});
+			$('.search_type_text').hide();
+
+			$('select[name="shipping_group_seq"]').trigger('change');
+			$('input[name="color_pick[]"]').attr('checked', false);
+			$('#goodsForm input[name="color_pick[]"]').parent().removeClass('active');
+		});
+
+		
+		$("#btn_search_detail").unbind().bind('click', function () {
+			if ($(this).attr('class')=='close') {
+				setSearchDetail('close');
+			} else if ($(this).attr('class')=='open') {
+				setSearchDetail('open');
+			}
+		});
+		{? _GET.show_search_form}
+			setSearchDetail('{_GET.show_search_form}');
+		{: gdsearchdefault.search_form_view}
+			setSearchDetail('{gdsearchdefault.search_form_view}');
+		{:}
+			setSearchDetail('open');
+		{/}
+		
+		{ @ sc.shipping_calcul_type }
+		free_chk_enr($("input[name='shipping_calcul_type[{.key_}]']"));
+		{ / }
+	});
+
+	// 무료화 활성화 함수
+	function free_chk_enr(obj){
+		if($(obj).is(':checked')){
+			$(obj).closest(".chkbox_item").find(".calcul_free").attr('disabled',false);
+		}else{
+			$(obj).closest(".chkbox_item").find(".calcul_free").attr('disabled',true);
+		}
+	}
+
+	function setSearchDetail(type) {
+		if (type=='close') {
+			$("#show_search_form").val('close');
+			$("#btn_search_detail").removeClass("close").addClass("open");
+			$(".search_detail_form").hide();
+		} else if (type=='open') {
+			$("#show_search_form").val('open');
+			$("#btn_search_detail").removeClass("open").addClass("close");
+			$(".search_detail_form").show();
+		}
+	}
+</script>
+<script type="text/javascript" src="/app/javascript/js/admin-searchForm.js"></script>
+<link rel="stylesheet" type="text/css" href="../css/searchform.css" />
+
+<div class="search-form-container-new">
+	<table class="search-form-table" border="0" width="780">
+		<tr>
+			<td >
+				<table class="sf-keyword-table">
+					<tr>
+						<td class="sfk-td-txt">
+							<div class="relative">
+								<input type="text" name="keyword" id="search_keyword" value="{sc.keyword}" title="배송그룹명, 배송그룹번호" />
+								<!-- 검색어 입력시 레이어 박스 : start -->
+								<div class="search_type_text hide">{sc.keyword}</div>
+								<div class="searchLayer hide">
+									<input type="hidden" name="search_type" id="search_type" value="" />
+									<ul class="searchUl">
+										<li><a class="link_keyword" s_type="all" href="#"><span class="txt_keyword"></span> <span class="txt_title">-전체검색</span></a></li>
+										<li><a class="link_keyword" s_type="grp.shipping_group_name" href="#">배송그룹명: <span class="txt_keyword"></span> <span class="txt_title">-배송그룹명 찾기</span></a></li>
+										<li><a class="link_keyword" s_type="grp.shipping_group_seq" href="#">배송그룹번호: <span class="txt_keyword"></span> <span class="txt_title">-배송그룹번호 찾기</span></a></li>
+									</ul>
+								</div>
+								<!-- 검색어 입력시 레이어 박스 : end -->
+							</div>
+						</td>
+						<td class="sfk-td-btn"><button type="submit"><span>검색</span></button></td>
+					</tr>
+				</table>
+			</td>
+			<td width="20">&nbsp;</td>
+			<td width="345" style="padding-top:2px">
+				<button type="button" id="search_set" value="기본검색설정" name="search_set"></button>
+				<button type="button" id="get_default_button" value="기본검색적용" name="get_default_button"></button>
+				<button type="reset" id="btn-reset" value="초기화" name="btn_reset"></button>
+				<input type="hidden" name="show_search_form" id="show_search_form" value="" />
+				<button type="button" id="btn_search_detail" class="close" value="상세검색닫기" name="btn_search_detail"></button>
+			</td>
+		</tr>
+		<tr>
+			<td colspan="4" align="center">
+				<table class="sf-search-condition pdt10 search_detail_form {? _GET.show_search_form=='close'}hide{:gdsearchdefault.search_form_view=='close'}hide{/}" id="serch_tab" style="line-height:27px;" border="0">
+					<tr>
+						<td class="left" width="250">배송그룹 → 배송비계산</td>
+						<td>
+							<span class="chkbox_item">
+							<label><input type="checkbox" class="calcul_type_box"  name="shipping_calcul_type[1]" value="bundle" {?sc['shipping_calcul_type'][1]=='bundle'}checked{/} /> 묶음계산-묶음배송</label> (<label><input type="checkbox" class="calcul_free" name="shipping_calcul_free_yn[1]" value="Y" {?sc['shipping_calcul_free_yn'][1]=='Y'}checked{/} disabled /> <span class="fx11">무료화</span></label>)
+							</span>
+							<span class="chkbox_item">
+							<label><input type="checkbox" class="calcul_type_box" name="shipping_calcul_type[2]" value="each" {?sc['shipping_calcul_type'][2]=='each'}checked{/} /> 개별계산-개별배송</label> (<label><input type="checkbox" class="calcul_free" name="shipping_calcul_free_yn[2]" value="Y" {?sc['shipping_calcul_free_yn'][2]=='Y'}checked{/} disabled /> <span class="fx11">무료화</span></label>)
+							</span>
+							<span class="chkbox_item">
+							<label><input type="checkbox" class="calcul_type_box" name="shipping_calcul_type[3]" value="free" {?sc['shipping_calcul_type'][3]=='free'}checked{/} /> 무료계산-묶음배송</label>
+							</span>
+						</td>
+					</tr>
+					<tr>
+						<td class="left" valign="top">배송그룹 → 대한민국 배송방법</td>
+						<td>
+							<label><input type="radio" name="kr_method" value="all" {?sc['kr_method']=='all'||!sc['kr_method']}checked{/} /> 모든 배송방법</label>
+							&nbsp;&nbsp;
+							<label><input type="radio" name="kr_method" value="default" {?sc['kr_method']=='default'}checked{/} /> 기본 배송방법</label>
+							<br/>
+							<label><input type="checkbox" name="kr_set_code[]" value="delivery" {?in_array('delivery',sc['kr_set_code'])}checked{/} /> 택배</label>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+							<label><input type="checkbox" name="kr_set_code[]" value="direct_delivery" {?in_array('direct_delivery',sc['kr_set_code'])}checked{/} /> 직접배송</label>&nbsp;&nbsp;
+							<label><input type="checkbox" name="kr_set_code[]" value="quick" {?in_array('quick',sc['kr_set_code'])}checked{/} /> 퀵서비스</label>&nbsp;&nbsp;
+							<label><input type="checkbox" name="kr_set_code[]" value="freight" {?in_array('freight',sc['kr_set_code'])}checked{/} /> 화물배송</label>&nbsp;&nbsp;
+							<label><input type="checkbox" name="kr_set_code[]" value="direct_store" {?in_array('direct_store',sc['kr_set_code'])}checked{/} /> 매장수령</label>&nbsp;&nbsp;
+							<label><input type="checkbox" name="kr_set_code[]" value="custom" {?in_array('custom',sc['kr_set_code'])}checked{/} /> 직접입력</label>
+						</td>
+					</tr>
+					<tr>
+						<td class="left" valign="top">배송그룹 → 해외국가 배송방법</td>
+						<td>
+							<label><input type="radio" name="gl_method" value="all" {?sc['gl_method']=='all'||!sc['gl_method']}checked{/} /> 모든 배송방법</label>
+							&nbsp;&nbsp;
+							<label><input type="radio" name="gl_method" value="default" {?sc['gl_method']=='default'}checked{/} /> 기본 배송방법</label>
+							<br/>
+							<label><input type="checkbox" name="gl_set_code[]" value="delivery" {?in_array('delivery',sc['gl_set_code'])}checked{/} /> 택배</label>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+							<label><input type="checkbox" name="gl_set_code[]" value="direct_delivery" {?in_array('direct_delivery',sc['gl_set_code'])}checked{/} /> 직접배송</label>&nbsp;&nbsp;
+							<label><input type="checkbox" name="gl_set_code[]" value="quick" {?in_array('quick',sc['gl_set_code'])}checked{/} /> 퀵서비스</label>&nbsp;&nbsp;
+							<label><input type="checkbox" name="gl_set_code[]" value="freight" {?in_array('freight',sc['gl_set_code'])}checked{/} /> 화물배송</label>&nbsp;&nbsp;
+							<label><input type="checkbox" name="gl_set_code[]" value="direct_store" {?in_array('direct_store',sc['gl_set_code'])}checked{/} /> 매장수령</label>&nbsp;&nbsp;
+							<label><input type="checkbox" name="gl_set_code[]" value="custom" {?in_array('custom',sc['gl_set_code'])}checked{/} /> 직접입력</label>
+						</td>
+					</tr>
+					<tr>
+						<td class="left">배송그룹 → 기본배송방법 → 기본 배송비</td>
+						<td>
+							<label><input type="checkbox" name="default_type[]" value="free" {?in_array('free',sc['default_type'])}checked{/} /> 무료배송</label>&nbsp;&nbsp;
+							<label><input type="checkbox" name="default_type[]" value="fixed" {?in_array('fixed',sc['default_type'])}checked{/} /> 고정 배송비</label>&nbsp;&nbsp;
+							<label><input type="checkbox" name="default_type[]" value="iffree" {?in_array('iffree',sc['default_type'])}checked{/} /> 조건부  무료배송</label>&nbsp;&nbsp;
+							<label><input type="checkbox" name="default_type[]" value="ifpay" {?in_array('ifpay',sc['default_type'])}checked{/} /> 조건부  차등배송비</label>
+						</td>
+					</tr>
+					<tr>
+						<td class="left">배송그룹 → 기본배송방법 → 추가 배송비</td>
+						<td>
+							<label><input type="checkbox" name="add_opt_type[]" value="Y" {?in_array('Y',sc['add_opt_type'])}checked{/} /> 있음</label>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+							<label><input type="checkbox" name="add_opt_type[]" value="N" {?in_array('N',sc['add_opt_type'])}checked{/} /> 없음</label>
+						</td>
+					</tr>
+					<tr>
+						<td class="left">배송그룹 → 적용상품</td>
+						<td>
+							<label><input type="checkbox" name="shipping_etc_search[]" value="goods" {?in_array('goods',sc['shipping_etc_search'])}checked{/} /> 연결된 상품이 없는 그룹</label>
+							<!--{ ? serviceLimit('H_AD') }-->
+							&nbsp;&nbsp;
+							<label><input type="checkbox" name="shipping_etc_search[]" value="trust_ship" {?in_array('trust_ship',sc['shipping_etc_search'])}checked{/} /> 입점사 상품이 연결된 배송그룹(본사위탁배송)</label>
+							<!--{ / }-->
+						</td>
+					</tr>
+				</table>
+			</td>
+		</tr>
+	</table>
+</div>

@@ -1,0 +1,668 @@
+{ #layout_header_popup }
+<script type="text/javascript" src="/app/javascript/js/batch.js?v={=date('YmdHis')}"></script>
+<script type="text/javascript">
+$(document).ready(function() {
+	
+	$("#send_submit").click(function(){
+		var total_count = 0;
+		var x="";
+		var str = $("input[name='send_to']").val().replace("전화번호는 ,(콤마)로 구분하여 입력하세요","");
+		var ret = false;
+		if(str != ""){
+			x = str.split(',');
+		}
+		total_count = x.length;
+		if($("input[name='search_member_yn']:checked").val() == "y"){
+			total_count += parseInt($("input[name='mcount']").val());
+		}
+		
+		if(total_count > 1000){
+			openDialogAlert('1,000명 이상은 받는 사람을 엑셀로 다운로드 받아<br> 대량SMS 발송 기능으로 SMS를 보내 주십시오.', 400, 150);
+			return;
+		}
+
+		if($("input[name='agree_yn']").attr("checked")){
+
+		}else{
+			openDialogAlert('‘정보통신망이용 촉진 및 정보보호등에 관한 법률 및 시행령’ 위반에 따른 책임은 귀사에게 있음에 동의하셔야만 발송이 가능합니다.', 600, 150);
+			return;
+
+		}
+
+
+		if	($("input[name='sms_reserve_yn']:checked").val() == 'y') {
+			date = new Date();
+			n_date = date.getFullYear() + "-" + date_zero(date.getMonth()+1) + "-" + date_zero(date.getDate());
+			reserve_date = $("input[name='reserve_date']").val();
+			reserve_hour = $("select[name='reserve_hour'] > option:selected").val();
+			reserve_min = $("select[name='reserve_min'] > option:selected").val();
+
+			if	(reserve_date == '예약 일자 선택') {
+				openDialogAlert('예약 일자를 선택해 주세요.', 400, 150);
+				ret = true;
+			}else{
+				c_date = new Date(reserve_date+' '+reserve_hour+':'+reserve_min);
+				if	(date.getTime() >= c_date.getTime()) {
+					openDialogAlert('예약발송은 현재시간 이후로 선택하여 주세요.', 400, 150);
+					ret = true;
+				}
+			}
+		}
+
+		if	(!ret) {
+			openDialog('처리','processDiv', {'width':550,'height':140});
+			document.smsForm.submit();
+		}
+	});
+
+
+	$(".sms_contents").live('keyup change',function(){
+		send_byte_chk(this);
+	});
+
+	// SPECIAL CHARACTER
+	$("#special_cont").click(function(){
+		if($("#special_view").css("display")=='none') $("#special_view").show();
+		else $("#special_view").hide();
+	});
+
+	$(".special_char").click(function(){
+		var str = $("#send_message").val();
+		$("#send_message").val(str+$(this).attr('conts'));
+		send_byte_chk($("#send_message"));
+	});
+
+	send_byte_chk($("#send_message"));
+
+	$("#downloadMemberBtn").click(function(){
+		{? auth_member_down}
+		if($("input[name='mcount']").val() == 0){
+			openDialogAlert('다운로드 파일이 없습니다.<br />먼저 회원을 검색해 주세요.', 400, 150);
+			return;
+		}
+
+		{? preg_match("/chrome/", strtolower(_SERVER['HTTP_USER_AGENT'])) || preg_match("/firefox/", strtolower(_SERVER['HTTP_USER_AGENT']))}
+		if($("input[name='mcount']").val() > 30000){
+			openDialogAlert("현재 브라우져에서는 대량 다운로드가 원할하지 않을 수 있습니다.<br />다운로드가 되지 않을 시<br />IE에서 다운로드 하시기 바랍니다.", 400, 180);
+		}
+		{/}
+
+
+		openDialog('회원정보 다운로드','admin_member_download', {'width':550,'height':420});
+		{:}
+			openDialogAlert('다운로드 권한이 없습니다.<br /> <a href="../setting/manager"><span class="orange"><b>설정 > 관리자</b></span></a>에서 설정할 수 있습니다.', 400, 150);
+			return;
+		{/}
+	});
+
+
+	$("#open_save_sms").click(function(){
+		loadSmsForm('');
+		openDialog("저장된 SMS <span class='desc'>&nbsp;</span>", "save_sms", {"width":"800","height":"550"});
+	});
+
+	
+	// ADD SMS FORM
+	$("#add_sms_form").click(function(){
+		openDialog("보관 메시지 추가", "add_sms_popup", {"width":"300","height":"300","show" : "fade","hide" : "fade"});
+		$("#sms_form_group").val('');
+		$("input[name='album_seq']").val('');
+		$("#sms_form_text").val('');
+	});
+	//
+	$(".mod_form").live("click",function(){
+		openDialog("보관 메시지 수정", "add_sms_popup", {"width":"300","height":"300","show" : "fade","hide" : "fade"});
+		$("#sms_form_group").val($(this).parents().find("textarea").attr("codecd"));
+		$("input[name='album_seq']").val($(this).attr("seq"));
+		$("#sms_form_text").val($(this).parents().find("textarea").val());
+		send_byte_chk($("#sms_form_text"));
+
+	});
+	$(".del_form").live("click",function(){
+		parent.actionFrame.location.href = "../member_process/delete_smsform?seq="+$(this).attr("seq");
+	});
+
+	// POPUP SMS ADD FORM
+	$("#add_sms_group").click(function(){
+		$("#sms_form_id").show();
+		$("select[name='sms_form_group']").attr('disabled',true);
+		$("input[name='sms_form_name']").attr('disabled',false);
+	});
+	$("#del_sms_group").click(function(){
+		$("#sms_form_id").hide();
+		$("select[name='sms_form_group']").attr('disabled',false);
+		$("input[name='sms_form_name']").attr('disabled',true);
+	});
+
+});
+
+//본인인증:휴대폰
+function phonePopup(){
+	var url = "../batch_process/realnamecheck?realnametype=phone&p_type=sms_manual";
+	window.open(url, 'popupChk', 'width=500, height=550, top=100, left=100, fullscreen=no, menubar=no, status=no, toolbar=no, titlebar=yes, location=no, scrollbar=no');
+}
+
+//아이핀 실명인증
+function ipinPopup(){
+	var url = "../batch_process/realnamecheck?realnametype=ipin&p_type=sms_manual";
+	window.open(url, 'popupIPIN2', 'width=450, height=550, top=100, left=100,fullscreen=no, menubar=no status=no, toolbar=no, titlebar=yes, location=no, scrollbar=no');
+}
+
+function excelDownloadOk(){
+	closeDialog('admin_member_download');
+	document.smsForm.action ="../batch_process/sms_member_download";
+	document.smsForm.submit();
+	document.smsForm.action ="../batch_process/send_sms";
+}
+
+function sms_loading_stop(){
+	$(".sms_form_table").css({'opacity':'1'}).activity(false);
+	$("#send_submit_span").show();
+}
+
+// SEND MEMBER COUNT - IFRAME CONTROLLER
+function sendMemberSum(){
+	var add_cnt = $("select[name='send_to_list'] option").size();
+	var chk = $("input:radio[name='member']:checked").val();
+	var chk_cnt = 0;
+	if(chk=='all'){
+		chk_cnt = $("input:radio[name='member']:checked").attr("count");
+	}else if(chk=='search'){
+		chk_cnt = parent.$("input[name='searchcount']").val();
+	}else if(chk=='excel'){
+		chk_cnt = 0;
+	}else if(chk=='select'){
+		{?table=='fm_goods_restock_notify'}
+		chk_cnt = parent.$("input:checkbox[name='restock_notify_seq[]']:checked").length;
+		{:}
+		chk_cnt = parent.$("input:checkbox[name='member_chk[]']:checked").length;
+		{/}
+	}
+
+	var add_chk = $("input[name='add_num_chk']").attr('checked');
+	if(add_chk=='checked'){
+		chk_cnt = 0;
+	}
+	var total = parseInt(add_cnt) + parseInt(chk_cnt);
+	$("#send_member").attr("count",total);
+	$("#send_member").html(total);
+}
+
+function sms_form_container(pageNumber){
+
+	var sms_search = $("input[name='sms_search']").val();
+	var category = $("input[name='category']").val();
+	
+	
+	$.ajax({
+		type: 'post',
+		url: '../member_process/getSmsForm',
+		data: 'category='+category+'&sms_search='+sms_search+'&perpage=4'+pageNumber,
+		dataType: 'json',
+		success: function(data) {
+			$('#sms_form_container').html(data);
+
+			$('#sms_form_container .sms_contents').each(function(){
+				send_byte_chk(this);
+			});
+
+		}
+	});
+	//sendMemberSum();
+}
+
+function get_sms_category(){
+
+	$.ajax({
+		type: 'post',
+		url: '../batch/getSmsCategory',
+		dataType: 'html',
+		success: function(data) {
+			$('#sms_category').html(data);
+		}
+	});
+
+
+}
+
+function get_sms_select_category(){
+
+	$.ajax({
+		type: 'post',
+		url: '../batch/getSmsSelectCategory',
+		dataType: 'html',
+		success: function(data) {
+			$('#selectCategoryList').html(data);
+		}
+	});
+
+
+}
+
+
+
+//
+function loadSmsForm(value){
+	$("input[name='category']").val(value);
+	$("input[name='page']").val('');
+	
+	$('.tdCategoryList').each(function(){
+		if($(this).attr("category_name") == value){
+			$(this).css("font-weight","bold");
+		}else if(value == "" && $(this).attr("category_name") == "전체보기"){
+			$(this).css("font-weight","bold");
+		}else{
+			$(this).css("font-weight","");
+		}
+	});
+
+	sms_form_container("&page=0");
+}
+
+function send_byte_chk(textareaObj){
+
+	var str		= $(textareaObj).val();
+	var smsarea	= $(textareaObj).closest(".sms_area");
+	str = sms_replace(str);
+	$("#sms_text").html(str);
+	
+	smsarea.find(".send_byte").html(chkByte(str));
+	if(chkByte(str) > 90){
+		smsarea.find(".minus_count").html("3");
+	}else{
+		smsarea.find(".minus_count").html("1");
+	}
+}
+
+function chkByte(str){
+	var cnt = 0;
+	for(i=0;i<str.length;i++) {
+		cnt += str.charCodeAt(i) > 128 ? 2 : 1;
+		if(str.charCodeAt(i)==10) cnt++;
+	}
+	return cnt;
+}
+
+function agree_yn_check(){
+	var agree_text = "";
+	if($("input[name='agree_yn']").attr("checked")){
+		agree_text= "위 내용에 대하여 {=date('Y년m월d일 H시i분s초')}에 {managerInfo.mname}({managerInfo.manager_id})께서 동의하셨습니다.";
+		$("#agree_text").show();
+	}else{
+		$("#agree_text").hide();
+	}
+	
+	$("#agree_text").html(agree_text);
+}
+
+function go_batch_sms(){
+
+	opener.location.href = "/admin/batch/sms_hp_auth";
+	self.close();
+
+}
+
+function check_date(f){
+	date = new Date();
+	n_date = date.getFullYear() + "-" + date_zero(date.getMonth()+1) + "-" + date_zero(date.getDate());
+	if	($(f).val() < n_date) {
+		openDialogAlert('오늘 보다 이전 날짜는 선택할 수 없습니다.', 400, 150);
+		$(f).val('예약 일자 선택');
+	}
+}
+
+function date_zero(date){
+	return parseInt(date, 10) < 10 ? "0" + date : date;
+}
+</script>
+
+<style>
+.scrollbox03{ font-size: 12px;  overflow:auto;  padding:0px;  border:1px;  border-style:solid;border-color:#d1d1d1;scrollbar-face-color: #ffffff; scrollbar-highlight-color: #f7f7f7; scrollbar-shadow-color: #B1B1B1; scrollbar-3dlight-color: #B1B1B1; scrollbar-arrow-color: #A1A1A1;
+scrollbar-darkshadow-color: #ffffff; width:95%;}
+</style>
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar">
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2>문자발송</h2>
+		</div>
+
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+<!--{ ? sms_auth }-->
+<form name="smsForm" id="smsForm" method="post" target="processFrame" action="../batch_process/send_sms">
+<input type="hidden" name="table" value="{table}" />
+<input type="hidden" name="page" value="{_GET.page}"/>
+<input type="hidden" name="category"/>
+<input type="hidden" name="send_num"/>
+<input type="hidden" name="mode" value="">
+<input type="hidden" name="serialize" id="serialize" value="">
+<input type="hidden" name="mcount" value="0">
+<input type="hidden" name="searchSelect" value="search">
+<input type="hidden" name="selectMember" value="">
+
+<table class="info-table-style" style="width:100%">
+<colgroup>
+	<col width="200" />
+	<col width="*" />
+</colgroup>
+<tbody>
+
+<tr>
+	<th class="its-th-align center">잔여건수</th>
+	<td class="its-td">{=number_format(count)}건 <span class="desc">(받는 사람이 1,000명 이상 시 받는 사람을 엑셀로 다운로드 받아 <span class=" highlight-link hand" onclick="go_batch_sms();">대량SMS발송</span> 기능으로 문자를 보내 주십시오)</span></td>
+</tr>
+<tr>
+	<th class="its-th-align center">보내는 사람</th>
+	<td class="its-td">
+		{? send_phone}{send_phone}{:}등록된 발신번호가 없습니다.{/}
+		<input type="hidden" name="send_sms" value="{send_phone}" title="전화번호를 입력하세요"/>
+	</td>
+</tr>
+<tr>
+	<th class="its-th-align center">받는 사람(직접)</th>
+	<td class="its-td"><input type="text" name="send_to" style="width:80%;" title="전화번호는 ,(콤마)로 구분하여 입력하세요" {? count < 1}disabled{/}></span>
+	</td>
+</tr>
+
+<tr>
+	<th class="its-th-align center">받는 사람(검색)</th>
+	<td class="its-td">
+	<label><input type="checkbox" name="search_member_yn" value="y"><span id="searchSelectText">검색된</span> 회원</label>(<span class="hand" id="downloadMemberBtn"><img src="../images/common/btn_img_ex.gif" align="absmiddle" /><u>엑셀다운로드</u></span> <span id="search_member">0</span>명)
+	<span class="btn small"><button type="button" id="searchMemberBtn">회원검색</button></span>
+	</td>
+</tr>
+<tr>
+	<th class="its-th-align center">문자내용</th>
+	<td class="its-td">
+	<div class="sms_area" style="position:relative;">
+		<table cellpadding="0" cellspacing="0" border="0">
+		<tr>
+			<td>문자내용입력</td>
+			<td align="right">
+				<span class="btn small black"><button type="button" id="open_save_sms">저장한 SMS 불러오기</button></span>
+				<span class="btn small black"><button type="button" id="special_cont">특수문자</button></span>
+			</td>
+			<td width="50px">&nbsp;</td>
+			<td>미리보기</td>
+		</tr>
+		<tr>
+			<td colspan="2">
+				<textarea name="send_message" id="send_message" class="sms_contents" style="width:500px;" rows="10"></textarea>
+			</td>
+			<td>&nbsp;</td>
+			<td>
+				<textarea name="sms_text" id="sms_text" style="width:300px;" rows="10" readonly></textarea>
+			</td>
+		</tr>
+		</table>
+		<b id="send_byte" class="send_byte">0</b>byte / <b id="minus_count" class="minus_count">0</b>건 차감
+
+		<div id="special_view" style="position:absolute;width:340px;z-index:100;display:none; margin-left: 161px; margin-top: -20px;border:2px solid #aaaaaa;padding:3px;background-color:#eeffee;">
+			<table cellpadding="5" cellspacing="1" border="0" width="100%">
+			<tr>
+			{@ sms_cont}
+				{?.index_%15==0}</tr><tr>{/}
+				<td align="center"><span class="special_char" conts="{.value_}" style="cursor:pointer;">{.value_}</span></td>
+			{ / }
+			</tr>
+			</table>
+		</div>
+		<br><br>
+		<span class="desc">
+		1) SMS(단문) 차감 : 90bytes 이하 시 SMS로 발송되며 1건이 차감 <br />
+		2) LMS(장문) 차감 : 91bytes 이상 시 LMS로 발송되며 3건이 차감 <br />
+		3) 특수문자 사용 : 특수문자 버튼을 클릭하여 작성하셔야 문자깨짐 및 짤림현상을 예방할 수 있습니다. <br />
+		4) 줄바꿈시 2byte 증가. <br />
+		5) 이름 치환코드 : &#123;userName&#125; <br />
+		※ 이름 치환코드 사용 시 개인회원 : 해당회원의 이름으로 치환됨, 기업회원 : 해당 회원의 대표자명으로 치환됨, 이름이 없을 경우 : `고객`으로 치환됨 <br />
+		6) 문자내용 표기의무 <br />
+		▶광고 전송 시 ‘정보통신망이용 촉진 및 정보보호등의 관한 법률 및 시행령’에 따라 광고성 정보가 시작되는 부분에 ‘(광고)’를 표시하고, <br />
+		수신자가 어디에서 온 광고인지를 인지할 수 있도록 전송자의 명칭과 연락처를 표시 <br />
+		▶수신거부 또는 수신동의의 철회용 전화번호 또는 전화에 갈음하여 쉽게 수신의 거부 또는 수신동의 철회를 할 수 있는 방식을 광고성 정보가 끝나는 부분에 명시 <br />
+		▶수신의 거부 또는 수신동의의 철회를 할 수 있는 방식을 수신자가 비용을 부담하지 아니한다는 것과 함께 안내 <br />
+		</span>
+	</div>
+	<div style="position:absolute; right:10px; top:400px;">
+		<img src="../images/design/mobile_sms.png">
+	</div>
+	</td>
+</tr>
+<tr>
+	<th class="its-th-align center">발송 시간</th>
+	<td class="its-td">
+		<label><input type="radio" name="sms_reserve_yn" value="n" checked>지금 발송합니다.</label>
+		<label>
+			<input type="radio" name="sms_reserve_yn" value="y">
+			<input type="text" name="reserve_date" readonly class="datepicker line"  maxlength="10" size="12" value="예약 일자 선택" onchange="javascript:check_date(this)"/>
+			<select name="reserve_hour">
+				<option value="08">8시</option>
+				<option value="09">9시</option>
+				<option value="10">10시</option>
+				<option value="11">11시</option>
+				<option value="12">12시</option>
+				<option value="13">13시</option>
+				<option value="14">14시</option>
+				<option value="15">15시</option>
+				<option value="16">16시</option>
+				<option value="17">17시</option>
+				<option value="18">18시</option>
+				<option value="19">19시</option>
+				<option value="20">20시</option>
+			</select>
+
+			<select name="reserve_min">
+				<option value="00">00분</option>
+				<option value="10">10분</option>
+				<option value="20">20분</option>
+				<option value="30">30분</option>
+				<option value="40">40분</option>
+				<option value="50">50분</option>
+			</select>
+			부터 순차적으로 예약 발송합니다.
+		</label>
+		<br />
+		<span class="desc">
+		정보통신망이용 촉진 및 정보보호등에 관한 법률 &nbsp;제50조 (영리목적의 광고성 정보 전송 제한)<br />
+		③ 오후 9시부터 그 다음 날 오전 8시까지의 시간에 전자적 전송매체를 이용하여 영리목적의 광고성 정보를 전송하려는 자는 제1항에도 불구하고 그 수신자로부터 별도의 사전 동의를 받아야 한다.
+		</span>
+	</td>
+</tr>
+<tr>
+	<td class="its-td" style="padding:0px !important;" colspan="2">
+		<table width="100%" cellspacing="0" cellpadding="0" border="0">
+			<tr>
+				<td height="30px" colspan="2" style="color:#ff0000; text-align:center;" bgcolor="#f1f1f1"><b>‘정보통신망이용 촉진 및 정보보호등에 관한 법률 및 시행령’에 규정된 광고 전송 사업자의 의무사항을 준수하시기 바랍니다.</b></td>
+			</tr>
+			<tr>
+				<td class="its-td" width="50%" style="border-top:1px solid #dadada; border-right:1px solid #dadada;">
+				<table width="100%" cellspacing="0" cellpadding="0" border="0">
+					<tr>
+						<td colspan="2"><b>정보통신망 이용촉진 및 정보보호 등에 관한 법률</b></td>
+					</tr>
+					<tr>
+						<td width="10"><span style="font-size:5px;">●</span></td>
+						<td><a href="http://www.lawnb.com/lawinfo/contents_view.asp?cid=00EB2355AF5D4259BD60F91473F0232C" target="_blank" style="color:#000000">제50조 (영리목적의 광고성 정보 전송 제한)</a></td>
+					</tr>
+					<tr>
+						<td><span style="font-size:5px;">●</span></td>
+						<td><a href="http://www.lawnb.com/lawinfo/contents_view.asp?cid=00EB2355AF5D4259BD60F91473F0232C" target="_blank" style="color:#000000">제76조 (과태료)</a></td>
+					</tr>
+				</table>
+				</td>
+				<td class="its-td" width="50%" style="border-top:1px solid #dadada;">
+				<table width="100%" cellspacing="0" cellpadding="0" border="0">
+					<tr>
+						<td colspan="2"><b>한국인터넷진흥원 (KISA)</b></td>
+					</tr>
+					<tr>
+						<td width="10"><span style="font-size:5px;">●</span></td>
+						<td><a href="http://spam.kisa.or.kr/kor/rule/rule03.jsp" target="_blank" style="color:#000000">광고정보 전송 시 준수사항</a></td>
+					</tr>
+					<tr>
+						<td><span style="font-size:5px;">●</span></td>
+						<td><a href="http://spam.kisa.or.kr/kor/way/way04.jsp" target="_blank" style="color:#000000">광고전송가이드</a></td>
+					</tr>
+				</table>
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" style="text-align:center; border-top:1px solid #dadada; padding:10px 0px 10px 0px;">
+					‘정보통신망이용 촉진 및 정보보호등에 관한 법률 및 시행령’ 위반에 따른 책임은 귀사에게 있음에 동의하시겠습니까?<br />
+					<label><input type="checkbox" name="agree_yn" value="y" onclick="agree_yn_check();"> 예, 동의합니다.</label>
+					<div id="agree_text" class="desc"></div>
+				</td>
+			</tr>
+		</table>
+	</td>
+</tr>
+
+</table>
+
+<div style="text-align:center; padding-top:20px;"><span class="btn large cyanblue"><button type="button" id="send_submit" {? count < 1}disabled{/}>보내기</button></span></div>
+
+</form>
+<!-- 여기서 부터 기존 폼-->
+
+<a name="sms_form"></a>
+
+<div id="add_sms_popup" class="hide">
+<form name="popForm" method="post" action="../member_process/sms_process" target="actionFrame">
+<input type="hidden" name="mode" value="sms_form"/>
+<input type="hidden" name="album_seq"/>
+	<table width="100%" cellspacing="0">
+	<tr><td id="selectCategoryList">
+			<select name="sms_form_group" id="sms_form_group">
+				<option value="">= 그룹을 선택하세요 =</option>
+				{@ sms_loop}
+				{? .category != "전체보기"}
+				<option value="{.category}">{.category}</option>
+				{/}
+				{ / }
+			</select> <span class="btn small gray"><button type="button" id="add_sms_group">그룹추가</button></span>
+			<span id="sms_form_id" class="hide"><input type="text" name="sms_form_name"> <span class="btn small gray"><button type="button" id="del_sms_group">취소</button></span></span>
+	</td></tr>
+	<tr><td>
+		<div style="padding:2px;">
+			<div class="sms-define-form">
+				<div class="sdf-head clearbox">
+					<div class="fl"><img src="../images/common/sms_i_antena.gif"></div>
+					<div class="fr"><img src="../images/common/sms_i_battery.gif"></div>
+				</div>
+				<div class="sdf-body-wrap">
+					<div class="sdf-body">
+						<textarea name="sms_form_text" id="sms_form_text"  class="sms_contents"></textarea>
+						<div class="sdf-body-foot clearbox">
+							<div class="fl"><b id="send_byte" class="send_byte">0</b>byte</div>
+							<div class="fr"><img src="../images/common/sms_btn_send.gif" align="absmiddle" class="del_message" /></div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</td></tr>
+	</table>
+	<span class="btn small gray center"><button type="button" onclick="document.popForm.submit();">확인</button></span>
+</form>
+</div>
+
+<div id="save_sms" class="hide">
+	<!-- ### RECEIVE MESSAGE FORM -->
+	<table width="100%" cellspacing="0">
+	<tr>
+		<td>
+			<table width="100%" cellspacing="0">
+			<tr>
+				<td valign="top" id="sms_category">
+
+					<table width="100%" class="info-table-style">
+					<tr>
+					{@ sms_loop}
+						{?.index_%5==0}</tr><tr>{ / }
+						<td class="its-td-align tdCategoryList" style="border-top:1px solid #dddddd;border-right:1px solid #dddddd;text-align:center;width:20%;" category_name="{.category}">{? .index_==0 }<a href="javascript:loadSmsForm('');">{ : }<a href="javascript:loadSmsForm('{.category}');">{ / }{.category}</a></td>
+					{ / }
+					</tr>
+					</table>
+
+				</td>
+				<td valign="top" align="right">
+				<span class="btn small gray"><button type="button" id="add_sms_form">추가</button></span>				
+				</td>
+			</tr>
+			</table>
+
+			</div>
+
+		</td>
+	</tr>
+	<tr><td height="10"></td></tr>
+	<tr>
+		<td align="center">
+			<input type="text" name="sms_search" class="line" style="height:12px;"/><span class="btn small gray"><button type="button" id="sms_form" onclick="sms_form_container('&page=0');">검색</button></span>
+		</td>
+	</tr>
+	<tr><td height="10"></td></tr>
+	<tr>
+		<td align="center">
+
+		<div id="sms_form_container"></div>
+
+		<div id="sms_form_page" style="width:100%;text-align:center;"></div>
+
+		</td>
+	</tr>
+	</table>
+</div>
+<div id="processDiv" class="hide">
+<div style='height:10px;'></div>
+<table width="100%" cellspacing="0" cellpadding="0" style='border:1px solid #d2d2d2'>
+	<tr>
+		<td>
+		<iframe src="" name="processFrame" frameborder="0" width="100%" height="30" scrolling="no"></iframe>
+		</td>
+	</tr>
+</table>
+</div>
+
+<div id="authPopup" class="hide"></div>
+{#member_download_info}
+<!--{ : }-->
+
+<div style="width:100%; text-align:center;">
+<center>
+	<table cellspacing="0" cellpadding="0" border=0 align="center">
+		<tr>
+			<td height="90" align="center" style="border-bottom:1px solid #d5d5d5; padding-top:20px;">
+				<table cellspacing="0" cellpadding="0" border=0>
+					<tr>
+						<td><img src="../images/design/keyicon_admin.png"></td>
+						<td width="10"></td>
+						<td align="left"> 
+							안전한 문자발송을 위해 인증이 필요합니다.<br/>
+							아래의 본인인증 수단으로 인증을 진행해 주십시오.<br/>
+							인증 후 3시간 초과 시 재인증이 필요합니다.(PC기준)
+						</td>
+					</tr>
+				</table>
+			</td>
+		</tr>
+		<tr>
+			<td height="20"></td>
+		</tr>
+		<tr>
+			<td><img src="../images/design/accredit_box.gif" usemap="#authImg"></td>
+		</tr>
+	</table>
+</center>
+</div>
+
+<map name="authImg">
+	<area shape="RECT" coords="53,214,209,250" href="javascript:phonePopup();" title="" />
+	<area shape="RECT" coords="358,213,514,251" href="javascript:ipinPopup();" title="" />
+</map>
+
+<!--{ / }-->
+{ #layout_footer_popup }

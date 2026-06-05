@@ -1,0 +1,187 @@
+<style type="text/css">
+	caption {visibility:hidden; width:0px; height:0px; overflow:hidden; font-size:0; line-height:0;}
+	/* 수입 - 정산금액 및 원가금액 */
+	.dist_table {width:100%; border-collapse:separate; border:1px solid #666; font-size:11px; line-height:1.0;}
+	.dist_table thead th {border-left:1px solid #ddd; background:#f1f1f1; padding:6px 0 3px; text-align:center; font-weight:600; color:#444;}
+	.dist_table tbody th {border-top:1px solid #ddd; border-left:1px solid #ddd; background:#f1f1f1; padding:6px 0 3px; text-align:center; font-weight:600; color:#444;}
+	.dist_table tbody td {border-top:1px solid #ddd; border-left:1px solid #ddd; background:#fff; padding:6px 0 3px; text-align:center; color:#555;}
+	.dist_table th.l_line, .dist_table td.l_line {border-left:1px solid #999;}
+	.dist_table th.t_line, .dist_table td.t_line {border-top:1px solid #999;}
+	.dist_table th.dist_sub {background:#f9f9f9; padding:0 0 0 20px; text-align:center; font-weight:normal; color:#666;}
+	.dist_table th.dist_sub .th {padding:6px 20px 3px 0; color:#444;}
+	.dist_table th.dist_sub ul {height:100%;}
+	.dist_table th.dist_sub li {border-top:1px solid #ddd; border-left:1px dotted #aaa; background:#fff; padding:6px 20px 3px 0; text-align:center;}
+	.dist_table th.dist_sub li:first-child {border-top:1px dotted #aaa;}
+	.dist_table th.th {background:#f9f9f9; font-weight:normal; color:#444;}
+	.dist_table td.seller, .dist_table .seller {background:#ffffe5;}
+	.dist_table td.buyer, .dist_table .buyer {background:#e7fff1;}
+	.dist_table td.dist_sub {position:relative; padding:0;}
+	.dist_table td.dist_sub ul {display:table; width:100%;}
+	.dist_table td.dist_sub li {display:table-cell; border-left:1px solid #ddd; padding:6px 0 3px; text-align:center;}
+	.dist_table td.dist_sub li:first-child {border-left:none;}
+	.dist_table td.dist_sub .icon_plus {position:absolute; top:50%; left:50%; margin:-8px 0 0 -8px; display:inline-block; width:14px; height:14px; background:url('../images/design/dist_ico_plus.png') no-repeat; text-indent:-9999px;}
+</style>
+
+<table class="dist_table mt5 mb20" width="100%" border="0" cellspacing="0" cellpadding="0">
+	<caption>무역거래 조건에 따른 정산금액 및 매입원가 설명</caption>
+	<colgroup>
+		<col width="6%" /><col /><col width="16%" /><col width="16%" /><col width="20%" /><col width="8%" />
+	</colgroup>
+	<thead>
+		<tr>
+			<th scope="col">구분</th>
+			<th scope="col">항목</th>
+			<th scope="col" class="l_line"><p>①  FOB  (free on board)</p></th>
+			<th scope="col">② CFR (cost and freight)</th>
+			<th scope="col"><p>③ CIF (cost insurance and freight)</p></th>
+			<th scope="col">비용  귀속</th>
+		</tr>
+	</thead>
+	<tbody>
+		<tr>
+			<th rowspan="4" scope="row">수출업체</th>
+			<th rowspan="4" scope="row" class="dist_sub">
+				<div class="th">상품가격</div>
+				<ul>
+					<li>상품가격</li>
+					<li>내륙운송비</li>
+					<li>부대비용</li>
+				</ul>
+			</th>
+			<td rowspan="4" class="seller l_line">Seller</td>
+			<td rowspan="4" class="seller">Seller</td>
+			<td rowspan="4" class="seller">Seller</td>
+			<td>&nbsp;</td>
+		</tr>
+		<tr>
+			<td>&nbsp;</td>
+		</tr>
+		<tr>
+			<td>&nbsp;</td>
+		</tr>
+		<tr>
+			<td>&nbsp;</td>
+		</tr>
+		<tr>
+			<th rowspan="4" scope="row">국제운임</th>
+			<th rowspan="3" scope="row" class="dist_sub">
+				<div class="th">OCEAN FREIGHT (해상운임)  OR AIR FREIGHT (항공운임)</div>
+				<ul>
+					<li>BUNKER  ADJUSTMENT FACTOR (유류할증료)</li>
+					<li>CURRENCY  ADJUSTMENT FACTOR (통화할증료)</li>
+				</ul>
+			</th>
+			<td rowspan="3" class="buyer l_line">Buyer</td>
+			<td rowspan="3" class="seller">Seller</td>
+			<td rowspan="3" class="seller">Seller</td>
+			<td>선사 또는 항공사</td>
+		</tr>
+		<tr>
+			<td>선사 또는 항공사</td>
+		</tr>
+		<tr>
+			<td>선사 또는 항공사</td>
+		</tr>
+		<tr>
+			<th scope="row" class="th">INSURANCE (보험료)</th>
+			<td class="buyer l_line">Buyer</td>
+			<td class="buyer">Buyer</td>
+			<td class="seller">Seller</td>
+			<td>보험회사</td>
+		</tr>
+		<tr>
+			<th rowspan="12" scope="row">수입업체</th>
+			<th rowspan="10" scope="row" class="dist_sub">
+				<div class="th">부대비용</div>
+				<ul>
+					<li>T.H.C  (터미널 핸들링비)</li>
+					<li>WHARFAGE  (부두  사용료)</li>
+					<li>CFS  CHARGE (컨테이너 화물조작장 비용)</li>
+					<li>PORT CHARGE (항구  기타 비용)</li>
+					<li>DOCUMENT  FEE (B/L FEE)</li>
+					<li>HANDLING  CHARGE (포워더  제반비용)</li>
+					<li>TRUCKING  CHARGE  (내륙 운송비)</li>
+					<li>CONTAINER  CLEAN FEE (컨테이너 청소비)</li>
+					<li>통관수수료</li>
+				</ul>							
+			</th>
+			<td rowspan="10" class="buyer l_line">Buyer</td>
+			<td rowspan="10" class="buyer">Buyer</td>
+			<td rowspan="10" class="buyer">Buyer</td>
+			<td>&nbsp;</td>
+		</tr>
+		<tr>
+			<td>선사</td>
+		</tr>
+		<tr>
+			<td>국가</td>
+		</tr>
+		<tr>
+			<td>선사</td>
+		</tr>
+		<tr>
+			<td>선사</td>
+		</tr>
+		<tr>
+			<td>선사</td>
+		</tr>
+		<tr>
+			<td>포워더</td>
+		</tr>
+		<tr>
+			<td>운송회사</td>
+		</tr>
+		<tr>
+			<td>선사</td>
+		</tr>
+		<tr>
+			<td>관세사</td>
+		</tr>
+		<tr>
+			<th scope="row" class="th">관세</th>
+			<td class="buyer l_line">Buyer</td>
+			<td class="buyer">Buyer</td>
+			<td class="buyer">Buyer</td>
+			<td>국가</td>
+		</tr>
+		<tr>
+			<th scope="row" class="th">내국세  (개별소비세,  주세,  교육세,  농어촌특별세  등)</th>
+			<td class="buyer l_line">Buyer</td>
+			<td class="buyer">Buyer</td>
+			<td class="buyer">Buyer</td>
+			<td>국가</td>
+		</tr>
+		<tr>
+			<th colspan="2" scope="row" class="t_line">정산  합계</th>
+			<td class="seller l_line t_line">Seller</td>
+			<td class="seller t_line">Seller</td>
+			<td class="seller t_line">Seller</td>
+			<td class="t_line">&nbsp;</td>
+		</tr>
+		<tr>
+			<th colspan="2" scope="row">원가  합계</th>
+			<td class="dist_sub l_line">
+				<ul>
+					<li class="seller">Seller</li>
+					<li class="buyer">Buyer</li>
+				</ul>
+				<span class="icon_plus">+</span>
+			</td>
+			<td class="dist_sub">
+				<ul>
+					<li class="seller">Seller</li>
+					<li class="buyer">Buyer</li>
+				</ul>
+				<span class="icon_plus">+</span>
+			</td>
+			<td class="dist_sub">
+				<ul>
+					<li class="seller">Seller</li>
+					<li class="buyer">Buyer</li>
+				</ul>
+				<span class="icon_plus">+</span>
+			</td>
+			<td>&nbsp;</td>
+		</tr>
+	</tbody>
+</table>

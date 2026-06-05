@@ -1,0 +1,256 @@
+{ #common_html_header }
+<style type="text/css">
+.simpledata-table-style .toptitle { text-align:center; font-weight:bold; background-color:#eee; }
+.simpledata-table-style .subtit { text-align:center; font-weight:bold; background-color:#FDEADA; }
+div.top_btn {position:fixed;top:0;left:0;width:100%;background-color:#fff;text-align:right;border:1px solid #6c6c6c;padding:5px 0;}
+.lightblue {background-color:#d2ebff;}
+.skyblue {background-color:#6fbeff;}
+.page-title-lay {width:100%;text-align:center;padding:50px 0 20px 0;font-size:25px;}
+.page-per-lay {page-break-after:always;}
+</style>
+<script type="text/javascript" src="/app/javascript/js/scm.common.js"></script>
+<script type="text/javascript">
+<!--{ ? exchanges }-->
+exchanges			= JSON.parse('{=json_encode(exchanges)}');
+<!--{ / }-->
+</script>
+<div class="top_btn unprints">
+	<form name="srcFrm" method="get">
+	<table width="100%" cellpadding="0" cellspacing="0" border="0">
+	<tr>
+		<td width="80">거래처</td>
+		<td class="left pdl5">
+			<select name="sc_trader_group" class="simple" onchange="get_trader_to_group(this);">
+				<option value="">전체</option>
+				<!--{ @ tradersGroup }-->
+				<option value="{.value_}" {?_GET.sc_trader_group==.value_}selected{/}>{.value_}</option>
+				<!--{ / }-->
+			</select>
+			<select name="sc_trader_seq" class="simple">
+				<option value="">전체</option>
+				<!--{ @ childTrader }-->
+				<option value="{.trader_seq}" {?_GET.sc_trader_seq==.trader_seq}selected{/}>{.trader_name}</option>
+				<!--{ / }-->
+			</select>
+			<label><input type="radio" name="list_type" value="all" {?_GET.list_type=='all'}checked{/} /> 거래명세서+상품</label>
+			<label><input type="radio" name="list_type" value="list" {?_GET.list_type=='list'}checked{/} /> 거래명세서</label>
+		</td>
+		<td rowspan="2" class="left pdl5">
+			<span class="btn large cyanblue"><button type="submit">검색</button></span>
+		</td>
+		<td rowspan="2" class="right" width="180">
+			<span class="btn large cyanblue" style="margin-right:10px;"><button type="button" onclick="thisPagePrint();" style="padding:0 40px;">인쇄</button></span>
+		</td>
+	</tr>
+	<tr>
+		<td>기준일자</td>
+		<td class="left pdl5">
+			<input type="hidden" name="date_selected" value="{?_GET.date_selected}{_GET.date_selected}{:}today{/}" />
+			<input type="text" name="sc_sdate" value="{?_GET.sc_sdate}{_GET.sc_sdate}{:}{=date('Y-m-d')}{/}" class="datepicker line" maxlength="10" size="10" style="width:100px;" />
+			&nbsp;&nbsp;<span class="gray">-</span>&nbsp;&nbsp;
+			<input type="text" name="sc_edate" value="{?_GET.sc_edate}{_GET.sc_edate}{:}{=date('Y-m-d')}{/}" class="datepicker line" maxlength="10" size="10" style="width:100px;" />
+			&nbsp;&nbsp;
+			<span class="btn-list">
+				<span class="btn small {?!_GET.date_selected || _GET.date_selected == 'today'}lightblue{/}"><button type="button" onclick="set_date(this, 'today');">오늘</button></span>
+				<span class="btn small {?_GET.date_selected == 'yesterday'}lightblue{/}"><button type="button" onclick="set_date(this, 'yesterday');">전일</button></span>
+				<span class="btn small {?_GET.date_selected == 'work_thisweek'}lightblue{/}"><button type="button" onclick="set_date(this, 'work_thisweek');">금주</button></span>
+				<span class="btn small {?_GET.date_selected == 'work_lastweek'}lightblue{/}"><button type="button" onclick="set_date(this, 'work_lastweek');">전주</button></span>
+				<span class="btn small {?_GET.date_selected == 'thismonth'}lightblue{/}"><button type="button" onclick="set_date(this, 'thismonth');">금월</button></span>
+				<span class="btn small {?_GET.date_selected == 'lastmonth'}lightblue{/}"><button type="button" onclick="set_date(this, 'lastmonth');">전월</button></span>
+			</span>
+		</td>
+	</tr>
+	</table>
+	</form>
+</div>
+<br class="unprints" style="line-height:60px;" />
+
+<!--{ @ traderList }-->
+<div class="page-per-lay">
+	<div class="page-title-lay">
+		<b>{.trader_name}</b> 거래명세서(내역)
+	</div>
+
+	<div class="clearbox">
+		<ul class="left-btns clearbox">
+			<li>{cfg_basic.companyName}</li>
+		</ul>
+		<ul class="right-btns clearbox">
+			<li>{_GET.sc_sdate} ~ {_GET.sc_edate}</li>
+		</ul>
+	</div>
+	<table class="simpledata-table-style" width="100%" cellspacing="0" border="0">
+	<tr>
+		<td class="toptitle">사업자등록번호</td>
+		<td class="left pdl5">{cfg_basic.businessLicense}</td>
+		<td class="toptitle">대표자</td>
+		<td class="left pdl5">{cfg_basic.ceo}</td>
+	</tr>
+	<tr>
+		<td class="toptitle">전화번호</td>
+		<td class="left pdl5">{cfg_basic.companyPhone}</td>
+		<td class="toptitle">팩스번호</td>
+		<td class="left pdl5">{cfg_basic.companyFax}</td>
+	</tr>
+	<tr>
+		<td class="toptitle">주소</td>
+		<td class="left pdl5" colspan="3">
+			{ ? cfg_basic.companyZipcode }({cfg_basic.companyZipcode}){ / }
+			{ ? companyAddress_type == 'street' }
+			{cfg_basic.companyAddress_street}
+			{ : }
+			{cfg_basic.companyAddress}
+			{ / }
+			{cfg_basic.companyAddressDetail}
+		</td>
+	</tr>
+	</table>
+	<br style="line-height:30px;" />
+
+	<div class="right">통화 : {.currency_unit}</div>
+	<table class="simpledata-table-style" width="100%" cellspacing="0" border="0">
+	<thead class="lth">
+	<tr>
+		<td class="toptitle" colspan="5">매입 및 지급 내역</td>
+	</tr>
+	<tr>
+		<td class="toptitle">일자</td>
+		<td class="toptitle">적요</td>
+		<td class="toptitle">매입</td>
+		<td class="toptitle">지급</td>
+		<td class="toptitle">미지급잔액</td>
+	</tr>
+	</thead>
+	<tbody class="ltb">
+	<tr class="list-row" style="height:25px;">
+		<td class="center" colspan="4">전월(기) 이월</td>
+		<td class="right">{=number_format(.carriedover, 2)}</td>
+	</tr>
+	<!--{ @ .actList }-->
+	<tr class="list-row lightblue" style="height:25px;">
+		<td class="center">{=date('y/m/d', strtotime(..act_date))}</td>
+		<td class="left pdl5 click-lay" onclick="openAccountDetailInfo(this);">
+			<!--{ ? ..act_type == 'def' }-->
+			미지급잔액
+			<input type="hidden" class="pay_date" value="{..act_date}" />
+			<!--{ : }-->
+				{..act_code}
+				{ ? ..act_type == 'warehousing' }(입고)
+				{ : ..act_type == 'carryingout' }(반출)
+				{ : ..act_type == 'pay' }(지급){ / }
+			<input type="hidden" class="pay_date" value="{..pay_date}" />
+			<!--{ / }-->
+			<input type="hidden" class="act_type" value="{..act_type}" />
+			<input type="hidden" class="act_fkey" value="{..act_fkey}" />
+			<input type="hidden" class="act_date" value="{..act_date}" />
+			<input type="hidden" class="trader_name" value="{.trader_name}" />
+			<input type="hidden" class="currency" value="{.currency_unit}" />
+			<input type="hidden" class="currency_name" value="{currency_list[.currency_unit].currency_name}" />
+			<input type="hidden" class="currency_exchange" value="{exchanges[.currency_unit].currency_exchange}" />
+			<input type="hidden" class="act_price" value="{..act_price}" />
+			<input type="hidden" class="act_memo" value="{..act_memo}" />
+		</td>
+		<td class="right">
+			<!--{ ? in_array(..act_type, array('warehousing', 'def')) }-->
+			{=number_format(..act_price, 2)}
+			<!--{ : ..act_type == 'carryingout' }-->
+			{=number_format(..act_price * -1, 2)}
+			<!--{ : }-->
+			0
+			<!--{ / }-->
+		</td>
+		<td class="right">
+			{? ..act_type == 'pay' }{=number_format(..act_price, 2)}{ : }0{ / }
+		</td>
+		<td class="right">{=number_format(..act_balance, 2)}</td>
+	</tr>
+		<!--{ @ ..goodsData }-->
+	<tr class="list-row" style="height:25px;">
+		<td class="center"></td>
+		<td class="left pdl5">{...goods_name} {...option_name}</td>
+		<td class="right">
+			<!--{ ? ..currency == 'KRW' }-->
+			{ ? ...use_tax == 'Y' }{=number_format(...krw_supply_price + ...supply_tax, 2)}
+			{ : }{=number_format(...krw_supply_price, 2)}{ / }
+			<!--{ : }-->
+				<!--{ ? ..trade_terms == 'CFR' }-->
+			{=number_format(...goods_price + ...freight_price, 2)}
+				<!--{ : ..trade_terms == 'CIN' }-->
+			{=number_format(...goods_price + ...insurance_price, 2)}
+				<!--{ : }-->
+			{=number_format(...goods_price + ...freight_price + ...insurance_price, 2)}
+				<!--{ / }-->
+			<!--{ / }-->
+		</td>
+		<td class="right"></td>
+		<td class="right"></td>
+	</tr>
+		<!--{ / }-->
+	<!--{ / }-->
+	</tbody>
+	<tfoot class="lft">
+	<tr class="list-row skyblue">
+		<td class="center" colspan="2">누계</td>
+		<td class="right">{=number_format(.act_in_price, 2)}</td>
+		<td class="right">{=number_format(.act_out_price, 2)}</td>
+		<td class="right">{=number_format(.balance, 2)}</td>
+	</tr>
+	</tfoot>
+	</table>
+</div>
+<!--{ / }-->
+
+<div class="unprints hide" id="account_pay_detail">
+	<div class="item-title" style="margin-top:0;">지급</div>
+	<table class="info-table-style" style="width:100%;">
+	<colgroup>
+		<col width="100" />
+		<col />
+	</colgroup>
+	<tbody>
+	<tr>
+		<th class="its-th">기준일자</th>
+		<td class="its-td act-date"></td>
+	</tr>
+	<tr>
+		<th class="its-th">거래처</th>
+		<td class="its-td trader-name"></td>
+	</tr>
+	<tr>
+		<th class="its-th">금액</th>
+		<td class="its-td act-price"></td>
+	</tr>
+	<tr>
+		<th class="its-th">적요</th>
+		<td class="its-td act-memo"></td>
+	</tr>
+	</tbody>
+	</table>
+</div>
+<script type='text/javascript'>
+//출력
+function thisPagePrint(){
+	if (navigator.userAgent.toLowerCase().indexOf("chrome") != -1) onStartPrint();
+	window.print();
+	if (navigator.userAgent.toLowerCase().indexOf("chrome") != -1) onEndPrint();
+}
+
+function onStartPrint(){
+	$('.unprints').hide();
+}
+
+function onEndPrint(){
+	$('.unprints').show();
+}	
+
+if (navigator.userAgent.toLowerCase().indexOf("chrome") == -1) {
+	//프린트 전후 처리
+	window.onbeforeprint = function(){
+		onStartPrint();
+	};
+	window.onafterprint = function(){
+		onEndPrint();
+	};
+}	
+</script>
+{ #common_html_footer }

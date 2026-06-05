@@ -1,0 +1,122 @@
+{ #common_html_header }
+<script>window.print();</script>
+<style type="text/css">
+.sorder-title {width:100%; font-size:20px; font-weight:bold; text-align:center; margin-bottom:10px;}
+.sorder-prints-top:after {content:""; display:block; clear:both;}
+.sorder-prints-top .sorder-prints-side {width:100%; margin-bottom: 50px;}
+.sorder-prints-top .sorder-prints-side table.info-table-style .its-th-align{padding:8px 0; border:1px solid #dadada !important;}
+.sorder-prints-top .sorder-prints-side table.info-table-style .its-td-align{padding:5px 8px; border:1px solid #dadada !important;}
+
+.sorder-prints-top .sorder-prints-middle span{height:100%; display: table-cell; vertical-align: middle;}
+.sorder-list-title {width:100%;}
+.sorder-list-title ul { background-color:#d8d8d8;padding:4px; }
+.sorder-list-title ul li {background-color:#fff; line-height:30px; text-align:left; padding-left:10px; font-weight:bold; border:1px solid #868686;}
+.sorder-list-lay {margin-top:5px;}
+.sorder-list-lay table.info-table-style .its-th-align{padding:8px 0; border:1px solid #dadada !important;}
+.sorder-list-lay table.info-table-style .its-td-align{padding:5px 8px; border:1px solid #dadada !important;}
+.sorder-list-lay .standby-lay{
+	position:absolute;
+	top:40%;
+	left:calc(50% - 100px);
+	font-size:80px;
+	font-weight:bold;
+	color:red;
+	filter: alpha(opacity=50);
+	opacity:0.5;
+}
+
+</style>
+<!--{? whs}-->
+	<!--{@ whs}-->
+		<!--{? .index_ > 0}--><div style='page-break-before:always'></div><!--{/}-->
+<div class="sorder-prints-wrap">
+	<div class="sorder-title">입고 명세서</div>
+	<div class="sorder-prints-top">
+		<div class="sorder-prints-side">
+			<table class="info-table-style" style="width:100%;">
+			<colgroup>
+				<col width="15%" />
+				<col width="35%" />
+				<col width="15%" />
+				<col width="35%" />
+			</colgroup>
+			<tbody>
+			<tr>
+				<th class="its-th-align center">입고코드</th>
+				<td class="its-td-align left pdl5">{.whs_code}</td>
+				<th class="its-th-align center">입고일시</th>
+				<td class="its-td-align left pdl5">{.complete_date}</td>
+			</tr>
+			<tr>
+				<th class="its-th-align center">입고창고</th>
+				<td class="its-td-align left pdl5">{.wh_name}</td>
+				<th class="its-th-align center">거래처</th>
+				<td class="its-td-align left pdl5">{.trader_name}({.currency_unit})</td>
+			</tr>
+			</tbody>
+			</table>
+		</div>		
+		<div class="sorder-list-lay">
+			<table class="info-table-style" style="width:100%;">
+			<colgroup>
+				<col width="*" />
+				<col width="7%"/>
+				<col width="8%" />
+				<col width="15%" />
+				<col width="10%" />
+				<col width="15%" />
+			</colgroup>
+			<thead>
+			<tr>
+				<th class="its-th-align center">상품</th>
+				<th class="its-th-align center">수량</th>
+				<th class="its-th-align center">단가({.currency})</th>
+				<th class="its-th-align center">금액(KRW)</th>
+				<th class="its-th-align center">부가세(KRW)</th>
+				<th class="its-th-align center">합계(KRW)</th>
+			</tr>
+			</thead>
+			<tbody>
+		<!--{ @ .goods_list }-->
+			<tr>
+				<td class="its-td-align">
+					{ ? ..supply_goods_name }{..supply_goods_name}
+					{ : ..goods_name }{..goods_name}{ / }
+					{ ? ..goods_code }({..goods_code}){ / }
+				</td>
+				<td class="its-td-align">{=number_format(..ea)}</td>
+				<td class="its-td-align right">{=number_format(..supply_price, 2)}</td>
+				<td class="its-td-align right">{=number_format(..krw_supply_price, 2)}</td>
+				<td class="its-td-align right">{=number_format(..supply_tax, 2)}</td>
+				<td class="its-td-align right">{=number_format((..krw_supply_price + ..supply_tax), 2)}</td>
+			</tr>						
+		<!--{ / }-->
+			</tbody>
+			</table>
+			<table class="info-table-style" style="width:100%; margin-top: 10px">
+			<colgroup>
+				<col width="10%" /><col width="15%" />
+				<col width="10%" /><col width="15%" />
+				<col width="10%" /><col width="15%" />
+				<col width="10%" /><col width="15%" />
+			</colgroup>
+			<tbody>
+			<tr>
+				<th class="its-th-align center bold">수량</th><td class="its-td-align right">{=number_format(.total_ea)}</td>
+				<th class="its-th-align center bold">금액</th><td class="its-td-align right">{=number_format(.krw_total_supply_price)}</td>
+				<th class="its-th-align center bold">부가세</th><td class="its-td-align right">{=number_format(.krw_total_supply_tax)}</td>
+				<th class="its-th-align center bold">합계금액</th><td class="its-td-align right">{=number_format(.krw_total_price)}</td>
+			</tr>
+			</tbody>
+			</table>
+		</div>
+	</div>
+</div>
+	<!--{/}-->
+<!--{:}-->
+	<script type="text/javascript">
+		alert('출력할 입고 명세서가 없습니다.');
+		window.close();
+	</script>
+<!--{/}-->
+{ #common_html_footer }

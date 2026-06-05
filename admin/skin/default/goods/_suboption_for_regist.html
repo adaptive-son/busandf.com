@@ -1,0 +1,404 @@
+<script type="text/javascript">
+	$(document).ready(function(){
+
+		// 추가구성옵션 만들기
+		$("#subOptionMake").live("click",function(){
+			if	(!$(this).closest('span').hasClass('gray')){
+				openSettingSubOption('');
+			}
+		});
+
+		// 추가옵션 사용
+		$("input[name='subOptionUse']").bind("click",function(){
+			<!--{ ? sopts_loop }-->
+			if(!$(this).is(':checked')){
+				if(!confirm("추가구성옵션 사용을 해제 할 경우 기존에 작성한 내용은 사라집니다.\n다만, 추가구성옵션 만들기 클릭시 옵션명,값,가격등의 기초정보는 확인하실 수 있습니다.")){
+					$(this).attr("checked",true);
+					return;
+				} else {
+					$("input[name='frequentlysub']").val("0");
+				}
+			}
+			<!--{ / }-->
+			show_subOptionUse();
+			set_option_select_layout();
+		});
+
+		// 추가 옵션 미리보기
+		$("#subOptionPreview").click(function(){
+			var optCnt = $(".subOptionTitle").length;
+			if(optCnt>0){
+				$("#popPreviewOpt").html($("#preview_suboption").html());
+				openDialog("추가구성옵션 미리보기", "popPreviewOpt", {"width":"370","height":"180","show" : "fade","hide" : "fade"});
+			}
+		});
+
+		// 가져오기 선택 시
+		$("input[name='frequentlytypesuboptck']").click(function(){
+			if($(this).attr("checked") == "checked" ) {
+				$("#frequentlytypesuboptlay").removeAttr("disabled");
+				$("#frequentlytypesuboptlay").removeClass("gray");
+			}else{
+				$("#frequentlytypesuboptlay").attr("disabled","disabled");
+				$("#frequentlytypesuboptlay").addClass("gray");
+			}
+		});
+
+		// 추가옵션 모두열기 몇개만보기
+		$("div.suboption_open_all").find("span").bind("click", function(){
+			if	($(this).hasClass('openall')){
+				viewSubOptionTmp('limit');
+				$(this).removeClass('openall');
+				$("div.suboption_open_all").find("span").text('모두열기▼');
+			}else{
+				viewSubOptionTmp('');
+				$(this).addClass('openall');
+				$("div.suboption_open_all").find("span").text('{config_goods.suboption_view_count}개만보기▲');
+			}
+		});
+
+		// 입점사 세션 수수료 수정 차단
+		<!--{ ? adminSessionType == 'provider' || provider_seq == '1' }-->
+		$("input[name='subCommissionRate[]']").live('keydown change focusin selectstart',function(){
+			$(this).blur();
+			return false;
+		});
+		<!--{ / }-->
+		<!--{ ? provider_seq == '1'}-->
+		$("input[name='subCommissionRate[]']").val('100').change();
+		<!--{ / }-->
+
+		<!--{ ? goods.option_suboption_use }-->
+		$("form[name='goodsRegist'] input[name='subOptionUse']").attr("checked",true);
+		show_subOptionUse();
+		<!--{ / }-->
+		calulate_subOption_price();
+
+		$("input[name='subReserveRate[]']").live("blur",function(){calulate_subOption_price();});
+		$("select[name='subReserveUnit[]']").live("change",function(){calulate_subOption_price();});
+		$("input[name='subReserve[]']").live("blur",function(){calulate_subOption_price();});
+		$("input[name='subSupplyPrice[]']").live("blur",function(){calulate_subOption_price();});
+		$("input[name='subConsumerPrice[]']").live("blur",function(){calulate_subOption_price();});
+		$("input[name='subPrice[]']").live("blur",function(){calulate_subOption_price();});
+		$("input[name='subCommissionRate[]']").live("blur",function(){calulate_subOption_price();});
+	});
+</script>
+<!--input type="hidden" name="frequentlysub" value="{goods.frequentlysub}" / (regist.html 파일 중복이여서 주석처리 2018-07-12)--> 
+<input type="hidden" name="package_yn_suboption" value="{package_yn_suboption}" />
+<input type="hidden" name="sub_reserve_policy" value="{ ? goods.sub_reserve_policy == 'goods'}goods{ : }shop{ / }" />
+<!--{ ? !( socialcpuse || goods.goods_kind == 'coupon' ) }-->
+
+<div style="padding:15px 0px 5px 5px;">
+	<input type="hidden" name="tmp_suboption_seq" value="" />
+	<div>
+		<table width="100%" cellpadding="0" cellspacing="0">
+		<tr>
+			<td class="pd0" style="width:160px" valign="">
+				<span class="optionTitleText">[2] 추가구성옵션</span>
+			</td>
+			<td valign="bottom"> 
+				<label><input type="checkbox" name="subOptionUse"  value="1" { ? goods.option_suboption_use } checked="checked" { / } /> 사용</label>
+				<span class="hideSpan">
+					→ <label><input type="checkbox" name="frequentlytypesuboptck" value="1" disabled /></label>
+					<span id="frequentlytypesuboptlay" class="gray"  disabled="disabled" >
+						<select name="frequentlytypesubopt" class="frequentlytypesubopt" disabled>
+							<option value="0">자주 쓰는 상품의 추가구성옵션 </option>
+						<!--{ ? frequentlysublist }-->
+							<!--{ @ frequentlysublist }-->
+							<option value="{.goods_seq}">{=getstrcut(strip_tags(.goods_name),20)}</option>
+							<!--{ / }-->
+						<!--{ / }-->
+						</select>을 가져와서
+					</span>
+					<span class="btn small gray"><button type="button" id="subOptionMake">추가구성옵션 만들기</button></span>
+					<span class="btn small gray"><button type="button" id="subOptionPreview">추가구성옵션 미리보기</button></span>
+				</span>
+			</td>
+			<td align="right">{ ? goods.frequentlysub } <span class="" >↓ 자주 쓰는 상품의 추가구성옵션입니다.</span>{ / }</td>
+		</tr>
+		</table>
+	</div>
+</div>
+
+	<!--{ ? suboptions && config_goods.suboption_view_count > 0 && config_goods.suboption_view_count < totsuboptionrowcnt }-->
+<div class="suboption_open_all hand" style="width:100%;text-align:right;margin-top:-20px;">
+	<span style="color:red;">모두열기▼</span>
+</div>
+	<!--{ / }-->
+<div id="suboptionLayer">
+	<!--{ ? suboptions }-->
+	<table class="info-table-style" style="width:100%">
+	<thead>
+	<tr>
+		<th class="its-th-align center" rowspan="2">추가<br/>혜택</th>
+		<th class="its-th-align center" rowspan="2">필수<br/>여부</th>
+		{ ? package_yn != 'y' && isplusfreenot }<th class="its-th-align center" rowspan="2">상품코드</th>{ / }
+		<th class="its-th-align center" rowspan="2">옵션명</th>
+		<th class="its-th-align center" rowspan="2">옵션값</th>
+		{ ? package_yn != 'y' }<th class="its-th-align center" rowSpan="2">무게<br/>(kg)</th>{ / }
+		<!--{ ? socialcpuse }-->
+		<th class="its-th-align center couponinputtitle" rowspan="2">티켓1장→값어치<br/><span class="couponinputsubtitle">{? goods.socialcp_input_type =='price' }금액{:}횟수{/}</span></th>
+		<!--{ / }-->
+		{ ? suboptions[0][0].package_count }
+		<th class="its-th-align center">
+		<div class="pdb5">
+				실제상품
+				<span class="btn small"><button type="button" onclick="package_error_check('suboption');">연결 상태 확인</button></span>
+			</div>
+		</th>
+		{ : }
+		<th class="its-th-align center" colspan="{ ? (provider_seq == '1' || _GET.provider == 'base') }5{ : }4{ / }">
+			<!--{ ? (provider_seq == '1' || _GET.provider == 'base') }-->
+				<!--{ ? scm_cfg['use'] == 'Y' }-->
+			{scm_cfg['store_name']} = {=implode(', ', scm_cfg['use_warehouse'])}
+			<input type="hidden" name="use_warehouse" value="|{=implode('|', array_keys(scm_cfg['use_warehouse']))}|" />
+				<!--{ : }-->
+			기본매장 = 기본창고
+				<!--{ / }-->
+			<span class="store_text helpicon" title="해당 상점(매장)에서 판매 재고로 사용하는 창고 기준의 재고입니다."></span>
+			<!--{ : }-->
+			<span class="storeinfo_title">재고: {provider.provider_name}</span>
+			<!--{ / }-->
+		</th>
+		{ / }
+		<th class="its-th-align center {?provider_seq == '1'}hide{/}" rowspan="2">정산 금액</th>
+		<th class="its-th-align center {?provider_seq == '1'}hide{/}" rowspan="2">
+			<!--{? provider_charge[0].commission_type == 'SACO' || provider_charge[0].commission_type == ''}-->
+			수수료
+			<span class="helpicon" title="수수료 입력 시<br/>정산기준금액 = 판매가격 X (100-수수료)%"></span>
+			<!--{:}-->
+			<span class="SUCO_title">
+				공급가
+				<span class="helpicon" title="1. 공급율 입력 시 정산기준금액 = 정상가격 X 공급율%<br/>2. 공급가 입력 시 정산기준금액 = 공급가격"></span>
+			</span>
+			<!--{/}-->
+		</th>
+		<th class="its-th-align center" rowspan="2">정가 → 판매가 <span class="helpicon" title="정가는 소비자가격이며,<br/>판매가는 할인가격입니다."></span></th>
+		<th class="its-th-align center" rowspan="2">부가세</th>
+		<th class="its-th-align center" rowspan="2">
+			<div>{ ? goods.sub_reserve_policy=='goods'}개별정책{ : }통합정책{ / }</div>
+			지급 마일리지
+		</th>
+		<th class="its-th-align center optionStockSetText" rowspan="2"></th>
+	</tr>
+	<tr>
+	{ ? suboptions[0][0].package_count }
+		<th class="its-th-align center">상품</th>
+	{ : }
+		<th class="its-th-align center">재고 <span class="helpicon" title="재고 = 정상 재고 + 불량 재고"></span></th>
+		<th class="its-th-align center">불량</th>
+		<th class="its-th-align center">가용 <span class="helpicon" title="가용 = 재고 – 출고예약량 – 불량 재고"></span></th>
+		<th class="its-th-align center">안전재고 <span class="helpicon" title="{ ? scm_cfg['use'] == 'Y' }{scm_cfg['store_name']}{ : }기본매장{ / }의 안전재고입니다.<br/>해당 상품의 재고수량이 안전재고 이하인 경우 자동 발주가 생성됩니다."></span></th>
+		<!--{ ? (provider_seq == '1' || _GET.provider == 'base') }-->
+		<th class="its-th-align center">매입가(평균)</th>
+		<!--{ / }-->
+	{ / }
+	</tr>
+	</thead>
+	<tbody>
+		<!--{ @ suboptions }-->
+			<!--{ @ .value_ }-->
+				<!--{ ? !config_goods.suboption_view_count || config_goods.suboption_view_count > ..index_}-->
+	<tr class="suboptionTr">
+		<td class="its-td-align center">
+			<input type="hidden" name="suboptionSeq[]" value="{..suboption_seq}" />
+			<!--{? ..sub_sale == 'y' }-->Y<!--{ : }-->N<!--{ / }-->
+		</td>
+		<td class="its-td-align center">
+			<!--{? ..sub_required == 'y' }-->Y<!--{ : }-->N<!--{ / }-->
+		</td>
+		{ ? package_yn != 'y' && isplusfreenot }<td class="its-td-align center"><span class="goodsCode">{goods.goods_code}</span>{..suboption_code}</td>{ / }
+		<td class="its-td-align center subOptionTitle">
+			<!--{? ..key_ == 0 }-->{..suboption_title}<!--{ / }-->
+		</td>
+		<td class="its-td-align center">
+			{..suboption}
+			<!--{ ? ..newtype }-->
+			<br/>
+				<!--{? ..newtype == 'color' }-->
+			<div class="colorPickerBtn " style="background-color:{..color}" ></div>
+				<!--{: ..newtype == 'address'  }-->
+			<span class="addrhelpicon helpicon" title="{? ..zipcode }[{..zipcode}] <br> (지번) {..address} {..addressdetail}<br>(도로명) {..address_street}  {..addressdetail} {:}지역 정보가 없습니다.{/} {? ..biztel }업체 연락처:{..biztel}{/}">지역</span>
+				<!--{: ..newtype == 'date'  }-->
+			<span class="codedatehelpicon helpicon" title="{? ..codedate && ..codedate !='0000-00-00' }{..codedate} {:}날짜 정보가 없습니다.{/}">날짜</span>
+				<!--{: ..newtype == 'dayinput'  }-->
+			<span class="dayinputhelpicon helpicon" title="{? ..sdayinput && ..fdayinput }{..sdayinput} ~ {..fdayinput} {:}자동기간 정보가 없습니다.{/}">수동기간</span>
+				<!--{: ..newtype == 'dayauto'  }-->
+			<span class="dayautohelpicon helpicon" title="{? ..dayauto_type }'결제확인' {..dayauto_type_title} {..sdayauto}일 {? ..dayauto_type == 'day' }이후{/}부터 + {..fdayauto}일{..dayauto_day_title} {:}자동기간 정보가 없습니다.{/}">자동기간</span>
+				<!--{ / }-->
+			<!--{ / }-->
+		</td>
+		{ ? package_yn != 'y' }<td class="its-td-align center">{..weight1}</td>{ / }
+		<!--{ ? socialcpuse }-->
+		<td class="its-td-align center couponinputtitle">
+			{=get_currency_price(..coupon_input)}
+			<input type="hidden" name="subcoupon_input[]" value="{..coupon_input}" />
+		</td>
+		<!--{ / }-->
+	{ ? ..package_count }
+			<td class="its-td-align pdl5">
+		<!--{ ? ..package_error_code1 }-->
+				<div class="package_error">
+					<script>package_error_msg('{..package_error_code1}');</script>
+				</div>
+		<!--{ / }-->
+				<div>
+		<!--{ ? ..package_goods_seq1 }-->
+					<a href="/goods/view?no={..package_goods_seq1}">
+					<span>[{..package_goods_seq1}]</span>
+		<!--{ / }-->
+					<span>{..package_goods_name1}</span>
+		<!--{ ? ..package_goods_seq1 }-->
+					</a>
+		<!--{ / }-->
+				</div>
+				<div>{..package_option1}</div>
+				<div>{..package_option_code1} | {..weight1}kg</div>
+				<div>
+					주문당 {=number_format(..package_unit_ea1)}개 발송
+					<span class="helpicon" title="해당 판매상품 주문수량 1개일때 해당 실제상품의 발송수량"></span>
+				</div>
+				<div>
+					<span class="wh_option hand" onclick="goods_option_btn('{..package_goods_seq1}',this,{ ? scm_cfg['use'] == 'Y'}'{goods.provider_seq}'{ : }'2'{ / })">
+						<span class="option-stock" optType="option" optSeq="{..package_option_seq1}">
+							{=number_format(..package_stock1)}
+						</span>
+					</span>
+					({=number_format(..package_badstock1)})
+					/ {=number_format(..package_ablestock1)}
+					/ {=number_format(..package_safe_stock1)}
+					<span class="helpicon" title="현재재고 (불량재고) / 가용재고 / 안전재고"></span>
+				</div>
+			</td>
+	{ : }
+		<!--{ ? scm_cfg['use'] == 'Y' && (provider_seq == '1' || _GET.provider == 'base') && goods.goods_seq > 0 && ..suboption_seq > 0 && scm_use_suboption_mode }-->
+		<td class="its-td-align right pdr10" onclick="goods_option_btn('{goods.goods_seq}',this,{ ? scm_cfg['use'] == 'Y'}'{goods.provider_seq}'{ : }'2'{ / })">
+			<span class="option-stock" optType="suboption" optSeq="{..suboption_seq}">{=number_format(..stock)}</span>
+		</td>
+		<!--{ : }-->
+		<td class="its-td-align right pdr10">
+			{=number_format(..stock)}
+		</td>
+		<!--{ / }-->
+		<td class="its-td-align right pdr10">
+			{=number_format(..badstock)}
+		</td>
+		<td class="its-td-align right pdr10">
+			<!--{ ? cfg_order.ableStockStep == 15 }-->
+			{=number_format(..stock - ..badstock - ..reservation15)}
+			<!--{ / }-->
+			<!--{ ? cfg_order.ableStockStep == 25 }-->
+			{=number_format(..stock - ..badstock - ..reservation25)}
+			<!--{ / }-->
+		</td>
+		<td class="its-td-align right pdr10">
+			{=number_format(..safe_stock)}
+		</td>
+		<!--{ ? (provider_seq == '1' || _GET.provider == 'base') }-->
+		<td class="its-td-align right pdr10">
+			<span title="{..supply_price}">{..supply_price}</span>
+			<input type="hidden" name="subSupplyPrice[]" value="{..supply_price}" />
+		</td>
+		<!--{ / }-->
+	{ / }
+		<td class="its-td-align right pdr10 subSettlementAmount {?provider_seq == '1'}hide{/}"></td>
+		<td style="padding-right: 10px;" class="its-td-align right {?provider_seq == '1'}hide{/}"">
+			<input style="text-align: right;" class="line onlyfloat input-box-default-text" name="subCommissionRate[]" value="{?..commission_rate}{..commission_rate}{:}0{/}" size="3" type="hidden">
+			<input style="text-align: right;" class="line onlyfloat input-box-default-text" name="subCommissionType[]" value="{?..commission_type}{..commission_type}{:}0{/}" size="3" type="hidden">
+			{?..commission_rate}{..commission_rate}{:}0{/}
+			{?..commission_type == 'SUPR'}{=basic_currency}{:}%{/}
+		</td>
+		<td class="its-td-align right pdr10 pricetd">
+			{=get_currency_price(..consumer_price)} → <span class="priceSpan">{=get_currency_price(..price)}</span>
+			<input type="hidden" name="subConsumerPrice[]" value="{..consumer_price}" />
+			<input type="hidden" name="subPrice[]" value="{..price}" />
+		</td>
+		<td class="its-td-align right pdr10 suboptions_tax subTax">
+			<!--{ ? goods.tax == 'exempt' }-->0<!--{ : }-->{=get_currency_price(..tax)}<!--{ / }-->
+		</td>
+		<td class="its-td-align right pdr10">
+			<!--{? ..reserve_unit == 'percent' }-->
+			{=floatval(..reserve_rate)}% ({=get_currency_price(..reserve,1,'basic')})
+			<!--{ : }-->
+			{=get_currency_price(..reserve,1,'basic')}
+			<!--{ / }-->
+		</td>
+		<td class="its-td-align center">{ ? ..option_view == 'N' }미노출{ : }노출{ / }</td>
+	</tr>
+				<!--{ / }-->
+			<!--{ / }-->
+		<!--{ / }-->
+	</tbody>
+	</table>
+	<!--{ / }-->
+</div>
+
+	<!--{ ? suboptions && config_goods.suboption_view_count > 0 && config_goods.suboption_view_count < totsuboptionrowcnt }-->
+<div class="suboption_open_all hand" style="width:100%;text-align:right;margin-top:10px;">
+	<span style="color:red;">모두열기▼</span>
+</div>
+	<!--{ / }-->
+
+<div id="preview_suboption" style="display:none;">
+	<!--{ ? suboptions }-->
+	<table class="goods_option_table" width="100%" cellpadding="0" cellspacing="5" border="0">
+		<!--{ @ suboptions }-->
+	<tr>
+		<th>{.value_[0]['suboption_title']}</th>
+		<td><select style='width:200px;'><option>- 선택 -</option>
+			<!--{ @ .value_ }-->
+			<option>{..suboption}</option>
+			<!--{ / }-->
+		</select><td>
+	</tr>
+		<!--{ / }-->
+	</table>
+	<!--{ / }-->
+</div>
+
+<div id="suboptionIndividualSettingLayer" class="pdt10 hide">
+	<table class="info-table-style" width="100%">
+		<colgroup>
+			<col width="16%" />
+			<col width="28%" />
+			<col width="28%" />
+			<col width="28%" />
+		</colgroup>
+		<thead>
+			<tr>
+				<th class="its-th-align center">추가구성옵션 상황별 처리</th>
+				<th class="its-th-align center">취소 시</th>
+				<th class="its-th-align center">출고 시</th>
+				<th class="its-th-align center">반품 시</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>
+			<!--{ ? serviceLimit('H_FRST') }-->
+				<td class="its-td center" colspan="4">
+					<img src='../images/common/btn_upgrade.gif' class='hand' onclick='serviceUpgrade();' align='absmiddle' />
+				</td>
+			<!--{ : }-->
+				<td class="its-td center"><span class="btn small"><button type="button" id="subOptionProcessBtn">설정</button></span></td>
+				<td class="its-td center">
+					<input type="hidden" id="individual_refund" name="individual_refund" value="{ ? goods.individual_refund == '1'}1{ : }0{ / }" />
+					<input type="hidden" id="individual_refund_inherit" name="individual_refund_inherit" value="{individual_refund_inherit}" />
+					<div id="individual_refund_1" class="hide">개별취소 가능 <span id="individual_refund_inherit_show" class="hide">단, 필수 상품이 취소되면 함께 취소</span></div>
+					<div id="individual_refund_0" class="hide">개별 취소 불가하며 필수 상품이 취소될 때 함께 취소</div>
+				</td>
+				<td class="its-td center">
+					<input type="hidden" id="individual_export" name="individual_export" value="{ ? goods.individual_export == '1'}1{ : }0{ / }" />
+					<div id="individual_export_1" class="hide">개별 출고 가능</div>
+					<div id="individual_export_0" class="hide">개별 출고 불가하며 필수 상품이 출고될 때 함께 출고</div>
+				</td>
+				<td class="its-td center">
+					<input type="hidden" id="individual_return" name="individual_return" value="{ ? goods.individual_return == '1'}1{ : }0{ / }" />
+					<div id="individual_return_1" class="hide">개별 반품 가능</div>
+					<div id="individual_return_0" class="hide">개별 반품 불가하며 필수 상품이 반품될 때 함께 반품</div>
+				</td>
+			<!--{ / }-->
+			</tr>
+		</tbody>
+	</table>
+</div>
+<!--{ / }-->

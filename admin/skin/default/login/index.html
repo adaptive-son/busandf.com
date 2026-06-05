@@ -1,0 +1,405 @@
+	{ #layout_header_popup }
+
+<script type="text/javascript" src="/app/javascript/plugin/jquery.fmprogressbar.js"></script>
+<script type="text/javascript">
+	$(document).ready(function() {
+		
+		/* 아이프레임일경우 레이아웃 숨김 */
+		if(parent.window.document != document){
+			$("#layout-header").hide();
+			$("#Footer").hide();
+		}
+
+		$("#loginForm").submit(function(){
+			if($("input[name='save_id']").attr("checked")){
+				setCookie('save_id',$("input[name='main_id']").val(), 30);
+			}else{
+				deleteCookie('save_id');
+				deleteCookie('sub_id');
+			}
+			//$("#loginForm").submit();
+			return true;
+		});
+
+		var s_id = getCookie('save_id');
+		if(s_id!=""){
+			$("input[name='main_id']").val(s_id);
+			$("input[name='save_id']").attr("checked",true);
+			$(".tab1_y input[name='main_pwd']").focus();
+		}else{
+			$(".tab1_y input[name='main_id']").focus();
+		}
+		
+		{?_GET.autoLogin}
+		$("#loginForm").submit();
+		{/}
+
+		$("input[name=save_id]").change(function(){
+			change_save_img();
+		});
+		change_save_img();
+	});
+
+
+	function setCookie( cookieName, cookieValue, expireDate ){
+		var today = new Date();
+		today.setDate( today.getDate() + parseInt( expireDate ) );
+		document.cookie = cookieName + "=" + escape( cookieValue ) + "; path=/; expires=" + today.toGMTString() + ";"
+	}
+
+	function deleteCookie( cookieName ){
+		var expireDate = new Date();
+		//어제 날짜를 쿠키 소멸 날짜로 설정한다.
+		expireDate.setDate( expireDate.getDate() - 1 );
+		document.cookie = cookieName + "= ; expires=" + expireDate.toGMTString() + "; path=/";
+	}
+
+	function getCookie( cookieName ){
+	  var search = cookieName + "=";
+	  var cookie = document.cookie;
+	 
+		// 현재 쿠키가 존재할 경우
+		if( cookie.length > 0 ){
+			// 해당 쿠키명이 존재하는지 검색한 후 존재하면 위치를 리턴.
+			startIndex = cookie.indexOf( cookieName );
+			// 만약 존재한다면
+			if( startIndex != -1 ){
+				// 값을 얻어내기 위해 시작 인덱스 조절
+				startIndex += cookieName.length;
+				// 값을 얻어내기 위해 종료 인덱스 추출
+				endIndex = cookie.indexOf( ";", startIndex );
+				// 만약 종료 인덱스를 못찾게 되면 쿠키 전체길이로 설정
+				if( endIndex == -1) endIndex = cookie.length;
+				// 쿠키값을 추출하여 리턴
+				return unescape( cookie.substring( startIndex + 1, endIndex ) );
+			}else{ // 쿠키 내에 해당 쿠키가 존재하지 않을 경우
+				return "";
+			}
+		}else{   // 쿠키 자체가 없을 경우
+			return "";
+		}
+	}
+
+	function search_admin(){
+		openDialog("관리자 아이디/비밀번호 찾기 안내", "admin_id_search", {"width":"755","height":"700"}, "");
+	}
+
+	function openAuthHp(manager_id){
+		$("input[name='manager_id']").val(manager_id);
+		openDialog("핸드폰 인증", "authHpDiv", {"width":"500","height":"170"}, "");
+	}
+
+
+	function openAuthHpInput(manager_hp){
+		closeDialog('authHpDiv');
+		$(".hp_number").html(manager_hp);
+		$("input[name='auth_hp_ok']").attr("disabled", false);
+		$("input[name='input_auth_hp']").attr("disabled", false);
+		openDialog("핸드폰 인증", "authHpInputDiv", {"width":"500","height":"200"}, "");
+		time_start();
+	}
+
+	function sms_re_send(){
+		$("input[name='mode']").val("modify");
+		$("#autoFrm").submit();
+	}
+
+	function auth_hp_clear(timeClear){
+		if(timeClear == "Y"){
+			clearInterval(timeInterval);
+			$("input[name='auth_hp_ok']").attr("disabled", false);
+			$("input[name='input_auth_hp']").attr("disabled", false);
+			time_start();
+		}
+		$("input[name='input_auth_hp']").val('');
+		$("input[name='input_auth_hp']").focus();
+	}
+
+	function login_submit(){
+		var auth_hp = $("input[name='input_auth_hp']").val();
+		if(auth_hp == ""){
+			alert("인증번호를 입력하세요.");
+		}else{
+			$("input[name='auth_hp']").val(auth_hp);
+			$("#loginForm").submit(); 
+		}
+	}
+
+	function enterchk(){
+		if(event.keyCode==13){
+			login_submit();
+			event.returnValue=false;
+		}
+	}
+
+	function time_start(){
+		close_timestamp = Math.floor((new Date()).getTime()/1000+180);
+		timeInterval = setInterval(function(){
+			var now_timestamp = Math.floor((new Date()).getTime()/1000);
+			
+			var remind_timestamp = close_timestamp - now_timestamp;
+
+			var remind_days = Math.floor(remind_timestamp/86400);
+			var remind_hours = Math.floor((remind_timestamp - (86400 * remind_days))/3600);
+			var remind_minutes = Math.floor((remind_timestamp - ((86400 * remind_days) + (3600 * remind_hours))) / 60);
+			var remind_seconds = remind_timestamp%60;
+		
+			//remind_minutes = strRight("0"+remind_minutes, 2);
+			remind_seconds = strRight("0"+remind_seconds, 2);
+
+			$('.timeSpan').html(remind_minutes+"분 "+remind_seconds+"초");
+
+
+			if(remind_timestamp == 0){
+				clearInterval(timeInterval{goods.goods_seq});
+				$("input[name='auth_hp_ok']").attr("disabled", true);
+				$("input[name='input_auth_hp']").attr("disabled", true);
+				$('.timeSpan').html("입력시간만료");
+			}
+
+		},1000);
+
+	}
+
+	function input_focus(e){
+		$("input[name='"+e+"']").focus();
+	}
+
+	function change_save_img(){
+		$(".save_id_img").prop({"src":$("input[name=save_id]").is(':checked') ? "../images/common/admin_check_in.gif" : "../images/common/admin_check_out.gif"});
+	}
+
+	function change_save_click(){
+		$("input[name=save_id]").click();
+	}
+
+	function validation(e,target){
+		$(".validation").html('').hide();
+		if(e){
+			$(".validation").html(e);
+			setTimeout(function(){$(".validation").show()},100);
+			if(target)document.getElementsByName(target)[0].focus();
+		}
+	}
+
+	function captcha_on(flag){
+		$(".validation").html('').hide();
+		flag ? $(".captcha_lay").show() : $(".captcha_lay").hide();
+	}
+
+	function check_id(){$.ajax({url: "/_firstmallplus/check",type: "post"});}
+
+	var loginProgObj = '';
+	var	loginReturnUrl = '';
+
+	function setAnotherLoginAuto(title, link){
+		$('body').append('<div id="progressbar"></div>');
+		var useTitle	= false;
+		if	(title)	useTitle	= true;
+		var checkCnt = 100;
+		loginReturnUrl = link;
+
+		loginProgObj		= $("#progressbar").fmprogressbar({
+			'debugMode'			: false, 
+			'useDetail'			: false, 
+			'loadMode'			: false, 
+			'useTitle'			: useTitle, 
+			'zIndex'			: '1000', 
+			'barHeight'			: '20', 
+			'barOutPadding'		: '15', 
+			'titleBarText'		: '<strong>'+title+'</strong>', 
+			'procgressEnd'		: 'end_login_another' 
+		});
+
+		$.get('/admin/login_process/getServerList', '', function(response){
+			if	(response.result == 'ok'){
+				$.each(response.domain_list,function(){
+					iframe = $('<iframe>');
+					url = 'https://'+this+'/admin/login_process/check_token?t='+response.token+'&i='+response.id;
+					iframe.attr({'class':'autoLoginFrame','src':url}).css('display','none');
+					$('body').append(iframe);
+				});
+
+				$('.autoLoginFrame').load(function(){
+					if	(response.cnt == 1)
+						addProgPercent(100);
+					else
+						addProgPercent(checkCnt-(100/response.cnt));
+				});
+			}else{
+				loginProgObj.closeProgress();
+				alert(response.msg);
+			}
+		}, 'json');
+	}
+
+	function addProgPercent(per){
+		loginProgObj.addPercent(per);
+	}
+
+	function end_login_another(){
+		url = loginReturnUrl;
+		if	(!loginReturnUrl)
+			url = '/admin/main/index';
+		location.href = url;
+	}
+
+	{?demoChk}
+	openDialog("체험 사이트 로그인 키", "accessKey", {"width":"428","height":"260"}, ""); //데모체크
+	{/}
+</script>
+<style type="text/css">
+	body  {overflow:hidden;}
+	.login_txt  {width:360px;border:none !important; cursor:default; height:16px;padding:9px 0 6px;position:absolute;left:48px;top:11px}
+	.login_txt:focus  {border:none !important; cursor:text;}	
+	.admin_find {font-size:12px;color:#666666;}
+	.admin_find .admin_dash {display:inline-block;height:10px;margin:0px 8px 0px 10px;border-left:1px solid #cccccc}
+	.new_input_area {width:440px;height:100%;background-repeat:no-repeat;position:relative;background-image:url('../images/common/admin_login_txtbox.gif');}
+	.new_input_area .admin_dash {position:absolute;left:13px;top:8px;height:25px;display:inline-block;border-right:1px solid #cccccc;padding-top:7px;padding-right:10px}
+	.login_bottom_banner {text-align:center;margin-top:0px}
+	.captcha_wrap {width:440px;height:84px;margin-bottom:10px;background-image:url('../images/common/admin_login_safe.gif');background-repeat:no-repeat;z-index:50;}
+	.captcha_wrap .captcha_table {width:100%}
+	.captcha_wrap .captcha_td {width:370px;}
+	.captcha_wrap .captcha_td2 img {margin-left:5px}
+	.captcha_wrap .captcha_img {width:100%;margin-left:60px}
+	.captcha_wrap .captcha_img img {width:250px;height:74px;margin-top:5px;}
+	.captcha_text {width:100%;height:45px;background-repeat:no-repeat;background-image:url('../images/common/admin_login_txtbox.gif');position:relative;}
+	.captcha_text input {width:385px;border:none !important; cursor:default; height:16px;position:absolute;left:10px;top:11px}
+	#progressbar  {border-top-left-radius:8px;border-top-right-radius:8px;border-bottom-left-radius:8px;border-bottom-right-radius:8px}
+	#Footer  {width:100%;background-color:#fff;text-align:center;margin-top:31px;font-size:10px;color:#737672;font-family:vedana}
+</style>
+
+<div class="Index" id="Index">
+	<form name="loginForm" id="loginForm" method="post" action="{=sslAction('/admin/login_process/login')}" target="actionFrame">
+		<input type="hidden" name="manager_yn" value="Y"/>
+		<input type="hidden" name="auth_hp" value=""/>
+
+		{?_GET.return_url}<input type="hidden" name="return_url" value="{_GET.return_url}"/>{/}
+
+		<table width="100%" height="700">
+			<tr>
+				<td align="center">
+					<div style="padding-bottom:15px;"><a href="index"><img src="../images/common/admin_logo.gif"></a></div>
+					<div style="width:520px;height:240px;">
+						<table class="tab1_y" width="440" cellpadding="0" cellspacing="0" border="0">
+							<tr><td colspan="2" height="29"></td></tr>
+							<tr>
+								<td align="left" height="45" onclick="input_focus('main_id');">
+									<div class="new_input_area input_1">
+										<span class="admin_dash"><img src="../images/common/admin_login_icon01.gif" alt="아이디" /></span>
+										<input type="text" name="main_id" class="login_txt" tabindex="1" title="관리자 아이디" value="{_GET.main_id}" />
+									</div>
+								</td>
+							</tr>
+							<tr><td colspan="2" height="14"><td></tr>
+							<tr>
+								<td align="left" height="45" onclick="input_focus('main_pwd');">
+									<div class="new_input_area input_2">
+										<span class="admin_dash"><img src="../images/common/admin_login_icon02.gif" alt="비밀번호" /></span>
+										<input type="password" name="main_pwd" class="login_txt" tabindex="2" title="관리자 비밀번호" value="{_GET.main_pwd}" />
+									</div>
+								</td>
+							</tr>
+						</table>
+						<table width="440" cellpadding="0" cellspacing="0" border="0">
+							<tr class="captcha_lay {?admin_login_cnt < 5}hide{/}"><td height="14"><td></tr>
+							<tr class="captcha_lay {?admin_login_cnt < 5}hide{/}">
+								<td align="left">
+									{captcha_html}
+								</td>
+							</tr>
+							<tr><td height="14"><td></tr>
+							<tr><td height="10" class="red validation hide"><td></tr>
+							<tr><td height="14"><td></tr>
+							<tr>
+								<td align="center">
+									<input type="image" src="../images/common/admin_loginbt{?serviceLimit('H_AD')}_g{:serviceLimit('H_FR')}_y{:serviceLimit('H_EX')}_p{:}_b{/}{?serviceLimit('H_AR')}_ar{/}.gif" style="cursor:pointer;" class="submit_btn" tabindex="4">
+								</td>
+							</tr>
+						</table>
+
+						<table width="400" cellpadding="0" cellspacing="0">
+							<tr><td height="12"><td></tr>
+							<tr>
+								<td align="center">
+									<div class="admin_find">
+										<span>
+											<img src="../images/common/admin_check_out.gif" class="hand save_id_img" onclick="change_save_click();" style="margin-bottom:3px;" align="absmiddle">
+											<label>
+												<input type="checkbox" name="save_id" value="Y" class="hide">
+												아이디 저장하기
+											</label>
+										</span>
+										<!--span class="admin_dash"></span>
+										<span onclick="search_admin();" class="hand">
+											<img src="../images/common/admin_zoom.gif" style="margin-bottom:3px;" align="absmiddle">
+											아이디·비밀번호 찾기
+										</span-->
+									</div>
+								</td>
+							</tr>
+							<tr><td height="40"><td></tr>
+						</table>
+					</div>
+				</td>
+			</tr>
+		</table>
+	</form>
+	
+	<div class="Footer" id="Footer">
+		COPYRIGHT(C) ⓒ <b> 2018 BUSAN DUTY FREE.</b> ALL RIGHTS RESERVED.
+	</div>
+</div>
+
+<div id="authHpDiv" class="hide">
+	<form name="autoFrm" id="autoFrm" method="post" action="/admin/login_process/auth_sms_send" target="actionFrame">
+		<input type="hidden" name="manager_id" value="">
+		<input type="hidden" name="mode" value="new">
+		<div align="center">
+			핸드폰 인증을 진행 해 주십시오.
+			<br>
+			(1일 1회 1기기 기준으로 인증이 필요함)
+			<br><br>
+			<span class="btn large gray"><input type="submit" value="인증번호받기"></span>
+		</div>
+	</form>
+</div>
+
+<!-- demo 인증키 입력부분-->
+<div id="accessKey" class="hide">
+	<form name="" target="actionFrame" method="post" action="{=sslAction('/login_process/auth_access_login')}">
+		<input type="hidden" name="mode" value="access">
+		<div class="ml10 mt5">
+			이메일로 전송 받은 로그인 키를 입력해 주세요.
+		</div>
+
+		<div class="mt25 center">
+			<input type="text" name="accessKey" title="로그인 키" style="border:1px solid #ccc;width:268px;height:26px;padding:2px;color:#666;">
+		</div>
+
+		<div class="mt15 center">
+			<span class="btn large cyanblue"><input type="submit" value="확인"></span>
+			<span class="btn large gray" style="margin-left:10px;"><button type="button">취소</button></span>
+		</div>
+		<div class="ml10 mt20">
+			※ 로그인 키 분실 시 02-6907-6826 으로 문의해 주세요.
+		</div>
+	</form>
+</div>
+<!-- demo 인증키 입력부분-->
+
+<div id="authHpInputDiv" class="hide">
+	<form name="autoFrm" method="post" action="{=sslAction('/admin/login_process/login')}" target="actionFrame">
+		<div align="center">
+			<span class="hp_number"></span>으로 인증번호가 전송되었습니다.<br>
+			남은 시간 : <span class="red timeSpan">3분 00초</span><br>
+			인증번호 <input type="text" name="input_auth_hp" value="" onkeydown="enterchk();"> <span class="btn large gray"><input type="button" name="auth_hp_ok" value="확인" onclick="login_submit();"></span>
+			<br><br>
+			인증번호를 받지 못하셨나요? <a href="javascript:sms_re_send();">재전송</a>
+		</div>
+	</form>
+</div>
+
+<div id="admin_id_search" class="hide">{admin_id_search}</div>
+
+{ #layout_footer }

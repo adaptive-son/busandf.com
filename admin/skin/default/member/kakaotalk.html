@@ -1,0 +1,355 @@
+{ #layout_header }
+
+<style type="text/css">
+input.kakaoinput { width:200px; }
+</style>
+<script type="text/javascript">
+	$(document).ready(function() {
+		// 약관 전체 동의
+		$(".agreement").on('click', function(){
+			if(!$(this).prop('checked')){
+				$("#agree_all").prop('checked', false);
+			}
+		});
+
+		// 신청하기
+		$("#memberForm").submit(function(){
+			<!--{ ? kakaotalk_config }-->
+			$("#memberForm").attr('action','../member_process/kakaotalk_modify');
+			$("#memberForm").submit();
+			<!--{ : }-->
+			var phoneNumber = $("input[name='phoneNumber']").val();
+			var authKey		= $("input[name='authKey']").val();
+			var token		= $("input[name='token']").val();
+			var businessimg	= $("input[name='businessimg']").val();
+			var yellowId	= $("input[name='yellowId']").val();
+
+			if(!yellowId){
+				alert('플러스친구 아이디를 입력하세요.');
+				return false;
+			}else if(!phoneNumber){
+				alert('휴대폰 번호를 입력하세요.');
+				return false;
+			}else if(!businessimg){
+				alert('사업자 등록증 이미지를 업로드하세요.');
+				return false;
+			}else{
+				if(!authKey || !token){
+					alert('먼저 인증번호 요청을 진행하세요.');
+					return false;
+				}
+				$("#memberForm").submit();
+			}
+			<!--{ / }-->
+		});
+
+		get_category_depth();
+		// 셀렉트 고정
+		$('select#category1').val('006').trigger('change');
+	});
+
+	// 전문 보기
+	function agree_view(){
+		var view_use = $(".agree_detail").hasClass('on');
+		if(view_use){
+			$(".agree_detail").removeClass('on');
+			$(".agreement_all_desc").html('전문보기');
+			$(".agreement_contents").hide();
+		}else{
+			$(".agree_detail").addClass('on');
+			$(".agreement_all_desc").html('전문닫기');
+			$(".agreement_contents").show();
+		}
+	}
+
+	// 전체동의
+	function agree_all_chk(){
+		var agree_all = $("#agree_all").prop('checked');
+		$(".agreement").prop('checked', agree_all);
+	}
+
+	// 인증토큰 요청
+	function phone_auth(){
+		if (!$("input[name='phoneNumber']").val()){
+			alert('휴대폰번호를 입력하세요.');
+			return false;
+		}
+		if (!$("input[name='yellowId']").val()){
+			alert('플러스친구 아이디를 입력하세요.');
+			return false;
+		}
+
+		var formdata	= $("#memberForm").serialize();
+		$.ajax({
+			'url'		: './kakaotalk_auth',
+			'type'		: 'post',
+			'data'		: {'formdata':formdata},
+			'dataType'	: 'json',
+			'success'	: function(res){
+				console.log(res);
+				if(res.authKey){
+					alert('인증번호를 발송하였습니다.');
+					$("#get_auth_token").html('인증키재요청');
+					$("#auth_token").show();
+					$("#auth_token").focus();
+					$("input[name='authKey']").val(res.authKey);
+				}else{
+					openDialogAlert(res.errmsg, 400, 160);
+				}
+			}
+		});
+	}
+
+	// 하위 카테고리 호출
+	function get_category_depth(obj){
+
+		var list		= JSON.parse('{=category_json}');
+		var cate_code	= $(obj).val();
+		var target		= '';
+		var data		= [];
+		var len			= 0;
+
+		if (!cate_code && !obj){
+			target	= $('select#category1');
+			data	= list.category1;
+			$('select#category2').find('option').eq(0).nextAll().remove();
+			$('select#category3').find('option').eq(0).nextAll().remove();
+		}else if(cate_code == ''){
+			var num = $(obj).attr('name').replace('category','');
+			len		= 10;
+			if(num < 3){
+				num = parseInt(num) + 1;
+				for(var i=num; i<4; i++){
+					$('select#category'+i).find('option').eq(0).nextAll().remove();
+				}
+			}
+		}else{
+			len	= cate_code.length;
+			if (len == 3){
+				target = $('select#category2');
+				data = list.category2;
+				$('select#category3').find('option').eq(0).nextAll().remove();
+			} else if (len == 7){
+				target	= $('select#category3');
+				data	= list.category3;
+			}
+		}
+
+		if(len <= 7){
+			var parent	= '';
+			var opt		= '';
+			target.find('option').eq(0).nextAll().remove();
+			for ( var c in data ){
+				parent = c.substr(0, len);
+				if (parent == cate_code || !cate_code){
+					opt = '<option value="' + c + '">' + data[c] + '</option>';
+					target.append(opt);
+				}
+			}
+			$("#category3 option:eq(1)").attr("selected","true");
+			$("#category_name").val($("#category3 option:eq(1)").text());
+		}
+	}
+</script>
+
+<form name="memberForm" id="memberForm" method="post" enctype="multipart/form-data" target="actionFrame" action="../member_process/kakaotalk_regist">
+
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar">
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2>카카오 알림톡</h2>
+		</div>
+
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right">
+			<li><span class="btn large black"><button  {? isdemo.isdemo }  type="button" {isdemo.isdemojs1} {:} type="submit" {/} >{?kakaotalk_config}저장하기{:}신청하기{/}<span class="arrowright"></span></button></span></li>
+		</ul>
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+{#top_menu}
+
+<!-- 서브 레이아웃 영역 : 시작 -->
+
+<!--{ ? kakaotalk_config }-->
+
+	<!-- 정보수정 영역 :: START -->
+	<table cellpadding="0" cellspacing="0" border="0">
+		<tr>
+			<td>
+			<div class="item-title mt20">알림톡 신청현황</div>
+			</td>
+			<td class="pdl10" style="vertical-align:bottom;"></td>
+		</tr>
+	</table>
+	<div class="talk_infomation">
+		<table class="info-table-style" style="width:100%">
+		<colgroup>
+			<col width="15%" />
+			<col width="85%" />
+		</colgroup>
+		<tbody>
+		<tr>
+			<th class="its-th-align center">플러스친구 아이디</th>
+			<td class="its-td-align left pdl10">{=kakaotalk_config.yellowId}</td>
+		</tr>
+		<tr>
+			<th class="its-th-align center">알림톡 등록 정보</th>
+			<td class="its-td-align left pdl10">
+			{=kakaotalk_config.status_txt} ({=kakaotalk_config.modify_txt})
+			</td>
+		</tr>
+		</tbody>
+		</table>
+	</div>
+
+	<table cellpadding="0" cellspacing="0" border="0">
+		<tr>
+			<td>
+			<div class="item-title mt20">알림톡 설정</div>
+			</td>
+			<td class="pdl10" style="vertical-align:bottom;"></td>
+		</tr>
+	</table>
+	<div class="talk_infomation">
+		<table class="info-table-style" style="width:100%">
+		<colgroup>
+			<col width="15%" />
+			<col width="85%" />
+		</colgroup>
+		<tbody>
+		<tr>
+			<th class="its-th-align center">사용여부</th>
+			<td class="its-td-align left pdl10">
+				<label><input type="radio" name="use_service" value="Y" {?kakaotalk_config.use_service=='Y'} checked{/}/> 사용</label>
+				&nbsp;&nbsp;&nbsp;&nbsp;
+				<label><input type="radio" name="use_service" value="N" {?kakaotalk_config.use_service=='N' || !kakaotalk_config.use_service} checked{/}/> 사용 안 함</label>
+				<br/>
+				<span class="desc">- ‘사용’으로 설정 변경하시면 SMS 자동발송 메시지가 카카오 알림톡으로 전송됩니다.</span>
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th-align center">발송시간 제한</th>
+			<td class="its-td-align left pdl10">
+				<span class="btn small gray"><button type="button" onclick="window.open('/admin/member/sms?no={?scm_use_chk=='Y'}5{:}4{/}')">설정바로가기 ▶</button></span>
+				<br/>
+				<span class="desc">- SMS 발송시간제한 설정과 동일하게 알림톡 메시지 발송시간이 제한됩니다.</span>
+			</td>
+		</tr>
+		</tbody>
+		</table>
+	</div>
+
+	<!-- 정보수정 영역 :: END -->
+
+<!--{ : }-->
+
+	<!-- 신청 영역 :: START -->
+	<table cellpadding="0" cellspacing="0" border="0">
+		<tr>
+			<td>
+			<div class="item-title mt20">알림톡 신청</div>
+			</td>
+			<td class="pdl10" style="vertical-align:bottom;"></td>
+		</tr>
+	</table>
+	<div class="clearbox">
+		<div class="talk_application">
+			<input type="hidden" name="type" value="regist" />
+			<input type="hidden" name="authKey" value="" />
+			<table class="info-table-style" style="width:100%">
+			<colgroup>
+				<col width="15%" />
+				<col width="85%" />
+			</colgroup>
+			<tbody>
+			<tr>
+				<th class="its-th-align center">플러스친구 아이디</th>
+				<td class="its-td-align left pdl10">
+					<input type="text" name="yellowId" class="line" style="width:200px;" title="예)퍼스트몰" value="" />
+					&nbsp;&nbsp;
+					<a href="https://center-pf.kakao.com/login" target="_blank" style="font-weight:bold;color:#3366ff;">플러스친구 가입 바로가기 ▶</a>
+					<br/>
+					<span class="desc">- 플러스친구 아이디 (검색용 아이디)를 입력하세요. (@ 제외)</span>
+				</td>
+			</tr>
+			<tr>
+				<th class="its-th-align center">사업자등록번호</th>
+				<td class="its-td-align left pdl10">
+					<input type="text" name="businessLicense" id="businessLicense" value="{=businessLicense}" number {?businessLicense}style="background-color:#ebebe4;" readonly{/} />
+					<br/>
+					<span class="desc">- <a class="highlight-link hand" href="/admin/setting/multi" target="_blank">설정>01.상점정보>사업자정보</a> 에서 설정 가능합니다.</span>
+				</td>
+			</tr>
+			<tr>
+				<th class="its-th-align center">사업자등록증</th>
+				<td class="its-td-align left pdl10">
+					<input type="file" name="businessimg" class="line" style="width:207px;" title="사업자 등록증을 올려주세요." value="" />
+					<br/>
+					<span class="desc">- 500KB 이하 jpg 파일 만 업로드 가능합니다.</span>
+				</td>
+			</tr>
+			<tr>
+				<th class="its-th-align center">업종</th>
+				<td class="its-td-align left pdl10">
+					<select class="category hide" name="category1" id="category1" style="width:150px;" onchange="get_category_depth(this);">
+						<option value="">-카테고리선택-</option>
+					</select>
+					<select class="category" name="category2" id="category2" style="width:150px;" onchange="get_category_depth(this);">
+						<option value="">-카테고리선택-</option>
+					</select>
+					<select class="category hide" name="category3" id="category3" style="width:150px;" onchange="get_category_depth(this);">
+						<option value="">-카테고리선택-</option>
+					</select>
+					<input type="hidden" name="category_name" id="category_name" value="" />
+				</td>
+			</tr>
+			<tr>
+				<th class="its-th-align center">휴대폰번호 인증</th>
+				<td class="its-td-align left pdl10">
+					<input type="text" name="phoneNumber" class="line" style="width:120px;" title="예)01012341234" value="" />
+					<span class="btn small gray"><button type="button" id="get_auth_token" onclick="phone_auth();">인증번호전송</button></span>
+					<input type="text" name="token" id="auth_token" class="hide line" style="width:80px;" title="인증번호 입력" />
+					<br/>
+					<span class="desc">- 플러스친구 가입 시 인증 받은 휴대폰 번호를 입력하세요. (- 제외)</span>
+				</td>
+			</tr>
+			</tbody>
+			</table>
+		</div>
+		<div class="agreement_all pd10">
+			<label><input type="checkbox" name="agree_all" id="agree_all" onclick="agree_all_chk()" value="Y" /> 서비스 이용약관, 개인정보수집, 개인정보 위탁에 모두 동의합니다.</label>
+			<span class="agreement_all_desc desc bold blue hand" style="font-weight:normal" onclick="agree_view();">전문보기</span>
+		</div>
+		<div class="agree_detail">
+			<table width="100%" class="info-table-style">
+			<tr>
+				<th class="its-th">서비스 이용약관 동의 ( <label><input type="checkbox" name="agree1" class="agreement" value="Y" /> 동의합니다.</label>)</th>
+			</tr>
+			<tr class="agreement_contents hide">
+				<td class="its-td">{agreement1}</td>
+			</tr>
+			<tr>
+				<th class="its-th">개인정보 수집 동의 ( <label><input type="checkbox" name="agree2" class="agreement" value="Y" /> 동의합니다.</label>)</th>
+			</tr>
+			<tr class="agreement_contents hide">
+				<td class="its-td">{agreement2}</td>
+			</tr>
+			<tr>
+				<th class="its-th">개인정보 위탁 동의 ( <label><input type="checkbox" name="agree3" class="agreement" value="Y" /> 동의합니다.</label>)</th>
+			</tr>
+			<tr class="agreement_contents hide">
+				<td class="its-td">{agreement3}</td>
+			</tr>
+			</table>
+		</div>
+	</div>
+	<!-- 신청 영역 :: END -->
+
+<!--{ / }-->
+</form>
+
+{ #layout_footer }

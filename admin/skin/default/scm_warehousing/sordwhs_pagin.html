@@ -1,0 +1,35 @@
+<!--{ ? loop }-->
+	<!--{ @ loop }-->
+		<!--{ @ loop }-->
+	<tr class="list-row" style="height:45px;">
+		<td class="center">{._rno}</td>
+		<td class="left">
+			<div><span style="color:red;">{.goods_seq}</span>{.option_seq}</div>
+			<div>{.goods_code}</div>
+		</td>
+		<td class="left rbd click-lay" onclick="window.open('../scm_manage/goods_set?no={.goods_seq}');">{.goods_name} {.option_name}</td>
+
+		<td class="right">{=number_format(.ea)}</td>
+		<!--{ ? _GET.sc_currency != 'KRW' }-->
+		<td class="right">{=number_format(.goods_price, 2)}</td>
+		<td class="right">{=number_format(.freight_price, 2)}</td>
+		<td class="right">{=number_format(.insurance_price, 2)}</td>
+		<td class="right">{=number_format(.cif_price)}</td>
+		<td class="right">{=number_format(.duty_price)}</td>
+		<td class="right">{=number_format(.accessorial_price)}</td>
+		<!--{ / }-->
+		<td class="right rbd">{=number_format(.krw_supply_price)}</td>
+
+		<td class="right">{=number_format(.whs.ea)}</td>
+		<!--{ ? _GET.sc_currency != 'KRW' }-->
+		<td class="right">{=number_format(.whs.goods_price, 2)}</td>
+		<td class="right">{=number_format(.whs.freight_price, 2)}</td>
+		<td class="right">{=number_format(.whs.insurance_price, 2)}</td>
+		<td class="right">{=number_format(.whs.cif_price)}</td>
+		<td class="right">{=number_format(.whs.duty_price)}</td>
+		<td class="right">{=number_format(.whs.accessorial_price)}</td>
+		<!--{ / }-->
+		<td class="right">{=number_format(.whs.krw_supply_price)}</td>
+	</tr>
+		<!--{ / }-->
+<!--{ / }-->

@@ -1,0 +1,203 @@
+{ #layout_header_popup }
+<style>
+.search_label 	{display:inline-block;width:100px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-o-text-overflow:ellipsis;vertical-align:middle}
+.sub_info th.its-th { padding:0 !important; line-height:35px; }
+.sub_info td.its-td { padding:0 !important; height:30px; }
+</style>
+<script type="text/javascript">
+$(document).ready(function() {
+	{? !_GET.regist_date }
+	$("input[name='regist_date[]']").eq(0).val("{=date('Y-m-d')}");
+	$("input[name='regist_date[]']").eq(1).val("{=date('Y-m-d')}");
+	{ / }
+
+	$(".all-check").toggle(function(){
+		$(this).closest('table').find('input[type=checkbox]').attr('checked',true);
+	},function(){
+		$(this).closest('table').find('input[type=checkbox]').attr('checked',false);
+	});
+	$(".all-check-ship").bind('click',function(){
+		$(this).closest('table').find('input[type=radio]').removeAttr('checked');
+		$(this).closest('table').find('input[type=checkbox]').attr('checked',false);
+		$("select[name=provider_seq_selector]").attr('disabled',true);
+	});
+
+	$("input[name=shipping_provider_seq]").bind('click', function(){
+		if($(this).val() == 'N')
+			$("select[name=provider_seq_selector]").attr('disabled',false);
+		else
+			$("select[name=provider_seq_selector]").attr('disabled',true);
+	});
+
+	{ ? _GET.shipping_provider_seq == 'N' }
+		$("select[name=provider_seq_selector]").attr('disabled',false);
+	{ / }
+});
+
+function set_date(start,end){
+	$("input[name='regist_date[]']").eq(0).val(start);
+	$("input[name='regist_date[]']").eq(1).val(end);
+}
+</script>
+
+<div style="text-align:center;">
+<form name="log_search_frm" action="./goodsflow_log" method="get" >
+	검색 : <input type="text" name="search_txt" class="line" title="주문번호,출고번호,주문자,수신인명" value="{_GET.search_txt}" style="width:400px;height:30px;" />
+	<span class="btn large"><input type="submit" value="검색" /></span>
+	<br/><br/>
+	<table cellpadding="0" cellspacing="0" border="0" width="100%" class="info-table-style">
+	<colgroup>
+		<col width="15%" />
+		<col />
+	</colgroup>
+	<tr>
+		<th class="its-th">조회기간</th>
+		<td class="its-td left">
+			<input type="text" name="regist_date[]" value="{_GET.regist_date[0]}" class="datepicker line" readonly maxlength="10" size="10" />
+			&nbsp;&nbsp;<span class="gray">-</span>&nbsp;&nbsp;
+			<input type="text" name="regist_date[]" value="{_GET.regist_date[1]}" class="datepicker line" readonly maxlength="10" size="10" />
+			&nbsp;&nbsp;
+			<span class="btn small"><input type="button" value="오늘" onclick="set_date('{=date('Y-m-d')}','{=date('Y-m-d')}')" /></span>
+			<span class="btn small"><input type="button" value="3일간" onclick="set_date('{=date('Y-m-d',strtotime("-3 day"))}','{=date('Y-m-d')}')" /></span>
+			<span class="btn small"><input type="button" value="일주일" onclick="set_date('{=date('Y-m-d',strtotime("-7 day"))}','{=date('Y-m-d')}')"/></span>
+			<span class="btn small"><input type="button" value="1개월" onclick="set_date('{=date('Y-m-d',strtotime("-1 month"))}','{=date('Y-m-d')}')"/></span>
+			<span class="btn small"><input type="button" value="3개월" onclick="set_date('{=date('Y-m-d',strtotime("-3 month"))}','{=date('Y-m-d')}')" /></span>
+			<span class="btn small"><input type="button" value="6개월" onclick="set_date('{=date('Y-m-d',strtotime("-6 month"))}','{=date('Y-m-d')}')" /></span>
+		</td>
+	</tr>
+	<!--{ ? provider }-->
+	<tr>
+		<th class="its-th">주문상품</th>
+		<td class="its-td left">
+			<table cellpadding="0" cellspacing="0" width="100%" border="0">
+			<tr>
+				<td width="12%">
+					<label><input type="radio" name="shipping_provider_seq" value="Y" {?_GET.shipping_provider_seq === 'Y'}checked{/}/>본사</label>
+				</td>
+				<td width="12%">
+					<label><input type="radio" name="shipping_provider_seq" value="N" {?_GET.shipping_provider_seq == 'N'}checked{/}/>입점사</label>
+				</td>
+				<td width="50%">
+					<div class="ui-widget"  style="float:left;">
+						<select name="provider_seq_selector" style="vertical-align:middle;" disabled>
+						<option value="999999999999" {?_GET.provider_seq_selector == '999999999999'}selected{/}>입점사 전체(본사제외)</option>
+						{@provider}
+						<option value="{.provider_seq}" {?_GET.provider_seq_selector == .provider_seq}selected{/}>{.provider_name}({.provider_id})</option>
+						{/}
+						</select>
+						&nbsp;
+						<input type="hidden" class="provider_seq" name="provider_seq" value="{_GET.provider_seq}" />
+						<label><input type="checkbox" name="admin_ship" value="1" {?_GET.admin_ship == '1'}checked{/}/> 본사배송그룹</label>
+					</div>
+				</td>
+				<td width="26%">
+					<span class="icon-check hand all-check-ship"><b>전체</b></span>
+				</td>
+			</tr>
+			</table>
+		</td>
+	</tr>
+	<!--{ / }-->
+	<tr>
+		<th class="its-th">결과</th>
+		<td class="its-td left">
+			<table cellpadding="0" cellspacing="0" width="100%" border="0">
+			<tr>
+				<td width="12%">
+					<label><input type="checkbox" name="complete_respons[]" value="Y" {?in_array('Y',_GET.complete_respons)}checked="checked"{/} />성공</label>
+				</td>
+				<td width="12%">
+					<label><input type="checkbox" name="complete_respons[]" value="N" {?in_array('N',_GET.complete_respons)}checked="checked"{/} />실패</label>
+				</td>
+				<td width="76%">
+					<span class="icon-check hand all-check"><b>전체</b></span>
+				</td>
+			</tr>
+			</table>
+		</td>
+	</tr>
+	</table>
+</form>
+</div>
+<div style="padding-top:10px;">
+	<table cellpadding="0" cellspacing="0" border="0" width="100%" class="info-table-style sub_info">
+	<colgroup>
+		<col width="150px" />
+		<col width="70px" />
+		<col width="100px" />
+		<col width="150px" />
+		<col />
+		<col />
+		<col width="50px"/>	
+	</colgroup>
+	<tr>
+		<th class="its-th center">날짜</th>
+		<th class="its-th center">구분</th>
+		<th class="its-th center">입점사명</th>
+		<th class="its-th center">주문번호</th>
+		<th class="its-th center">주문자명</th>
+		<th class="its-th center">출고정보</th>
+		<th class="its-th center">결과</th>
+	</tr>
+	<!--{ ? log_list }-->
+		<!--{ @ log_list }-->
+	<tr>
+		<td class="its-td center">{.complete_date}</td>
+		<td class="its-td center">
+			{? .provider_seq != 1 && .shipping_provider_seq == 1}본사배송{:}-{/}
+		</td>
+		<td class="its-td center">
+			{? .provider_seq == 1}본사{:}{.provider_id}<br/>({.provider_name}){/}
+		</td>
+		<td class="its-td center">{.order_seq}</td>
+		<td class="its-td center">{.order_user_name}</td>
+		<td class="its-td center">
+			{.export_code} {?.delivery_number}<br/>[{gf_config['terms'][.delivery_company_code]['name']} {.delivery_number}]{/}
+		</td>
+		<td class="its-td center">
+			{?.complete_respons=='Y'}<span class="blue">성공</span>{:.complete_respons=='N'}<span class="red">실패</span>{/}
+		</td>
+	</tr>
+		<!--{ / }-->
+	<!--{ : }-->
+	<tr>
+		<td class="its-td center" colspan="7">검색된 결과가 없습니다.</td>
+	</tr>
+	<!--{ / }-->
+	</table>
+</div>
+<!--{ ? pagin }-->
+<div class="paging_navigation" style="margin:15px;">{pagin}</div>
+<!--{ / }-->
+<!--div style="padding-top:10px;">
+	<table cellpadding="0" cellspacing="0" border="0" width="100%" class="info-table-style">
+	<colgroup>
+		<col width="20%" />
+		<col />
+		<col />
+		<col />
+		<col />		
+	</colgroup>
+	<tr>
+		<th class="its-th">날짜</th>
+		<th class="its-th">입점사명</th>
+		<th class="its-th">주문번호</th>
+		<th class="its-th">출고정보</th>
+		<th class="its-th">결과</th>
+	</tr>
+	<tr>
+		<td class="its-td left">2015-03-31 10:16:15</td>
+		<td class="its-td left">TTHH (플로이드)</td>
+		<td class="its-td left">212255555555</td>
+		<td class="its-td left">D20155555555<br/>로젠 155555-22222</td>
+		<td class="its-td left">성공</td>
+	</tr>
+	<tr>
+		<td class="its-td left">2015-03-31 10:12:11</td>
+		<td class="its-td left">본사</td>
+		<td class="its-td left">255520225555</td>
+		<td class="its-td left">D255520225555<br/>로젠 155555-22222</td>
+		<td class="its-td left">실패</td>
+	</tr>
+	</table>
+</div-->

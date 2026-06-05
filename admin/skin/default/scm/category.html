@@ -1,0 +1,26 @@
+{ #common_html_header }
+
+<script type="text/javascript">
+var treeUrl		= '/admin/scm/tree';
+var getTreeUrl	= '/admin/scm/get_scm_category';
+var treeId		= 'tree';
+</script>
+<script type="text/javascript" src="/app/javascript/plugin/jstree/jquery.jstree.js"></script>
+<script type="text/javascript" src="/app/javascript/plugin/jstree/fm_jtree.js"></script>
+
+<table width="100%" class="info-table-style">
+<col />
+<tr>
+	<th class="its-th" style="background-color:#fff;">
+		<span class="btn small cyanblue"><button type="button" onclick="addFolder();">+ 분류생성</button></span>
+		<span class="btn small red"><button type="button" onclick="delFolder();">- 분류삭제</button></span>
+	</th>
+</tr>	
+<tr>
+	<td class="its-td" style="padding:0px;">	
+		<div id="tree" class="tree" style="height:400px;overflow:auto;"></div>
+	</td>
+</tr>
+</table>
+
+{ #common_html_footer }

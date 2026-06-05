@@ -1,0 +1,333 @@
+{ #layout_header }
+
+<style type="text/css">
+	table.simpledata-table-style thead td.top_title {text-align:center;font-weight:bold;background-color:#eee;}
+	table.simpledata-table-style tbody td.ltd {text-align:left;padding-left:5px;}
+	table.simpledata-table-style tbody td.rtd {text-align:right;padding-right:5px;}
+	table.simpledata-table-style tbody td.nulltd {background-color:#e6e6e6;}
+	table.simpledata-table-style tbody td.ltd.optiontd {padding-left:15px;}
+	.setting_info li{margin-bottom:15px}
+	.setting_info li:first-child{border-bottom:1px solid;padding-bottom:10px}
+	.GAsetting .info-table-style th{padding-left:10px}
+	.GAsetting .info-table-style td{height:40px}
+	.comment{font-size:11px !important;color:#747474;letter-spacing:-1px;margin-top:0 !important;}
+	.gs_step{margin-top:10px;font-size:12px}
+	.gs_step li{margin-top:5px}
+</style>
+<script type="text/javascript">
+	$(function(){
+		$('input[name="ga_visit"]').click(function(){
+			ga_commerce = $("input[name='ga_commerce']:radio");
+			if($(this).val() == "N"){
+				ga_commerce.prop({"disabled":true});
+				$("input[name='ga_commerce_plus']:radio").prop({"disabled":true});
+				$("#ga_id").attr("disabled",true);
+			}else{
+				ga_commerce.prop({"disabled":false}).closest("label");
+				$("#ga_id").attr("disabled",false);
+			}
+		});
+		$('input[name="ga_commerce"]').click(function(){
+			$("input[name='ga_commerce_plus']:radio").prop({"disabled":$(this).val() == "N" ? true : false});
+		});
+		$(".page-manual-btn").hide();
+	});
+	var authCheck = function(){
+		ga_visit = $('input[name="ga_visit"]:radio:checked').val();
+		ga_commerce = $('input[name="ga_commerce"]:radio:checked');
+		ga_commerce_plus = $('input[name="ga_commerce_plus"]:radio:checked');
+		ga_commerce_chk = ga_commerce.val();
+		ga_commerce_plus_chk = ga_commerce_plus.val();
+		if(ga_commerce.prop("disabled")) ga_commerce_chk = "N";
+		if(ga_commerce_plus.prop("disabled")) ga_commerce_plus_chk = "N";
+
+		if(ga_visit == "Y" && $.trim($("#ga_id").val()) == ""){
+			openDialogAlert("추적ID는 필수 항목입니다.",'400','150',function(){});
+			return;
+		}
+
+		if(ga_visit == "N" && (ga_commerce == "Y" || ga_commerce_plus == "Y")){
+			openDialogAlert("방문 통계를 사용으로 체크해주세요",'400','150',function(){});
+			return;
+		}else if(ga_commerce == "N" && ga_commerce_plus == "Y"){
+			openDialogAlert("전자상거래를 사용으로 체크해주세요",'400','150',function(){});
+		}else{
+			$("#gaSettingForm").submit();
+		}
+
+	};
+</script>
+
+<form name="gaSettingForm" id="gaSettingForm" method="post" action="../statistic_process/ga_setting" target="actionFrame">
+	<!-- 페이지 타이틀 바 : 시작 -->
+	<div id="page-title-bar-area">
+		<div id="page-title-bar" class="gray-bar">
+			<!-- 좌측 버튼 -->
+			<ul class="page-buttons-left">
+				<li>
+					<span class="btn large red"><button type="button" onclick="window.open('http://interface.firstmall.kr/firstmall_plus/ga_faq.html','faq','width=800px,height=830px,scrollbars=1')">자주하는 질문<span class="arrowright"></span></button></span>
+					<span class="btn large orange"><button type="button" onclick="window.open('http://interface.firstmall.kr/firstmall_plus/ga.php?shop=1','demo','width=1020px,height=830px')">가이드맵<span class="arrowright"></span></button></span>
+				</li>
+			</ul>
+			<!-- 타이틀 -->
+			<div class="page-title"><h2>구글 애널리틱스</h2></div>
+			<!-- 우측 버튼 -->
+			<!-- 우측 버튼 -->
+			<ul class="page-buttons-right">
+				<li>
+					<span class="btn large black"><button type="button" onclick="window.open('http://www.google.co.kr/intl/ko/analytics/')">구글 애널리틱스 바로가기<span class="arrowright"></span></button></span>
+					<span class="btn large black"><button type="button" onclick="authCheck();">저장하기<span class="arrowright"></span></button></span>
+				</li>
+			</ul>
+		</div>
+	</div>
+	<!-- 페이지 타이틀 바 : 끝 -->
+
+	<div class="sub-layout-container body-height-resizing GAsetting">
+		<!-- 서브메뉴 바디 : 시작-->
+		<div class='slc-body-wrap'>
+			<div class="slc-body">
+				<br style="line-height:10px" />
+				{? service_limit }
+				<div class="center" style="padding-left:20px;width:100%;text-align:center;">
+					<div style="border:2px #dddddd solid;padding:10px;width:95%;">
+						<table width="100%">
+							<tr>
+								<td align="left">
+									무료몰 + : ‘2단계 전자상거래 데이터’ 를 사용하여 운영할 수 있습니다.<br />
+									3단계 향상된 전자상거래 데이터를 사용하여 운영하시려면 프리미엄몰+ 또는 독립몰 +로 업그레이드 하시길 바랍니다.
+								</td>
+								<td align="right"><img src="../images/common/btn_upgrade.gif" class="hand" onclick="serviceUpgrade();" align="absmiddle" /></td>
+							</tr>
+						</table>
+					</div>
+					<br style="line-height:20px;" />
+				</div>
+				{ / }
+				<table style="margin:auto;">
+					<tr>
+						<td><img src="../images/common/icon_setting_now.gif" align="absmiddle" hspace="5" /></td>
+						<td>
+							<span class="bold fx16">
+								현재설정 : <font color="#0070ca">
+								{?!ga_auth.ga_visit || ga_auth.ga_visit == "N"}
+								구글 웹로그 분석 미사용
+								{:ga_auth.ga_visit == "Y" && ga_auth.ga_commerce != "Y" && ga_auth.ga_commerce_plus != "Y"}
+								방문통계 데이터 사용
+								{:ga_auth.ga_visit == "Y" && ga_auth.ga_commerce == "Y" && ga_auth.ga_commerce_plus != "Y"}
+								방문통계 데이터 사용, 전자상거래 데이터 사용
+								{:ga_auth.ga_visit == "Y" && ga_auth.ga_commerce == "Y" && ga_auth.ga_commerce_plus == "Y"}
+								방문통계 데이터, 전자상거래 데이터 , 향상된 전자상거래 데이터 사용
+								{/}
+								</font>
+							</span>
+						</td>
+					</tr>
+				</table>
+
+				<div style="margin:auto;">
+					<div class="item-title">구글 애널리틱스 서비스란? <span class="btn small black"><button type="button" onclick="window.open('http://www.google.co.kr/intl/ko_ALL/analytics/learn/index.html')">자세히<span class="arrowright"></span></button></span></div>
+					<div class="gray-title left" style="padding-left:8px;padding-right:8px;">
+						<p>
+							구글이 제공하는 웹사이트 분석 도구로서, 방문객이 남긴 자료를 근거로 웹사이트 운영 및 방문 형태에 대한 정보를 분석합니다.<br /><br />
+							<strong>1. 원클릭 설정으로 간편하게</strong><br />
+							원하시는 단계별 데이터 분석 설정을 원클릭으로 간편하게 시작하세요.<br /><br />
+							<strong>2. 활동을 실시간으로 측정 가능</strong><br />
+							현재 접속자수가 몇 명이고, 어떤 경로를 통해 왔으며, 어떤 페이지를 보고 있는지 파악할 수 있습니다.<br /><br />
+							<strong>3. 가치 있는 데이터를 무료로 제공</strong><br />
+							복잡하고 무의미한 데이터를 가치 있는 데이터로 일목요연하게 확인할 수 있습니다.<br /><br />
+							쇼핑몰 관리자는 구글 애널리틱스를 바탕으로 다양한 기획전/이벤트/마케팅 전략에 활용할 수 있습니다. <br />
+							구글 애널리틱스로 쇼핑몰 운영의 통찰을 얻어보세요.
+						</p>
+					</div>
+					<div class="item-title">
+						구글 애널리틱스 서비스 사용 설정 <span class="helpicon" title="구글 애널리틱스 사용을 위한 단계를 설정하세요."></span>
+					</div>
+					<div>
+						<table width="100%" cellpadding="0" cellspacing="0" class="info-table-style">
+							<col width="20%"/><col /><col width="40%"/>
+							<tr><th class="its-th-align left" colspan="3"><strong>1단계 : 방문통계 데이터 분석</strong></th></tr>
+							<tr>
+								<th class="its-th-align left">방문통계 데이터 분석</th>
+								<td class="its-td">
+									<ul class="gs_step gs_step_1">
+										<li>
+											<label><input type="radio" name="ga_visit" value="Y" {?ga_auth.ga_visit=="Y"}checked{/}/> 사용</label> <span class="btn small orange"><button type="button" onclick="openDialog('추척ID발급안내', 'setting_info', {'width':700,'height':750});">필독) 추적 ID 란?<span class="arrowright"></span></button></span>
+										</li>
+										<li>
+											<label>추적 ID <input type="text" name="ga_id" id="ga_id" value="{ga_auth.ga_id}" size="25" {?!ga_auth.ga_visit}disabled="disabled"{/}/></label>
+										</li>
+										<li class="comment">
+											구글에서 추적 ID를 먼저 발급 받아 입력한 경우에만 방문통계 데이터를 구글측으로 전송합니다.
+										</li>
+										<li style="margin-top:20px">
+											<label><input type="radio" name="ga_visit" value="N" {?ga_auth.ga_visit!="Y"}checked{/}/> 사용 안 함</label>
+										</li>
+									</ul>
+								</td>
+								<td class="its-td left">
+									- <strong style="letter-spacing:-1px">보고서 > 실시간</strong><br />
+									실시간 사용자 정보 제공 함<br /><br />
+									- <strong>보고서 > 잠재고객</strong><br />
+									누적 사용자에 대한 정보 제공 함<br /><br />
+									- <strong>보고서 > 획득</strong><br />
+									트래픽 발생 요소에 대한 정보 제공 함<br /><br />
+									- <strong>보고서 > 방문 형태</strong><br />
+									페이지에 대한 정보 제공 함
+								</td>
+							</tr>
+							<tr><th class="its-th-align left" colspan="3"><strong>2단계 : 전자상거래 데이터 분석</strong></th></tr>
+							<tr>
+								<th class="its-th-align left">전자상거래 데이터 분석</th>
+								<td class="its-td">
+									<ul class="gs_step gs_step_2">
+										<li>
+											<label><input type="radio" name="ga_commerce" value="Y" {?ga_auth.ga_commerce=="Y"}checked{/} {?ga_auth.ga_visit!="Y"}disabled="disabled"{/} /> 사용</label> <span class="btn small orange"><button type="button" onclick="openDialog('전자상거래 사용 설정 확인 방법', 'setting_info2', {'width':740,'height':800});">필독) 전자상거래 추적 설정 방법<span class="arrowright"></span></button></span>
+										</li>
+										<li class="comment">
+											구글에서 전자상거래 추적을 설정하지 않으면 전자상거래 데이터가 표시되지 않습니다.
+										</li>
+										<li style="margin-top:20px">
+											<label><input type="radio" name="ga_commerce" value="N" {?ga_auth.ga_commerce!="Y"}checked{/} {?ga_auth.ga_visit!="Y"}disabled="disabled"{/} /> 사용 안 함</label>
+										</li>
+									</ul>
+								</td>
+								<td class="its-td left">
+									- <strong style="letter-spacing:-1px">보고서 > 전환 > 전자상거래</strong><br />
+									1) 제품 : 구매한 제품, 구매한 수량, 해당 제품으로 발생한 수익<br />
+									2) 거래 : 각 거래에 대한 수익, 세금, 배송 및 수량 정보<br />
+									3) 구매까지의 소요 시간
+								</td>
+							</tr>
+							<tr><th class="its-th-align left" colspan="3"><strong>3단계 : 향상된 전자상거래 데이터 분석</strong></th></tr>
+							<tr>
+								<th class="its-th-align left">향상된 전자상거래 데이터 분석</th>
+								<td class="its-td">
+									<ul class="gs_step gs_step_3">
+										<li>
+											<label><input type="radio" name="ga_commerce_plus" value="Y" {?ga_auth.ga_commerce =="Y" && ga_auth.ga_commerce_plus=="Y" && !service_limit}checked{/} {?ga_auth.ga_commerce != "Y" || service_limit}disabled="disabled"{/}/> 사용</label>
+											<span class="btn small orange"><button type="button" onclick="openDialog('향상된 전자상거래 사용 설정 확인 방법', 'setting_info3', {'width':680,'height':750});">필독) 향상된 전자상거래 추적 설정 방법<span class="arrowright"></span></button></span>
+											{? service_limit }<img src="../images/common/btn_upgrade.gif" class="hand" onclick="serviceUpgrade();" align="absmiddle" />{/}
+										</li>
+										<li class="comment">
+											구글에서 향상된 전자상거래 추적을 설정하지 않으면 향상된 전자상거래 데이터가<br />표시되지 않습니다.
+										</li>
+										<li style="margin-top:20px">
+											<label><input type="radio" name="ga_commerce_plus" value="N" {?ga_auth.ga_commerce != "Y" || (ga_auth.ga_commerce_plus!="Y" && !service_limit)}checked{/} {?ga_auth.ga_commerce != "Y" || service_limit}disabled="disabled"{/}/> 사용 안 함</label>
+										</li>
+									</ul>
+								</td>
+								<td class="its-td left">
+									- <strong style="letter-spacing:-1px">보고서 > 전환 > 전자상거래 > 쇼핑분석</strong><br />
+									1) 쇼핑 행동 : 쇼핑 진행 단계별 세션 및 이탈수 확인<br />
+									2) Checkout(결제) 행동 : 결제시작, 포기 및 완료 확인<br /><br />
+									- <strong style="letter-spacing:-1px">보고서 > 전환 > 전자상거래 > 제품목록실적</strong><br />
+									카테고리, 브랜드, 메인화면, 검색에서 창출된 수익 확인<br /><br />
+									- <strong style="letter-spacing:-1px">보고서 > 전환 > 전자상거래 > 마케팅</strong><br />
+									1) 내부프로모션 : 할인이벤트 쇼핑 행동 및 전환 확인<br />
+									2) 주문 쿠폰 : 배송비 쿠폰/코드 수익, 거래수 확인<br />
+									3) 제품 쿠폰 : 상품 쿠폰/코드 상품수익, 순구매수 확인<br />
+									4) 제휴사 코드 : 유입경로 수익, 거래수 확인
+								</td>
+							</tr>
+						</table>
+					</div>
+					<div class="item-title">
+						대시 보드 생성 <font class="comment">데이터를 모두 뒤져보지 않고도 원하는 정보를 즉시 조회할 수 있습니다.</font>
+					</div>
+					<div>
+						<table width="100%" cellpadding="0" cellspacing="0" border="0" class="info-table-style">
+							<col width="20%"/><col />
+							<tr>
+								<th class="its-th-align"><strong>구분</strong></th>
+								<th class="its-th-align"><strong>대시보드 생성</strong></th>
+							</tr>
+							<tr>
+								<th class="its-th-align left">1. 퍼스트몰 쇼핑몰 전용 대시보드</th>
+								<td class="its-td">
+									<span class="btn small black"><button type="button" onclick="window.open('https://www.google.com/analytics/web/template?uid=VWP82-MGQDKQdsrJDwOLIA')">퍼스트몰 맞춤 대시보드 생성하기<span class="arrowright"></span></button></span>
+									<font class="comment">쇼핑몰 운영에 꼭 필요한 항목을 한눈에 조회할 수 있습니다.</font>
+								</td>
+							</tr>
+						</table>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</form>
+
+<div class="hide" id="setting_info">
+	<ul class="setting_info">
+		<li>
+			GA(Google Analytics) 세팅 방법
+		</li>
+		<li>
+			① Google 애널리틱스 가입하세요. (<a href="http://google.co.kr/analytics" target="_blank">http://google.co.kr/analytics</a>)
+		</li>
+		<li><img src="../images/design/ga_1.png" alt="" width="650px"/></li>
+		<li>② 새 계정 생성을 위한 필수 항목 입력하세요.</li>
+		<li>
+			<img src="../images/design/ga_2.png" alt=""/>
+		</li>
+		<li>③ <img src="../images/design/ga_3.png" alt="" style="vertical-align:middle"/> 버튼을 클릭합니다.</li>
+		<li>④ 이동된 페이지에서 <strong>추적ID</strong>를 확인합니다.</li>
+		<li>
+			⑤ 다시 쇼핑몰 관리자 화면의 구글 애널리틱스 단계별 사용 설정 화면으로 이동합니다.<br />
+			&nbsp;&nbsp;&nbsp;1단계 방문통계 데이터 분석 <strong>사용</strong> 선택 후 <strong>추적 ID 입력란</strong> 에 해당 추적 ID 입력 후 저장합니다.
+		</li>
+		<li>
+			⑥ 이로써 1단계 방문통계 데이터 분석을 위한 설정을 완료하였습니다.<br />
+			&nbsp;&nbsp;&nbsp;일정시간(최대 하루) 뒤 구글 애널리틱스 화면에서 쇼핑몰 방문통계 데이터를 확인할 수 있습니다.
+		</li>
+	</ul>
+</div>
+<div class="hide" id="setting_info2">
+	<ul class="setting_info">
+		<li>
+			전자상거래 사용 설정 확인 방법 및 화폐 단위 변경
+		</li>
+		<li>
+			① 구글 애널리틱스 계정에 로그인 합니다.
+		</li>
+		<li>② <font class="orange">보고서 > 관리 > 보기 > 전자상거래 설정</font> 클릭 합니다.</li>
+		<li><img src="../images/design/ga_4.png" alt=""/></li>
+		<li>③ 전자상거래 사용 설정 수정 클릭한 후 상태를 ‘설정’으로 변경 후 다음단계 버튼 클릭합니다.</li>
+		<li>④ <img src="../images/design/ga_5.png" alt="" style="vertical-align:middle;"/> 버튼 클릭 하면 전자상거래 사용 설정이 완료 되었습니다.</li>
+		<li>⑤ <font class="orange">관리>보기>설정 보기> 표시 통화</font> 로 이동 후 화폐 단위를 미국 달러($)에서 원화(\)로 변경 후 저장합니다.</li>
+		<li>
+			<img src="../images/design/ga_6.png" alt=""/>
+		</li>
+		<li>
+			⑥ 다시 쇼핑몰 관리자 화면의 구글 애널리틱스 단계별 사용 설정 화면으로 이동합니다.<br />
+			&nbsp;&nbsp;&nbsp;2단계 전자상거래 데이터 분석 <strong>사용</strong> 선택 후 저장합니다.
+		</li>
+		<li>
+			⑦ 이로써 2단계 방문통계 데이터 분석을 위한 설정을 완료하였습니다.<br />
+			&nbsp;&nbsp;&nbsp;일정시간(최대 하루) 뒤 구글 애널리틱스 화면에서 쇼핑몰 전자상거래 데이터를 확인할 수 있습니다.
+
+		</li>
+	</ul>
+</div>
+<div class="hide" id="setting_info3">
+	<ul class="setting_info">
+		<li>
+			향상된 전자상거래 사용 설정 확인 방법
+		</li>
+		<li>
+			① 구글 애널리틱스 계정 로그인 합니다
+		</li>
+		<li>② <font class="orange">관리 > 보기 > 전자상거래 설정</font> 클릭합니다. 향상된 전자상거래 설정 상태를 ‘설정’으로 변경 후 <br />&nbsp;&nbsp;&nbsp;제출 합니다. Checkout 라벨 지정 > 유입경로 추가 안함</li>
+		<li><img src="../images/design/ga_7.png" alt=""/></li>
+		<li>
+			③ 다시 쇼핑몰 관리자 화면의 구글 애널리틱스 단계별 사용 설정 화면으로 이동합니다.<br />
+			&nbsp;&nbsp;&nbsp;3단계 향상된 전자상거래 데이터 분석 <strong>사용</strong> 선택 후 저장합니다.
+		</li>
+		<li>
+			④ 이로써 3단계 향상된 전자상거래 데이터 분석을 위한 설정을 완료하였습니다.<br />
+			&nbsp;&nbsp;&nbsp;일정시간(최대 하루) 뒤 구글 애널리틱스 화면에서 향상된 전자상거래 데이터를 확인할 수 있습니다.
+		</li>
+	</ul>
+</div>
+
+{ #layout_footer }

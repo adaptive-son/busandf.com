@@ -1,0 +1,24 @@
+RewriteEngine on
+
+# data/index.php 페이지 변경
+RewriteRule ^data\/index\.php$ /main/blank [R=301]
+
+# CI 리다이렉트
+RewriteCond $1 !^(index\.php|images|robots\.txt|crossdomain\.xml)
+RewriteCond %{REQUEST_URI} !^/app/javascript/(.*)$
+RewriteCond %{REQUEST_URI} !^/phpThumb/(.*)$
+RewriteCond %{REQUEST_URI} !^/data/(.*)$
+RewriteCond %{REQUEST_URI} !^/admin/skin/(.*)$
+RewriteCond %{REQUEST_URI} !^/admincrm/skin/(.*)$
+RewriteCond %{REQUEST_URI} !^/board_original/(.*)$
+RewriteCond %{REQUEST_URI} !^/pg/(.*)$
+#RewriteCond %{REQUEST_URI} !^/yoman/(.*)$
+RewriteCond %{REQUEST_URI} !^/adbank/(.*)$
+RewriteCond %{REQUEST_URI} !^/cron/(.*)$
+RewriteCond %{REQUEST_URI} !^/exchange/(.*)$
+RewriteCond %{REQUEST_URI} !^/.well-known/(.*)$
+RewriteRule ^((.*))$ index.php?/$1 [L]
+
+#Header add Access-Control-Allow-Origin: "*"
+#Header add Access-Control-Allow-Methods "GET, POST, OPTIONS"
+#Header add Access-Control-Allow-Headers "Content-Type"

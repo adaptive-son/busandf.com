@@ -1,0 +1,131 @@
+<script type="text/javascript">
+// 수동/자동 노출 변경에 따른 form 변경
+function dst_chg_termsset(){
+	if	($("input[name='dst_set']:checked").val() == 'AUTO'){
+		$('input.display-form').attr('disabled', false);
+		$('select.display-form').attr('disabled', false);
+		$('.dst-datepicker').datepicker('enable');
+	}else{
+		$('input.display-form').attr('disabled', true);
+		$('select.display-form').attr('disabled', true);
+		$('.dst-datepicker').datepicker('disable');
+	}
+}
+
+// 상품 구분에 따른 변경 처리
+function dst_chg_dstType(obj){
+	if	($(obj).val() == 'SELLING'){
+		$('div.dst_ableShippingDateLay').hide();
+	}else{
+		$('div.dst_ableShippingDateLay').show();
+	}
+}
+
+// 날짜변경에 따른 처리
+function dst_set_date(dateObj){
+	// 날짜형식 체크
+	var oldVal	= dateObj.defaultValue;
+	var	regExp	= /^[0-9]{4}\-[0-9]{2}\-[0-9]{2}$/;
+	if	(regExp.test($(dateObj).val()) == false){
+		$(dateObj).val(oldVal);
+		openDialogAlert('날짜 형식이 맞지 않습니다.', 400, 170, function(){});
+		return false;
+	}
+
+	// 각 날짜 필드별 추가처리
+	if			($(dateObj).attr('id') == 'dst_begin'){
+		$('span#dst_begin_before').html($(dateObj).val());
+	}else if	($(dateObj).attr('id') == 'dst_end'){
+		$('span#dst_end_after').html($(dateObj).val());
+	}
+
+	dateObj.defaultValue	= $(dateObj).val();
+	return true;
+}
+
+// 노출 설정 저장
+function saveDisplayTerms(){
+	var	regExp	= /^[0-9]{4}\-[0-9]{2}\-[0-9]{2}$/;
+	if	($("input[name='dst_set']:checked").val() == 'AUTO'){
+		if	(!$("input[name='dst_begin']").val() || regExp.test($("input[name='dst_begin']").val()) == false){
+			openDialogAlert('자동노출 시작일을 선택해 주세요.', 400, 170, function(){});
+			return false;
+		}
+		if	(!$("input[name='dst_end']").val() || regExp.test($("input[name='dst_end']").val()) == false){
+			openDialogAlert('자동노출 종료일을 선택해 주세요.', 400, 170, function(){});
+			return false;
+		}
+		if	($("select[name='dst_type']").val() == 'LAYAWAY'){
+			if	(!$("input[name='dst_shipping_date']").val() || regExp.test($("input[name='dst_shipping_date']").val()) == false){
+				openDialogAlert('예약발송일을 선택해 주세요.', 400, 170, function(){});
+				return false;
+			}
+		}
+	}
+
+	$("form[name='displayTermsForm']").submit();
+}
+</script>
+<form name="displayTermsForm" method="post" action="../goods_process/save_display_terms" target="actionFrame">
+<input type="hidden" name="dst_goods_seq" value="{goods.goods_seq}" />
+<table class="info-table-style" style="width:900px">
+<colgroup>
+	<col width="15%" />
+	<col />
+</colgroup>
+<tbody>
+<tr>
+	<th class="its-th-align center">관리</th>
+	<td class="its-td">
+		<label><input type="radio" name="dst_set" value="MENUAL" { ? goods.display_terms != 'AUTO' }checked{ / } onclick="dst_chg_termsset();"> 수동관리</label>
+		<label><input type="radio" name="dst_set" value="AUTO" { ? goods.display_terms == 'AUTO' }checked{ / } onclick="dst_chg_termsset();"> 자동관리</label>
+	</td>
+</tr>
+<tr>
+	<th class="its-th-align center display-auto">자동 노출</th>
+	<td class="its-td display-auto">
+		<input type="text" name="dst_begin" value="{goods.display_terms_begin}" class="datepicker line display-form" maxlength="10" style="width:73px;" readonly onchange="dst_set_date(this);" /> -
+		<input type="text" name="dst_end" value="{goods.display_terms_end}" class="datepicker line display-form" maxlength="10" style="width:73px;" readonly  onchange="dst_set_date(this);" />
+		에 자동 노출되는
+		<select name="dst_type" class="display-form" onchange="dst_chg_dstType(this);">
+			<option value="SELLING" { ? goods.display_terms_type != 'LAYAWAY' }selected{ / }>상품</option>
+			<option value="LAYAWAY" { ? goods.display_terms_type == 'LAYAWAY' }selected{ / }>예약상품</option>
+		</select>
+		으로 상품명 앞에
+		<input type="text" name="dst_text" value="{goods.display_terms_text}" maxlength="20" class="display-form" style="width:60px;"/>
+		<input type="text" name="dst_color" value="{ ? goods.display_terms_color }{goods.display_terms_color}{ : }#FF0000{ / }" class="colorpicker display-form"/>
+		를 붙임
+		<div class="dst_ableShippingDateLay { ? goods.display_terms_type != 'LAYAWAY' }hide{ / }" style="margin-top:5px;">
+			예약 발송일 안내 : <input type="text" name="dst_shipping_date" value="{goods.possible_shipping_date}" class="datepicker line display-form" maxlength="10" style="width:73px;">
+			<input type="text" name="dst_shipping_text" value="{ ? goods.possible_shipping_text }{goods.possible_shipping_text}{ : }부터 순차적으로 배송됩니다.{ / }" size="20" class="display-form" /> (관리자는 예약발송일로 주문 검색 가능)<br/>
+			※ 예약상품(예약판매기간동안)의 배송은 배송그룹을 예약상품 전용으로 별도 생성하여 연결하는 것을 권장 드립니다.
+		</div>
+	</td>
+</tr>
+<tr>
+	<th class="its-th-align center display-auto">자동 노출 이전</th>
+	<td class="its-td display-auto">
+		<span id="dst_begin_before">{goods.display_terms_begin}</span> 까지는
+		<select name="dst_before" class="display-form">
+			<option value="CONCEAL" { ? goods.display_terms_before != 'DISPLAY' }selected{ / }>미노출</option>
+			<option value="DISPLAY" { ? goods.display_terms_before == 'DISPLAY' }selected{ / }>노출</option>
+		</select>
+	</td>
+</tr>
+<tr>
+	<th class="its-th-align center display-auto">자동 노출 이후</th>
+	<td class="its-td display-auto">
+		<span id="dst_end_after">{goods.display_terms_end}</span> 부터는
+		<select name="dst_after" class="display-form">
+			<option value="CONCEAL" { ? goods.display_terms_after != 'DISPLAY' }selected{ / }>미노출(수동관리)</option>
+			<option value="DISPLAY" { ? goods.display_terms_after == 'DISPLAY' }selected{ / }>노출(수동관리)</option>
+		</select>
+	</td>
+</tr>
+</tbody>
+</table>
+</form>
+
+<br />
+
+<div class="center" style="padding:10px;"><span class="btn large black"><button type="button" onClick="saveDisplayTerms();">확  인</button></span></div>

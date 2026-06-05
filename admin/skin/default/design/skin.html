@@ -1,0 +1,233 @@
+{#layout_header}
+ 
+<script type="text/javascript" src="/app/javascript/js/admin-skinsetting.js"></script>
+<script type="text/javascript">
+	var skinPrefix = "{skinPrefix}";
+	$(function(){
+		load_skin_list();
+		/* 상단 대쉬보드 스크롤처리 */
+		var scrollSkinObj = $("#skin-setting");
+		if(scrollSkinObj[0]){
+			var defaultScrollSkinTop = parseInt(scrollSkinObj.offset().top - 50);
+			$(window).bind('scroll resize',function(){
+				var scrollTop = parseInt($(document).scrollTop());
+				if(scrollTop > defaultScrollSkinTop)
+				{
+					scrollSkinObj.addClass('skin-flying-mode');
+				}
+				else if(scrollTop > 240 || scrollTop < 150)
+				{	
+					scrollSkinObj.removeClass('skin-flying-mode');
+				}
+				scrollSkinObj.trigger('classChange');
+			});
+		}
+		$(".skinListTab li").removeClass("active");
+		$(".skinListTab li").each(function(){
+			if( $(this).attr('skinPrefix') == '{skinPrefix}' ){
+				$(this).addClass("active");
+			}
+		});		
+	});
+	function set_default_data(skin){
+		$.post('/admin/design_process/set_default_value',{'skin':skin},function(data){
+			if	(data == 'pass') {
+				openDialogAlert('기본 세팅값이 저장되었습니다.',400,140,function(){document.location.reload();});
+			}else{
+				openDialogAlert('기본 세팅값 저장을 실패하였습니다.',400,140,function(){document.location.reload();document.location.href='about:blank'});
+			}
+		});
+	}
+</script>
+
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar" class="gray-bar">
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2><span class="darkgray">디자인 →</span> 스킨 설정</h2>
+		</div>
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+<!-- 서브 레이아웃 영역 : 시작 -->
+<div class="sub-layout-container body-height-resizing">
+	<!-- 서브메뉴 바디 : 시작-->
+	<div class='slc-body-wrap'>
+		<div class="slc-body">
+			<div class="skin_setting">
+				<ul class="skinListTab">
+					<li class="active" skinPrefix=''><a href="skin">PC 스킨</a></li>
+					<li skinPrefix='mobile'><a href="skin?prefix=mobile">Mobile/Tablet 스킨</a></li>
+					<!--{ ? serviceLimit('H_NFR') }-->
+					<li skinPrefix='fammerce'><a href="skin?prefix=fammerce">Facebook  PC 스킨</a></li>
+					<!--{ : }-->
+					<li skinPrefix='fammerce'><span class="disabed-color hand"  id="freefacebookconfignone">Facebook  PC 스킨</span></li>
+					<!--{ / }-->
+				</ul>
+				<div style="height:260px;">
+					<ul id="skin-setting" class="sst-skin-wrap">
+						<li>
+							<div id="realSkinPanel" class="apply-skin-list">
+								<ul class="clearbox">
+									<li class="img sst-body">
+										<div class="sst-apply-skin-box">
+											<!--{ ? skinPrefix=='mobile' }-->
+											<div class="sst-apply-skin-screenshot"><img src="/data/skin/{realMobileSkin}/configuration/{realSkinConfiguration.screenshot}" alt="{realSkinConfiguration.name}" /></div>
+											<!--{ : skinPrefix=='fammerce'}-->
+											<div class="sst-apply-skin-screenshot"><img src="/data/skin/{realFammerceSkin}/configuration/{realSkinConfiguration.screenshot}" alt="{realSkinConfiguration.name}" /></div>
+											<!--{ : }-->
+											<div class="sst-apply-skin-screenshot"><img src="/data/skin/{realSkin}/configuration/{realSkinConfiguration.screenshot}" alt="{realSkinConfiguration.name}" /></div>
+											<!--{ / }-->
+										</div>
+									</li>
+									<li class="txt">
+										<div class="stit"><strong>{this_admin_env.env_name}</strong> (안내언어 : {this_admin_env.lang})</div>
+										<div class="tit">실제적용 스킨 <span class="helpicon mb5" title="사이트 디자인에 적용된 디자인 스킨입니다." options="{alignX: 'right'}"></span></div>
+										<dl>
+											<dt><span>ㆍ</span>스킨명</dt>
+											<dd class="sst-apply-skin-name">: {realSkinConfiguration.name}</dd>
+											<dt><span>ㆍ</span>스킨폴더</dt>
+											<dd class="sst-apply-skin-dir">: {realSkinConfiguration.skin}</dd>
+											<dt><span>ㆍ</span>스킨언어</dt>
+											<dd class="sst-apply-skin-lang">:
+												<!--{ ? realSkinConfiguration.language == 'EN' }-->
+												영어
+												<!--{ : realSkinConfiguration.language == 'CN' }-->
+												중국어
+												<!--{ : realSkinConfiguration.language == 'JP' }-->
+												일본어
+												<!--{ : }-->
+												한국어
+												<!--{ / }-->
+											</dd>
+											<dt><span>ㆍ</span>스킨환경</dt><dd class="sst-apply-skin-platform">: 데스크탑, 다국어 버전용 <span class="helpicon" title="다국어 쇼핑몰 버전에 사용할 수 있는 스킨입니다." options="{alignX: 'right'}"></span></dd>
+										</dl>
+										<span class="btn large black"><a href="/?previewSkin={realSkinConfiguration.skin}&setMode={?skinPrefix=='mobile'}mobile{:skinPrefix=='fammerce'}fammerce{:}pc{/}" target="_blank">사이트 바로가기</a></span>
+									</li>
+								</ul>
+							</div>
+							<!-- //실제적용 스킨 -->
+						</li>
+						<li>
+							<div id="workingSkinPanel" class="apply-skin-list">
+								<ul class="clearbox">
+									<li class="img sst-body">
+										<div class="sst-apply-skin-box">
+											<!--{ ? skinPrefix=='mobile' }-->
+											<div class="sst-apply-skin-screenshot"><img src="/data/skin/{workingMobileSkin}/configuration/{workingSkinConfiguration.screenshot}" alt="{workingSkinConfiguration.name}" /></div>
+											<!--{ : skinPrefix=='fammerce' }-->
+											<div class="sst-apply-skin-screenshot"><img src="/data/skin/{workingFammerceSkin}/configuration/{workingSkinConfiguration.screenshot}" alt="{workingSkinConfiguration.name}" /></div>
+											<!--{ : }-->
+											<div class="sst-apply-skin-screenshot"><img src="/data/skin/{workingSkin}/configuration/{workingSkinConfiguration.screenshot}" alt="{workingSkinConfiguration.name}" /></div>
+											<!--{ / }-->
+										</div>
+									</li>
+									<li class="txt">
+										<div class="stit"><strong>{this_admin_env.env_name}</strong> (안내언어 : {this_admin_env.lang})</div>
+										<div class="tit">디자인작업용 스킨 <span class="helpicon mb5" title="사이트 디자인 작업용 스킨입니다.<br />디자인작업용 스킨(실제적용 스킨 복사 또는 다른 스킨)으로<br />운영 중인 사이트에 지장 없이 디자인 리뉴얼 작업 등이 가능합니다." options="{alignX: 'right'}"></span></div>
+										<dl>
+											<dt><span>ㆍ</span>스킨명</dt>
+											<dd class="sst-apply-skin-name">: {workingSkinConfiguration.name}</dd>
+											<dt><span>ㆍ</span>스킨폴더</dt>
+											<dd class="sst-apply-skin-dir">: {workingSkinConfiguration.skin}</dd>
+											<dt><span>ㆍ</span>스킨언어</dt>
+											<dd class="sst-apply-skin-lang">:
+												<!--{ ? workingSkinConfiguration.language == 'EN' }-->
+												영어
+												<!--{ : workingSkinConfiguration.language == 'CN' }-->
+												중국어
+												<!--{ : workingSkinConfiguration.language == 'JP' }-->
+												일본어
+												<!--{ : }-->
+												한국어
+												<!--{ / }-->
+											</dd>
+											<dt><span>ㆍ</span>스킨환경</dt>
+											<dd class="sst-apply-skin-platform">: 데스크탑, 다국어 버전용 <span class="helpicon" title="다국어 쇼핑몰 버전에 사용할 수 있는 스킨입니다." options="{alignX: 'right'}"></span></dd>
+										</dl>
+										<span class="btn large black"><a href="main?setMode={?skinPrefix=='mobile'}mobile{:skinPrefix=='fammerce'}fammerce{:}pc{/}"  target="_blank">디자인 수정</a></span>
+									</li>
+								</ul>
+							</div>
+							<!-- //디자인작업용 스킨 -->
+						</li>
+					</ul>
+				</div>
+				<!-- //실제적용/작업용 스킨 -->
+
+				<ul class="sst-skin-wrap">
+					<li class="item-title">
+						{this_admin_env.env_name} -
+						<!--{ ? _GET.prefix == 'mobile' }-->
+						Mobile/Tablet
+						<!--{ : _GET.prefix == 'fammerce' }-->
+						Facebook PC
+						<!--{ : }-->
+						PC
+						<!--{ / }-->
+						보유 스킨
+					</li>
+					<li class="right">
+						<span class="btn small black"><input type="button" value="스킨업로드" {? isdemo.isdemo } {isdemo.isdemojs1}{ : } onclick="upload_skin()"{ / } /></span>
+					</li>
+				</ul>
+				<div class="sst-skin-list-container"></div>
+				<!-- //보유스킨 설정 -->
+
+				<ul class="sst-skin-wrap mt30">
+					{=getGabiaSkinPannel()}
+				</ul>
+				<!-- // 하단 배너 -->
+			</div>
+		</div>
+	</div>
+</div>
+
+<!-- 스킨업로드 레이어 -->
+<div id="skinUploadDialogLayer" class="hide">
+	<form action="../design_process/upload_skin" target="actionFrame" enctype="multipart/form-data" method="post" onsubmit="return upload_skin_submit(this)">
+		<table width="100%" class="info-table-style">
+			<colgroup>
+				<col width="30%" />
+				<col />
+			</colgroup>
+			<tr>
+				<td class="its-th-align center">파일첨부</td>
+				<td class="its-td"><input type="file" name="skin_zipfile" /></td>
+			</tr>
+		</table>
+		<br />
+
+		<div align="center"><span class="btn large"><input type="submit" value="업로드" /></span></div>
+	</form>
+</div>
+
+<!-- 스킨 리네임 레이어 -->
+<div id="skinRenameDialogLayer" class="hide">
+	<form action="../design_process/rename_skin" target="actionFrame" enctype="multipart/form-data" method="post" onsubmit="return rename_skin_submit(this)">
+		<input type="hidden" name="skin" value="" />
+		<input type="hidden" name="skinPrefix" value="{skinPrefix}" />
+		<table width="100%" class="info-table-style">
+			<col width="150" /><col />
+			<tr>
+				<td class="its-th">스킨명</td> 
+				<td class="its-td"><input type="text" name="skinName" value="" style="width:230px" maxlength="50" /> <span class="desc">영문대소문자, 숫자, 언더바, 한글만 가능</span></td>
+			</tr>
+			<tr>
+				<td class="its-th">폴더명(스킨코드)</td>
+				<td class="its-td"><input type="text" name="skinFolder" value="" style="width:230px" maxlength="50" /> <span class="desc">영문소문자, 숫자, 언더바만 가능</span></td>
+			</tr>
+		</table>
+		<br />
+
+		<div align="center"><span class="btn large"><input type="submit" value="저장" /></span></div>
+	</form>
+</div>
+
+<!-- 스킨관련 공지 팝업 :: 2016-01-27 lwh -->
+<div class="ui-widget-overlay adDialogLayer hide" style="width:100%; height:100%; z-index:10001;"></div>
+<div id="adDialogLayer" class="gabia-pannel adDialogLayer hide" code="solution_skin_page_popupAD"  style="position:absolute; left:50%; top:50%; width:100px;height:100px; z-index:10002;"></div>
+
+{#layout_footer}

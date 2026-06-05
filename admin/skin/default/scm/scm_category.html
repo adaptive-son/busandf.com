@@ -1,0 +1,105 @@
+<style type="text/css">
+table.category-table {width:100%;border-top:1px solid #5a5a5a;border-left:1px solid #5a5a5a;}
+table.category-table thead th {background-color:#eeeeee;font-weight:bold;height:22px;line-height:22px;}
+table.category-table th, table.category-table td {border-bottom:1px solid #5a5a5a;border-right:1px solid #5a5a5a;}
+div.scm_category { width:100%;overflow-y:scroll;overflow-x:hidden;height:100px;}
+div.scm_category ul {padding:0;margin:0;}
+div.scm_category ul li {padding:0;margin:0;list-style:none;cursor:pointer;}
+div.scm_category ul li.current {background-color:#e1efff;} 
+</style>
+<script type="text/javascript">
+// 카테고리 선택에 따른 하위 카테고리 추출
+function selectScmCategory(obj){
+	var depth	= $(obj).attr('depth');
+	var code	= $(obj).attr('code');
+
+	$('div#scm_category' + depth).find('li.current').removeClass('current');
+	$(obj).addClass('current');
+
+	if	(depth < 4){
+		depth++;
+		// 선택된 분류 하위 분류 선택박스 초기화
+		for	( var d = depth; d <= 4; d++){
+			$('div#scm_category' + d).find('li').remove();
+		}
+		
+		$.ajax({
+			type		: 'get',
+			url			: '../scm/scm_child_category',
+			data		: 'category=' + code,
+			dataType	: 'json', 
+			success		: function(result){
+				if	(result.status){
+					var data	= '';
+					var html	= '';
+					var len		= result.category.length;
+					for	( var i = 0; i < len; i++){
+						data	= result.category[i];
+						html	= '<li onclick="selectScmCategory(this);" depth="' + depth + '" code="' + data.category_code + '" class="">' + data.title + '</li>';
+						$('div#scm_category' + depth).find('ul').append(html);
+					}
+				}
+			}
+		});
+	}
+}
+
+// 최종 선택된 카테고리 적용
+function applyScmCategory(){
+	var nameArr	= new Array();
+	var codeArr	= new Array();
+	$('table.category-table').find('li.current').each(function(){
+		codeArr[$(this).attr('depth')]	= $(this).attr('code');
+		nameArr[$(this).attr('depth')]	= $(this).text();
+	});
+	var category_code	= '';
+	var category_name	= '분류정보 없음';
+	if	(codeArr && nameArr){
+		var max		= codeArr.length - 1;
+		if	(max > 0){
+			category_code	= codeArr[max];
+			category_name	= nameArr.join('>');
+		}
+	}
+	
+	<!--{ ? return_func }-->
+	{return_func}('{return_id}', category_code, category_name);
+	<!--{ : }-->
+		<!--{ ? return_id }-->
+		$('input.input_{return_id}').val(category_code);
+		<!--{ / }-->
+	<!--{ / }-->
+}
+</script>
+<div>
+	<table class="category-table" cellpadding="0" cellspacing="0" border="0">
+	<thead>
+	<tr>
+		<!--{ @ range(1, 4) }-->
+		<th>{.value_}차 분류</th>
+		<!--{ / }-->
+	</tr>
+	</thead>
+	<tbody>
+	<tr>
+		<!--{ @ range(1, 4) }-->
+		<td>
+			<div id="scm_category{.value_}" class="scm_category">
+			<ul>
+				<!--{ @ categoryinfo[.value_] }-->
+				<li onclick="selectScmCategory(this);" depth="{.value_}" code="{..category_code}" class="{? in_array(..category_code, code)}current{/}">{..title}</li>
+				<!--{ / }-->
+			</ul>
+			</div>
+		</td>
+		<!--{ / }-->
+	</tr>
+	</tbody>
+	</table>
+
+	<br style="line-height:30px;" />
+
+	<div class="center">
+		<span class="btn large black"><button type="button" onclick="applyScmCategory();">분류 연결</button></span>
+	</div>
+</div>

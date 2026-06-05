@@ -1,0 +1,94 @@
+<!--{ @ loop }-->
+	<!--{ @ .value_ }-->
+<input type="hidden" name="suboption_seq[]" value="{..suboption_seq}">
+<input type="hidden" name="temp_seq[]" value="{..tmp_no}">
+	<!--{ / }-->
+<!--{ / }-->
+<table cellspacing="0" cellpadding="0" border="0" width="100%">
+<col width="15%"/><col width="85%"/>
+<tr>
+	<td valign="top">
+		<table style="width:100%" id="option_select_form_table" cellpadding="0" cellspacing="0" border="0">
+		<tr>
+			<th class="th-option" colspan="2">추가옵션</th>
+		</tr>
+		<tr>
+			<th class="th-option">옵션명</th>
+			<th class="th-option">옵션값</th>
+		</tr>
+<!--{ @ loop }-->
+	<!--{ @ .value_ }-->
+		<tr>
+			<td class="td-option">
+				<!--{ ? ..index_ == 0 }-->
+				<span style="suboption-title hand" title="{..suboption_title}">{..suboption_title}</span>
+				<!--{ / }-->
+			</td>
+			<td class="td-option">
+				<span style="suboption-value hand" title="{..suboption}">{..suboption}</span>
+			</td>
+		</tr>
+	<!--{ / }-->
+<!--{ / }-->
+		</table>
+	</td>
+	<td valign="top">
+		<table id="package_select_form_table1" style="width:100%" cellpadding="0" cellspacing="0" border="0">
+		<tr>
+			<th class="th-package1" colspan="{=count(title_loop)}">실제 상품</th>
+		</tr>
+		<tr>
+<!--{ @ title_loop }-->
+			<th class="th-package1">
+				<label><input type="checkbox" name="check_allpackage{.key_}" value="{.key_}" onclick="check_allpackage({.key_},this)" /> 상품({.key_})</label>
+			</th>
+<!--{ / }-->
+		</tr>
+		<tr>
+<!--{ ? title_loop[1] }-->
+			<td class="td-package1">
+				<table class="package_select_form_table2" style="width:100%">
+
+	<!--{ @ loop }-->
+		<!--{ @ .value_ }-->
+					<tr>
+					<td>
+						<div><img src="../images/common/icon_move.gif" /></div>
+						<div class="pdt10">
+							<span class="btn-minus">
+								<button class="del_package_selected" type="button" onclick="del_package_selected(this);"></button>
+							</span>
+						</div>
+					</td>
+					<td>
+						<label>
+							<input type="checkbox" name="check_package_option1[]" class="check_package_option" value="1" />
+						</label>
+						<input type="hidden" name="package_option_seq1[]" class="package_option_seq" value="{..package_option_seq1}" />
+						<!--{ ? ..error_msg1 }-->
+						<div class="package_error">
+							{..error_msg1}
+						</div>
+						<!--{ / }-->
+						<div class="pdt3">
+							<span class="package_goods_seq1 package_goods_seq">{?..package_goods_seq1}[{..package_goods_seq1}]{/}</span>
+							<span class="package_goods_name1 package_goods_name hand" title="{..package_goods_name1}">{..package_goods_name1}</span>
+						</div>
+						<div class="pdt3">
+							<div class="package_option_name1 package_option_name hand" title="{..package_option1}">{..package_option1}</div>
+						</div>
+						<div class="pdt3 hide">
+							<div class="package_option_etc1 package_option_etc hand" title="{..optioncode}|{..weight}kg">{..optioncode}|{..weight}kg</div>
+						</div>
+					</td>
+		<!--{ / }-->
+	<!--{ / }-->
+				</table>
+			</td>
+<!--{ / }-->
+		</tr>
+		</table>
+	</td>
+</table>
+<div style="height:50px;"></div>
+<script>$("table.package_select_form_table2").sortable({items:'tr'});</script>

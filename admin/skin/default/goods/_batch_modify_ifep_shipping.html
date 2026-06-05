@@ -1,0 +1,277 @@
+<style type="text/css">
+.non-boder { border:0 !important; }
+</style>
+<script type="text/javascript">
+	$(document).ready(function() {
+		// EP 노출 배송비 설정 :: 2017-02-22 lwh
+		$("input[name='feed_pay_type']").on('change', function(){
+			ep_market_set();
+		});
+
+		// 추가 배송비 텍스트 체크 :: 2017-02-22 lwh
+		$("#feed_add_txt").on("keyup", function(){
+			ep_addtxt_chk();
+		});
+
+		feed_ship_chk();
+	});
+
+	function feed_ship_chk(){
+		var feed_type		= null;
+		var feed_ship_type	= $("#feed_ship_type").val();
+
+		$(".epcls").hide();
+		if (feed_ship_type == 'E'){ // E:개별설정
+			$(".epSel").show();
+		}else if (feed_ship_type == 'S'){ // S:통합설정
+			$(".epTxt").show();
+		}else{ // G:그룹설정
+			$(".epGrp").show();
+		}
+	}
+
+	// EP 마켓팅 배송데이터 설정 :: 2017-02-22 lwh
+	function ep_market_set(){
+		var feed_pay_type = $("input[name='feed_pay_type']:checked").val();
+		if (feed_pay_type == 'fixed'){
+			$("input[name='feed_std_fixed']").attr("disabled", false);
+		} else {
+			$("input[name='feed_std_fixed']").attr("disabled", true);
+		}
+
+		if (feed_pay_type == 'postpay')	$("#feed_add_txt").attr("disabled", true);
+		else							$("#feed_add_txt").attr("disabled", false);
+	}
+
+	// EP 마켓팅 추가배송비 텍스트 체크 :: 2017-02-22 lwh
+	function ep_addtxt_chk(){
+		var feed_add_txt = $("#feed_add_txt").val();	
+		if(feed_add_txt.length > 50){
+			feed_add_txt = feed_add_txt.substring(0,50);
+			$("#feed_add_txt").val(feed_add_txt);
+			$("#addcnt").addClass('red');
+		}else{
+			$("#addcnt").removeClass('red');
+		}
+		$("#addcnt").html(feed_add_txt.length);
+	}
+</script>
+
+<br class="table-gap" />
+
+<table class="list-table-style" cellspacing="0">
+	<colgroup>
+		<col width="35%" /><!--대상 상품-->
+		<col width="65%" /><!--아래와 같이 업데이트-->
+	</colgroup>
+	<thead class="lth">
+		<tr>
+			<th>대상 상품</th>
+			<th>아래와 같이 업데이트</th>
+		</tr>
+	</thead>
+	<tbody class="ltb">
+		<tr class="list-row" style="height:70px;">
+			<td class="td" align="center">
+				<input type="hidden" name="sel_provider_seq" value="1" />
+				검색된 상품에서  →
+				<select name="modify_list"  class="modify_list">
+					<option value="choice">선택 </option>
+					<option value="all">전체 </option>
+				</select>
+			</td>
+			<td class="td" align="left">
+				<table cellpadding="0" cellspacing="0" width="100%" border="0">
+				<colgroup>
+					<col width="100" />
+					<col width="150" />
+					<col />
+				</colgroup>
+				<tbody>
+				<tr>
+					<td class="non-boder">①전달여부</td>
+					<td class="non-boder" colspan="2">
+						<label><input type="radio" name="grp_feed_status" value="Y" checked /> 예</label>
+						<label><input type="radio" name="grp_feed_status" value="N" /> 아니요</label>
+					</td>
+				</tr>
+				<tr>
+					<td class="non-boder">②검색어</td>
+					<td class="non-boder" colspan="2">
+						<input type="text" size="40" name="grp_openmarket_keyword" title="검색어는 ,(콤마)로 구분됩니다." />
+					</td>
+				</tr>
+				<tr>
+					<td class="non-boder">③이벤트</td>
+					<td class="non-boder" colspan="2">
+						<input type="text" size="10" readonly class="datepicker" name="grp_feed_evt_sdate" />
+						- 
+						<input type="text" size="10" readonly class="datepicker" name="grp_feed_evt_edate" />
+						<input type="text" size="40" name="grp_feed_evt_text" />
+					</td>
+				</tr>
+				<tr>
+					<td class="non-boder">④배송비</td>
+					<td class="non-boder">
+						<select name="grp_feed_ship_type" id="feed_ship_type" onchange="feed_ship_chk();">
+							<option value="G">설정된 배송그룹</option>
+							<option value="S">통합설정</option>
+							<option value="E">개별설정</option>
+						</select> 
+					</td>
+					<td class="non-boder left">
+						<div class="epGrp epcls" style="line-height:25px;color:#8b8b8b;">
+							상품에 연결된 배송그룹의 기본 배송방법을 기준으로 전달될 배송비 정보를 자동 추출
+						</div>
+						<div class="epTxt epcls hide" style="line-height:25px;">
+							<span class="ep_std_area">기본 배송비 : <span class="ep_std_txt">-</span></span>
+							<span class="ep_std_area">기본 배송비 : 
+								{ ? common_epship.std == '0' }무료
+								{ : common_epship.std == '-1' }착불
+								{ : }{ common_epship.std }{ / }
+							</span>
+							{ ? common_epship.add }
+							<br/><span class="ep_add_area">추가 배송비 : { common_epship.add }</span>
+							{ / }
+							( 마케팅 > <a href="javascript:goSetLink('../marketing/marketplace_url');" class="setlink" onfocus="this.blur();"><span class="highlight-link hand">입점마케팅 설정</span></a> )
+						</div>
+						<div class="epSel epcls hide" style="line-height:30px;">
+							<label><input type="radio" name="grp_feed_pay_type" value="free" {?!goods.feed_pay_type || goods.feed_pay_type == 'free'}checked{/}> 무료</label>
+							&nbsp;
+							<label><input type="radio" name="grp_feed_pay_type" value="fixed" {?goods.feed_pay_type == 'fixed'}checked{/}> 유료</label>
+							<input type="text" name="grp_feed_std_fixed" class="onlynumber" style="width:50px;text-align:right;" value="{=goods.feed_std_fixed}" {?goods.feed_pay_type!='fixed'}disabled{/}> {=config_system['basic_currency']}
+							&nbsp;
+							<label><input type="radio" name="grp_feed_pay_type" value="postpay" {?goods.feed_pay_type=='postpay'}checked{/}> 착불</label>
+							<br/>
+							<input type="text" name="grp_feed_add_txt" id="feed_add_txt" style="width:250px;" value="{=goods.feed_add_txt}" title="예) 도서산간 5천원 추가" {?goods.feed_pay_type=='postpay'}disabled{:}{/}> (<span id="addcnt">0</span>/50)
+						</div>
+					</td>
+				</tr>
+				</tbody>
+				</table>
+			</td>
+		</tr>
+	</tbody>
+</table>
+
+
+<div class="clearbox">
+	<ul class="left-btns">
+		<li class="left-btns-txt desc">※ 이용방법 : [검색하기] 버튼으로 검색 후 상품정보를 조건 업데이트 하세요!</li>
+	</ul>
+	<ul class="right-btns">
+		<li>
+			<select  class="custom-select-box-multi" name="perpage">
+				<option id="dp_qty10" value="10" {? perpage == 10 } selected{/} >10개씩</option>
+				<option id="dp_qty50" value="50" {? perpage == 50 } selected{/} >50개씩</option>
+				<option id="dp_qty100" value="100" {? perpage == 100 } selected{/} >100개씩</option>
+				<option id="dp_qty200" value="200" {? perpage == 200 } selected{/} >200개씩</option>
+			</select>
+		</li>
+	</ul>
+</div>
+
+<table class="list-table-style" cellspacing="0">
+	<!-- 테이블 헤더 : 시작 -->
+	<colgroup>
+		<col width="30" /><!--체크-->
+		{ ? serviceLimit('H_AD') }<col width="100" /><!--입점사-->{ / }
+		<col width="63" /><!--상품이미지-->
+		<col /><!--상품명-->
+		<col width="80" /><!--전달여부-->
+		<col width="30%" /><!--전달 검색어 / 이벤트-->
+		<col width="30%" /><!--전달 배송비-->
+	</colgroup>
+	<thead class="lth">
+	<tr>
+		<th><input type="checkbox" id="chkAll" /></th>
+		{ ? serviceLimit('H_AD') }<th>입점</th>{ / }
+		<th colspan="2">상품명</th>
+		<th>전달여부</th>
+		<th>전달 검색어 / 이벤트</th>
+		<th>전달 배송비</th>
+	</tr>
+	</thead>
+	<!-- 테이블 헤더 : 끝 -->
+
+	<!-- 리스트 : 시작 -->
+	<!--{? loop }-->
+	<!--{@ loop }-->
+		<!-- 상품정보 : 시작 -->
+		<tbody class="ltb goods_list">
+			<tr class="list-row" style="height:70px;">
+				<td class="center"><input type="checkbox" class="chk" name="goods_seq[]" value="{.goods_seq}" /></td>
+				<!--{ ? serviceLimit('H_AD') }-->
+				<td class="center white bold {?.provider_seq=='1'}bg-blue{:}bg-red{/}">
+					<!--{ ? .provider_seq=='1' }-->
+					{ ? .lastest_supplier_name }매입 - {.lastest_supplier_name}{ : }매입{ / }
+					<!--{ : }-->
+					{.provider_name}
+					<!--{ / }-->
+				</td>
+				<!--{ / }-->
+				<td class="center">
+					<a href="/goods/view?no={.goods_seq}" target="_blank"><img src="{=viewImg(.goods_seq,'thumbView')}" width="50"></a>
+				</td>
+				<td class="left pdl10">
+					<div>
+					{ ? .tax=='exempt' }<span style="color:red;" class="left" >[비과세]</span>{ / }
+					{ ? .cancel_type == '1' }<span class="order-item-cancel-type left" >[청약철회불가]</span>{ / }
+					</div>
+					{ ? .goods_code }<div class="goods_option fx11 goods_code_icon">[상품코드: {.goods_code}]</div>{ / }
+					<a href="../goods/regist?no={.goods_seq}" target="_blank">{=getstrcut(.goods_name,80)}</a>
+					<div style="padding-top:5px;">{.catename}</div>
+				</td>
+				<td class="center">{.feed_status}</td>
+				<td class="left pdl5">
+					<div>검색어 : { ? .openmarket_keyword }{.openmarket_keyword}{ : }<span style="color:#8b8b8b;">없음</span>{ / }</div>
+					<div>이벤트 : 
+						<!--{ ? .feed_evt_sdate || .feed_evt_edate || .feed_evt_text }-->
+						{ .feed_evt_sdate }~{ .feed_evt_edate }
+						<br/>{ .feed_evt_text }
+						<!--{ : }-->
+						<span style="color:#8b8b8b;">없음</span>
+						<!--{ / }-->
+				</td>
+				<td class="left pdl5">
+					<!--{ ? .feed_ship_type == 'S' }-->
+					[통합설정]<br/>
+						기본 배송비 : 
+							{ ? common_epship.std == '0' }무료
+							{ : common_epship.std == '-1' }착불
+							{ : }{ common_epship.std }{ / }
+						<!--{ ? common_epship.add }-->
+						<br/>추가 배송비 : { common_epship.add }
+						<!--{ / }-->
+					<!--{ : .feed_ship_type == 'E' }-->
+					[개별설정]<br/>
+						{ ? .feed_pay_type == 'fixed' }유료 { .feed_std_fixed } {=config_system['basic_currency']}
+						{ : .feed_pay_type == 'postpay' }착불
+						{ : }무료{ / }
+						{ ? .feed_pay_type != 'postpay' }<br />{ .feed_add_txt }{ / }
+					<!--{ : }-->
+					[설정된 배송그룹]
+					<!--{ / }-->
+				</td>
+			</tr>
+		</tbody>
+		<!-- 상품정보 : 끝 -->
+	<!--{ / }-->
+	<!--{ : }-->
+	<tbody class="ltb goods_list">
+		<tr class="list-row">
+			<td align="center" colspan="5">
+				<!--{ ? search_text }-->
+					'{search_text}' 검색된 상품이 없습니다.
+				<!--{:}-->
+					등록된 상품이 없습니다.
+				<!--{/}-->
+			</td>
+		</tr>
+	</tbody>
+	<!--{ / }-->
+	</tbody>
+	<!-- 리스트 : 끝 -->
+
+</table>
+<!-- 주문리스트 테이블 : 끝 -->

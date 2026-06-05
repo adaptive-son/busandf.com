@@ -1,0 +1,4052 @@
+{ #layout_header }
+
+<link rel="stylesheet" type="text/css" href="../css/layer_stock.css" />
+<link rel="stylesheet" type="text/css" href="../css/goods_admin.css" />
+<script type="text/javascript" src="/app/javascript/js/admin-goodsRegist.js?dummy={=date('YmdHis')}"></script>
+<script type="text/javascript" src="/app/javascript/plugin/editor/js/editor_loader.js?dummy={=date('Ymd')}"></script>
+<script type="text/javascript" src="/app/javascript/plugin/editor/js/daum_editor_loader.js?dummy={=date('Ymd')}"></script>
+<script type="text/javascript" src="/app/javascript/js/goods-display.js?dummy={=date('YmdHis')}"></script>
+<script type="text/javascript" src="/app/javascript/js/admin-shipping.js?dummy={=date('YmdHis')}"></script>
+<script type="text/javascript" src="/app/javascript/plugin/jquery.colorpicker.min.js"></script>
+<script type="text/javascript" src="/app/javascript/plugin/custom-color-picker.js"></script>
+<script type="text/javascript" src="/app/javascript/js/admin-goodsReady.js?dummy={=date('YmdHis')}"></script>
+<script type="text/javascript">
+	var gl_service_code					= '{service_code}';
+	var gl_ableStockLimit				= {=cfg_order.ableStockLimit + 1};
+	var gl_runout						= '{cfg_order.runout}';
+	var gl_ableStockLimit_org			= {cfg_order.ableStockLimit};
+	var gl_default_reserve_percent		= '{default_reserve_percent}';
+	var gl_package_yn					= '{package_yn}';
+	var gl_provider_seq					= '{provider_seq}';
+	var gl_provider_name				= '{provider.provider_name}';
+	var gl_adminSessionType				= '{adminSessionType}';
+	var gl_default_charge				= false;
+	var gl_scm_use						= '{scm_cfg["use"]}';
+	var gl_reservetitle					= '{reservetitle}';
+	var gl_pointtitle					= '{pointtitle}';
+	var goodsObj						= {goodsObj};
+
+	//객체동결(변경금지)
+	Object.freeze(goodsObj);
+
+	var  gl_goods_seq					= goodsObj.goods_seq;
+	var  gl_tax							= goodsObj.tax;
+	var  gl_reserve_policy				= goodsObj.reserve_policy;
+	var  gl_runtout_policy				= goodsObj.runout_policy;
+	var  gl_able_stock_limit			= goodsObj.able_stock_limit;
+	var  socialcpuse_flag				= { ? socialcpuse }true{ : }false{ / };
+	var  gl_option_exist_val			= { ? opts_loop }true{ : }false{ / };
+
+	var  gl_first_goods_date			= '{config_system.first_goods_date}';
+	<!--{ @code_load('currency', config_system.basic_currency) }-->
+	var  gl_basic_currency_hangul		= '{.value_.value.hangul}';
+	var  gl_basic_currency_nation		= '{.value_.value.nation}';
+	<!--{ / }-->
+
+	var gl_basic_currency				= "{=config_system.basic_currency}";	//기본통화
+	var gl_krw_exchange_rate			= "{=krw_exchange_rate}";				//기본통화에 대한 원화(KRW)환율
+	var gl_amout_list						= new Array();
+	{@ config_system.basic_amout }
+	gl_amout_list['{.key_}'] = '{.value_}';
+	{ / }
+
+	// 옵션 노출 설정 DB 값 세팅
+	var gl_suboption_layout_group		= goodsObj.suboption_layout_group;
+	var gl_suboption_layout_position	= goodsObj.suboption_layout_position;
+	var gl_inputoption_layout_group		= goodsObj.inputoption_layout_group;
+	var gl_inputoption_layout_position	= goodsObj.inputoption_layout_position;
+
+	</script>
+	<script>
+	$(document).ready(function() {
+
+		$('#page-global-btn').css('top', 67);
+		$('.page-manual-btn').css('top', 67);
+
+		$('#page-title-bar').on('classChange', function(){
+			if ($(this).hasClass('flyingMode')) {
+				$('#page-global-btn').css('top', 77);
+				$('.page-manual-btn').css('top', 77);
+			} else {
+				$('#page-global-btn').css('top', 67);
+				$('.page-manual-btn').css('top', 67);
+			}
+		});
+
+		$("button.runout_setting").bind("click",function(){
+			<!--{ ? serviceLimit('H_FR') }-->
+			{=serviceLimit('A1')}
+			<!--{ : }-->
+			openDialog("재고 변화에 따른 상품판매 여부 설정", "popup_runout_setting", {"width":"98%","height":"510","show" : "fade","hide" : "fade"});
+			<!--{ / }-->
+		});
+
+
+		$("#possible_pay_setting").click(function(){
+			<!--{ ? serviceLimit('H_FR') }-->
+			{=serviceLimit('A1')}
+			<!--{ : }-->
+			openDialog("결제 수단", "possible_pay", {"width":"800","show" : "fade","hide" : "fade"});
+			<!--{ / }-->
+		});
+
+		// 배송정보 :: 2016-10-21 lwh
+		<!--{ ? goods.shipping_group_seq }-->
+		$(".shipping_group_tb").show();
+		get_shipping_group_html("{goods.shipping_group_seq}");
+		<!--{ : }-->
+		$(".shipping_group_tb").hide();
+		<!--{ / }-->
+
+		<!--{ ? serviceLimit('H_NFR') }-->
+		payMethodChange('{goods.possible_pay_type}');
+		<!--{ / }-->
+
+		setCriteriaDescription_bigdata();
+
+		//입점사 버전일경우
+		<!--{ ? serviceLimit('H_AD') }-->
+
+		/* 입점사 세션 수수료 수정 차단 */
+		if (gl_adminSessionType == 'provider' || gl_provider_seq == '1') {
+			$("input[name='commissionRate[]'], input[name='subCommissionRate[]']").on('keydown change focusin selectstart',function(){
+				$(this).blur();
+				return false;
+			});
+		}
+
+		if (gl_provider_seq == '1') {
+			$("input[name='commissionRate[]'], input[name='subCommissionRate[]']").val('100');
+			$("input[name='commissionRate[]']").eq(0).change();
+			$("input[name='subCommissionRate[]']").eq(0).change();
+		}
+
+
+		var previous_provider_seq	= '';
+
+		/* 본사에서 입점사 상품등록시 입점사 수수료율 출력 */
+		$("select[name='provider_seq_selector']").change(function(event){
+			var tmp_option_seq		= $("input[name='tmp_option_seq']").val();
+			var tmp_suboption_seq	= $("input[name='tmp_suboption_seq']").val();
+
+			var selected_val		= this;
+
+			if(	(tmp_option_seq != '' && $('input[name="optionUse"]').is(':checked')) ||
+				(tmp_suboption_seq != '' && $('input[name="subOptionUse"]').is(':checked'))
+			){
+				openDialogConfirm('입점사를 변경하면 입력하신 옵션의 수수료는 리셋 됩니다.<br/>계속 하시겠습니까?',400,200,do_provider_change,do_rollback);
+			}else{
+				do_provider_change();
+			}
+
+
+			function do_provider_change(){
+				var provider_seq		= $(selected_val).val();
+				previous_provider_seq	= provider_seq;
+
+				if(socialcpuse_flag) { // 티켓일 경우 배송그룹정보 추출
+					$.ajax({
+						'url' : 'get_coupon_shippinggrp',
+						'data' : {'provider_seq':provider_seq},
+						'dataType' : 'text',
+						'success' : function(res){
+							$("input[name='old_group_seq']").val(res);
+							$("input[name='shipping_group_seq']").val(res);
+						}
+					});
+				}else{ // 상품일 경우 기본 배송그룹정보 추출
+					$.ajax({
+						'url' : 'get_base_shippinggrp',
+						'data' : {'provider_seq':provider_seq},
+						'dataType' : 'text',
+						'success' : function(res){
+							if(res){
+								$(".shipping_group_tb").show();
+								get_shipping_group_html(res);
+								$("input[name='old_group_seq']").val(res);
+								$("#shipping_group_seq").val(res).trigger('change');
+							}
+						}
+					});
+				}
+
+				if(provider_seq == '1' || provider_seq == ''){
+					$('.not_for_provider').show();
+					$('.not_for_seller').hide();
+				}else{
+					$('.not_for_provider').hide();
+					$('.not_for_seller').show();
+				}
+
+				$.ajax({
+					'url' : 'provider_charge_list',
+					'data' : {'provider_seq':provider_seq},
+					'dataType' : 'json',
+					'global' : false,
+					'success' : function(res){
+						var html = "";
+						$(".ptc-charges").empty();
+						if(res.length){
+							for(var i=0;i<res.length;i++){
+								if(i) html += ' / ';
+								html += res[i].link=='1' ? '기본' : res[i].brand_name;
+								html += '(' + comma(num(res[i].charge)) + '%)';
+
+								if(res[i].link=='1'){
+
+									var commission_info	= res[i];
+
+									$('.commission_type_desc').hide();
+									$('.commission_type').hide();
+
+									if(commission_info.commission_type == 'SACO' || commission_info.commission_type == ''){
+										//수수료 방식
+										$('.commission_type_title').text('수수료');
+										$('.SACO_desc').show();
+										$('.SACO_unit').show();
+									}else{
+										$('.commission_type_title').text('공급가');
+										$('.SUPPLY_desc').show();
+										$('.SUPPLY_unit').show();
+									}
+
+									$("input[name='default_charge']").val(commission_info.charge);
+									$("input[name='default_commission_type']").val(commission_info.commission_type);
+									if($("input[name='commissionRate[]']").length==1 && $("input[name='commissionRate[]']").val()=='0'){
+										$("input[name='commissionRate[]']").val(commission_info.charge);
+										if(commission_info.commission_type == 'SUPR'){
+											$('select[name="commissionType[]"]>option[value="SUPR"]').attr('selected',true)
+										}else{
+											$('select[name="commissionType[]"]>option[value="SUCO"]').attr('selected',true)
+										}
+
+										$('select[name="commissionType[]"]').trigger('change');
+									}
+
+									$(".storeinfo_title").html("재고: " + res[i].provider_name);
+								}
+							}
+
+							//기본 옵션이 있을경우 리셋
+							var have_to_subopt_reset	= true;
+							if($("input[name='tmp_option_seq']").val() != '' && $('input[name="optionUse"]').is(':checked')){
+								reset_option_commition_info(commission_info);
+								have_to_subopt_reset	= false;
+							}
+
+							//기본옵션이 없는경우에만 추가옵션 리셋(기본 옵션 완료 후 자동 리셋됨)
+							if(have_to_subopt_reset === true && $("input[name='tmp_suboption_seq']").val() && $('input[name="subOptionUse"]').is(':checked')){
+								reset_suboption_commition_info(commission_info);
+							}
+
+						}else{
+							html = "입점사 "+provider_seq+" 에 설정된 브랜드가 없습니다.";
+						}
+						$(".ptc-charges").html(html);
+					}
+				});
+			}
+
+
+			function do_rollback(){
+				$("select[name='provider_seq_selector']").val(previous_provider_seq);
+				$("input[name='provider_seq']").val(previous_provider_seq);
+
+				var text	= $("select[name='provider_seq_selector']>option[value='" + previous_provider_seq +"']").text();
+				$('.ui-combobox-input').val(text);
+				$("input[name='provider_name']").val(text);
+			}
+
+
+		}).change();
+
+		<!--{ / }-->
+
+
+
+
+		// 상품추가/수정-프로모션
+		// unbind
+		$('#gradeDiscountSet, #getRefererDiscountRows, #getGiftRows').unbind('click');
+
+		// bind
+		// 회원등급
+		$('#gradeDiscountSet').bind('click', function(){
+			gradeDiscount();
+		});
+
+		// 유입경로
+		$('#getRefererDiscountRows').bind('click', function(){
+			refererDiscountRows();
+		});
+
+		// 사은품
+		$('#getGiftRows').bind('click', function(){
+			giftRows();
+		});
+
+		//동영상등록폼
+		$(".batchVideoRegist").live("click",function(){
+			var uptype = $(this).attr("uptype");
+			if(uptype == 'image'){
+				 {? goods.file_key_w && uccdomain('fileswf',goods.file_key_w)}
+					alert('상품이미지영역의 동영상은 1개까지만 등록가능합니다.\n다시 등록하기 위해서는 [연결해제] 후 재등록해 주세요.');
+					 return false;
+				{/}
+				var videotrlength = ($("table.videofiles_tables_images tbody").find("tr").length/2);
+				if(videotrlength >= 1 ){
+					alert('상품이미지영역의 동영상은 1개까지만 등록가능합니다.\n다시 등록하기 위해서는 [연결해제] 후 재등록해 주세요.');
+					return false;
+				}
+			}else{
+				{? goods.videototal >= cfg_goods.videototalcut }
+					alert('상품설명영역의 동영상은 {cfg_goods.videototalcut}개까지만 등록가능합니다.\n다시 등록하기 위해서는 [연결해제] 후 재등록해 주세요.');
+					 return false;
+				{/}
+
+				var videotrlength = ($("table.videofiles_tables tbody").find("tr").length/2);
+				var videototalcut = '{cfg_goods.videototalcut}';
+				if(videotrlength >= videototalcut ){
+					alert('상품설명영역의 동영상은 {cfg_goods.videototalcut}개까지만 등록가능합니다.\n다시 등록하기 위해서는 [연결해제] 후 재등록해 주세요.');
+					return false;
+				}
+
+			}
+			window.open('popup_video?no={_GET.no}&uptype='+uptype,'','width=550,height=350');
+		});
+
+		//동영상 링크태그 보기
+		$(".videourlbtn").live("click",function(){
+			var htmltype = $(this).attr("htmltype");
+			var htmlurl = $(this).attr("htmlurl");
+			var htmlkey = $(this).attr("htmlkey");
+			var htmlwidth = '400';
+			var htmlheight = '300';
+			var htmltag = '';
+			//copy
+			if(htmltype == 'embed' ){
+				htmltag = '<embed src="'+htmlurl+'" width="'+htmlwidth+'" height="'+htmlheight+'" allowfullscreen="true" flashvars=""  wmode="transparent"></embed>';
+			}else if(htmltype == 'object' ){
+				htmltag = '<object classid="clsid:D27CDB6E-AE6D-11cf-96B8-444553540000" id="priden" width="'+htmlwidth+'" height="'+htmlheight+'" codebase="http://fpdownload.macromedia.com/get/flashplayer/current/swflash.cab"><param name="host" value="{cfg_goods.ucc_domain}"/><param name="k" value="'+htmlkey+'"/><param name="allowScriptAccess" value="always"/><param name="allowfullscreen" value="true"/><param name="bgcolor" value="#000000"/><param name="scale" value="noscale"/><param name="menu" value="false"/><param name="wmode" value="transparent"/><param name="movie" value="'+htmlurl+'"/><param name="flashvars" value=""/> <embed src="'+htmlurl+'" width="'+htmlwidth+'" height="'+htmlheight+'" allowfullscreen="true"  flashvars=""  wmode="transparent"></embed></object>';
+			}else if(htmltype == 'page' ){
+				htmltag = htmlurl+"&width="+htmlwidth+"&height="+htmlheight;
+			}else{
+				htmltag = htmlurl;
+			}
+			$("#realvideourl").val(htmltag);
+			openDialog("동영상 URL보기", "realvideourl_dialog", {"width":"450","height":"200"});
+		});
+
+	});
+
+	function viewOptionTmp(islimit){
+
+		var tmp_seq				= $("input[name='tmp_option_seq']").val();
+		var policy				= $("select[name='reserve_policy'] option:selected").val();
+		if	(!policy)	policy	= $("input[name='reserve_policy']").val();
+		var socialcp_input_type = eval('$("input[name=\'socialcp_input_type\']:checked").val()');
+		var provider_seq = gl_provider_seq;
+		if(!provider_seq){
+			provider_seq		= $("input[name='provider_seq']").val();
+		}
+		var linkurl					= 'set_goods_options?provider_seq='+provider_seq+'&mode=view&goods_seq='+gl_goods_seq+'&package_yn='+gl_package_yn+'&tmp_seq='+tmp_seq+'&goodsTax='+gl_tax+'&socialcp_input_type='+socialcp_input_type+'&tmp_policy='+policy+'&islimit='+islimit;
+		actionFrame.location.replace(linkurl);
+	}
+
+	function setOptionTmp(tmp_opno,tmp_frequently,goodsCode){
+		var goodsTax		= $("input[name='tax']:checked").val();
+
+		var socialcp_input_type = eval('$("input[name=\'socialcp_input_type\']:checked").val()');
+
+		var provider_seq = gl_provider_seq;
+		if(!provider_seq){
+			provider_seq			= $("input[name='provider_seq']").val();
+		}
+
+		if	(!goodsTax)	goodsTax	= 'tax';
+		$("iframe[name='actionFrame']").attr('src', 'set_goods_options?provider_seq='+provider_seq+'&mode=view&tmp_seq='+tmp_opno+"&goodsTax="+goodsTax+'&package_yn='+gl_package_yn+"&socialcp_input_type="+socialcp_input_type+"&goodsCode="+goodsCode);
+		$("input[name='tmp_option_seq']").val(tmp_opno);
+		$("input[name='frequentlyopt']").val(tmp_frequently);
+
+		if	(tmp_opno)	set_option_select_layout();
+
+		international_shipping_info();
+	}
+
+	//새창에서 필수옵션 가져오기시
+	function openSettingOptionnew(add_goods_seq){
+
+		var tmp_seq			= $("input[name='tmp_option_seq']").val();
+		var goodsTax		= $("input[name='tax']:checked").val();
+		if	(!goodsTax)	goodsTax	= 'tax';
+		var policy			= $("select[name='reserve_policy'] option:selected").val();
+		if	(!policy)	policy			= $("input[name='reserve_policy']").val();
+		var windowOption	= 'width=1200px,height=700px,toolbar=no,titlebar=no,scrollbars=yes,resizeable';
+
+		var socialcp_input_type = eval('$("input[name=\'socialcp_input_type\']:checked").val()');
+
+		var provider_seq = gl_provider_seq;
+		if(!provider_seq){
+			provider_seq			= $("input[name='provider_seq']").val();
+		}
+
+		var url	= 'set_goods_options?provider_seq='+provider_seq+'&add_goods_seq='+add_goods_seq+'&goods_seq='+gl_goods_seq+'&tmp_policy='+policy+"&goodsTax="+goodsTax+"&socialcp_input_type="+socialcp_input_type+'&package_yn='+gl_package_yn;
+		optionTmpPopup.location.replace(url);
+	//	window.open(url, 'OPTION_POP', windowOption);
+	}
+</script>
+
+<!--{ ? goods.goods_seq }-->
+<form name="goodsRegist" id="goodsRegist" method="post" enctype="multipart/form-data" action="../goods_process/modify" target="actionFrame">
+<input type="hidden" name="goodsSeq" value="{goods.goods_seq}" />
+<input type="hidden" name="query_string" value="{query_string}"/>
+<input type="hidden" name="default_charge" value="{=provider.charge}" />
+<input type="hidden" name="default_commission_type" value="{=provider.commission_type}" />
+<input type="hidden" name="old_update_date" value="{goods.update_date}" />
+<input type="hidden" name="regist_date" value="{goods.regist_date}" />
+<input type="hidden" name="goods_modify_ok" id="goods_modify_ok" value=""/>
+<!-- 패키지 연결오류 레이어 -->
+<div id="packageOptInput" class="hide"></div>
+<div id="packageSubInput" class="hide"></div>
+<!--{ : }-->
+<form name="goodsRegist" id="goodsRegist" method="post" enctype="multipart/form-data" action="../goods_process/regist" target="actionFrame">
+<input type="hidden" name="default_charge" value="0" />
+<input type="hidden" name="default_commission_type" value="SACO" />
+<!--{ / }-->
+<input type="hidden" name="frequentlyinp" value="{goods.frequentlyinp}" />
+<input type="hidden" name="save_type" value="view" />
+<input type="hidden" name="goodsinfochage"  id="goodsinfochage" value="" />
+<input type="hidden" name="runout_policy" value="" />
+<input type="hidden" name="able_stock_limit" value=""/>
+<input type="hidden" name="possible_pay_type_hidden" value="{goods.possible_pay_type}" />
+<input type="hidden" name="possible_pay_hidden" value="{goods.possible_pay}"/>
+<input type="hidden" name="possible_mobile_pay_hidden" value="{goods.possible_mobile_pay}"/>
+<input type="hidden" name="videotmpcode" value="{videotmpcode}" />
+<input type="hidden" name="socialcp_event"  id="socialcp_event" value="{goods.socialcp_event}" />
+<input type="hidden" name="package_yn" value="{package_yn}" />
+<input type="hidden" name="sale_seq" value="{goods.sale_seq}"/>
+<!--{ ? !serviceLimit('H_AD') }-->
+<input type="hidden" name="provider_seq" value="{?goods.provider_seq}{goods.provider_seq}{:}{provider_seq}{/}" />
+<!--{ / }-->
+<!--{? MarketConnectorClause != 'NOT_YET' && useMarket == true}-->
+<input type="hidden" name="useMarket" value="1" />
+<!--{ / }-->
+<textarea name="encodedFormValue" class="hide"></textarea>
+<style type="text/css">
+	#page-title-bar-area #page-title-bar .page-global-btn, #page-title-bar-area #page-title-bar .page-manual-btn {top:76px !important;}
+	#page-title-bar-area #page-title-bar.flyingMode .page-global-btn, #page-title-bar-area #page-title-bar.flyingMode .page-manual-btn {top:74px !important;}
+	.item-title .btn {margin-top:-5px;}
+</style>
+
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar">
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<!--{ ? goods.goods_seq }-->
+			<h2>
+				{ ? goods.adult_goods == 'Y' }<img src="../images/common/auth_img.png" alt="성인" style="vertical-align: middle;"/>{ / }
+				{ ? goods.option_international_shipping_status == 'y' }<img src="../images/common/icon/icon_inter_ship.png" alt="해외배송상품" style="vertical-align: middle;" height="19" />{ / }
+				{ ? goods.cancel_type == '1' }<img src="../images/common/icon/nocancellation.gif" alt="청약철회" style="vertical-align: middle;"/>{ / }
+				{ ? goods.tax == 'exempt' }<img src="../images/common/icon/taxfree.gif" alt="비과세" style="vertical-align: middle;"/>{ / }
+				<span class="icon-star-gray {goods.favorite_chk}" id="star_select" goods_seq="{goods.goods_seq}"></span>
+				<span class="fx11 desc normal">{ ? goods.model_text }[{goods.model_text}]{ / }</span>
+
+				{ ? package_yn == 'y' }[패키지]{ / }
+				[{goods.goods_seq}]
+				{=getstrcut(goods.title,15)}
+				<span class="pdl20 fx11 normal" style="display:inline-block; vertical-align:middle; margin-top:-3px;">
+					<span class="goods_status_color_{goods.goods_status}">{goods.goods_status_text}</span>,
+					<span class="goods_view_color_{goods.goods_view}">{goods.goods_view_text}</span>,
+					<span class="goods_view_color_{goods.provider_status}">{goods.provider_status_text}</span>,
+					<span>
+						페이지뷰 {=number_format(goods.page_view)}회,
+						리뷰 {=number_format(goods.review_count)}회
+					</span>
+					<span class="btn small"><button type="button" class="qrcodeGuideBtn fx11 lsp-1" key="goods" value="{goods.goods_seq}">QR코드</button></span>
+				</span>
+			</h2>
+			<!--{ : }-->
+			<h2>
+				<span class="icon-goods-kind-{goods.goods_kind}"></span>
+				{ ? socialcpuse }[티켓]{ : }[실물]{ / }
+				{ ? package_yn=='y' }패키지/복합{ : }일반{ / }
+				상품등록
+			</h2>
+			<!--{ / }-->
+		</div>
+
+		<!-- 좌측 버튼 -->
+		<ul class="page-buttons-left">
+			<li><span class="btn large white"><button type="button" onclick="document.location.href='/admin/goods/{ ? package_yn=='y' }package_{ / }{ ? socialcpuse }social_{ / }catalog?{query_string}';">{ ? socialcpuse }티켓{ : }{ ? package_yn == 'y' }패키지/복합{ : }일반{ / }{ / } 상품리스트<span class="arrowright"></span></button></span></li>
+			<!--{ ? goods.goods_seq }-->
+			<li><span class="btn large black"><button type="button" id="manager_copy_btn"  goods_seq="{goods.goods_seq}">상품복사 등록<span class="arrowright"></span></button></span> <span class="helpicon" title="상품 등록일은 복사되지 않습니다.<br/>동영상 정보는 복사되지 않습니다.<br/>관리자 메모는 복사되지 않습니다."></span></li>
+			<!--{ / }-->
+		</ul>
+
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right">
+			<!--{ ? goods.goods_seq }-->
+			<li>
+				<span class="btn large white"><button type="button" id="viewGoods" goods_seq="{goods.goods_seq}">화면보기<span class="arrowright"></span></button></span>
+				<ul class="gnb-subnb" style="z-index:1">
+					<li class="gnb-subnb-item"><a href="http://{pcDomain}/goods/view?no={goods.goods_seq}&setMode=pc" style="width:100px" target="_blank">PC 화면</a></li>
+					<li class="gnb-subnb-item"><a href="http://{mobileDomain}/goods/view?no={goods.goods_seq}&setMode=mobile" style="width:100px" target="_blank">Mobile/Tablet 화면</a></li>
+					{ ? serviceLimit('H_NFR') && facebookConnected }<li class="gnb-subnb-item"><a href="{facebookapp_url}" style="width:100px" target="_blank">Facebook PC 화면</a></li>{ / }
+				</ul>
+			</li>
+			<!--{ / }-->
+			<li><span class="btn large black"><button type="button" onclick="goods_save('list')">저장 후 리스트<span class="arrowright"></span></button></span></li>
+			<li><span class="btn large black"><button type="button" onclick="goods_save('view')">저장 후 화면 유지<span class="arrowright"></span></button></span></li>
+		</ul>
+
+		<!-- 상단 단계 링크 : 시작 -->
+		<div class="page-goods-helper-btn">
+			<table width="100%" border="0" cellpadding="0" cellspacing="0">
+				<tr>
+					<td class="ctab">
+						<a href="javascript:moveBookmark('00');">통계 <img src="../images/common/btn_quick.gif" align="absmiddle"></a>
+					</td>
+					<td class="ctab">
+						<a href="javascript:moveBookmark('01');">카테고리/브랜드 <img src="../images/common/btn_quick.gif" align="absmiddle"></a>
+					</td>
+					<td class="ctab">
+						<a href="javascript:moveBookmark('02');">상품명/검색어 <img src="../images/common/btn_quick.gif" align="absmiddle"></a>
+					</td>
+					<td class="ctab">
+						<a href="javascript:moveBookmark('03');">추가정보/아이콘 <img src="../images/common/btn_quick.gif" align="absmiddle"></a>
+					</td>
+					<td class="ctab">
+						<a href="javascript:moveBookmark('04');">판매금액/옵션/적립금 <img src="../images/common/btn_quick.gif" align="absmiddle"></a>
+					</td>
+					<td class="ctab">
+						<a href="javascript:moveBookmark('05');">프로모션 <img src="../images/common/btn_quick.gif" align="absmiddle"></a>
+					</td>
+					<td class="ctab">
+						<a href="javascript:moveBookmark('06');">구매 대상자 <img src="../images/common/btn_quick.gif" align="absmiddle"></a>
+					</td>
+					<!--td class="ctab">
+						<a href="javascript:moveBookmark('07');">{ ? socialcpuse }티켓 발송{ : }배송방법{ / } <img src="../images/common/btn_quick.gif" align="absmiddle"></a>
+					</td-->
+					<td class="ctab">
+						<a href="javascript:moveBookmark('08');">사진 <img src="../images/common/btn_quick.gif" align="absmiddle"></a>
+					</td>
+					<td class="ctab">
+						<a href="javascript:moveBookmark('09');">설명 <img src="../images/common/btn_quick.gif" align="absmiddle"></a>
+					</td>
+					<td class="ctab">
+						<a href="javascript:moveBookmark('10');">추천상품 <img src="../images/common/btn_quick.gif" align="absmiddle"></a>
+					</td>
+					<td class="ctab">
+						<a href="javascript:moveBookmark('11');">관리메모 <img src="../images/common/btn_quick.gif" align="absmiddle"></a>
+					</td>
+				</tr>
+			</table>
+		</div>
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+<!-- 서브메뉴 바디 : 시작-->
+<div class="clearbox" style="height:28px;"></div>
+<!--{ ? serviceLimit('H_AD') }-->
+	<!--{ ? provider_seq == '1' }-->
+		<!-- 본사 매입 상품 -->
+		<div class="providerTitleContainer clearbox bg-blue">
+			<div class="ptc-title"">본사 매입 상품 - {?goods.provider_status}승인{:}미승인{/}</div>
+			<input type="hidden" class="provider_seq" name="provider_seq" value="1" />
+		</div>
+	<!--{ : goods.goods_seq }-->
+		<!-- 입점사 상품 수정 -->
+		<div class="providerTitleContainer clearbox bg-red">
+			<div class="ptc-title">
+				[{?provider.provider_status=='N'}종료:판매활동불가{:}정상:판매활동가능{/}]
+				{provider.provider_id} 입점사 상품(
+				<!--{ @ options }-->
+					<!--{ ? .default_option=='y' }-->
+				{ ? provider_charge[0].commission_type == 'SACO' || provider_charge[0].commission_type == ''}수수료 방식 정산{ : }공급가 방식 정산{ / }
+					<!--{ / }-->
+				<!--{ / }-->
+				) → {?goods.provider_status}승인{:}미승인{/}
+			</div>
+			<input type="hidden" class="provider_seq" name="provider_seq" value="{provider_seq}" />
+		</div>
+	<!--{ : }-->
+		<!-- 입점사 상품 등록 -->
+		<div class="providerTitleContainer clearbox bg-red">
+			<div class="ptc-title">입점사 상품 - {provider.provider_name} </div>
+			<div class="ptc-desc">
+				<!--{ ? provider.provider_seq }-->
+				<input type="text" class="provider_seq" name="provider_seq" value="{provider.provider_seq}" />
+				<!--{ : }-->
+				<div class="ui-widget">
+					<select name="provider_seq_selector" style="vertical-align:middle;">
+						<option value="">= 선택 =</option>
+						<!--{ @ provider_list }-->
+							<!--{ ? .provider_status == 'N' }-->
+						<option value="{.provider_seq}" disabled>{.provider_name}({.provider_id}) [종료]</option>
+							<!--{ : }-->
+						<option value="{.provider_seq}">{.provider_name}({.provider_id})</option>
+							<!--{ / }-->
+						<!--{ / }-->
+					</select>
+					&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+					<input type="hidden" class="provider_seq" name="provider_seq" value="" />
+					<input type="text" name="provider_name" value="" readonly />
+				</div>
+				<span class="ptc-charges hide"></span>
+				<!--{ / }-->
+			</div>
+			<div class="btn-provider-status-info">
+				<span class="btn small orange"><button type="button" onclick="open_provider_status();">안내) 상품 수정 시 자동 미승인 처리 기준</button></span>
+			</div>
+		</div>
+	<!--{ / }-->
+<!--{ : }-->
+<!--{ / }-->
+
+<a name="00" alt="통계"></a>
+{ ? goods.goods_seq}
+<!-- Advanced_Statistics -->
+<div id="Advanced_Statistics">
+{data_stat}
+</div>
+<!-- //통계 -->
+{ / }
+
+<!-- 혜택 현황 -->
+<div id="goods_benefits" class="mt20"></div>
+<a name="01" alt="카테고리/브랜드"></a>
+<div style="float:left;width:33.3%">
+	<div class="item-title">카테고리 <span class="btn small"><button type="button" id="categoryConnectPopup">카테고리 연결</button></span></div>
+	<table class="info-table-style" style="width:100%" id="connectCategoryTable">
+		<colgroup>
+			<col width="20%" />
+			<col />
+		</colgroup>
+		<thead>
+			<tr>
+				<th class="its-th-align center">대표카테고리</th>
+				<th class="its-th-align center">연결된 카테고리</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!--{ @ categories }-->
+			<tr>
+				<td class="its-td-align center">
+					<input type="hidden" name="categoryLinkSeq[]" value="{.category_link_seq}" />
+					<!--{ ? .link }-->
+					<label><input type="radio" name="firstCategory" value="{.category_code}" checked="checked" /></label>
+					<!--{ : }-->
+					<label><input type="radio" name="firstCategory" value="{.category_code}" /></label>
+					<!--{ / }-->
+					<input type="hidden" name="connectCategory[]" value="{.category_code}" />
+				</td>
+				<td class="its-td">
+					<div class="connectCategory">{.title}</div><div><span class="btn-minus"><button type="button" class="categoryDelete"></button></span></div>
+				</td>
+			</tr>
+			<!--{ : }-->
+			<tr id="connectCategoryInfo">
+				<td class="its-td-align center desc" colspan="3">상품이 속한 카테고리를 여러 개 연결할 수 있습니다.</td>
+			</tr>
+			<!--{ / }-->
+		</tbody>
+	</table>
+</div>
+<div style="float:left;width:33.3%">
+	<div class="item-title">브랜드 <span class="btn small"><button type="button" id="brandConnectPopup">브랜드 연결</button></span></div>
+	<table class="info-table-style" style="width:100%" id="connectBrandTable">
+		<colgroup>
+			<col width="20%" />
+			<col />
+		</colgroup>
+		<thead>
+			<tr>
+				<th class="its-th-align center">대표 브랜드</th>
+				<th class="its-th-align center">연결된 브랜드</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!--{ @ brands }-->
+			<tr>
+				<td class="its-td-align center">
+					<input type="hidden" name="brandLinkSeq[]" value="{.category_link_seq}" />
+					<!--{ ? .link }-->
+					<label><input type="radio" name="firstBrand" value="{.category_code}" charge="{.charge}" checked="checked" /></label>
+					<!--{ : }-->
+					<label><input type="radio" name="firstBrand" value="{.category_code}" charge="{.charge}" /></label>
+					<!--{ / }-->
+					<input type="hidden" name="connectBrand[]" value="{.category_code}" />
+				</td>
+				<td class="its-td">
+					<div class="connectBrand">{.title}</div><div><span class="btn-minus"><button type="button" class="brandDelete"></button></span></div>
+				</td>
+			</tr>
+			<!--{ : }-->
+			<tr id="connectBrandInfo">
+				<td class="its-td-align center desc" colspan="3">상품이 속한 브랜드를 여러 개 연결할 수 있습니다.</td>
+			</tr>
+			<!--{ / }-->
+		</tbody>
+	</table>
+</div>
+<div style="float:left;width:33.3%">
+	<div class="item-title">지역
+		<!--{ ? serviceLimit('H_FR') }-->
+		<span class="btn small {=serviceLimit('C1')}"><button type="button" onclick="{=serviceLimit('A1')}">지역 연결</button></span>
+		<!--{ : }-->
+		<span class="btn small"><button type="button" id="locationConnectPopup">지역 연결</button></span>
+		<!--{ / }-->
+	</div>
+	<table class="info-table-style" style="width:100%" id="connectLocationTable">
+		<colgroup>
+			<col width="20%" />
+			<col />
+		</colgroup>
+		<thead>
+			<tr>
+				<th class="its-th-align center">대표 지역</th>
+				<th class="its-th-align center">연결된 지역</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!--{ @ locations }-->
+			<tr>
+				<td class="its-td-align center">
+				<!--{ ? .link }-->
+				<label><input type="radio" name="firstLocation" value="{.location_code}" charge="{.charge}" checked="checked" /></label>
+				<!--{ : }-->
+				<label><input type="radio" name="firstLocation" value="{.location_code}" charge="{.charge}" /></label>
+				<!--{ / }-->
+				<input type="hidden" name="connectLocation[]" value="{.location_code}" />
+				</td>
+				<td class="its-td">
+				<div class="connectLocation">{.title}</div><div><span class="btn-minus"><button type="button" class="locationDelete"></button></span></div>
+				</td>
+			</tr>
+		<!--{ : }-->
+			<tr id="connectLocationInfo">
+				<td class="its-td-align center desc" colspan="3">상품이 속한 지역을 여러 개 연결할 수 있습니다.</td>
+			</tr>
+		<!--{ / }-->
+		</tbody>
+	</table>
+</div>
+<div class="clearbox"></div>
+<!-- //카테고리/브랜드/지역 -->
+
+<a name="02" alt="상품명/검색어"></a>
+<div class="item-title">기본 정보 <span>(상품번호 : { ? goods.goods_seq }{goods.goods_seq}{ : }자동생성{ / })</span></div>
+<table class="info-table-style mb20" style="width:100%">
+	<colgroup>
+		<col width="15%" />
+		<col />
+	</colgroup>
+	<tbody>
+		<tr>
+			<th class="its-th-align center">
+				상품명 <span class="goods_required"></span>
+			</th>
+			<td class="its-td">
+				<len><input type="text" name="goodsName" class="cal-len line" maxlength="255" style="width:85%" value="{goods.goods_name}" title="HTML 사용가능" onkeyup="calculate_input_len(this);" onblur="calculate_input_len(this);" /> <span class="view-len">0</span></len>
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th-align center">검색제외</th>
+			<td class="its-td">
+				<len><input type="checkbox" name="keyword_none" class="line cal-len" value="Y"  <!--{? goods.keyword_none == "Y"}-->checked<!--{ /}-->/> 메인에서 검색제외 시 체크해주세요.</len>
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th-align center">검색어</th>
+			<td class="its-td">
+				<len><input type="text" name="keyword" class="line cal-len" maxlength="1000" style="width:85%" value="{goods.keyword}" title="태그는 ,(콤마)로 구분됩니다" onkeyup="calculate_input_len(this);" onblur="calculate_input_len(this);" /> <span class="view-len">0</span></len>
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th-align center">간략 설명</th>
+			<td class="its-td">
+				<len><input type="text" name="summary" class="cal-len line" maxlength="255" style="width:85%" value="{goods.summary}" title="간략한 상품 설명을 입력하세요" onkeyup="calculate_input_len(this);" onblur="calculate_input_len(this);" /> <span class="view-len">0</span></len>
+			</td>
+		</tr>
+		<!--{ ? !socialcpuse //티켓상품 제외 }-->
+		<tr>
+			<th class="its-th-align center">검색용 색상</th>
+			<td class="its-td">
+				<div class="color-check">
+					<!--{ @ goodsColorPick }-->
+					<label style="background-color:#{.code}" class="{ ? .select }active{ / } mr5" alt="{.name}" title="{.name}"><input type="checkbox" name="color_pick[]" value="{.code}" { ? .select }checked{ / }></label>
+					<!--{ / }-->
+					<span class="btn small"><button type="button" id="colorMultiCheck">전체선택</button></span>
+				</div>
+			</td>
+		</tr>
+		<!--{ / }-->
+		<!--{? MarketConnectorClause != 'NOT_YET' && useMarket == true}-->
+		<tr>
+			<th class="its-th-align center">
+				오픈마켓 상품명 <span class="goods_required"></span>
+			</th>
+			<td class="its-td">
+				<div class="divisionGoodsNameLinkage">
+				<len><input type="text" name="goodsNameLinkage" class="cal-len line" maxlength="255" style="width:85%" value="{goods.goods_name_linkage}" title="오픈마켓에 전달되는 상품명입니다." onkeyup="calculate_input_len(this);" onblur="calculate_input_len(this);" /> <span class="view-len">0</span></len>
+				<span class="btn small fr mr10"><button type="button" class="goods-name-copy">상품명 가져오기</button></span>
+				</div>
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th-align center">
+				오픈마켓 검색어
+			</th>
+			<td class="its-td">
+				<len><input type="text" name="keywordLinkage" class="cal-len line" maxlength="1000" style="width:85%" value="{goods.keyword_linkage}" title="오픈마켓에 전달되는 검색어입니다. 검색어는 ,(콤마)로 구분됩니다." onkeyup="calculate_input_len(this);" onblur="calculate_input_len(this);" /> <span class="view-len">0</span></len>
+				<span class="btn small"><button type="button" class="keyword_preview">미리보기</button></span>
+				<span class="btn small fr mr10"><button type="button" class="keyword-copy" >검색어 가져오기</button></span>
+			</td>
+		</tr>
+		<!--{ / }-->
+	</tbody>
+</table>
+<div id="keyword_linkage_info_dialog" class="hide">
+	오픈마켓별 검색어 전송 기준에 따라 입력된 오픈마켓 검색어가 아래와 같이 전송되어집니다.<br/>
+	<table class="info-table-style mt15">
+		<colgroup>
+			<col width="80" />
+			<col width="220" />
+			<col width="600" />
+		</colgroup>
+		<tr class="keyword_firstmall">
+			<th class="its-th-align">직접 연동</th>
+			<td colspan="2">
+				<table class="info-table-style">
+				<colgroup>
+					<col width="220" />
+					<col width="600" />
+				</colgroup>
+				<tr class="storefarm">
+					<td class="its-td-align  pdl5 ">스마트 스토어<span style="color:#ff0000">(최대10개-쉼표(,)구분)</span></td>
+					<td class="its-td-align" ></td>
+				</tr>
+				<tr class="open11st">
+					<td class="its-td-align  pdl5">11번가<span style="color:#ff0000">(최대40Byte)</span></td>
+					<td class="its-td-align" ></td>
+				</tr>
+				<tr class="coupang">
+					<td class="its-td-align  pdl5">쿠팡<span style="color:#ff0000">(최대40개-쉼표(,)구분)</span></td>
+					<td class="its-td-align" ></td>
+				</tr>
+				</table>
+			</td>
+		</tr>
+		<tr class="keyword_shoplinker">
+			<th class="its-th-align">샵링커 연동</th>
+			<td class="its-td-align  pdl5">샵링커<span style="color:#ff0000">(최대40자)</span></td>
+			<td class="its-td-align shoplinker_keyword" ></td>
+		</tr>
+	</table>
+</div>
+
+<!-- //기본 정보 -->
+
+<a name="03" alt="추가정보/아이콘"></a>
+<div style="float:left;width:50%">
+	<div class="item-title">
+		추가 정보
+		<span class="desc normal">
+			자주 쓰는 추가정보를 설정 >
+			<span class="highlight-link hand" onclick="window.open('../setting/goods');">상품 코드/정보</span>에서 미리 등록할 수 있습니다.
+		</span>
+	</div>
+	<table class="info-table-style" id="etcViewTable" style="width:100%">
+		<colgroup>
+			<col width="35%" />
+			<col />
+			<col width="8%" />
+		</colgroup>
+		<tbody>
+			<tr>
+				<th class="its-th-align center">정보(제조일,출시일)</th>
+				<th class="its-th-align center">정보값(최대 255자)</th>
+				<th class="its-th-align"><span class="btn-plus"><button type="button" id="etcAdd"></button></span></th>
+			</tr>
+			<!--{ @ additions }-->
+			<tr>
+				<td class="its-td-align center">
+					<input type="hidden" name="additionSeq[]" value="{.addition_seq}" />
+					<span { ? .type != 'direct' }class='hide'{ / }><input type="text" name="etcTitle[]" class="etcTitle" size="10" class="line" value="{.title}"/></span>
+					<select name="selectEtcTitle[]" style="width:115px" class="line">
+					<option value="" >-선택해주세요-</option>
+						{ @ .goodsaddinfo }<option value="goodsaddinfo_{..codeform_seq}"  style="background-color:orange;" { ? .code_seq == ..codeform_seq && strstr(.type,'goodsaddinfo_') } selected="selected" { / }>{..label_title}</option>{ / }
+						<option value="model" { ? .type == 'model' }selected{ / }>모델명</option>
+						<option value="brand" { ? .type == 'brand' }selected{ / }>브랜드</option>
+						<option value="manufacture" { ? .type == 'manufacture'}selected{ / }>제조사</option>
+						<option value="orgin" { ? .type == 'orgin' }selected{ / }>원산지</option>
+						<option value="direct" { ? .type == 'direct' }selected{ / }>직접입력</option>
+					</select>
+				</td>
+				<td class="its-td-align left">
+					<len><input type="text" name="etcContents[]" class="cal-len etcContents line { ? .code_seq && strstr(.type,'goodsaddinfo_') } hide{ / }" maxlength="255" value="{.contents}" onkeyup="calculate_input_len(this);" onblur="calculate_input_len(this);" /> <span class="view-len"><b>0</b>/255</span></len>
+
+					<input type="hidden" name="etcContents_title[]" class="etcContents_title line " value="{.contents_title}"/>
+					<span class='goodsaddinfolay'>
+						{ @ .goodsaddinfo }<span class='goodsaddinfo_{..codeform_seq} goodsaddinfosublay { ? !(.code_seq == ..codeform_seq && strstr(.type,'goodsaddinfo_')) } hide{ / }'>{..label_write}</span>{ / }
+					</span>
+					<!--{ ? provider_seq == 1 && LINKAGE_SERVICE && !socialcpuse }-->
+					<span class="linkage-origin { ? .type!='orgin' }hide{ / }">
+						<select name="linkageOrigin[]">
+							<option value="">판매마켓용</option>
+							{ @ .linkageOrigin }<option value="{..origin_code}" { ? .linkage_val == ..origin_code }selected{ / }>{..origin_name}</option>{ / }
+						</select>
+					</span>
+					<!--{ / }-->
+				</td>
+				<td class="its-td-align center"><span class="btn-minus "><button type="button" class="etcDel">-</button></span></td>
+			</tr>
+			<!--{ : }-->
+			<tr>
+				<td class="its-td-align center">
+					<input type="hidden" name="additionSeq[]" value="" />
+					<span class='hide'><input type="text" name="etcTitle[]" size="10" class="line" value=""/></span>
+					<select name="selectEtcTitle[]" style="width:115px" class="line">
+						<option value="" >-선택해주세요-</option>
+						{ @ goodsaddinfoloop }<option value="goodsaddinfo_{.codeform_seq}"  style="background-color:orange;">{.label_title}</option>{ / }
+						<option value="model" >모델명</option>
+						<option value="brand" >브랜드</option>
+						<option value="manufacture" >제조사</option>
+						<option value="orgin" >원산지</option>
+						<option value="direct" >직접입력</option>
+					</select>
+				</td>
+				<td class="its-td-align left">
+					<len><input type="text" name="etcContents[]" class="cal-len etcContents line" maxlength="255" value="" onkeyup="calculate_input_len(this);" onblur="calculate_input_len(this);" /> <span class="view-len"><b>0</b>/255</span></len>
+					<input type="hidden" name="etcContents_title[]" class="etcContents_title line " value=""/>
+					<span class='goodsaddinfolay hide'>
+						{ @ goodsaddinfoloop }<span class='goodsaddinfo_{.codeform_seq} goodsaddinfosublay hide'>{.label_write}</span>{ / }
+					</span>
+					<!--{ ? provider_seq == 1 && LINKAGE_SERVICE && !socialcpuse }-->
+					<span class="linkage-origin hide">
+						<select name="linkageOrigin[]">
+							<option value="">판매마켓용</option>
+							{ @ linkageOrigin }<option value="{.origin_code}">{.origin_name}</option>{ / }
+						</select>
+					</span>
+					<!--{ / }-->
+				</td>
+				<td class="its-td-align center"><span class="btn-minus"><button type="button" class="etcDel"></button></span></td>
+			</tr>
+			<!--{ / }-->
+		</tbody>
+	</table>
+</div>
+<div style="float:left;width:50%">
+	<div class="item-title">
+		아이콘
+		<span class="desc" style="font-weight:normal">
+		설정된 아이콘이 상품상세페이지 등에서 노출됩니다.
+		</span>
+	</div>
+	<table class="info-table-style" id="iconViewTable" style="width:100%">
+		<colgroup>
+			<col width="50%" />
+			<col />
+			<col width="8%" />
+		</colgroup>
+		<tbody>
+			<tr>
+				<th class="its-th-align center">노출기간 (미설정 시 노출 지속)</th>
+				<th class="its-th-align center">아이콘</th>
+				<th class="its-th-align"><span class="btn-plus"><button type="button" id="iconAdd"></button></span></th>
+			</tr>
+			<!--{ @ icons }-->
+			<tr>
+				<td class="its-td">
+					<input type="hidden" name="iconSeq[]" value="{.icon_seq}" />
+					<span>
+					<input type="text" name="iconDate[]" value="{.start_date}" class="line"  maxlength="10" size="10" />~
+					<input type="text" name="iconDate[]" value="{.end_date}" class="line"  maxlength="10" size="10" />
+					</span>
+				</td>
+				<td class="its-td-align center">
+					<input type="hidden" name="goodsIcon[]" value="{.codecd}" />
+					<img src="/data/icon/goods/{.codecd}.gif" border="0" class="goodsIcon hand" align="absmiddle">
+					<span class="btn small"><input type="button" value="선택" class="goodsIcon"/></span>
+				</td>
+				<td class="its-td-align center"><span class="btn-minus"><button type="button" class="iconDel"></button></span></td>
+			</tr>
+			<!--{ : }-->
+			<tr>
+				<td class="its-td">
+					<input type="hidden" name="iconSeq[]" value="" />
+					<span>
+					<input type="text" name="iconDate[]" value="" class="line"  maxlength="10" size="10" />~
+					<input type="text" name="iconDate[]" value="" class="line"  maxlength="10" size="10" />
+					</span>
+				</td>
+				<td class="its-td-align center">
+					<input type="hidden" name="goodsIcon[]" value="1" />
+					<!--{ @ code_load('goodsIcon')  }-->
+					<!--{ ?.index_ == 0 }-->
+					<img src="/data/icon/goods/{.codecd}.gif" border="0" class="goodsIcon hand" align="absmiddle">
+					<!--{ / }-->
+					<!--{ / }-->
+					<span class="btn small"><input type="button" value="선택" class="goodsIcon"/></span>
+				</td>
+				<td class="its-td-align center"><span class="btn-minus"><button type="button" class="iconDel"></button></span></td>
+			</tr>
+			<!--{ / }-->
+		</tbody>
+	</table>
+</div>
+<div class="clearbox"></div>
+<!-- //추가정보/아이콘 -->
+
+<!--{ ? !socialcpuse }-->
+<div class="item-title">수출입상품코드 (HS CODE)
+	<span class="btn small"><button type="button" id="hscode_detail">자세히</button></span>
+	<span class="btn small"><button type="button"  id="hscode_set">HS CODE 설정</button></span>
+</div>
+<table class="info-table-style" style="width:100%">
+	<tr>
+		<th class="its-th-align left">
+			<div class="pdl10">
+				<select name="hscode_selector" style="vertical-align:middle;width:141px;" title="선택하세요">
+					<option value="0">선택하세요</option>
+					{ @ r_hscode }<option value="{.hscode_common}">{.hscode_name}({.hscode_common})</option>{ / }
+				</select>
+				<span style="margin-left:20px;">&nbsp;</span>
+				<input type="hidden" class="hscode" name="hscode" value="{goods.hscode}"/>
+				<input type="text" name="hscode_name" value="{_GET.hscode_name}" style="width:150px;" readonly />
+			</div>
+		</th>
+	</tr>
+</table>
+<style>
+	#hscodeRegistLayer table.info-table-style {table-layout:fixed;margin:auto;position:relative;width:auto;}
+	#hscodeRegistLayer table tr .subj {width:15%;}
+	#hscodeRegistLayer table tr .code {width:10%;min-width:100px;}
+	#hscodeRegistLayer table tr .nation {min-width:100px;}
+	#hscodeRegistLayer table tr .nation_code {min-width:100px;}
+	#hscodeRegistLayer table tr .tax {min-width:140px;}
+	#hscodeRegistLayer table tr td.subj,#hscodeRegistLayer table tr td.code {vertical-align:top;}
+</style>
+<div id="hscodeRegistLayer" style="width:100%;">
+	<table id="hscode_view" class="info-table-style" {? !goods.hscode }class="hide"{/} style="border-top:0px;width:100%">
+		<thead>
+			<tr>
+				<th class="its-th-align center subj" rowspan="2">품명</th>
+				<th class="its-th-align center code" rowspan="2">공통코드</th>
+				<th class="its-th-align center" colspan="2">수입국가코드</th>
+				<th class="its-th-align center rate" colspan="{=count(hscode.hscode_items[0].export_nation_key)}">수출국가별 수입국가 세율</th>
+			</tr>
+			<tr>
+				<th class="its-th-align center nation">수입국가</th>
+				<th class="its-th-align center nation_code">수입국가코드</th>
+				{? hscode.hscode_items[0].export_nation_name }{@ hscode.hscode_items[0].export_nation_name }
+				<th class="its-th-align center tax">{=.value_}</th>
+				{ / }{ : }
+				<th class="its-th-align center tax"></th>
+				{ / }
+			</tr>
+		</thead>
+		<tbody>
+			{? goods.hscode }
+			<tr>
+				<td class="its-td pd10 center" rowspan="{=count(hscode.hscode_items)}">{=hscode.hscode_name}</td>
+				<td class="its-td pd10 center" rowspan="{=count(hscode.hscode_items)}">{=hscode.hscode_common}</td>
+				{@ hscode.hscode_items }
+				{? .key_ > 0}<tr>{/}
+				<td class="its-td pd10 center">{=.nation_name}</td>
+				<td class="its-td pd10 center">{=.hscode_nation}</td>
+				{@ .customs_tax }
+				<td class="its-td pd10 center">{=..value_}%</td>
+				{ / }
+				{? .key_ > 0}</tr>{/}
+				{ / }
+			</tr>
+			{ / }
+		</tbody>
+	</table>
+</div>
+<!-- //수출입상품코드 (HS CODE) -->
+<!--{ / }-->
+
+<div class="item-title">전자상거래 등에서의 상품정보제공 고시 <span class="desc" style="font-weight:normal">공정거래위원회의 상품정보 제공 고시 개정 내용을 필히 읽어보시기 바랍니다. </span> &nbsp;<span class="desc highlight-link hand" style="font-weight:normal" onclick="window.open('http://interface.firstmall.kr/firstmall_plus/data/product_information_rivision.pdf');">최신 개정 내용 자세히 보기</span></div>
+<table class="info-table-style" style="width:100%">
+	<colgroup>
+		<col width="15%" />
+		<col width="28%" />
+		<col />
+	</colgroup>
+	<tbody>
+		<tr>
+			<th class="its-th-align center">품목</th>
+			<td class="its-td-align center">
+				<select name="goodsSubInfo" class="line" onchange="chgGoodSubInfo(this.value);" style="width:300px;">
+					<option value="" { ? goods.goods_sub_info == '' }selected{ / }>품목선택</option>
+					<!--{? goods_subinfo_group }-->
+						<!--{ @ goods_subinfo_group }-->
+							<option value="{goods_subinfo_group.category}" {? goods.goods_sub_info != '' && goods.goods_sub_info == goods_subinfo_group.category }selected{/}>({goods_subinfo_group.category}){goods_subinfo_group.category_desc}</option>
+						<!--{ / }-->
+					<!--{/}-->
+				</select>
+			</td>
+			<td style="margin:0em;">
+				<table class="info-table-style" style="width:100%; border-top:0px;">
+					<colgroup>
+						<col width="50%" />
+						<col width="50%" />
+					</colgroup>
+					<tr>
+						<th class="its-th-align center" style="">
+							항목 <span class="btn-plus"><button id="goodsSubInfoAdd" type="button" onclick="add_subInfo();"></button></span>
+						</th>
+						<th class="its-th-align">
+							정보
+							<span class="btn small"><button type="button" id="btnGoodsSubInfoDescrioption">↓ 상품상세설명 참조</button></span>
+						</th>
+					</tr>
+					<tbody id="subInfoTable">
+						<!--{ @ goods.sub_info_desc.subInfo }-->
+						<tr>
+							<td class="its-td-align center">
+								<img src="../images/common/icon_move.gif" />
+								<span class="btn-minus"><button class="goodsSubInfoDel" type="button" onclick="del_subInfo(this);"></button></span>
+								<input type="text" name="subInfoTitle[]" class="line" value="{.title}" style="width:80%;"/></td><td class="its-td-align center"><input type="text" name="subInfoDesc[]" class="line" value="{.desc}" style="width:90%;"/>
+							</td>
+						</tr>
+						<!--{ / }-->
+					</tbody>
+				</table>
+			</td>
+		</tr>
+	</tbody>
+</table>
+<!-- //상품정보제공 고시 -->
+
+<!--{ ? socialcpuse //티켓상품의 티켓정보 설정 }-->
+{#SOCIAL_HTML}
+<!--{ : }-->
+<input type="radio" checked="checked" name="socialcp_input_type" value="" class="hide">
+<!--{ / }-->
+<div id="display_button_info_dialog" class="hide">
+	<table class="info-table-style">
+		<colgroup>
+			<col width="80" />
+			<col width="520" />
+			<col width="170" />
+		</colgroup>
+		<tr>
+			<th class="its-th-align">상태</th>
+			<th class="its-th-align">버튼</th>
+			<th class="its-th-align" >회원등급별버튼</th>
+		</tr>
+		<tr>
+			<td class="its-th-align pdl5">정상</td>
+			<td class="its-td-align  pdl5">
+				<ul class="goods-button-display">
+					<li>바로구매</li>
+					<li>매장 픽업</li>
+					<li>장바구니</li>
+					<li>위시리스트</li>
+					<li>네이버페이</li>
+				</ul>
+			</td>
+			<td class="its-td-align pdl5 center" rowspan="4">
+				회원등급별 설정된<br/>
+				대체 버튼이 있을 경우<br/>
+				회원등급별로 대체 버튼 노출
+			</td>
+		</tr>
+		<tr>
+			<td class="its-th-align  pdl5">품절</td>
+			<td class="its-td-align  pdl5">
+				<ul class="goods-button-display">
+					<li>품절</li>
+					<li>위시리스트</li>
+					<!--{ ? !serviceLimit('H_FR') }-->
+					<li>재입고알림</li>
+					<!--{ / }-->
+				</ul>
+			</td>
+		</tr>
+		<tr>
+			<td class="its-th-align  pdl5">재고확보중</td>
+			<td class="its-td-align  pdl5">
+				<ul class="goods-button-display">
+					<li>재고확보중</li>
+					<li>위시리스트</li>
+					<!--{ ? !serviceLimit('H_FR') }-->
+					<li>재입고알림</li>
+					<!--{ / }-->
+				</ul>
+			</td>
+		</tr>
+		<tr>
+			<td class="its-th-align  pdl5">판매중지</td>
+			<td class="its-td-align  pdl5">
+				<ul class="goods-button-display">
+					<li>판매중지</li>
+				</ul>
+			</td>
+		</tr>
+	</table>
+	<ol id="display_button_info_contents">
+		<li>네이버페이 버튼 노출 : 마케팅><span class="highlight-link hand" onclick="window.open('../marketing/marketplace_url');">입점 마케팅 설정</span>에서 네이버페이가 설정되어 있어야 노출됩니다.</li>
+		<li>
+			매장픽업 버튼 노출 : 해당 상품에 연결된 <span class="highlight-link hand" onclick="window.open('../setting/shipping_group');">배송그룹</span>에 매장수령 방법이 있어야 노출됩니다.
+			<div class="pdt5" style="padding-left:115px;">매장픽업 버튼 클릭 시 매장재고, 매장위치(지도)가 자세히 안내되며 바로 주문 가능합니다.</div>
+		</li>
+		<li>티켓 상품 : 네이버페이로 주문이 되지 않습니다.</li>
+		<li>회원등급별 대체 버튼 : 상품 등록(또는 수정) 시 구매 대상자 제한 기능에서 설정 가능합니다.</li>
+	</ol>
+</div>
+<!-- //티켓정보 설정 -->
+
+<div class="item-title">판매 정보
+	<span class="desc normal">네이버페이 버튼, 매장픽업 버튼, 회원등급별 대체 버튼의 노출안내 <span class="helpicon2" id="display_button_info" onclick="openDialog('버튼 노출 안내', 'display_button_info_dialog', {'width':830,'height':500});"></span></span>
+</div>
+<input type="hidden" name="viewLayout" value="basic"/>
+<table class="info-table-style" style="width:100%">
+	<colgroup>
+		<col width="15%" />
+		<col />
+	</colgroup>
+	<tbody>
+		<!--{ ? serviceLimit('H_AD') }-->
+		<tr>
+			<th class="its-th-align center">승인</th>
+			<td class="its-td">
+				<label class="mr10"><input type="radio" name="provider_status" value="1"  checked="checked" > 승인</label>
+				<label><input type="radio" name="provider_status" value="0" > 미승인</label>
+				<!--{ ? goods.provider_status != '1' && goods.goods_seq }-->
+				({goods.update_date} 승인된 상품을 관리자(통신판매중계자)가 미승인한 상품 {goods.provider_status_reason})<a href="#tb_goods_log"><span style="padding-left:10px;" class="highlight-link hand">자세히</span></a>
+				<!--{ / }-->
+				<span style="display:inline-block; width:70%">
+				</span><span class="btn small orange"><button type="button" class="goods_modify_helper" >안내) 상품 수정 시 자동 미승인 처리 기준</button></span>
+			</td>
+		</tr>
+		<!--{ / }-->
+		<tr>
+			<td class="its-th-align center">상태</td>
+			<td class="its-td">
+				<table border="0">
+					<colgroup>
+						<col width="100" />
+						<col width="130" />
+						<col width="" />
+					</colgroup>
+					<tr>
+						<td height="28"><label><input type="radio" name="goodsStatus" value="normal" {?provider_seq!='1'}checked="checked"{/}> 정상</label></td>
+						<td class="goodsStatusDesc fx11 pdr10">상품상세페이지버튼 →</td>
+						<td class="goodsStatusDesc fx11 pdr10">
+							<ul class="goods-button-display">
+								<li>바로구매</li>
+								<li class="shopPickUp hide">매장 픽업</li>
+								<li>장바구니</li>
+								<!--{ ? navercheckout.use == 'y' && !socialcpuse  }-->
+								<li>네이버페이</li>
+								<!--{ / }-->
+							</ul>
+						</td>
+					</tr>
+					<tr>
+						<td height="28"><label><input type="radio" name="goodsStatus" value="runout"> 품절</label></td>
+						<td class="goodsStatusDesc fx11 pdr10">상품상세페이지버튼 →</td>
+						<td class="goodsStatusDesc fx11 pdr10">
+							<ul class="goods-button-display">
+								<li>품절</li>
+								<li>위시리스트</li>
+								<!--{ ? !serviceLimit('H_FR') }-->
+								<li><label><input type="checkbox" name="restockNotifyUse" value="1" { ? goods.restock_notify_use }checked="checked"{/} /> 재입고알림</label></li>
+								<!--{ / }-->
+							</ul>
+						</td>
+					</tr>
+					<tr>
+						<td height="28"><label><input type="radio" name="goodsStatus" value="purchasing"> 재고확보중</label></td>
+						<td class="goodsStatusDesc fx11 pdr10">상품상세페이지버튼 →</td>
+						<td class="goodsStatusDesc fx11 pdr10">
+							<ul class="goods-button-display">
+								<li>재고확보중</li>
+								<li>위시리스트</li>
+								<!--{ ? !serviceLimit('H_FR') }-->
+								<li>재입고알림</li>
+								<!--{ / }-->
+							</ul>
+						</td>
+					</tr>
+					<tr>
+						<td height="28" class="pdr10"><label><input type="radio" name="goodsStatus" value="unsold" { ? provider_seq=='1'}checked="checked"{/}> 판매중지</label></td>
+						<td class="goodsStatusDesc fx11 pdr5">상품상세페이지버튼 →</td>
+						<td class="goodsStatusDesc fx11 pdr10">
+							<ul class="goods-button-display">
+								<li>판매중지</li>
+							</ul>
+						</td>
+					</tr>
+				</table>
+			</td>
+		</tr>
+		<tr>
+			<td class="its-th-align center">
+				재고 변화에 따른<br/>상품판매 여부<br/>
+				<!--{ ? !serviceLimit('H_FR') }-->
+				<span class="btn small"><button type="button" class="runout_setting">세팅</button></span>
+				<!--{ / }-->
+			</td>
+			<td class="its-td" id="runout_policy_msg"></td>
+		</tr>
+		<tr>
+			<td class="its-th-align center">
+				노출 { ? goods.display_terms == 'AUTO' }(자동관리){ : }(수동관리){ / }
+				<br/>
+				<span class="btn small"><button type="button" id="display_terms">세팅</button></span>
+			</td>
+			<td class="its-td">
+				<div id="display_terms_auto" class="{ ? goods.display_terms != 'AUTO' || goods.display_terms_close == 'Y' }hide{/}">
+					<span class="display_before { ? goods.display_terms_status != 'BEFORE' }hide{ / }"><span style="font-weight:bold; color:blue">현재</span></span>
+					<span class="display_terms_begin_before">{goods.display_terms_begin_before}</span>까지는
+					<span class="display_terms_before">{ ? goods.display_terms_before == 'DISPLAY' }노출{ : }미노출{ / } →</span>
+					<span class="display_ing { ? goods.display_terms_status == 'BEFORE' }hide{ / }"><span style="font-weight:bold; color:blue">현재</span></span>
+					<span class="display_terms_begin">{goods.display_terms_begin} ~ </span>
+					<span class="display_terms_end">{goods.display_terms_end}</span>
+					<span class="display_terms_type">{ ? goods.display_terms_type == 'LAYAWAY' }예약상품{ : }상품{/}</span>
+					<span class="display_terms_text">{ ? goods.display_terms_text}(<span style="color:{ ? goods.display_terms_color}{goods.display_terms_color}{ : }#FF0000{ / }">{goods.display_terms_text}</span>){ / }으로 노출 </span>
+					<span class="display_terms_end_after">{goods.display_terms_end_after}</span>부터는
+					<span class="display_terms_after">{ ? goods.display_terms_after == 'DISPLAY' }노출{ : }미노출{ / }</span>
+					<div class="shipping_info" style="padding-top:5px">
+						<!--{ ? goods.display_terms_type == 'LAYAWAY' }-->
+						<span style="font-weight:bold;">예약 발송일 안내 : <span style="color:blue">{goods.possible_shipping_date}</span> {goods.possible_shipping_text}</span></b>
+						<!--{ / }-->
+					</div>
+				</div>
+				<div id="display_terms_menual" class="{ ? goods.display_terms == 'AUTO' && goods.display_terms_close == 'N' }hide{/}">
+					<label class="mr10"><input type="radio" name="goodsView" value="look" checked="checked"> 노출</label>
+					<label><input type="radio" name="goodsView" value="notLook"> 미노출</label>
+				</div>
+				<input type="hidden" name="display_terms" value="{ ? goods.display_terms == 'AUTO' }AUTO{ : }MENUAL{ / }" />
+				<input type="hidden" name="display_terms_begin" value="{ ? goods.display_terms_begin }{goods.display_terms_begin}{ : }0000-00-00{ / }" />
+				<input type="hidden" name="display_terms_end" value="{ ? goods.display_terms_end }{goods.display_terms_end}{ : }0000-00-00{ / }" />
+				<input type="hidden" name="display_terms_type" value="{ ? goods.display_terms == 'LAYAWAY' }LAYAWAY{ : }SELLING{ / }" />
+				<input type="hidden" name="display_terms_text" value="{goods.display_terms_text}" />
+				<input type="hidden" name="display_terms_color" value="{ ? goods.display_terms_color }{goods.display_terms_color}{ : }#FF0000{ / }" />
+				<input type="hidden" name="display_terms_before" value="{ ? goods.display_terms_before == 'DISPLAY' }DISPLAY{ : }CONCEAL{ / }" />
+				<input type="hidden" name="display_terms_after" value="{ ? goods.display_terms_after == 'DISPLAY' }DISPLAY{ : }CONCEAL{ / }" />
+				<input type="hidden" name="possible_shipping_date" value="{ ? goods.possible_shipping_date }{goods.possible_shipping_date}{ : }0000-00-00{ / }" />
+				<input type="hidden" name="possible_shipping_text" value="{goods.possible_shipping_text}" />
+			</td>
+		</tr>
+	</tbody>
+</table>
+<br/>
+<table class="info-table-style" style="width:100%">
+	<colgroup>
+		<col width="15%" />
+		<col width="35%" />
+		<col width="15%" />
+		<col />
+	</colgroup>
+	<tbody>
+
+		<tr>
+			<th class="its-th-align center">
+				과세/비과세 <a href="javascript:helperMessage('tax');"><img src="../images/common/btn_help.gif"/></a>
+			</th>
+			<td class="its-td">
+				<label class="mr10"><input type="radio" name="tax" value="tax"/> 과세</label>
+				<label><input type="radio" name="tax" value="exempt" { ? !serviceLimit('H_NFR') }onclick="{=serviceLimit('A1')};$('input[name=\'tax\']').eq(0).click();" readonly{/}> 비과세</label>
+				<p class="desc pdt5">※해외PG결제는 위 설정과 무관하게 부가세 0%적용 (수출에 해당하여 영세율 적용)</p>
+			</td>
+			<th class="its-th-align center">
+				청약철회 불가
+				<a href="javascript:helperMessage('cancel');"><img src="../images/common/btn_help.gif"/></a>
+			</th>
+			<td class="its-td">
+				<label><input type="checkbox" name="cancel_type" value="1"  { ? goods.cancel_type=='1'}checked="checked"{/}> 결제완료 후 취소,반품,교환 불가</label>
+				<span class="desc">
+					청약철회방침은 설정><a href="/admin/setting/order" target="_blank"><span class=" highlight-link hand">주문</span></a>에서 입력하세요.
+				</span>
+			</td>
+		</tr>
+
+		<input type="hidden" name="tax" value="exempt" />
+		<tr>
+			<th class="its-th-align center">최소 구매수량</th>
+			<td class="its-td">
+				<label class="mr10"><input type="radio" name="minPurchaseLimit" value="unlimit" { ? goods.min_purchase_limit != 'limit'}checked="checked"{ / } />&nbsp;최소 1개</label>
+				<label><input type="radio" name="minPurchaseLimit" value="limit" { ? goods.min_purchase_limit == 'limit'}checked="checked"{ / }/>&nbsp;최소</label>
+				<input type="text" name="minPurchaseEa" size="3" class="line onlynumber" value="{goods.min_purchase_ea}" />개 이상 구매가능 <span class="desc">(2이상 입력 가능)</span>
+			</td>
+			<th class="its-th-align center">최대 구매수량</th>
+			<td class="its-td">
+				<label class="mr10"><input type="radio" name="maxPurchaseLimit" value="unlimit" checked="checked" { ? goods.max_purchase_limit != 'limit'}checked="checked"{ / }/>&nbsp;제한 없음</label>
+				<label><input type="radio" name="maxPurchaseLimit" value="limit" { ? goods.max_purchase_limit == 'limit'}checked="checked"{ / }/>&nbsp;제한함</label>
+				최대 <input type="text" name="maxPurchaseEa" size="3" class="line onlynumber" value="{goods.max_purchase_ea}" />개 까지 구매가능
+				<span class="desc">(최소 구매수량 보다 큰 수)</span>
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th-align center">
+				성인 상품
+				<a href="javascript:helperMessage('adult');"><img src="../images/common/btn_help.gif"/></a>
+			</th>
+			<td class="its-td">
+				<div>
+					<label><input type="checkbox" name="adult_goods" id="adult_goods" value="Y" {?goods.adult_goods=='Y'} checked="checked" {/} {?operation=='adult'}checked="checked" disabled{/}> 성인(19세 이상 :  {=date('Y')-19}년생)만 상품을 보고 구매 가능</label>
+				</div>
+
+				<div class="pdt5 desc">
+					성인인증수단은 설정>회원><a href="/admin/setting/member?gb=realname" target="_blank"><span class=" highlight-link hand">본인인증</span></a>에서 설정할 수 있습니다.
+				</div>
+				<div class="pdt5 desc">
+						관리자는 성인인증 없이 상품상세페이지를 볼 수 있습니다.
+				</div>
+			</td>
+			<th class="its-th-align center">
+				해외 구매 대행
+				<a href="javascript:helperMessage('oversea');"><img src="../images/common/btn_help.gif"/></a>
+			</th>
+			<td class="its-td">
+				<!-- 필수옵션의 해외배송여부 -->
+				<label>
+					<input type="checkbox" name="option_international_shipping_status" value="y" { ? goods.option_international_shipping_status == 'y' }checked{ / } />
+					통관신고(대한민국배송)을 위해 주문 시 구매자의 개인통관고유부호를 수집
+				</label>
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th-align center">
+				결제 수단
+				<!--{ ? serviceLimit('H_NFR') }-->
+				<span class="btn small"><button type="button"  id="possible_pay_setting">세팅</button></span>
+				<!--{ / }-->
+			</th>
+			<td class="its-td" colspan="3" id="possible_pay_td">
+				<!--{ ? goods.possible_pay_type == "goods"}-->
+				[개별] {possible_pay_str}
+				<!--{ : }-->
+				[통합]
+				 설정된 결제수단 <span class="desc">(설정><a href="../setting/pg" target="_blank"><span class=" highlight-link hand">전자결제</span></a> 및 설정><a href="../setting/bank" target="_blank"><span class=" highlight-link hand">무통장</span></a>)</span>
+				<!--{ / }-->
+			</td>
+		</tr>
+	</tbody>
+</table>
+<!-- //판매 정보 -->
+
+<a name="04" alt="판매금액/옵션/적립금"></a>
+{#OPTION_HTML}
+{#SUBOPTION_HTML}
+<input type="hidden" name="frequentlyinp" value="{goods.frequentlyinp}" />
+<div style="padding:15px 0px 5px 5px;">
+	<input type="hidden" name="tmp_suboption_seq" value="" />
+	<div>
+		<table width="100%" cellpadding="0" cellspacing="0">
+		<tr>
+			<td class="pd0" style="width:160px"  valign="">
+				<span class="optionTitleText">[3] 추가입력옵션</div>
+			</td>
+			<td  valign="bottom">
+				<label><input type="checkbox" name="memberInputUse"  value="1" /> 추가입력옵션 사용</label>
+				<span class="hideSpan">
+					→
+					<label><input type="checkbox" name="frequentlytypeinputoptck" value="1" disabled /></label>
+					<span id="frequentlytypeinputoptlay" class="gray disabled"  disabled="disabled">
+						<select name="frequentlytypeinputopt" class="frequentlytypeinputopt" disabled>
+							<option value="0">자주 쓰는 상품의 추가입력옵션 </option>
+							<!--{ ? frequentlyinplist }-->
+							{ @ frequentlyinplist }<option value="{.goods_seq}">{=getstrcut(strip_tags(.goods_name),20)}</option>{ / }
+							<!--{ / }-->
+						</select>
+						을 가져와서
+					</span>
+					<span class="btn small gray disabled"><button type="button" id="memberInputMake">추가입력옵션 만들기</button></span>
+					<span class="btn small gray disabled"><button type="button" id="memberInputPreview">추가입력옵션 미리보기</button></span>
+				</span>
+			</td>
+			<td align="right">{? goods.frequentlyinp } <span class="" >↓ 자주 쓰는 상품의 추가입력옵션입니다.</span>{/}</td>
+		</tr>
+		</table>
+	</div>
+</div>
+<div id="memberInputLayer">
+	<!--{ ? inputs }-->
+	<table style="width: 100%;" class="info-table-style">
+		<thead>
+			<tr>
+				<th class="its-th-align center" width="100">입력필수</th>
+				<th class="its-th-align center" width="250">옵션명</th>
+				<th class="its-th-align center">옵션값</th>
+			</tr>
+		</thead>
+		<tbody>
+		<!--{ @ inputs }-->
+			<tr>
+				<td class="its-td pd10 center">
+					{ ? .input_require }Y{ : }N{ / }
+					<input type="hidden" name="memberInputRequire[]" value="{ ? .input_require }require{ / }" />
+					<input type="hidden" name="inputSeq[]" value="{.input_seq}" />
+					<input type="hidden" name="memberInputName[]" value="{.input_name}" />
+					<input type="hidden" name="memberInputForm[]" value="{.input_form}" />
+					<input type="hidden" name="memberInputLimit[]" value="{.input_limit}" />
+				</td>
+				<td class="its-td pd10 center">{.input_name}</td>
+				<td class="its-td pd10">
+					<!--{ ? .input_form == 'text' }-->
+					텍스트박스 { ? .input_limit }({.input_limit}자 이내){ / }
+					<!--{ : .input_form == 'edit' }-->
+					에디트박스 { ? .input_limit }({.input_limit}자 이내){ / }
+					<!--{ : .input_form == 'file' }-->
+					이미지 업로드 (2M이하)
+					<!--{ / }-->
+				</td>
+			</tr>
+		<!--{ / }-->
+		</tbody>
+	</table>
+	<!--{ / }-->
+</div>
+<div id="option_select_layout_config" class="clearbox">
+	<div style="padding: 15px 0px 5px 5px;">
+		<span class="optionTitleText">[4] 추가구성옵션 및 추가입력옵션의 구매화면 설정</span>
+		<span id="option_layout_button" class="btn small gray disabled" style="margin-top:-5px"><button type="button">설정</button></span>
+	</div>
+	<input type="hidden" name="suboption_layout_group" value="{goods.suboption_layout_group}" />
+	<input type="hidden" name="suboption_layout_position" value="{goods.suboption_layout_position}" />
+	<input type="hidden" name="inputoption_layout_group" value="{goods.inputoption_layout_group}" />
+	<input type="hidden" name="inputoption_layout_position" value="{goods.inputoption_layout_position}" />
+	<table width="100%" class="info-table-style">
+		<colgroup>
+			<col width="50%" />
+			<col width="50%" />
+		<colgroup>
+		<thead>
+			<tr>
+				<th class="its-th-align center">추가구성옵션<span style="color:red;" id="set_suboption_require"></span></th>
+				<th class="its-th-align center">추가입력옵션</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>
+				<td class="its-td-align center" >
+					<span id="display_suboption_select_layout_position"><span style="color:#9a9a9a;">미사용</span></span>
+					<span id="display_suboption_select_layout_group"><span style="color:#9a9a9a;">미사용</span></span>
+				</td>
+				<td class="its-td-align center">
+					<span id="display_inputoption_select_layout_position"><span style="color:#9a9a9a;">미사용</span></span>
+					<span id="display_inputoption_select_layout_group"><span style="color:#9a9a9a;">미사용</span></span>
+				</td>
+			</tr>
+		</tbody>
+	</table>
+</div>
+
+<div id="option_select_layout_config" class="clearbox">
+	<div style="padding: 15px 0px 5px 5px;">
+		<span class="optionTitleText">[5] 사용가능 적립금</span>
+		<span class="desc normal">상품별로 사용가능 적립금을 적용할 수 있습니다.</span>
+	</div>
+	<table width="100%" class="info-table-style">
+		<colgroup>
+			<col width="10%" />
+			<col width="80%" />
+		<colgroup>
+		
+		<tbody>
+			<tr>
+				<th class="its-th-align center" >
+					적립금
+				</th>
+				<td class="its-td-align ">
+					<input type="text" name="fm_use_emoney" value="{goods.fm_use_emoney}" maxlength="2" style="width:30px;"/> %
+				</td>
+			</tr>
+		</tbody>
+	</table>
+</div>
+<!-- //옵션 팝업 페이지-->
+
+<a name="05" alt="프로모션"></a>
+<div class="item-title">프로모션</div>
+<style type="text/css">
+	.row-referer dl { width:50px; margin: 0 5px 0 0; padding:0; float:left; list-style:none; }
+	.row-referer dl dt { width:50px; margin:0; padding:0; float:left; }
+	.row-referer dl dd { width:50px; margin:0; padding:0; float:left; text-align:center; }
+	.row-referer dl dd span { width:50px; height:29px; margin: 5px 0; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-wrap:break-word; line-height:14px; }
+	.row-referer .row-referer-goods { width:100%; padding:10px 0 20px 0; display: inline-block; }
+	.row-referer .row-referer-category { width:100%; padding:0 0 5px 0; }
+
+	/* cell-css */
+	.sec-cells { width:100%; float:left; margin:5px 0; padding:0; }
+	.sec-cells .sec-cell { width:48.5%; float:left; margin:0; padding:0; }
+	.sec-cells .sec-cell .event-date { font-size:11px; color:#0000cc; }
+	.sec-cells { width:100%; float:left; margin:5px 0; padding:0; }
+
+	.third-cells .third-cell { width:48.5%; float:left; margin:0; padding:0; }
+</style>
+<table class="info-table-style" style="width:100%" id="promotionViewSet">
+	<colgroup>
+		<col width="10%" />
+		<col width="5%" />
+		<col width="30%" />
+		<col />
+	</colgroup>
+	<thead>
+		<tr>
+			<th class="its-th-align center" colspan="2"></th>
+			<th class="its-th-align center">조건</th>
+			<th class="its-th-align center">내용</th>
+		</tr>
+	</thead>
+	<tbody id='multiDiscountView'>
+		<!--{ @ goods.multi_discount_policy.policyList }-->
+		<tr class="row-multi-discount">
+			<!--{ ? .index_ == 0 }-->
+			<th class="its-th-align center" rowspan="{?goods.multi_discount_policy_count>1}{goods.multi_discount_policy_count+1}{:}0{/}">수량별 할인(대량구매)</th>
+			<th class="its-th-align left cyanblue" rowspan="{?goods.multi_discount_policy_count>1}{goods.multi_discount_policy_count+1}{:}0{/}" style="border-left:0">
+				<span class="btn small"><button id="multiDiscountSet" type="button">설정</button></span>
+				<input type="hidden" name="discountUnit" id="discountUnit" value="{goods.multi_discount_policy.discountUnit}"/>
+			</th>
+			<!--{ / }-->
+			<td class="its-td">
+				<div style="margin:5px 0;">
+					{.discountOverQty}개 이상
+					{ ? .discountUnderQty }
+					~ {.discountUnderQty}개 미만
+					{ / }
+					<input type="hidden" name="discountOverQty[]" value="{.discountOverQty}"/>
+					<input type="hidden" name="discountUnderQty[]" value="{.discountUnderQty}"/>
+				</div>
+			</td>
+			<td class="its-td">
+				<div style="margin:5px 0;">
+					{.discountAmount} { ? goods.multi_discount_policy.discountUnit == 'PRI'}{=config_system['basic_currency']} / 1개{ : }%{ / }
+					<input type="hidden" name="discountAmount[]" value="{.discountAmount}"/>
+				</div>
+			</td>
+		</tr>
+			<!--{ ? .index_==goods.multi_discount_policy_count-1 && goods.multi_discount_policy_count > 1 }-->
+		<tr class="row-multi-discount">
+			<td class="its-td">
+				<div style="margin:5px 0;">
+					{goods.multi_discount_policy.discountMaxOverQty}개 이상
+					<input type="hidden" name="discountMaxOverQty" value="{goods.multi_discount_policy.discountMaxOverQty}"/>
+				</div>
+			</td>
+			<td class="its-td">
+				<div style="margin:5px 0;">
+					{goods.multi_discount_policy.discountMaxAmount} { ? goods.multi_discount_policy.discountUnit == 'PRI'}{=config_system['basic_currency']} / 1개{ : }%{ / }
+					<input type="hidden" name="discountMaxAmount" value="{goods.multi_discount_policy.discountMaxAmount}"/>
+				</div>
+			</td>
+		</tr>
+			<!--{ / }-->
+		<!--{ : }-->
+		<tr class="row-multi-discount">
+			<th class="its-th-align center">수량별 할인<br/>(대량구매)</th>
+			<th class="its-th-align left cyanblue" style="border-left:0"><span class="btn small"><button id="multiDiscountSet" type="button">설정</button></span></th>
+			<td class="its-td"><span class="gray">미설정</span></td>
+			<td class="its-td"></td>
+		</tr>
+		<!--{ / }-->
+		<!--tr class="row-referer">
+			<th class="its-th-align center">상품별 할인<br />(할인율 입력)</th>
+			<th class="its-th-align" style="border-left:0">&nbsp;</th>
+			<td class="its-td" colspan="2"><input type="text" name="goods_sale" style="width:40px;" maxlength="2" value="{goods.goods_sale_price}"/>&nbsp; <span class="gray">상품별 할인을 사용하시면 다른 할인은 적용이 되지 않습니다.</span></td>
+		</tr-->
+		<!--{ @ promotion_grade.discount }-->
+		<tr class="row-groupsale">
+			<!--{ ? .index_ == 0 }-->
+			<th class="its-th-align center" rowspan="{=sizeof(promotion_grade.discount)*2}">회원등급별 할인</th>
+			<th class="its-th-align left" style="border-left:0" rowspan="{=sizeof(promotion_grade.discount)*2}"><span class="btn small"><button id="gradeDiscountSet" type="button">설정</button></span></th>
+			<!--{ / }-->
+			<td class="its-td"><div style="margin:5px 0">
+			[{.group_name}] 추가할인 : {.sale_use}
+			</div></td>
+			<td class="its-td">
+				<table width="100%" cellpadding="0" cellspacing="0">
+					<colgroup>
+						<col width="50%" />
+						<col width="50%" />
+					</colgroup>
+					<tr>
+						<td{ ? !.sale_price > 0 } style="color:#747474"{ / }>필수옵션 상품 { ? .sale_price > 0 }{.sale_price}{.sale_price_type}{ : }추가 할인 없음{ / }</td>
+						<td{ ? !.sale_option_price > 0 } style="color:#747474"{ / }>추가옵션 상품 { ? .sale_option_price > 0 }{.sale_option_price}{.sale_option_price_type}{ : }추가 할인 없음{ / }</td>
+					</tr>
+				</table>
+			</td>
+		</tr>
+		<!--{ : }-->
+		<tr class="row-groupsale">
+			<th class="its-th-align center"><div style="margin:5px 0">회원등급별 할인</div></th>
+			<th class="its-th-align left" style="border-left:0"><span class="btn small"><button id="gradeDiscountSet" type="button">설정</button></span></th>
+			<td class="its-td">[비회원] 추가적립 : 적립불가</td>
+			<td class="its-td"></td>
+		</tr>
+		<!--{ / }-->
+		<!--{ @ promotion_grade.save }-->
+		<tr class="row-groupsale">
+			<td class="its-td"><div style="margin:5px 0">
+			[{.group_name}] 추가적립 : {?.point_use == '조건없음' }적립불가{ : }{.point_use}{ / }
+			</div></td>
+			<td class="its-td">
+				<table width="100%" cellpadding="0" cellspacing="0">
+					<colgroup>
+						<col width="50%" />
+						<col width="50%" />
+					</colgroup>
+					<tr>
+						<td{ ? .reserve_price < 1 } style="color:#747474"{ / }>마일리지 { ? .reserve_price > 0 }{.reserve_price}{.reserve_price_type} <span style="font-size:11px; color:#777777;">(유효기간 : {reservetitle})</span>{ : }추가 적립 없음{ / }</td>
+						<td{ ? .point_price < 1 } style="color:#747474"{ / }>포인트 { ? .point_price > 0 }{.point_price}{.point_price_type} <span style="font-size:11px; color:#777777;">(유효기간 : {pointtitle})</span>{ : }추가 적립 없음{ / }</td>
+					</tr>
+				</table>
+			</td>
+		</tr>
+		<!--{ / }-->
+		<!--{ @ systemmobiles }-->
+		<tr>
+			<!--{ ? !.key_ }-->
+			<th class="its-th-align center"{? sizeof(systemmobiles) >= 2} rowspan="{=sizeof(systemmobiles)}"{/}>모바일 할인</th>
+			<th class="its-th-align left" style="border-left:0"{? sizeof(systemmobiles) >= 2} rowspan="{=sizeof(systemmobiles)}"{/}></th>
+			<!--{ / }-->
+			<!--{ ? .price2 && .price2 != '0 '+config_system.basic_currency }-->
+			<td class="its-td">{.price1} ~ {.price2} 구매 : 모바일</td>
+			<!--{ : }-->
+			<td class="its-td">{.price1} 이상 구매 : 모바일</td>
+			<!--{ / }-->
+			<td class="its-td">
+				<table cellspacing="0" cellpadding="0" style="width:100%;">
+					<colgroup>
+						<col width="21%" />
+						<col width="29%" />
+						<col width="*" />
+					</colgroup>
+					<tr>
+						<!--{? .sale_price}-->
+						<td>{.sale_price}% 추가 할인</td>
+						<!--{ : }-->
+						<td style="color:#777777;">추가 할인 없음</td>
+						<!--{ / }-->
+
+						<!--{? .sale_emoney}-->
+						<td>마일리지 {.sale_emoney}% 추가적립<p style="font-size:11px; color:#777777;"> (유효기간 : {reservetitle})</p></td>
+						<!--{ : }-->
+						<td style="color:#777777;">마일리지 추가 적립 없음</td>
+						<!--{ / }-->
+
+						<!--{? .sale_point}-->
+						<td>포인트 {.sale_point}% 추가적립<p style="font-size:11px; color:#777777;"> (유효기간 : {pointtitle})</p></td>
+						<!--{ : }-->
+						<td style="color:#777777;">포인트 추가 적립 없음</td>
+						<!--{ / }-->
+					</tr>
+				</table>
+			</td>
+		</tr>
+		<!--{ : }-->
+		<tr>
+			<th class="its-th-align center">모바일 할인</th>
+			<th class="its-th-align left" style="border-left:0"></th>
+			<td class="its-td">혜택 없음&nbsp;&nbsp;<a href="/admin/setting/multi_basic?no=2" target="_blank" style="vertical-align:top; font-weight:bold; color:#0000ff;">판매환경</a></td>
+			<td class="its-td"></td>
+		</tr>
+		<!--{ / }-->
+		<!--{ @ systemfblike }-->
+		<tr>
+			<!--{ ? !.key_ }-->
+			<th class="its-th-align center"{? sizeof(systemfblike) >= 2} rowspan="{=sizeof(systemfblike)}"{/}>좋아요 할인</th>
+			<th class="its-th-align left" style="border-left:0"{? sizeof(systemfblike) >= 2} rowspan="{=sizeof(systemfblike)}"{/}></th>
+			<!--{ / }-->
+			<!--{ ? .price2 && .price2 != '0 '+config_system.basic_currency }-->
+			<td class="its-td">{.price1} ~ {.price2} 구매 : 좋아요</td>
+			<!--{ : }-->
+			<td class="its-td">{.price1} 이상 구매 : 좋아요</td>
+			<!--{ / }-->
+			<td class="its-td">
+				<table cellspacing="0" cellpadding="0" style="width:100%;">
+					<colgroup>
+						<col width="21%" />
+						<col width="29%" />
+						<col width="*" />
+					</colgroup>
+					<tr>
+						<!--{? .sale_price}-->
+						<td>{.sale_price}% 추가 할인</td>
+						<!--{ : }-->
+						<td style="color:#777777;">추가 할인 없음</td>
+						<!--{ / }-->
+
+						<!--{? .sale_emoney}-->
+						<td>마일리지 {.sale_emoney}% 추가적립<p style="font-size:11px; color:#777777;"> (유효기간 : {reservetitle})</p></td>
+						<!--{ : }-->
+						<td style="color:#777777;">마일리지 추가 적립 없음</td>
+						<!--{ / }-->
+
+						<!--{? .sale_point}-->
+						<td>포인트 {.sale_point}% 추가적립<p style="font-size:11px; color:#777777;"> (유효기간 : {pointtitle})</p></td>
+						<!--{ : }-->
+						<td style="color:#777777;">포인트 추가 적립 없음</td>
+						<!--{ / }-->
+					</tr>
+				</table>
+			</td>
+		</tr>
+		<!--{ : }-->
+		<tr>
+			<th class="its-th-align center">좋아요 할인</th>
+			<th class="its-th-align left" style="border-left:0"></th>
+			<td class="its-td">혜택 없음&nbsp;&nbsp;<a href="/admin/setting/snsconf" target="_blank" style="vertical-align:top; font-weight:bold; color:#0000ff;">SNS/외부연동</a></td>
+			<td class="its-td"></td>
+		</tr>
+		<!--{ / }-->
+		<!--{ @ discount_event_list }-->
+		<tr>
+			{? .key_ == 0 }
+			<th class="its-th-align center" rowspan="{=sizeof(discount_event_list)}">할인 이벤트</th>
+			<th class="its-th-align left" style="border-left:0" rowspan="{=sizeof(discount_event_list)}"></th>
+			{/}
+			<td class="its-td">
+				<div>
+					<span class="highlight-link hand" onclick="window.open('../event/regist?event_seq={.common.event_seq}');">{.common.title}</span>
+				</div>
+				<div class="desc pdt3">
+					{.common.start_date} ~ {.common.end_date} {? .common.weekday}&nbsp;{.common.weekday}{/}{? .common.app_start_time && .common.app_end_time}&nbsp;{.common.app_start_time}시 ~ {.common.app_end_time}시{/}
+				</div>
+			</td>
+			<td class="its-td">
+				<!--{ @ .value_ }-->
+				{? ..key_ != 'common'}
+				<div class="sec-cells">
+					<div class="sec-cell">
+						{? ..target_sale == 0 }
+						{판매가 × 수량} {..event_sale}% 추가할인
+						{: ..target_sale == 1 }
+						{정가 × 수량} {..event_sale}% 추가할인
+						{: ..target_sale == 2 }
+						{{=number_format(..event_sale)} {.common.currency} × 수량} 추가할인
+						{/}
+						{? ..event_reserve != '0.00'}
+						<div style="padding:5px 0 0 0;;">
+						마일리지 {..event_reserve}% 추가 적립<span class="event-date"> (유효기간 : {reservetitle})</span>
+						</div>
+						{/}
+					</div>
+					<div class="sec-cell" style="margin:18px 0 0 3%;">
+						{? ..event_point != '0.00'}
+						포인트 {..event_point}% 추가 적립<span class="event-date"> (유효기간 : {pointtitle})</span>
+						{/}
+					</div>
+				</div>
+				{/}
+				<!--{ / }-->
+				{? sizeof(.value_) >= 2}
+				<div style="margin:0 0 5px 0; font-size:11px; color:#777777;">단, 쿠폰/배송비쿠폰/할인코드/배송비할인코드 사용 제한</div>
+				{/}
+			</td>
+		</tr>
+		<!--{ : }-->
+		<tr>
+			<th class="its-th-align center">할인 이벤트</th>
+			<th class="its-th-align left" style="border-left:0"></th>
+			<td class="its-td">
+				혜택 없음&nbsp;&nbsp;<span  class="highlight-link hand" onclick="window.open('/admin/event/catalog');">할인 이벤트</span>
+			</td>
+			<td class="its-td"></td>
+		</tr>
+		<!--{ / }-->
+		<!--{ ? serviceLimit('H_NFR') }-->
+		<tr class="row-referer">
+			<th class="its-th-align center">유입경로 할인</th>
+			<th class="its-th-align left" style="border-left:0"><span class="btn small"><button id="getRefererDiscountRows" type="button">가져오기</button></span></th>
+			<td class="its-td">
+				혜택 없음&nbsp;&nbsp;<span class="highlight-link hand" onclick="window.open('../referer/catalog');">유입경로</span>
+			</td>
+			<td class="its-td"></td>
+		</tr>
+		<tr class="row-gift">
+			<th class="its-th-align center">사은품 지급</th>
+			<th class="its-th-align left" style="border-left:0"><span class="btn small"><button id="getGiftRows" type="button">가져오기</button></span></th>
+			<td class="its-td">혜택 없음&nbsp;&nbsp;<span class="highlight-link hand" onclick="window.open('../event/gift_catalog');">사은품</span></td>
+			<td class="its-td"></td>
+		</tr>
+		<!--{ / }-->
+		
+	</tbody>
+</table>
+<!-- //프로모션 -->
+
+<a name="06" alt="구매 대상자"></a>
+<div class="item-title">
+	구매 대상자 제한 (가격노출 및 버튼노출 제어)
+	<span class="btn small"><button type="button" id="popStringPriceBtn">설정</button></span>
+	<div id="frmStringPrice" class="hide">
+		string_price_use<input type="text" name="string_price_use" value="{goods.string_price_use}" ><br/>
+		string_price<input type="text" name="string_price" value="{goods.string_price}" ><br/>
+		string_price_color<input type="text" name="string_price_color" value="{goods.string_price_color}" ><br/>
+		string_price_link<input type="text" name="string_price_link" value="{goods.string_price_link}" ><br/>
+		string_price_link_url<input type="text" name="string_price_link_url" value="{goods.string_price_link_url}" ><br/>
+		string_price_link_target<input type="text" name="string_price_link_target" value="{goods.string_price_link_target}" ><br/>
+
+		member_string_price_use<input type="text" name="member_string_price_use" value="{goods.member_string_price_use}" ><br/>
+		member_string_price<input type="text" name="member_string_price" value="{goods.member_string_price}" ><br/>
+		member_string_price_color<input type="text" name="member_string_price_color" value="{goods.member_string_price_color}" ><br/>
+		member_string_price_link<input type="text" name="member_string_price_link" value="{goods.member_string_price_link}" ><br/>
+		member_string_price_link_url<input type="text" name="member_string_price_link_url" value="{goods.member_string_price_link_url}" ><br/>
+		member_string_price_link_target<input type="text" name="member_string_price_link_target" value="{goods.member_string_price_link_target}" ><br/>
+
+		allmember_string_price_use<input type="text" name="allmember_string_price_use" value="{goods.allmember_string_price_use}" ><br/>
+		allmember_string_price<input type="text" name="allmember_string_price" value="{goods.allmember_string_price}" ><br/>
+		allmember_string_price_color<input type="text" name="allmember_string_price_color" value="{goods.allmember_string_price_color}" ><br/>
+		allmember_string_price_link<input type="text" name="allmember_string_price_link" value="{goods.allmember_string_price_link}" ><br/>
+		allmember_string_price_link_url<input type="text" name="allmember_string_price_link_url" value="{goods.allmember_string_price_link_url}" >
+		allmember_string_price_link_target<input type="text" name="allmember_string_price_link_target" value="{goods.allmember_string_price_link_target}" ><br/>
+
+		string_button_use<input type="text" name="string_button_use" value="{goods.string_button_use}" ><br/>
+		string_button<input type="text" name="string_button" value="{goods.string_button}" ><br/>
+		string_button_color<input type="text" name="string_button_color" value="{goods.string_button_color}" ><br/>
+		string_button_link<input type="text" name="string_button_link" value="{goods.string_button_link}" ><br/>
+		string_button_link_url<input type="text" name="string_button_link_url" value="{goods.string_button_link_url}" ><br/>
+		string_button_link_target<input type="text" name="string_button_link_target" value="{goods.string_button_link_target}" ><br/>
+
+		member_string_button_use<input type="text" name="member_string_button_use" value="{goods.member_string_button_use}" ><br/>
+		member_string_button<input type="text" name="member_string_button" value="{goods.member_string_button}" ><br/>
+		member_string_button_color<input type="text" name="member_string_button_color" value="{goods.member_string_button_color}" ><br/>
+		member_string_button_link<input type="text" name="member_string_button_link" value="{goods.member_string_button_link}" ><br/>
+		member_string_button_link_url<input type="text" name="member_string_button_link_url" value="{goods.member_string_button_link_url}" ><br/>
+		member_string_button_link_target<input type="text" name="member_string_button_link_target" value="{goods.member_string_button_link_target}" ><br/>
+
+		allmember_string_button_use<input type="text" name="allmember_string_button_use" value="{goods.allmember_string_button_use}" ><br/>
+		allmember_string_button<input type="text" name="allmember_string_button" value="{goods.allmember_string_button}" ><br/>
+		allmember_string_button_color<input type="text" name="allmember_string_button_color" value="{goods.allmember_string_button_color}" ><br/>
+		allmember_string_button_link<input type="text" name="allmember_string_button_link" value="{goods.allmember_string_button_link}" ><br/>
+		allmember_string_button_link_url<input type="text" name="allmember_string_button_link_url" value="{goods.allmember_string_button_link_url}" >
+		allmember_string_button_link_target<input type="text" name="allmember_string_button_link_target" value="{goods.allmember_string_button_link_target}" ><br/>
+	</div>
+</div>
+<table class="info-table-style" style="width:100%">
+	<colgroup>
+		<col width="15%"/>
+		<col width="30%" />
+		<col width="30%" />
+		<col />
+	</colgroup>
+	<tbody>
+		<tr>
+			<th class="its-th-align center">↓아래의 고객이 볼 때</th>
+			<th class="its-th-align center">가격노출 제어</th>
+			<th class="its-th-align center">버튼노출 제어</th>
+			<th class="its-th-align center">구매 가능 여부</th>
+		</tr>
+		<tr>
+			<td class="its-td">비회원(로그아웃)</td>
+			<td class="its-td"><div id="string_price_msg"></div></td>
+			<td class="its-td"><div id="string_button_msg"></div></td>
+			<td class="its-td "><div id="string_price_sale_msg"></div></td>
+		</tr>
+		<tr>
+			<td class="its-td">일반등급</td>
+			<td class="its-td"><div id="member_string_price_msg"></div></td>
+			<td class="its-td"><div id="member_string_button_msg"></div></td>
+			<td class="its-td "><div id="member_string_price_sale_msg"></div></td>
+		</tr>
+		<tr>
+			<td class="its-td">상위등급</td>
+			<td class="its-td"><div id="allmember_string_price_msg"></div></td>
+			<td class="its-td "><div id="allmember_string_button_msg"></div></td>
+			<td class="its-td "><div id="allmember_string_price_sale_msg"></div></td>
+		</tr>
+	</tbody>
+</table>
+<!-- //구매 대상자 제한 -->
+
+<a name="07" id="shipbookmark" alt="{ ? socialcpuse }티켓 발송{ : }배송방법{ / }"></a>
+<!--{? socialcpuse // ↓↓↓ 티켓 START ↓↓↓ }-->
+<div class="item-title">발송 정보</div>
+<!-- 티켓배송그룹 설정 -->
+<input type="hidden" name="trust_shipping" value="N" />
+<input type="hidden" name="old_group_seq" value="{=shipping_info.shipping_group_seq}" />
+<input type="hidden" name="shipping_group_seq" value="{=shipping_info.shipping_group_seq}" />
+<table class="info-table-style" style="width:100%">
+	<colgroup>
+		<col width="25%" /><col width="25%"/><col width="25%" /><col width="25%"/>
+	</colgroup>
+	<thead>
+		<tr>
+			<th class="its-th-align center">티켓 구매하면 → 구매 티켓정보 발송</th>
+			<th class="its-th-align center">티켓 사용하면 → 사용 티켓정보 발송</th>
+			<th class="its-th-align center">구매 티켓 → 유효기간 시작 전 취소(환불)</th>
+			<th class="its-th-align center">유효기간 종료 후 미사용 티켓환불</th>
+		</tr>
+	</thead>
+	<tbody>
+		<tr>
+			<td class="its-td-align center">
+				구매 티켓정보<br/>
+				문자(잔여건수 필요) 및 이메일 발송
+			</td>
+			<td class="its-td-align center">
+				사용 티켓정보<br/>
+				문자(잔여건수 필요) 및 이메일 발송
+			</td>
+			<td class="its-td-align center">
+				취소(환불) 티켓정보<br/>
+				문자(잔여건수 필요) 및 이메일 발송
+			</td>
+			<td class="its-td-align center">
+				환불 티켓정보<br/>
+				문자(잔여건수 필요) 및 이메일 발송
+			</td>
+		</tr>
+	</tbody>
+</table>
+<!--{ : // ↑↑↑ 티켓 END ↑↑↑ / ↓↓↓ 상품 START ↓↓↓ }-->
+
+<!-- 배송방법 선택 :: START -->
+<div class="item-title shipping_group_div">
+	배송방법
+	<span class="btn small">
+		<button onclick="ship_grp_sel('select','{=provider_seq}');" type="button">배송그룹 선택</button>
+	</span>
+	<input type="hidden" name="trust_shipping" id="trust_shipping" value="{?goods.trust_shipping}{goods.trust_shipping}{:}N{/}" />
+	<input type="hidden" name="old_group_seq" value="{goods.shipping_group_seq}" />
+	<input type="hidden" name="shipping_group_seq" id="shipping_group_seq" value="{goods.shipping_group_seq}" />
+</div>
+<div class="shipping_group_tb">
+	<table width="100%" class="grp-list info-table-style" cellspacing="0" cellpadding="0">
+		<colgroup>
+			<col width="" /><!-- 배송그룹명 -->
+			<col width="90px" /><!-- 배송비계산 -->
+			<col width="90px" /><!-- 배송가능국가 -->
+			<col width="" /><!-- 배송방법 -->
+			<col width="60px" /><!-- 상품상세안내 -->
+			<col width="90px" /><!-- 기본 -->
+			<col width="90px" /><!-- 추가 -->
+			<col width="90px" /><!-- 희망 -->
+			<col width="90px" /><!-- 수령 -->
+			<col width="100px" /><!-- 지불방법 -->
+			<col width="100px" /><!-- 관리 -->
+		</colgroup>
+		<thead>
+			<tr>
+				<th class="its-th-align center" rowspan="2">배송그룹명<br/>(그룹번호)</th>
+				<th class="its-th-align center" rowspan="2">배송비계산</th>
+				<th class="its-th-align center" rowspan="2">배송가능국가</th>
+				<th class="its-th-align center" rowspan="2">배송방법</th>
+				<th class="its-th-align center" rowspan="2">상품상세</th>
+				<th class="its-th-align center" colspan="4">배송비</th>
+				<th class="its-th-align center" rowspan="2">지불</th>
+				<th class="its-th-align center" rowspan="2">관리</th>
+			</tr>
+			<tr>
+				<th class="its-th-align center" width="80px">기본</th>
+				<th class="its-th-align center" width="80px">추가</th>
+				<th class="its-th-align center" width="80px">희망배송일</th>
+				<th class="its-th-align center" width="80px">수령매장</th>
+			</tr>
+		</thead>
+		<tbody>
+		</tbody>
+	</table>
+</div>
+<!-- 배송방법 선택 :: END -->
+<!-- 배송안내 팝업 :: START -->
+<div id="shipDescPopup" class="hide"></div>
+<!-- 배송안내 팝업 :: END -->
+<!-- 배송그룹선택 팝업 :: START -->
+<div id="shipping_grp_sel" class="hide"></div>
+<!-- 배송그룹선택 팝업 :: END -->
+
+<!--{ / // ↑↑↑ 상품 END ↑↑↑ }-->
+<!-- //배송방법 -->
+
+<a name="08" alt="상품"></a>
+<div class="item-title">상품 사진 <!--span class="btn small orange"><button type="button" id="btnVideoGuide">노출안내</button></span--></div>
+<div id="goodsImagePriview"></div>
+<input type="hidden" name="largeImageWidth" id="largeImageWidth" size="4" class="line" value="{goodsImageSize.large.width}">
+<input type="hidden" name="largeImageHeight"  id="largeImageHeight" size="4" class="line" value="{goodsImageSize.large.height}">
+<input type="hidden" name="viewImageWidth"  id="viewImageWidth" size="4" class="line" value="{goodsImageSize.view.width}">
+<input type="hidden" name="viewImageHeight"  id="viewImageHeight" size="4" class="line" value="{goodsImageSize.view.height}">
+<input type="hidden" name="list1ImageWidth"  id="list1ImageWidth" size="4" class="line" value="{goodsImageSize.list1.width}">
+<input type="hidden" name="list1ImageHeight"  id="list1ImageHeight" size="4" class="line" value="{goodsImageSize.list1.height}">
+<input type="hidden" name="list2ImageWidth"  id="list2ImageWidth" size="4" class="line" value="{goodsImageSize.list2.width}">
+<input type="hidden" name="list2ImageHeight"  id="list2ImageHeight" size="4" class="line" value="{goodsImageSize.list2.height}">
+<input type="hidden" name="thumbViewWidth"  id="thumbViewWidth" size="4" class="line" value="{goodsImageSize.thumbView.width}">
+<input type="hidden" name="thumbViewHeight"  id="thumbViewHeight" size="4" class="line" value="{goodsImageSize.thumbView.height}">
+<input type="hidden" name="thumbCartWidth"  id="thumbCartWidth" size="4" class="line" value="{goodsImageSize.thumbCart.width}">
+<input type="hidden" name="thumbCartHeight"  id="thumbCartHeight" size="4" class="line" value="{goodsImageSize.thumbCart.height}">
+<input type="hidden" name="thumbScrollWidth"  id="thumbScrollWidth" size="4" class="line" value="{goodsImageSize.thumbScroll.width}">
+<input type="hidden" name="thumbScrollHeight"  id="thumbScrollHeight" size="4" class="line" value="{goodsImageSize.thumbScroll.height}">
+
+<!-- 상품 이미지 View :: START -->
+<table class="info-table-style" style="width:100%" id="goodsImageTable">
+	<colgroup>
+		<col width="15%" />
+		<col width="9%" />
+		<col width="11%" />
+		<col width="11%" />
+		<col width="11%" />
+		<col width="11%" />
+		<col width="11%" />
+		<col width="11%" />
+		<col width="11%" />
+	</colgroup>
+	<thead>
+		<tr>
+			<th class="its-th-align center" >
+				<!--{ ? !images }-->
+				<div id="multiadd" class="hide">
+					<span class="btn small"><button type="button" class="batchImageMultiRegist" style="width:120px;">여러 컷 일괄등록</button></span>
+					<span class="helpicon" title="<b>여러 컷 일괄등록이란?</b><br>쇼핑몰에서 상품 사진은 여러 페이지에서 보여지게 되며,<br>각각의 페이지에 알맞은 사이즈로 나타나야 합니다.<br>여러 컷 일괄등록이란 입력된 일괄등록 사이즈 설정값을 기준으로 <br>필요한 사이즈의 상품 여러개의 사진을 한꺼번에 등록합니다.<br><br><b>일괄등록이란?</b><br>일괄등록이란 입력된 일괄등록 사이즈 설정값을 기준으로 <br>필요한 사이즈의 상품 사진을 한 번에 등록합니다.<br><br><b>개별등록이란?</b><br>일괄등록으로 등록된 상품사진을 개별적으로 변경하여 등록합니다."></span>
+				</div>
+				<span class="btn-plus first_plus hide"><button type="button" id="goodsImageAdd"></button></span>
+				<!--{ / }-->
+				<div id="multitxt">여러 컷 등록<br/>순서변경</div>
+			</th>
+			<th class="its-th-align center">상품사진<br/>일괄등록</th>
+			<th class="its-th-align center">상품상세(확대)</th>
+			<th class="its-th-align center">상품상세(기본)</th>
+			<th class="its-th-align center">리스트(1)</th>
+			<th class="its-th-align center">리스트(2)</th>
+			<th class="its-th-align center">썸네일(상품상세)</th>
+			<th class="its-th-align center">썸네일(장바구니/주문)</th>
+			<th class="its-th-align center">썸네일(스크롤)</th>
+		</tr>
+	</thead>
+	<tbody>
+		<!--{ ? images }-->
+			<!--{ @ images }-->
+		<tr class="cut-tr cutnum{.key_}">
+				<!--{ ? .index_ == 0 }-->
+			<td class="its-td-align left firstCol pdl30" rowspan="{=count(images)}">
+				<span class="btn small"><button type="button" class="batchImageMultiRegist" style="width:120px;">여러 컷 일괄등록</button></span>
+				<span class="helpicon" title="<b>여러 컷 일괄등록이란?</b><br>쇼핑몰에서 상품 사진은 여러 페이지에서 보여지게 되며,<br>각각의 페이지에 알맞은 사이즈로 나타나야 합니다.<br>여러 컷 일괄등록이란 입력된 일괄등록 사이즈 설정값을 기준으로 <br>필요한 사이즈의 상품 여러개의 사진을 한꺼번에 등록합니다.<br><br><b>일괄등록이란?</b><br>일괄등록이란 입력된 일괄등록 사이즈 설정값을 기준으로 <br>필요한 사이즈의 상품 사진을 한 번에 등록합니다.<br><br><b>개별등록이란?</b><br>일괄등록으로 등록된 상품사진을 개별적으로 변경하여 등록합니다."></span>
+				<span class="btn-plus hide"><button type="button" id="goodsImageAdd"></button></span>
+				<div class="pdt5"><span class="btn small"><button type="button" class="ImageSort" style="width:120px;">순서변경 및 삭제</button></span></div>
+			</td>
+				<!--{ / }-->
+			<td class="its-td-align pdl30 left">
+				<span class="btn small"><button type="button" class="batchImageRegist">일괄등록</button></span>
+				<input type="hidden" name="all_chg[]" value="N" />
+				<!--{ ? .view.match_color }-->
+				<input type="hidden" name="goodsImageColor[]" value="{.view.match_color}" /> <span class="fileColorTitle" style="color:{.view.match_color}"><span style='width:30px; height:30px; margin-top:2px; margin-left:2px; border:0px solid #e8e8e8; color:{.view.match_color};size:25px;'><font  style='display:inline-block;width:18px; height:18px; border:1px solid #ccc; background-color:{.view.match_color}; cursor:pointer;' >■</font></span></span>
+				<!--{ : }-->
+				<input type="hidden" name="goodsImageColor[]" value="" /> <span class="fileColorTitle"></span>
+				<!--{ / }-->
+			</td>
+			<td class="its-td-align center">
+				<span class="{? .large.image }highlight-link{:}desc{/} hand goodslarge view" imageType="large">보기</span>
+				<input type="hidden" name="largeGoodsImage[]" value="{.large.image}" />
+				<input type="hidden" name="largeGoodsLabel[]" value="{.large.label}" />
+				<input type="hidden" name="largeGoodsImageSeq[]" value="{.large.image_seq}" />
+				<input type="hidden" name="largeGoodsImageWidth[]" value="{.large.imageWidth}" />
+				<input type="hidden" name="largeGoodsImageHeight[]" value="{.large.imageHeight}" />
+				<input type="hidden" name="large_chg[]" value="N" />
+			</td>
+			<td class="its-td-align center">
+				<span class="{? .view.image }highlight-link hand goodsview view{:}desc{/}" imageType="view">보기</span>
+				<input type="hidden" name="viewGoodsImage[]" value="{.view.image}" />
+				<input type="hidden" name="viewGoodsLabel[]" value="{.view.label}" />
+				<input type="hidden" name="viewGoodsImageSeq[]" value="{.view.image_seq}" />
+				<input type="hidden" name="viewGoodsImageWidth[]" value="{.view.imageWidth}" />
+				<input type="hidden" name="viewGoodsImageHeight[]" value="{.view.imageHeight}" />
+				<input type="hidden" name="view_chg[]" value="N" />
+			</td>
+			<td class="its-td-align center">
+				<span class="{? .list1.image }highlight-link hand goodslist1 view{:}desc{/}" imageType="list1">보기</span>
+				<input type="hidden" name="list1GoodsImage[]" value="{.list1.image}" />
+				<input type="hidden" name="list1GoodsLabel[]" value="{.list1.label}" />
+				<input type="hidden" name="list1GoodsImageSeq[]" value="{.list1.image_seq}" />
+				<input type="hidden" name="list1GoodsImageWidth[]" value="{.list1.imageWidth}" />
+				<input type="hidden" name="list1GoodsImageHeight[]" value="{.list1.imageHeight}" />
+				<input type="hidden" name="list1_chg[]" value="N" />
+			</td>
+			<td class="its-td-align center">
+				<span class="{? .list2.image }highlight-link hand goodslist2 view{:}desc{/}" imageType="list2">보기</span>
+				<input type="hidden" name="list2GoodsImage[]" value="{.list2.image}" />
+				<input type="hidden" name="list2GoodsLabel[]" value="{.list2.label}" />
+				<input type="hidden" name="list2GoodsImageSeq[]" value="{.list2.image_seq}" />
+				<input type="hidden" name="list2GoodsImageWidth[]" value="{.list2.imageWidth}" />
+				<input type="hidden" name="list2GoodsImageHeight[]" value="{.list2.imageHeight}" />
+				<input type="hidden" name="list2_chg[]" value="N" />
+			</td>
+			<td class="its-td-align center">
+				<span class="{? .thumbView.image }highlight-link hand goodsthumbView view{:}desc{/}" imageType="thumbView">보기</span>
+				<input type="hidden" name="thumbViewGoodsImage[]" value="{.thumbView.image}" />
+				<input type="hidden" name="thumbViewGoodsLabel[]" value="{.thumbView.label}" />
+				<input type="hidden" name="thumbViewGoodsImageSeq[]" value="{.thumbView.image_seq}" />
+				<input type="hidden" name="thumbViewGoodsImageWidth[]" value="{.thumbView.imageWidth}" />
+				<input type="hidden" name="thumbViewGoodsImageHeight[]" value="{.thumbView.imageHeight}" />
+				<input type="hidden" name="thumbView_chg[]" value="N" />
+			</td>
+			<td class="its-td-align center">
+				<span class="{? .thumbCart.image }highlight-link hand goodsthumbCart view{:}desc{/}" imageType="thumbCart">보기</span>
+				<input type="hidden" name="thumbCartGoodsImage[]" value="{.thumbCart.image}" />
+				<input type="hidden" name="thumbCartGoodsLabel[]" value="{.thumbCart.label}" />
+				<input type="hidden" name="thumbCartGoodsImageSeq[]" value="{.thumbCart.image_seq}" />
+				<input type="hidden" name="thumbCartGoodsImageWidth[]" value="{.thumbCart.imageWidth}" />
+				<input type="hidden" name="thumbCartGoodsImageHeight[]" value="{.thumbCart.imageHeight}" />
+				<input type="hidden" name="thumbCart_chg[]" value="N" />
+			</td>
+			<td class="its-td-align center">
+				<span class="{? .thumbScroll.image }highlight-link hand goodsthumbScroll view{:}desc{/}" imageType="thumbScroll">보기</span>
+				<input type="hidden" name="thumbScrollGoodsImage[]" value="{.thumbScroll.image}" />
+				<input type="hidden" name="thumbScrollGoodsLabel[]" value="{.thumbScroll.label}" />
+				<input type="hidden" name="thumbScrollGoodsImageSeq[]" value="{.thumbScroll.image_seq}" />
+				<input type="hidden" name="thumbScrollGoodsImageWidth[]" value="{.thumbScroll.imageWidth}" />
+				<input type="hidden" name="thumbScrollGoodsImageHeight[]" value="{.thumbScroll.imageHeight}" />
+				<input type="hidden" name="thumbScroll_chg[]" value="N" />
+			</td>
+		</tr>
+			<!--{ / }-->
+		<!--{ / }-->
+	</tbody>
+</table>
+{ ? !images }<script>$("#multiadd").show();$("#multitxt").hide();</script>{ / }
+<!-- 상품 이미지 View :: END -->
+
+<!--{ ? goods.goods_seq }-->
+<!-- 워터마크 :: START -->
+<table class="info-table-style" id="watermark_tb" style="width:100%; border-top:0">
+	<colgroup>
+		<col width="15%" />
+		<col />
+	</colgroup>
+	<tr>
+		<td class="its-td-align center">
+			<div>워터마크 <span class="helpicon" title="워터마크란? 사용자가 이미지를 보는데 지장을 주지 않으면서 로고와 같은 마크가 이미지 원본에 삽입되는 기능으로<br/>이미지 도용을 방지할 수 있게 됩니다.<br/><br/>워터마크를 적용할 원본이미지 크기는 680*3000 이하로 등록해 주세요.<br/>워터마크는 상품정보 수정 시 등록된 상품 사진에 적용이 가능합니다."></span></div>
+		</td>
+		<td class="its-td-align center">
+			<span class="btn small"><button type="button" class="waterMarkImageApply">워터마크 적용하기</button></span>
+			<span class="btn small"><button type="button" class="waterMarkImageCancel">워터마크 제거하기</button></span>
+		</td>
+	</tr>
+</table>
+<!-- 워터마크 :: END -->
+<!--{ / }-->
+<!-- //상품 사진 -->
+
+<div class="item-title">상품 동영상
+	{? cfg_goods.video_use !='Y'  }<span class="desc"  style="font-weight:normal">동영상 기능을 사용하기 위해서는 설정> <a href="../setting/video"><span class="highlight-link hand">동영상</span></a>에서 세팅정보를 설정해 주셔야 합니다!</span>{/}
+</div>
+<table class="info-table-style videofiles_tables_images" id="videofiles_tables_images" style="width:100%">
+	<colgroup>
+		<col width="25%" />
+		<col/>
+		<col width="10%" />
+		<col width="10%" />
+	</colgroup>
+	<thead >
+		<tr>
+			<th class="its-th-align center" >상품상세페이지 상품이미지 영역에 노출</th>
+			<th class="its-th-align center" >동영상&nbsp;
+			<span class="btn small { ? cfg_goods.video_use =='Y' }{ : }gray{ / } disabled"><button type="button" class="{ ? cfg_goods.video_use =='Y'  }batchVideoRegist{/}" uptype="image" {? cfg_goods.video_use !='Y' }onclick="alert('설정>동영상에서 세팅정보를 설정해 주세요.');"{ / }>등록</button></span></th>
+			<th class="its-th-align center" >업로드 일시</th>
+			<th class="its-th-align center" >연결해제</th>
+		</tr>
+	</thead>
+	<tbody>
+		<!--{ ? (goods.file_key_w && uccdomain('fileswf',goods.file_key_w)) }-->
+		<tr class="goodsimagesizelay" >
+			<td class="its-td-align center" >
+				<div >
+					<img src="../images/common/img_video_position1.gif" > <br/>
+					<label ><input type="checkbox"  class="viewer_uselay" name="viewer_use[image][{videoimage.seq}]" value="Y" { ? goods.video_use == 'Y' }checked="checked"{ / }/>노출</label>
+						<select name="viewer_position[image][{videoimage.seq}]">
+						<option value="first" { ? videoimage.viewer_position=='first' }selected{ / }>맨앞에</option>
+						<option value="last" { ? videoimage.viewer_position=='last' }selected{ / }>맨뒤에</option>
+						</select><br/>
+					<div style="margin-right:30px;" align="right">
+					PC/테블릿용:<input type="text" name="pc_width[image][{videoimage.seq}]"   size="3" value="{ ? videoimage.pc_width }{videoimage.pc_width}{ : }400{ / }" class="line onlynumber video_size"   />pixel X <input type="text" name="pc_height[image][{videoimage.seq}]"  size="3" value="{ ? videoimage.pc_height }{videoimage.pc_height}{ : }300{ / }" class="line onlynumber video_size"   />pixel <br/>
+					모바일용:<input type="text" name="mobile_width[image][{videoimage.seq}]"   size="3" value="{ ? videoimage.mobile_width }{videoimage.mobile_width}{ : }320{/}" class="line onlynumber video_size_mobile"   />pixel X <input type="text" name="mobile_height[image][{videoimage.seq}]"  size="3" value="{ ? videoimage.mobile_height }{videoimage.mobile_height}{ : }240{ / }" class="line onlynumber video_size_mobile"   />pixel
+					<br/>
+					 <span class="desc" >(예: 320X240, 400X300(기본), 640X480, 720X480)</span>
+					 </div>
+				</div>
+			</td>
+			<td class="its-td-align center" >
+				<div id="goodsvideolay" class="videolay" seq="{videoimage.seq}" tmpcode="{videoimage.tmpcode}" >
+				<!--{ ? goods.file_key_w && uccdomain('fileswf',goods.file_key_w) }-->
+				<div align="center">
+					<table align="center" border=0><tr>
+					<td align="center">
+						<span class="GDDisplayVideoWrap hand">
+								<span class="gddisplaythumbnailvideo"  width="200" height="200" ></span>
+								<embed src="{=uccdomain('fileswf',goods.file_key_w)}" width="200" height="200" allowfullscreen="true" wmode="transparent" class="hide"></embed>
+								<img src="{=uccdomain('thumbnail',goods.file_key_w)}" width="200" height="200" >
+						</span>
+						<!-- <embed src="{=uccdomain('fileswf',goods.file_key_w)}" width="200" height="200" allowfullscreen="true" wmode="transparent" ></embed>-->
+					</td>
+					<td align="left" >
+					<div style="margin-left:10px;">
+					동영상링크 &nbsp;&nbsp;&nbsp;&nbsp; <span class="btn small "><button type="button" class="videourlbtn" htmlurl="{=uccdomain('fileswf',goods.file_key_w)}" htmlkey="{goods.file_key_w}" htmltype="link" >URL</button></span><br/>
+					HTML(Embed) <span class="btn small "><button type="button" class="videourlbtn" htmlurl="{=uccdomain('fileswf',goods.file_key_w)}" htmlkey="{goods.file_key_w}"  htmltype="embed" >URL</button></span><br/>
+					HTML(Object) <span class="btn small "><button type="button" class="videourlbtn" htmlurl="{=uccdomain('fileswf',goods.file_key_w)}" htmlkey="{goods.file_key_w}"  htmltype="object" >URL</button></span><br/>
+					동영상페이지 &nbsp; <span class="btn small "><button type="button" class="videourlbtn" htmlurl="{=uccdomain('fileurl',goods.file_key_w)}"  htmltype="page" >URL</button></span>
+					</div>
+					</td>
+					</tr>
+					</table>
+				</div>
+				<!--{ / }-->
+				</div>
+			</td>
+			<td class="its-td-align center" ><div id="goodsvideodatelay">{videoimage.r_date}</td>
+			<td class="its-td-align center" >
+				<div id="goodsvideodellay" class="videodellay" seq="{videoimage.seq}" tmpcode="{videoimage.tmpcode}"  >
+					<!--{ ? goods.file_key_w && uccdomain('fileswf',goods.file_key_w) }-->
+					<input type="hidden" name="videofiles[image][{videoimage.seq}]" value="{videoimage.seq}" ><input type="hidden" name="file_key_w[image][{videoimage.seq}]" value="{goods.file_key_w}" ><input type="hidden" name="file_key_i[image][{videoimage.seq}]" value="{goods.file_key_i}" ><input type="checkbox" name="video_del[image][{videoimage.seq}]" value="1" ><!--{ / }-->
+				</div>
+			</td>
+		</tr>
+		<!--{ : }-->
+		<tr id="videofiles_tables_nonetd_img" ><td colspan="5" class="its-td-align center desc" >등록된 동영상이 없습니다.</td></tr>
+		<!--{ / }-->
+	</tbody>
+</table>
+<table class="info-table-style videofiles_tables mt10" style="width:100%">
+	<colgroup>
+		<col width="25%" />
+		<col width="5%" />
+		<col/>
+		<col width="10%" />
+		<col width="10%" />
+	</colgroup>
+	<thead >
+		<tr>
+			<th class="its-th-align center" >상품상세페이지 상품설명 영역에 노출</th>
+			<th class="its-th-align center" >순서</th>
+			<th class="its-th-align center" >동영상&nbsp;
+				<span class="btn small {? cfg_goods.video_use =='Y'}{ : }gray disabled{ / } ">
+					<button  id="videofiles_tables" type="button" class="{ ? cfg_goods.video_use =='Y' }batchVideoRegist{ / }"  uptype="contents" >동영상 등록</button>
+				</span>
+			</th>
+			<th class="its-th-align center" >업로드 일시</th>
+			<th class="its-th-align center" >연결해제</th>
+		</tr>
+	</thead>
+	<tbody>
+		<!--{ @ goodsvideofiles }-->
+		<tr>
+			<td class="its-td-align center" >
+				<img src="../images/common/img_video_position2.gif" > <br/>
+				<label ><input type="checkbox" class="viewer_uselay" name="viewer_use[contents][{.seq}]" value="Y" { ? .viewer_use == 'Y' } checked="checked"{/}/>노출</label><br/>
+				<div style="margin-right:30px;" align="right">
+				PC/테블릿용:<input type="text" name="pc_width[contents][{.seq}]"   size="3" value="{ ? .pc_width }{.pc_width}{ : }400{ / }" class="line onlynumber video_size"   />pixel X <input type="text" name="pc_height[contents][{.seq}]"  size="3" value="{? .pc_height }{.pc_height}{ : }300{ / }" class="line onlynumber video_size"/>pixel <br/>
+				모바일용:<input type="text" name="mobile_width[contents][{.seq}]"   size="3" value="{ ? .mobile_width }{.mobile_width}{ : }320{/}" class="line onlynumber video_size_mobile"   />pixel X <input type="text" name="mobile_height[contents][{.seq}]"  size="3" value="{? .mobile_height }{.mobile_height}{ : }240{ / }" class="line onlynumber video_size_mobile"/>pixel
+				<br/>
+				 <span class="desc" >(예: 320X240, 400X300(기본), 640X480, 720X480)</span>
+				 </div>
+			</td>
+			<td class="its-td-align center videomove hand" ><img src="../images/common/icon_move.gif" class="hand"></td>
+			<td class="its-td-align center" >
+				<div id="videolay{.seq}" class="videolay" seq="{.seq}" tmpcode="{.tmpcode}" style="margin-right:50px;">
+				<!--{ ? .file_key_w && uccdomain('fileswf',.file_key_w) }-->
+				<div align="center">
+					<table align="center" border=0>
+						<tr>
+							<td align="center">
+								<span class="GDDisplayVideoWrap  hand" >
+									<span class="gddisplaythumbnailvideo"  width="200" height="200" ></span>
+									<embed src="{=uccdomain('fileswf',.file_key_w)}" width="200" height="200"  allowfullscreen="true" wmode="transparent" class="hide"></embed>
+									<img src="{=uccdomain('thumbnail',.file_key_w)}" width="200" height="200" >
+								</span>
+								<!-- <embed src="{=uccdomain('fileswf',.file_key_w)}" width="200" height="200"  allowfullscreen="true" wmode="transparent" ></embed> -->
+							</td>
+							<td align="left" >
+								<div style="margin-left:10px;">
+								동영상링크 &nbsp;&nbsp;&nbsp;&nbsp; <span class="btn small "><button type="button" class="videourlbtn" htmlurl="{=uccdomain('fileswf',.file_key_w)}" htmlkey="{.file_key_w}" htmltype="link" >URL</button></span><br/>
+								HTML(Embed) <span class="btn small "><button type="button" class="videourlbtn" htmlurl="{=uccdomain('fileswf',.file_key_w)}" htmlkey="{.file_key_w}"  htmltype="embed" >URL</button></span><br/>
+								HTML(Object) <span class="btn small "><button type="button" class="videourlbtn" htmlurl="{=uccdomain('fileswf',.file_key_w)}" htmlkey="{.file_key_w}"  htmltype="object" >URL</button></span><br/>
+								동영상페이지 &nbsp; <span class="btn small "><button type="button" class="videourlbtn" htmlurl="{=uccdomain('fileurl',.file_key_w)}"  htmltype="page" >URL</button></span>
+								</div>
+							</td>
+						</tr>
+					</table>
+				</div>
+				<!--{/}-->
+				</div>
+			</td>
+			<td class="its-td-align center" >{.r_date}</td>
+			<td class="its-td-align center" ><div id="videodellay{.seq}" class="videodellay" seq="{.seq}" tmpcode="{.tmpcode}"  ><!--{? .file_key_w && uccdomain('fileswf',.file_key_w) }-->
+			<input type="hidden" name="videofiles[contents][]" value="{.seq}" ><input type="hidden" name="file_key_w[contents][{.seq}]" value="{.file_key_w}" ><input type="hidden" name="file_key_i[contents][{.seq}]" value="{.file_key_i}" ><input type="checkbox" name="video_del[contents][{.seq}]" value="1" ><!--{/}--></div></td>
+		</tr>
+		<!--{ : }-->
+		<tr id="videofiles_tables_nonetd"><td colspan="5" class="its-td-align center desc" >등록된 동영상이 없습니다.</td></tr>
+		<!--{ / }-->
+	</tbody>
+</table>
+<!-- //상품 동영상 -->
+
+<a name="09" alt="설명"></a>
+<div class="item-title">상품 설명
+	<span class="btn small" id="goodscontentsbtn"><button type="button" onclick="view_editor_pop('goodscontents','save');">등록</button></span>
+	<span class="btn small"><button type="button" onclick="contents_copy();">모바일용 설명에 동일 적용</button></span>
+</div>
+<div style="padding:5px 10px 0px 5px">
+	<textarea class="hide" name="contents" id="goodscontents"  style="width:100%; height:150px;" contentHeight="450px" readonly>{goods.contents}</textarea>
+	<div class="contents_view" id="goodscontents_view">{goods.contents}</div>
+	<!--{ ? socialcpuse }-->
+	<!--<label><input type="checkbox" name="pc_mapView" class="mapView" value="Y" disabled="disable" {? goods.pc_mapview == 'Y'}checked{/} /> 상품의 필수 옵션 중 장소(지역) 정보가 있을 경우 장소 위치를 지도로 안내하겠습니다.</label>-->
+	<!--{ / }-->
+</div>
+<div class="option-message" style="margin:0 0 0 5px; border:1px solid #dadada; padding:10px 5px; background-color:#f1f1f1;">
+	<ul class="desc">
+		<li style="margin-bottom:5px">
+			<!--{ ? traffic == 'unlimit' }-->
+			설명 영역에 등록된 이미지는 외부링크를 지원하지 않습니다.
+			<!--{ : }-->
+			외부마켓(11번가, G마켓, 오션 등)에 판매 시 이미지호스팅 서비스 이용을 권장 드립니다.
+			<!--{ / }-->
+			&nbsp;&nbsp;
+			<span class="btn small"><button type="button" class="open_new_popup" href="https://imagehosting.gabia.com/service">이미지호스팅 신청</button></span>
+			<span class="btn small"><button type="button" class="open_new_popup" href="http://imagetool.gabia.com/login">이미지호스팅 관리</button></span>
+			<span class="btn small"><button type="button" id="openmarketimghostingftp">이미지 URL 변경</button></span>
+		</li>
+		<li style="margin-bottom:5px">
+			등록된 워터마크가 있을 경우 워터마크가 자동 적용됩니다. 현재 등록된 워터마크가
+			{ ? config_watermark.use_watermark}있습니다.{:}없습니다.{/}
+			&nbsp;&nbsp;
+			<span class="btn small"><button type="button" class="waterMarkImageSetting">워터마크 설정</button></span>
+		</li>
+		<li style="margin-bottom:0">동영상 및 플래시 삽입이 가능합니다.</li>
+	</ul>
+</div>
+<!-- //PC/테블릿용 상품 설명 -->
+
+<div class="item-title">모바일용 상품 설명
+	<input type="hidden" name="mobile_contents_copy" value="{=goods.mobile_contents_copy}" />
+	<span class="btn small" id="mobilecontentsbtn"><button type="button" onclick="view_editor_pop('mobile_contents','save');"> 등록</button></span>
+</div>
+<div style="padding:0px 10px 0px 5px">
+	<textarea class="hide" name="mobile_contents" id="mobile_contents" style="width:100%;height:150px;" readonly>{goods.mobile_contents}</textarea>
+	<div class="contents_view {?goods.mobile_contents_copy!='N'}hide{/}" id="mobile_contents_view">{goods.mobile_contents}</div>
+
+	<div id="mobile_contents_desc" class="{?goods.mobile_contents_copy=='N'}hide{/} desc">
+		{ ? goods.mobile_contents_copy=='Y' }PC용 상품 설명과 동일합니다. &nbsp; <span class="highlight-link textbottom hand" onclick="view_editor_pop('mobile_contents','view');"">미리보기</span>{ : }등록 버튼을 클릭하여 등록해 주세요.{ / }
+	</div>
+</div>
+<!-- //모바일 상품설명 -->
+
+<!--{ ? socialcpuse }-->
+<div class="item-title">티켓 사용 장소 지도 안내
+	<span class="desc normal">설정><span class="highlight-link hand" onclick="window.open('../setting/multi');">상점정보</span>에서 지도API 설정 및 상품 필수옵션에 장소의 주소를 등록 하셔야 지도로 안내되어집니다</span>
+</div>
+<table class="info-table-style"  style="width:100%;">
+	<colgroup>
+		<col width="15%" />
+		<col width="" />
+	</colgroup>
+	<tr>
+		<td class="its-th-align center">
+			지도
+		</td>
+		<td class="its-td">
+			<label><input type="checkbox" name="m_mapView" class="mapView" value="Y" disabled="disable" { ? goods.m_mapview == 'Y' }checked{ / } /> 상품의 필수 옵션 중 장소(지역) 정보가 있을 경우 장소 위치를 지도로 안내하겠습니다.</label>
+		</td>
+	</tr>
+</table>
+<!-- //티켓 사용 장소 지도 안내 -->
+<!--{ / }-->
+
+<div class="item-title">공용 정보
+	<span class="btn small" id="commoncontentsbtn"><button type="button" onclick="view_editor_pop('commonContents','save');"> 등록 </button></span>
+</div>
+<div style="padding:0px 10px 0px 5px">
+	<div class="mb10">
+		<span class="desc" style="font-weight:normal"> 배송, 반품, 환불 등 소비자에게 알려 드리고자 하는 정보입니다.</span>&nbsp;
+	</div>
+	<input type="hidden" name="info_name_view" value="" />
+	<input type="hidden" name="info_select_view" value="" />
+	<input type="hidden" name="info_select_seq" id="info_select_seq" value="{=goods.info_seq}" />
+	<textarea class="hide" name="commonContents" id="commonContents" style="width:100%;height:150px;" title="" readonly>{ ? config_goods.common_contents }{config_goods.common_contents}{ : }{goods.common_contents}{ / }</textarea>
+	<div class="contents_view" id="commonContents_view">{ ? config_goods.common_contents }{config_goods.common_contents}{ : }{goods.common_contents}{ / }</div>
+</div>
+<!-- //공용정보 영역 -->
+
+<!--{ ? serviceLimit('H_NFR') }-->
+<!-- ## 빅데이터 -->
+<a name="10" alt="추천상품"></a>
+<table width="100%" cellpadding="0" cellspacing="0" class="mt20">
+	<tr>
+		<td>
+			<div class="item-title">추천상품
+				 - ○○○고객이 현재 보고 있는 상품 기준
+				<span class="btn small"><button type="button" onclick="openGoodsRelationDisplayPopup('bigdata')">디스플레이 설정하기</button></span>
+			</div>
+			<span class="desc" style="font-weight:normal;"></span>
+		</td>
+		<td align="right">
+			<span class="btn small orange"><button type="button" id="btn_bigdata_screen_p" >안내)데스크탑 화면</button></span>
+			<span class="btn small orange"><button type="button" id="btn_bigdata_screen_m">안내)모바일 화면</button></span>
+		</td>
+	</tr>
+</table>
+<table class="info-table-style bigdataGoodsContainer" style="width:100%">
+	<colgroup>
+		<col width="15%" />
+		<col />
+	</colgroup>
+	<tbody>
+		<tr>
+			<th class="its-th">자동 선정</th>
+			<td class="its-td bigdataGoodsContainer">
+				<span class="btn small gray hide"><button type="button" class="bigdataCriteriaButton displayCriteriaType" dp_id='bigdataCriteria' kind='bigdata' auto_type='bigdata'>조건 선택</button></span>
+				<div class="clearbox" style="height:5px;"></div>
+				<input type='hidden' class="displayCriteriaBigdata" id="bigdataCriteria" name='bigdataCriteria' value="{goods.bigdata_criteria}" goods_seq="{_GET.no}"/>
+				<div class="displayCriteriaBigdataDesc"></div>
+			</td>
+		</tr>
+	</tbody>
+</table>
+<!-- //추천상품 -->
+<!--{ / }-->
+
+<div class="item-title">추천상품
+	 - ○○○고객의 최근 행동 기준
+	<span class="btn small"><button type="button" onclick="openGoodsRelationDisplayPopup('relation')">디스플레이 설정하기</button></span>
+</div>
+<div class="desc ml10 mb5">└ 행동 : 최근 본 상품, 장바구니 상품, 위시리스트 상품, 좋아요한 상품, 재입고알림요청 상품, 검색 상품, 구매 상품</div>
+<table class="info-table-style relationGoodsContainer" style="width:100%">
+	<colgroup>
+		<col width="15%" />
+		<col />
+	</colgroup>
+	<tbody>
+		<tr>
+			<td class="its-th">
+				<label><input type="radio" name="relation_type" value="AUTO" checked="checked" /> 자동 선정</label>
+			</td>
+			<td class="its-td">
+				<div id="relationGoodsAutoContainer">
+					<span class="btn small gray hide"><button type="button" class="relationCriteriaButton displayCriteriaType" dp_id='relationCriteria' use_id='auto_condition_use' kind='relation' auto_type="auto">조건 선택</button></span>
+					<div class="clearbox" style="height:5px;"></div>
+					<input type='hidden' class="displayCriteria" id="relationCriteria" name='relation_criteria' value="{?goods.relation_criteria}{goods.relation_criteria}{:config_goods.relation_criteria}{config_goods.relation_criteria}{/}" goods_seq="{_GET.no}" />
+					<input type='hidden' class="auto_condition_use" id="auto_condition_use" name='auto_condition_use' value="{goods.auto_condition_use}" />
+
+					<div class="displayCriteriaDesc"></div>
+				</div>
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th">
+				<label><input type="radio" name="relation_type" value="MANUAL" /> 직접 선정</label>
+			</th>
+			<td class="its-td">
+				<div id="relationGoodsSelectContainer">
+					<span class="btn small"><button type="button" class="relationGoodsButton" dp_id="relationGoods">상품검색</button></span>
+					<div class="clearbox" style="height:5px;"></div>
+					<div id="relationGoods">
+						<!--{ @ relation }-->
+						<div class='goods fl move'>
+							<div align='center' class='image'>
+								<img class="goodsThumbView" alt="" src="{=viewImg(.goods_seq,'thumbView')}" width="50" height="50">
+							</div>
+							<div align='center' class='name' style='width:70px;overflow:hidden;white-space:nowrap;'>{.goods_name}</div>
+							<div align='center' class='price'>{=number_format(.price)}</div>
+							<input type='hidden' name='relationGoods[]' value='{.goods_seq}' />
+							<input type="hidden" name="relationGoodsSeq[{.goods_seq}]" value="{.relationgoods_seq}" />
+						</div>
+						<!--{ / }-->
+					</div>
+					<div id="relationGoodsSelect"></div>
+				</div>
+			</td>
+		</tr>
+	</tbody>
+</table>
+<!-- //추천상품 -->
+
+<!--{ ? serviceLimit('H_AD') }-->
+<div class="item-title">판매자 추천상품
+	- ○○○고객의 최근 행동 기준 <span class="btn small"><button type="button" onclick="openGoodsRelationDisplayPopup('relation_seller')">디스플레이 설정하기</button></span>
+</div>
+<div class="desc ml10 mb5">└ 행동 : 최근 본 상품, 장바구니 상품, 위시리스트 상품, 좋아요한 상품, 재입고알림요청 상품, 검색 상품, 구매 상품</div>
+<table class="info-table-style relationSellerGoodsContainer" style="width:100%">
+	<colgroup>
+		<col width="15%" />
+		<col />
+	</colgroup>
+	<tbody>
+	<tr>
+		<td class="its-th">
+			<label><input type="radio" name="relation_seller_type" value="AUTO" checked="checked" /> 자동 선정</label>
+		</td>
+		<td class="its-td">
+			<div id="relationSellerGoodsAutoContainer">
+				<span class="btn small gray hide"><button type="button" class="relationCriteriaButton displayCriteriaType" dp_id='relationSellerCriteria' use_id='' kind='relation_seller' auto_type="auto">조건 선택</button></span>
+				<div class="clearbox" style="height:5px;"></div>
+				<input type='hidden' class="displayCriteria" id="relationSellerCriteria" name='relation_seller_criteria' value="{goods.relation_seller_criteria}" goods_seq="{_GET.no}" />
+				<div class="displayCriteriaDesc"></div>
+			</div>
+		</td>
+	</tr>
+	<tr>
+		<th class="its-th">
+			<label><input type="radio" name="relation_seller_type" value="MANUAL" /> 직접 선정</label>
+		</th>
+		<td class="its-td">
+			<div id="relationSellerGoodsSelectContainer">
+				<span class="btn small"><button type="button" class="relationGoodsButton" dp_id="relationSellerGoods">상품검색</button></span>
+				<div class="clearbox" style="height:5px;"></div>
+				<div id="relationSellerGoods">
+					<!--{ @ relation_seller }-->
+					<div class='goods fl move'>
+						<div align='center' class='image'>
+							<img class="goodsThumbView" alt="" src="{=viewImg(.goods_seq,'thumbView')}" width="50" height="50">
+						</div>
+						<div align='center' class='name' style='width:70px;overflow:hidden;white-space:nowrap;'>{.goods_name}</div>
+						<div align='center' class='price'>{=number_format(.price)}</div>
+						<input type='hidden' name='relationSellerGoods[]' value='{.goods_seq}' />
+						<input type="hidden" name="relationSellerGoodsSeq[{.goods_seq}]" value="{.relationgoods_seq}" />
+						<div align="center" class="provider_name red">{.provider_name}</div>
+					</div>
+					<!--{ / }-->
+				</div>
+				<div id="relationSellerGoodsSelect"></div>
+			</div>
+		</td>
+	</tr>
+	</tbody>
+</table>
+<!-- //판매자 추천상품 -->
+<!--{ / }-->
+
+<div class="item-title">네이버쇼핑/다음쇼핑하우 전달 데이터
+	<span class="desc" style=" font-weight:normal;">
+		<label onclick="chgfeedinfo();"><input type="checkbox" name="feed_status" value="N" { ? goods.feed_status=='N' }checked="checked"{ / } /> 이 상품의 정보는 전달하지 않겠습니다.</label>
+	</span>
+</div>
+<table class="info-table-style" id="feed_table" style="width:100%">
+	<colgroup>
+		<col width="15%" />
+		<col width="35%"/>
+		<col width="15%"/>
+		<col />
+	</colgroup>
+	<tbody>
+		<tr>
+			<th class="its-th-align center">
+				상품명
+				<span class="btn small orange"><button type="button" onClick="javascript:helperMessage('replaceCode');">치환코드</button></span>
+			</th>
+			<td class="its-td-align left" style="padding-left:20px;">
+				<select name="feed_goods_use" id="feed_goods_use">
+					<option value='N' { ? goods.feed_goods_use != 'Y' }selected{ / }>마케팅 > 입점마케팅 설정</option>
+					<option value='Y' { ? goods.feed_goods_use == 'Y' }selected{ / }>개별설정</option>
+				</select>
+				<span id="feed_goods_name_view" class="{ ? goods.feed_goods_use != 'Y' }hide{ / }">
+					<input type="text" name="feed_goods_name" id="feed_goods_name" class="input-box-default-text line" size="35" value="{goods.feed_goods_name}" title="" { ? goods.feed_goods_use != 'Y' }disabled{ / }/>
+				</span>
+
+			</td>
+			<th class="its-th-align center">검색어</th>
+			<td class="its-td-align left" style="padding-left:20px;">
+				<len><input type="text" name="openmarket_keyword" class="line cal-len" maxlength="1000" size="60%" value="{goods.openmarket_keyword}" title="태그는 ,(콤마)로 구분됩니다" onkeyup="calculate_input_len(this);" onblur="calculate_input_len(this);" /> <span class="view-len">0</span></len>
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th-align center">
+				상품상태
+				<span class="helpicon" title="- '신상품'은 판매된 적 없는 신상품을 의미합니다.<br/>- '중고'상품은 한번 판매 되었거나 사용되었던 상품을 의미합니다.<br/>- '리퍼'(리퍼비쉬)상품은 한번 판매되었던 상품이 제조사의 A/S를 거쳐서 재판매되는 제품을 의미합니다.<br/>- '전시'상품은 사용되어진 적은 없으나 매장 전시 등으로 인해 사용감이 있는 제품을 의미합니다.<br/>- '반품'상품은 판매되었다가 반품되어 재판매 하는 상품을 의미합니다.<br/>- '스크래치' 상품은 이동/보관 중에 생긴 스크래치로 인해 상품가치가 저하되었거나 일부 하자가 있는 상품을 의미합니다.<br/>&nbsp;&nbsp;(스크래치로 인해 '반품'된 상품은 스크래치 상품으로 표기합니다.)<br/>- 해당 상품이 상품상태를 표기하여야 하는 상품이나(중고,리퍼 등) 표기되지 않고 전달되어 신상품으로 처리되는 경우,<br/>&nbsp;&nbsp;상품 삭제 후 복구하여 드리지 않으므로 정확하게 표기하여 주시기 바랍니다.<br/>- 상품이 삭제되는 경우 클린프로그램 적용되어 클린등급이 하락 할 수 있으므로 주의 부탁드리겠습니다."></span>
+			</th>
+			<td class="its-td-align left" style="padding-left:20px;">
+				<select name="feed_condition">
+					<option value="">선택</option>
+					<option value="신상품" {?goods.feed_condition=='신상품'}selected{/}>신상품</option>
+					<option value="중고" {?goods.feed_condition=='중고'}selected{/}>중고</option>
+					<option value="리퍼" {?goods.feed_condition=='리퍼'}selected{/}>리퍼</option>
+					<option value="전시" {?goods.feed_condition=='전시'}selected{/}>전시</option>
+					<option value="반품" {?goods.feed_condition=='반품'}selected{/}>반품</option>
+					<option value="스크레치" {?goods.feed_condition=='스크레치'}selected{/}>스크레치</option>
+				</select>
+			</td>
+			<th class="its-th-align center">판매방식 구분</th>
+			<td class="its-td-align left" style="padding-left:20px;">
+				<select name="product_flag">
+					<option value="">선택</option>
+					<option value="도매" {?goods.product_flag=='도매'}selected{/}>도매</option>
+					<option value="렌탈" {?goods.product_flag=='렌탈'}selected{/}>렌탈</option>
+					<option value="대여" {?goods.product_flag=='대여'}selected{/}>대여</option>
+					<option value="예약판매" {?goods.product_flag=='예약판매'}selected{/}>예약판매</option>
+					<option value="구매대행" {?goods.product_flag=='구매대행'}selected{/}>구매대행</option>
+				</select>
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th-align center">
+				별도 설치비 유무
+				<span class="helpicon" title="- 일반적으로 설치가 필요한 상품에 대해 , 설치비가 추가로 발생할 경우 ‘설치비 추가’ 선택<br/>&nbsp;&nbsp;(상품정보제공고시 >계절가전 (에어컨 /온풍기 )> 추가설치 비용 항목 등)<br/>- 설치비가 이미 가격에 포함되어 있거나, 추가 설치비가 필요하지 않은 상품일 경우 선택하지 않음<br/>- 기본 설치비가 추가로 부과되는 상품이나 ‘설치비 추가’ 를 선택 하지 않는 경우<br/>&nbsp;&nbsp;네이버에서 등록된 상품을 삭제 처리 될 수 있으니 주의 요망"></span>
+			</th>
+			<td class="its-td-align left" style="padding-left:20px;">
+				<select name="installation_costs">
+					<option value="">선택</option>
+					<option value="Y" {?goods.installation_costs=='Y'}selected{/}>설치비 추가</option>
+				</select>
+			</td>
+			<th class="its-th-align center">
+				병행수입 및 주문제작여부
+				<span class="helpicon" title="- 주문제작 상품이란 판매 당시 제작이 진행되어 있지 않아서 제작에서 배송되기까지 일정 시일이 소요되는 상품을 의미합니다.<br/>- 수공예 물품, 주문제작 가구 등이 이에 해당하며 인쇄물, 판촉물 등은 이에 해당하지 않습니다."></span>
+			</th>
+			<td class="its-td-align left" style="padding-left:20px;">
+				<select name="compound_state">
+					<option value="">선택</option>
+					<option value="parallel_import" {?goods.compound_state=='parallel_import'}selected{/}>병행수입</option>
+					<option value="order_made" {?goods.compound_state=='order_made'}selected{/}>주문제작</option>
+				</select>
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th-align center">상품가격</th>
+			<td class="its-td-align left" style="padding-left:20px;">
+				마케팅 > <a href="javascript:goSetLink('../marketing/marketplace_url');" class="setlink" onfocus="this.blur();"><span class="highlight-link  hand">입점마케팅 설정</span></a>
+			</td>
+			<th class="its-th-align center">카드무이자할부</th>
+			<td class="its-td-align left" style="padding-left:20px;">
+				마케팅 > <a href="javascript:goSetLink('../marketing/marketplace_url');" class="setlink" onfocus="this.blur();"><span class="highlight-link hand">입점마케팅 설정</span></a>
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th-align center">
+				쿠폰다운로드 필요여부
+				<span class="helpicon" title="- 네이버 쇼핑에 노출되는 상품가격 (= 제휴 할인가 )이 쇼핑몰 상품페이지에 표시된 가격과 다르고,<br/>&nbsp;&nbsp;팝업화면 등에서 별도의 쿠폰을 다운로드 받아야 해당가격으로 구매할 수 있을 경우 다운로드 ‘필요’ 선택<br/>- 가격이 같고 쿠폰 다운로드 할 필요가 없을 경우에는 선택하지 않음"></span>
+			</th>
+			<td class="its-td-align left" style="padding-left:20px;">
+				마케팅 > <a href="javascript:goSetLink('../marketing/marketplace_url');" class="setlink" onfocus="this.blur();"><span class="highlight-link hand">입점마케팅 설정</span></a>
+			</td>
+			<th class="its-th-align center">브랜드</th>
+			<td class="its-td-align left" style="padding-left:20px;">
+				마케팅 > <a href="javascript:goSetLink('../marketing/marketplace_url');" class="setlink" onfocus="this.blur();"><span class="highlight-link hand">입점마케팅 설정</span></a>
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th-align center">이미지</th>
+			<td class="its-td-align left" style="padding-left:20px;">
+				마케팅 > <a href="javascript:goSetLink('../marketing/marketplace_url');" class="setlink" onfocus="this.blur();"><span class="highlight-link hand">입점마케팅 설정</span></a>
+			</td>
+			<th class="its-th-align center">
+				최소구매수량
+				<span class="helpicon" title="※ (주의) 가격은 실제 구매 가능한 가격으로 전송됩니다. ( 단위가격 * 최소구매수량 )"></span>
+			</th>
+			<td class="its-td-align left" style="padding-left:20px;">자동</td>
+		</tr>
+		<tr>
+			<th class="its-th-align center">해외 구매 대행 및 성인상품</th>
+			<td class="its-td-align left" style="padding-left:20px;">자동</td>
+			<th class="its-th-align center">모델명, 카테고리, 작성리뷰 수</th>
+			<td class="its-td-align left" style="padding-left:20px;">자동</td>
+		</tr>
+		<tr>
+			<th class="its-th-align center">이벤트</th>
+			<td class="its-td-align left" style="padding-left:20px;" colspan="3">
+				<input type="text" name="feed_evt_sdate" value="{?strtotime(goods.feed_evt_sdate)>0}{goods.feed_evt_sdate}{/}" class="datepicker line" readonly maxlength="10" size="10" />	-
+				<input type="text" name="feed_evt_edate" value="{?strtotime(goods.feed_evt_edate)>0}{goods.feed_evt_edate}{/}" class="datepicker line" readonly  maxlength="10" size="10" />
+				&nbsp;&nbsp;&nbsp;<len><input type="text" name="feed_evt_text" class="cal-len line" value="{goods.feed_evt_text}" onkeyup="calculate_input_len(this);" onblur="calculate_input_len(this);" size="40" maxlength="100" /><span class="view-len">0</span></len></td>
+		</tr>
+		<tr>
+			<th class="its-th-align center">노출 배송비</th>
+			<td class="its-td-align left" style="padding-left:20px;height:45px;" colspan="3">
+				<table cellpadding="0" cellspacing="0" border="0" width="100%">
+				<colgroup>
+					<col width="150px" />
+					<col />
+					<col />
+				</colgroup>
+				<tr>
+					<td>
+						<select name="feed_ship_type" id="feed_shipp_type" onchange="feed_ship_chk();">
+							<option value="G" {?goods.feed_ship_type=='G' || !goods.feed_ship_type}selected{/}>설정된 배송그룹</option>
+							<option value="S" {?goods.feed_ship_type=='S'}selected{/}>통합설정</option>
+							<option value="E" {?goods.feed_ship_type=='E'}selected{/}>개별설정</option>
+						</select>
+					</td>
+					<td>
+						<div class="epTxt epcls" style="line-height:25px;">
+							<span class="ep_std_area">기본 배송비 : <span class="ep_std_txt">-</span></span>
+							<br/>
+							<span class="ep_add_area">추가 배송비 : <span class="ep_add_txt">-</span></span>
+						</div>
+						<div class="epSel epcls hide" style="line-height:30px;">
+							<label><input type="radio" name="feed_pay_type" value="free" {?!goods.feed_pay_type || goods.feed_pay_type == 'free'}checked{/}> 무료</label>
+							&nbsp;
+							<label><input type="radio" name="feed_pay_type" value="fixed" {?goods.feed_pay_type == 'fixed'}checked{/}> 유료</label>
+							<input type="text" name="feed_std_fixed" class="line onlynumber" style="width:50px;text-align:right;" value="{=goods.feed_std_fixed}" {?goods.feed_pay_type!='fixed'}disabled{/}> 원
+							&nbsp;
+							<label><input type="radio" name="feed_pay_type" value="postpay" {?goods.feed_pay_type=='postpay'}checked{/}> 착불</label>
+							<br/>
+							<input type="text" name="feed_add_txt" id="feed_add_txt" class="line" style="width:250px;" value="{=goods.feed_add_txt}" title="예) 도서산간 5천원 추가" {?goods.feed_pay_type=='postpay'}disabled{:}{/}> (<span id="addcnt">0</span>/50)
+						</div>
+					</td>
+					<td>
+						<div class="epLink epcls hide">
+							마케팅 > <a href="javascript:goSetLink('../marketing/marketplace_url');" class="setlink" onfocus="this.blur();"><span class="highlight-link hand">입점마케팅 설정</span></a>
+						</div>
+					</td>
+				</tr>
+				</table>
+			</td>
+		</tr>
+	</tbody>
+</table>
+<!-- //EP 전달 데이터 -->
+
+<a name="11" alt="관리 메모"></a>
+<br class="table-gap" />
+<a name="14" alt="관리 메모"></a>
+<table class="info-table-style" style="width:100%">
+	<colgroup>
+		<col width="50%" />
+		<col width="50%" />
+	</colgroup>
+	<thead>
+		<tr>
+			<th class="its-th-align center"><a name="tb_goods_log">상품 관리 메모</a></th>
+			<th class="its-th-align center">처리 내역</th>
+		</tr>
+	</thead>
+	<tbody>
+		<tr>
+			<td class="its-td-align center">
+				<textarea name="adminMemo"  style="width:98%" rows="5">{goods.admin_memo}</textarea>
+			</td>
+			<td class="its-td-align center">
+				<div style="overflow:auto;height:60px;width:98%;border:1px solid #cccccc;padding: 10px 5px;background:#f7f7f7;text-align:left;">{goods.admin_log}</div>
+				<textarea name="admin_log" style="display:none;">{goods.admin_log}</textarea>
+			</td>
+		</tr>
+	</tbody>
+</table>
+<!-- //관리 메모 -->
+</form>
+
+<!----↑↑↑↑↑상품등록 및 수정 끝↓↓↓↓↓각종 레이어 팝업 시작 ---->
+<!--카테고리 연결 레이어-->
+<div id="categoryPopup" class="hide">
+	<form name="categoryConnectFrm" method="post" action="../goods_process/category_connect" target="actionFrame">
+	<div class="clearbox">
+		<div style="float:left;width:3%;padding-top:40px;"><input type="radio" name="categoryInputMethod" value="select" checked="checked"></div>
+		<div style="float:left;width:97%">
+		<table  class="simplelist-table-style" style="width:100%">
+			<colgroup>
+				<col width="25%" />
+				<col width="25%" />
+				<col width="25%" />
+				<col width="25%" />
+			</colgroup>
+			<thead>
+				<tr>
+					<th>1차 카테고리</th>
+					<th>2차 카테고리</th>
+					<th>3차 카테고리</th>
+					<th>4차 카테고리</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td class="center">
+						<div><select class="line" name="category1" size="4" style="width:100%"></select></div>
+					</td>
+					<td class="center">
+						<div><select class="line" name="category2" size="4" style="width:100%"></select></div>
+					</td>
+					<td class="center">
+						<div><select class="line" name="category3" size="4" style="width:100%"></select></div>
+					</td>
+					<td class="center">
+						<div><select class="line" name="category4" size="4" style="width:100%"></select></div>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+		</div>
+	</div>
+
+	<div style="height:30px"></div>
+
+	<div class="clearbox">
+		<div style="float:left;width:3%;padding-top:5px"><input type="radio" name="categoryInputMethod" value="lastSelect"></div>
+		<div style="float:left;width:97%">
+		<select class="line" name="categoryLastRegist" style="width:100%">
+			<option value="">-- 최근 등록한 카테고리 --</option>
+			<!--{ @last_categories }-->
+			<option value="{.category_code}">{.title}</option>
+			<!--{ / }-->
+		</select>
+		</div>
+	</div>
+
+	<div style="height:30px"></div>
+
+	<div class="clearbox">
+		<div style="float:left;width:3%;padding-top:5px"><input type="radio" name="categoryInputMethod" value="input"></div>
+		<div style="float:left;width:97%">
+		<input type="text" name="category_input[]" value="" style="width:23%" class="pcate_input"/>
+		<input type="text" name="category_input[]" value="" style="width:23%" class="pcate_input"/>
+		<input type="text" name="category_input[]" value="" style="width:23%" class="pcate_input"/>
+		<input type="text" name="category_input[]" value="" style="width:23%" class="pcate_input"/>
+		</div>
+	</div>
+	<div style="height:30px"></div>
+
+	<div align="center" style="padding:10px;"><span class="btn large"><button type="button" id="categoryConnect" onclick="this.form.submit();">카테고리 연결</button></span></div>
+
+	<div style="height:30px"></div>
+
+	<div class="clearbox">
+	<table width="100%" class="info-table-style">
+		<tr>
+			<th class="its-th">
+				카테고리 기능 안내
+			</th>
+		</tr>
+		<tr>
+			<td class="its-td">
+				카테고리 분류를 통하여 해당 상품을 체계적으로 관리하게 됩니다.<br/>
+				상품상세페이지에서는 대표카테고리가 해당 상품의 카테고리로 보여지며,<br/>
+				카테고리 페이지에서는 해당 카테고리에 속한 상품들이 보여집니다.
+			</td>
+		</tr>
+		</table>
+	</div>
+	</form>
+</div>
+
+<!--브랜드 연결 레이어 -->
+<div id="brandPopup" class="hide">
+	<form name="brandConnectFrm" method="post" action="../goods_process/brand_connect" target="actionFrame">
+	<input type="hidden" name="provider_seq" value="" />
+	<div id="base_brand_container">
+		<div class="clearbox">
+			<div style="float:left;width:3%;padding-top:40px;"><input type="radio" name="brandInputMethod" value="select" checked="checked"></div>
+			<div style="float:left;width:97%">
+			<table  class="simplelist-table-style" style="width:100%">
+				<colgroup>
+					<col width="25%" />
+					<col width="25%" />
+					<col width="25%" />
+					<col width="25%" />
+				</colgroup>
+				<thead>
+					<tr>
+						<th>1차 브랜드</th>
+						<th>2차 브랜드</th>
+						<th>3차 브랜드</th>
+						<th>4차 브랜드</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td class="center">
+							<div><select class="line" name="brands1" size="4" style="width:100%"></select></div>
+						</td>
+						<td class="center">
+							<div><select class="line" name="brands2" size="4" style="width:100%"></select></div>
+						</td>
+						<td class="center">
+							<div><select class="line" name="brands3" size="4" style="width:100%"></select></div>
+						</td>
+						<td class="center">
+							<div><select class="line" name="brands4" size="4" style="width:100%"></select></div>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+			</div>
+		</div>
+
+		<div style="height:30px"></div>
+
+		<div class="clearbox">
+			<div style="float:left;width:3%;padding-top:5px"><input type="radio" name="brandInputMethod" value="lastSelect"></div>
+			<div style="float:left;width:97%">
+			<select class="line" name="brandLastRegist" style="width:100%">
+				<option value="">-- 최근 등록한 브랜드 --</option>
+				<!--{ @last_brands }-->
+				<option value="{.category_code}">{.title}</option>
+				<!--{ / }-->
+			</select>
+			</div>
+		</div>
+
+		<div style="height:30px"></div>
+
+		<div class="clearbox">
+			<div style="float:left;width:3%;padding-top:5px"><input type="radio" name="brandInputMethod" value="input"></div>
+			<div style="float:left;width:97%">
+			<input type="text" name="brand_input[]" value="" style="width:23%" class="pcate_input"/>
+			<input type="text" name="brand_input[]" value="" style="width:23%" class="pcate_input"/>
+			<input type="text" name="brand_input[]" value="" style="width:23%" class="pcate_input"/>
+			<input type="text" name="brand_input[]" value="" style="width:23%" class="pcate_input"/>
+			</div>
+		</div>
+	</div>
+	<div id="provider_brand_container">
+		<input type="radio" name="brandInputMethod" value="providerBrand" class="hide">
+
+		<div id="provider_brand_list"></div>
+
+	</div>
+	<div style="height:30px"></div>
+	<div align="center" style="padding:10px;"><span class="btn large"><button type="button" id="brandConnect" onclick="this.form.submit();">브랜드 연결</button></span></div>
+	<div style="height:30px"></div>
+	<div class="clearbox">
+	<table width="100%" class="info-table-style">
+		<tr>
+			<th class="its-th">
+				브랜드 기능 안내
+			</th>
+		</tr>
+		<tr>
+			<td class="its-td">
+				브랜드 분류를 통하여 해당 상품을 체계적으로 관리하게 됩니다.<br/>
+				상품상세페이지에서는 대표브랜드가 해당 상품의 브랜드로 보여지며,<br/>
+				브랜드 페이지에서는 해당 브랜드에 속한 상품들이 보여집니다.<br/><br/>
+
+				브랜드 기능은 '브랜드'란 단어에 국한될 필요 없이 자유롭게 이용할 수 있습니다.<br/>
+				예를 들어 도서 같은 경우 저자나 출판사의 분류 체계나<br/>
+				신상품, 베스트상품 등의 분류 체계로 활용하셔도 됩니다.<br/>
+				물론 운동화 브랜드(나이O, 아디다O, 뉴발란O)의 분류 체계로 활용하셔도 됩니다.<br/><br/>
+
+				(브랜드 기능 활용 예시)<br/>
+				- 저자 : 다양한 저자명<br/>
+				- 출판사 : 다양한 출판사명<br/>
+				- 운동화브랜드 : 다양한 브랜드명<br/>
+				- 가격대별상품 : 다양한 가격대<br/>
+				- 기타 : 신상품, 베스트상품, 인기브랜드, MD추천, 이벤트상품<br/>
+			</td>
+		</tr>
+		</table>
+	</div>
+	</form>
+</div>
+
+<!--지역 연결 레이어 -->
+<div id="locationPopup" class="hide">
+	<form name="locationConnectFrm" method="post" action="../goods_process/location_connect" target="actionFrame">
+	<input type="hidden" name="provider_seq" value="" />
+	<div id="base_location_container">
+		<div class="clearbox">
+			<div style="float:left;width:3%;padding-top:40px;"><input type="radio" name="locationInputMethod" value="select" checked="checked"></div>
+			<div style="float:left;width:97%">
+			<table  class="simplelist-table-style" style="width:100%">
+				<colgroup>
+					<col width="25%" />
+					<col width="25%" />
+					<col width="25%" />
+					<col width="25%" />
+				</colgroup>
+				<thead>
+					<tr>
+						<th>1차 지역</th>
+						<th>2차 지역</th>
+						<th>3차 지역</th>
+						<th>4차 지역</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td class="center">
+						<div><select class="line" name="location1" size="4" style="width:100%"></select></div>
+						</td>
+						<td class="center">
+						<div><select class="line" name="location2" size="4" style="width:100%"></select></div>
+						</td>
+						<td class="center">
+						<div><select class="line" name="location3" size="4" style="width:100%"></select></div>
+						</td>
+						<td class="center">
+						<div><select class="line" name="location4" size="4" style="width:100%"></select></div>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+			</div>
+		</div>
+
+		<div style="height:30px"></div>
+
+		<div class="clearbox">
+			<div style="float:left;width:3%;padding-top:5px"><input type="radio" name="locationInputMethod" value="lastSelect"></div>
+			<div style="float:left;width:97%">
+			<select class="line" name="locationLastRegist" style="width:100%">
+				<option value="">-- 최근 등록한 지역 --</option>
+				<!--{ @last_locations }-->
+				<option value="{.location_code}">{.title}</option>
+				<!--{ / }-->
+			</select>
+			</div>
+		</div>
+
+		<div style="height:30px"></div>
+
+		<div class="clearbox">
+			<div style="float:left;width:3%;padding-top:5px"><input type="radio" name="locationInputMethod" value="input"></div>
+			<div style="float:left;width:97%">
+			<input type="text" name="location_input[]" value="" style="width:23%" class="pcate_input"/>
+			<input type="text" name="location_input[]" value="" style="width:23%" class="pcate_input"/>
+			<input type="text" name="location_input[]" value="" style="width:23%" class="pcate_input"/>
+			<input type="text" name="location_input[]" value="" style="width:23%" class="pcate_input"/>
+			</div>
+		</div>
+	</div>
+	<div id="provider_location_container">
+		<input type="radio" name="locationInputMethod" value="providerLocation" class="hide">
+
+		<div id="provider_location_list"></div>
+
+	</div>
+	<div style="height:30px"></div>
+	<div align="center" style="padding:10px;"><span class="btn large"><button type="button" id="locationConnect" onclick="this.form.submit();">지역 연결</button></span></div>
+	<div style="height:30px"></div>
+	<div class="clearbox">
+	<table width="100%" class="info-table-style">
+		<tr>
+			<th class="its-th">
+				지역 기능 안내
+			</th>
+		</tr>
+		<tr>
+			<td class="its-td">
+				지역 분류를 통하여 해당 상품을 체계적으로 관리하게 됩니다.<br/>
+				상품상세페이지에서는 대표지역이 해당 상품의 지역으로 보여지며,<br/>
+				지역 페이지에서는 해당 지역에 속한 상품들이 보여집니다.<br/><br/>
+
+				지역 기능은 '지역'이란 단어에 국한될 필요 없이 자유롭게 이용할 수 있습니다.<br/>
+				예를 들어 도서 같은 경우 저자나 출판사의 분류 체계나<br/>
+				신상품, 베스트상품 등의 분류 체계로 활용하셔도 됩니다.<br/>
+				물론 지역(서울, 부산, 광주 등)의 분류 체계로 활용하셔도 됩니다.<br/><br/>
+
+			</td>
+		</tr>
+		</table>
+	</div>
+	</form>
+</div>
+
+<!-- 이미지 업로드 다이얼로그 -->
+<div id="imageUploadDialog" class="hide">
+	<table width="100%" class="info-table-style">
+	<col width="100" />
+	<tr>
+		<th class="its-th">업로드경로</th>
+		<td class="its-td">/<span class="uploadPath"></span></td>
+	</tr>
+	<tr>
+		<th class="its-th">파일찾기</th>
+		<td class="its-td">
+			<div class="pdr10">
+				<img class="imageUploadBtnImage hide" src="../images/common/btn_filesearch.gif">
+				<input id="imageUploadButton" type="file" name="file" value="" class="uploadify" />
+			</div>
+		</td>
+	</tr>
+	</table>
+	<div class="center pdt20 pdb20"><span class="btn medium"><input type="button" value="업로드" onclick="$('#imageUploadButton').uploadifyUpload();" /></span></div>
+</div>
+
+<!-- 이미지 수정 상세보기 -->
+<div class="hide">
+	<input type="hidden" name="idx" id="idx" value="" />
+	<input type="hidden" name="imgKind" id="imgKind" value="" />
+	<table width="100%" class="info-table-style" id="goodsImageMake">
+	<tr>
+		<th class="its-th-align center"  style="padding:10px;" width="600"><img id="viewImg" style="max-width:580px;"><img id="viewImgtmp" class="hide"></th>
+		<td class="its-td" style="min-width: 470px;">
+			<div style="font-weight:bold;float:left;padding-right:5px">대표컷 - 상품상세(기본)</div>
+			<div>
+				<span class="btn small"><button type="button" id="eachImageRegist" onclick="each_goods_image();">개별등록</button></span>
+				<span class="btn small"><button type="button" id="imgDownload" onclick="each_goods_image_download();">PC저장</button></span>
+			</div>
+			<table class="img-info-tb" border="0">
+			<tr>
+				<td width="60px">&bull; 레이블</td>
+				<td width="10px"> : </td>
+				<td>
+					<span id="goodsImgLabel_view"></span>
+				</td>
+			</tr>
+			<tr>
+				<td>&bull; 주소</td>
+				<td> : </td>
+				<td>
+					<span id="fileurl"></span>
+				</td>
+			</tr>
+			<tr>
+				<td>&bull; 사이즈</td>
+				<td> : </td>
+				<td>
+					<span id="filesize"></span>
+				</td>
+			</tr>
+			<tr id="FileColorView">
+				<td>&bull; 색상</td>
+				<td> : </td>
+				<td>
+					<span id="filecolor"></span>
+				</td>
+			</tr>
+			</table>
+		</td>
+	</tr>
+	</table>
+</div>
+
+<!-- 아이콘 선택 -->
+<div id="goodsIconPopup" class="hide">
+	<form enctype="multipart/form-data" method="post" action="../goods_process/icon" target="actionFrame">
+		<input type="hidden" name="iconIndex" value="0" />
+		<ul>
+			<!--{ @ code_load('goodsIcon') }-->
+			<li style="float:left;width:100px;height:30px;text-align:center">
+				<input type="hidden" name="goodsIconCode[]" value="{.codecd}">
+				<img src="/data/icon/goods/{.codecd}.gif" border="0" class="hand hover-select" align="absmiddle">
+				({.codecd})
+			</li>
+			<!--{ / }-->
+		</ul>
+		<div style="margin-top:20px;">
+			<input type="file" name="goodsIconImg" />
+			<span class="btn small black"><button type="submit">추가</button></span>
+		</div>
+	</form>
+</div>
+
+<!-- 상품상태별 이미지 선택 -->
+<div id="popGoodsStatusImageChoice" class="hide">
+	<form enctype="multipart/form-data" method="post" action="../goods_process/goods_status_image_upload" target="actionFrame">
+		<input type="hidden" name="goodsStatusImageCode" value="" />
+		<table align="center" height="160">
+		<tr>
+			<td><div class="nowGoodsStatusImage pd10"></div></td>
+			<td><input type="file" name="goodsStatusImage" /> <span class="btn small black"><button type="submit">확인</button></span></td>
+		</tr>
+		</table>
+	</form>
+</div>
+
+<!-- 여러개의 상품 컷 노출 안내 -->
+<div id="displayVideoGuide" style="display:none;">
+	<br style="line-height:10px;">
+	<table width="100%">
+	<cols width="50%"><cols width="50%">
+	<tr><td align="Center"><img src="../images/common/video_img_pc.gif"></td><td align="Center"><img src="../images/common/video_img_mobile.gif"></td></tr>
+	</table>
+	<br style="line-height:25px;">
+</div>
+
+<!--### 필수옵션 미리보기 -->
+<div id="popPreviewOpt" class="hide"></div>
+
+<!--### 추가혜택 -->
+<div id="popup_benefits" class="hide"></div>
+
+<!--### 상품상태별 이미지세팅 -->
+<div id="popGoodsStatusImage" class="hide"></div>
+
+<!--### 구매자(비회원 또는 회원)별 판매가격 디스플레이 -->
+<div id="popStringPrice" class="hide"></div>
+
+{ ? openmarketuse }<div id="openmarketimghostinglay" class="hide">{ #openmarketimghosting }</div>{ / }
+
+<!--### 동영상 URL 복사 -->
+<div id="realvideourl_dialog" class="hide">
+	<table width="100%" >
+		<tr>
+			<td><textarea style='width:300px;' rows='5' id="realvideourl" readOnly>{realvideourl}</textarea></td>
+			<td><span class="btn small lightblue"><button type="button" id="videourlCopybtn" onclick="clip_copy()">URL 복사</button></span></td>
+		</tr>
+	</table>
+</div>
+
+<!--### 워터마크세팅 -->
+<div id="watermark_setting_popup"></div>
+
+<div id="popup_runout_setting" class="hide">
+	<div style="padding-bottom:5px;">
+	<label style="width:80px;display:inline-block;"><input type="radio" name="runout_type" value="shop" { ? !goods.runout_policy  }checked{ / } /> 통합세팅</label>
+	(설정><a href="../setting/order" target="_blank"><span class=" highlight-link hand">주문</span></a>)
+	</div>
+	<table width="100%" class="info-table-style stock-qa-table" id="shop_runout">
+	<col width="180" /><col width="300" /><col width="230" /><col width="280" /><col />
+	<tr>
+		<td class="its-td center">판매 방식</td>
+		<td class="its-td center">상황의 발생</td>
+		<td class="its-td center">재고(가용재고)의 변화</td>
+		<td class="its-td center">상품의 상태 처리	</td>
+		<td class="its-td center">결과</td>
+	</tr>
+	<!--{ ? cfg_order.runout == 'stock' }-->
+	<tr>
+		<td class="its-td" rowspan="2">재고가 있으면 판매</td>
+		<td class="its-td">[좋은일] 상품을 발송(출고완료)하여</td>
+		<td class="its-td">재고가 0 이 될 때</td>
+		<td class="its-td">품절(또는 재고확보중)로 자동 업데이트되어</td>
+		<td class="its-td">판매 중지</td>
+	</tr>
+	<tr>
+		<td class="its-td">[나쁜일] 결제취소/반품/주문처리되돌리기로</td>
+		<td class="its-td">재고가 1 이상이 될 때</td>
+		<td class="its-td">정상으로 자동 업데이트되어</td>
+		<td class="its-td">판매 가능</td>
+	</tr>
+	<!--{ / }-->
+	<!--{ ? cfg_order.runout == 'ableStock' }-->
+	<tr>
+		<td class="its-td" rowspan="2">가용재고가 있으면 판매</td>
+		<td class="its-td">[좋은일] 상품의 주문으로</td>
+		<td class="its-td">가용재고가 {cfg_order.ableStockLimit} 이하로 될 때</td>
+		<td class="its-td">품절(또는 재고확보중)로 자동 업데이트되어</td>
+		<td class="its-td">판매 중지</td>
+	</tr>
+	<tr>
+		<td class="its-td">[나쁜일] 결제취소/반품/주문처리되돌리기로</td>
+		<td class="its-td">가용재고가 {cfg_order.ableStockLimit+1} 이상이 될 </td>
+		<td class="its-td">정상으로 자동 업데이트되어</td>
+		<td class="its-td">판매 가능</td>
+	</tr>
+	<!--{ / }-->
+	<!--{ ? cfg_order.runout == 'unlimited' }-->
+	<tr>
+		<td class="its-td" rowspan="2">재고와 상관없이 판매</td>
+		<td class="its-td">[좋은일] 상품을 발송(출고완료)하여</td>
+		<td class="its-td">재고가 차감되어도</td>
+		<td class="its-td">정상으로 유지되어</td>
+		<td class="its-td">판매 중지되지 않고 판매 가능</td>
+	</tr>
+	<tr>
+		<td class="its-td">[나쁜일] 결제취소/반품/주문처리되돌리기로</td>
+		<td class="its-td">재고와 가용재고가 증가되면 </td>
+		<td class="its-td">당연히 정상으로 유지되어</td>
+		<td class="its-td">판매 가능</td>
+	</tr>
+	<!--{ / }-->
+	</table>
+	<br/><br/>
+	<div style="padding-bottom:5px;">
+		<label><input type="radio" name="runout_type" value="goods" { ? goods.runout_policy  }checked{ / } /> 개별세팅</label>
+	</div>
+	<table width="100%" class="info-table-style stock-qa-table" id="goods_runout">
+	<col width="180" /><col width="300" /><col width="230" /><col width="280" /><col />
+	<tr>
+		<td class="its-td center">판매 방식</td>
+		<td class="its-td center">상황의 발생</td>
+		<td class="its-td center">재고(가용재고)의 변화</td>
+		<td class="its-td center">상품의 상태 처리	</td>
+		<td class="its-td center">결과</td>
+	</tr>
+	<tr>
+		<td class="its-td" rowspan="2"><label><input type="radio" name="runout" value="stock" /> 재고가 있으면 판매</label></td>
+		<td class="its-td">[좋은일] 상품을 발송(출고완료)하여</td>
+		<td class="its-td">재고가  <strong>0</strong> 이 될 때</td>
+		<td class="its-td">품절(또는 재고확보중)로 자동 업데이트되어</td>
+		<td class="its-td">판매 중지</td>
+	</tr>
+	<tr>
+		<td class="its-td">[나쁜일] 결제취소/반품/주문처리되돌리기로</td>
+		<td class="its-td">재고가 <strong>1</strong> 이상이 될 때</td>
+		<td class="its-td">정상으로 자동 업데이트되어</td>
+		<td class="its-td">판매 가능</td>
+	</tr>
+	<tr>
+		<td class="its-td" rowspan="2"><label><input type="radio" name="runout" value="ableStock" checked /> 가용재고가 있으면 판매</label></td>
+		<td class="its-td">[좋은일] 상품의 주문으로</td>
+		<td class="its-td">가용재고가  <input type="text" name="ableStockLimit" size="5" value="{cfg_order.ableStockLimit}" class="right line onlynumber_signed"> 이하로 될 때</td>
+		<td class="its-td">품절(또는 재고확보중)로 자동 업데이트되어</td>
+		<td class="its-td">판매 중지</td>
+	</tr>
+	<tr>
+		<td class="its-td">[나쁜일] 결제취소/반품/주문처리되돌리기로</td>
+		<td class="its-td">가용재고가     <span id="ableStockLimitMsg" style="font-weight:bold">{cfg_order.ableStockLimit+1}</span> 이상이 될 때</td>
+		<td class="its-td">정상으로 자동 업데이트되어</td>
+		<td class="its-td">판매 가능</td>
+	</tr>
+	<tr>
+		<td class="its-td" rowspan="2"><label><input type="radio" name="runout" value="unlimited" /> 재고와 상관없이 판매</label></td>
+		<td class="its-td">[좋은일] 상품을 발송(출고완료)하여</td>
+		<td class="its-td">재고가 차감되어도</td>
+		<td class="its-td">정상으로 유지되어</td>
+		<td class="its-td">판매 중지되지 않고 판매 가능</td>
+	</tr>
+	<tr>
+		<td class="its-td">[나쁜일] 결제취소/반품/주문처리되돌리기로</td>
+		<td class="its-td">재고와 가용재고가 증가되면</td>
+		<td class="its-td">당연히 정상으로 유지되어</td>
+		<td class="its-td">판매 가능</td>
+	</tr>
+	</table>
+</div>
+
+<div id="option_infomation" class="hide"><img src="../images/design/opt_func_img.jpg" /></div>
+<div id="special_newlist" class="hide"><img src="../images/design/img_speinfo.jpg" /></div>
+
+<div id="goods_code_helper_lay" class="hide">
+	<div>
+		<div class="desc">
+			상품코드를 직접 수동으로 입력하여 사용도 가능하지만, <br/>
+			상품 정보별 코드값을 미리 정의해 두면 자동으로 상품코드를 생성할 수 있습니다. <br/>
+			이 때 자동으로 생성되는 <span class="red">상품코드는 = 상품 기본코드 + 상품 옵션코드</span>의 조합으로 이뤄지게 되어 <br/>
+			상품코드만으로 어떠한 상품인지 식별할 수 있게 됩니다.
+		</div> <br/>
+		<img src="../images/common/img_goods_code.gif" />
+	</div>
+</div>
+
+<div id="lay_socialcp_cancel_card" class="hide">
+	<div>
+			카드결제 자동취소 조건은 아래와 같습니다. <br/>
+		<ul style="padding-top:5px;font-size:11px;" >
+			<li>1. 카드결제 </li>
+			<li>2. 유효기간 시작 전 취소(환불) 신청 </li>
+			<li>3. 전체 값어치 모두 미사용 </li>
+			<li>4. 환불 100% 조건 만족 </li>
+			 → 해당 티켓상품은 카드결제 자동취소(환불완료) </li>
+		</ul>
+	</div>
+</div>
+
+<div id="coupon_serial_upload_lay" class="hide">
+	<form name="coupon_serial_upload_form" method="post" action="../goods_process/coupon_serial_upload" enctype="multipart/form-data" target="actionFrame" onsubmit="return closeDialog();">
+	<div style="width:100%;text-align:center;">
+		<div><input type="file" name="coupon_serial_file" /> </div>
+		<div style="margin-top:20px;"><span class="btn medium black"><button type="submit">티켓등록</button></span></div>
+		<div style="margin:15px 0;padding:0 15px;border:1px solid #6c6c6c;background-color:#f0f0f0;text-align:left;">
+			<ul>
+				<li style="line-height:25px;color:red;"><b>* Excel 97 - 2003 통합문서로 저장하셔야 합니다.</b></li>
+				<li style="line-height:25px;color:red;"><b>* .xls 파일만 등록가능합니다.</b></li>
+				<li style="line-height:25px;color:red;"><b>* A열의 티켓번호를 등록합니다.</b></li>
+			</ul>
+		</div>
+	</div>
+	</form>
+</div>
+<div id="coupon_serial_list_lay" class="hide">
+	<table width="100%" cellpadding="0" cellspacing="0" border="0" class="info-table-style">
+		<colgroup>
+			<col />
+			<col width="40%" />
+		</colgroup>
+		<thead>
+			<tr>
+				<th class="its-th-align center">티켓번호</th>
+				<th class="its-th-align center">상 태</th>
+			</tr>
+		</thead>
+		<tbody id="coupon_serial_list">
+		</tbody>
+	</table>
+</div>
+
+<div id="displayGoodsSelectPopup">
+	<div id="displayGoodsSelect"></div>
+</div>
+
+<div id="set_option_select_layout" style="display:none;">
+	<table width="100%" cellpadding="0" cellspacing="0" border="0" class="info-table-style">
+		<colgroup>
+			<col />
+			<col width="300" />
+			<col width="200" />
+			<col width="340" />
+		</colgroup>
+		<thead>
+			<tr>
+				<th class="its-th-align center">설정</th>
+				<th class="its-th-align center">묶임 방법</th>
+				<th class="its-th-align center">노출 위치</th>
+				<th class="its-th-align center">결과화면 (예시 데이터 기준)</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>
+				<th class="its-th-align center">추가구성옵션</th>
+				<td class="its-td-align center">
+					추가구성옵션은<br/>
+					<select name="set_suboption_select_layout_group" onchange="set_option_select_display('');">
+						<option value="group">필수옵션과 쌍으로 묶임</option>
+						<option value="first">첫번째 필수옵션에 묶임</option>
+					</select>
+				</td>
+				<td class="its-td-align center">
+					<select name="set_suboption_select_layout_position" class="disable" onchange="$(this).find('option').eq(0).attr('selected', true);">
+						<option value="up">옵션선택 영역에 노출</option>
+					</select>
+				</td>
+				<td class="its-td-align center" rowspan="2">
+					<img src="../images/common/option_select_layout_1.jpg" id="display_option_select_layout_image" width="300" />
+				</td>
+			</tr>
+			<tr>
+				<th class="its-th-align center">추가입력옵션</th>
+				<td class="its-td-align center">
+					추가입력옵션은<br/>
+					<select name="set_inputoption_select_layout_group" class="disable" onchange="$(this).find('option').eq(0).attr('selected', true);">
+						<option value="group">필수옵션과 쌍으로 묶임</option>
+						<option value="first">첫번째 필수옵션에 묶임</option>
+					</select>
+				</td>
+				<td class="its-td-align center">
+					<select name="set_inputoption_select_layout_position" onchange="set_option_select_display('');">
+						<option value="up">옵션선택 영역에 노출</option>
+						<option value="down">선택된 옵션 영역에 노출</option>
+					</select>
+				</td>
+			</tr>
+		</tbody>
+	</table>
+
+	{option_select_layout_notice}
+
+	<div style="width:100%;margin:20px 0;text-align:center;">
+		<center style="margin-bottom:3px;color:red;">모바일쇼핑몰에서도 동일하게 적용됩니다.</center>
+		<span class="btn large"><button type="button" onclick="set_option_select_display('apply');"> 적 용 </button></span>
+	</div>
+</div>
+
+<div id="openmarket_lay" class="hide"></div>
+<div id="market_option_price_lay" class="hide"></div>
+<div id="px_infomation" class="hide"></div>
+<div id="chk_linkagemall_lay" class="hide"></div>
+<div id="src_ready_send_goods" class="hide"></div>
+
+<!--### 역마진 방지 승인팝업-->
+<div id="goods_permit_lay" class="hide"></div>
+
+<!--### 에디터 세팅 팝업 -->
+<div id="setting_editor_popup" class="hide"></div>
+
+<div id="bigdata_pc_screen" class="hide"><img src="../images/design/bigdata_pc_screen.gif" /></div>
+<div id="bigdata_mobile_screen" class="hide"><img src="../images/design/bigdata_mobile_screen.gif" /></div>
+<div id="ticket_goods_refund_helper" class="hide"><img src="../images/design/ticket_goods_refund_helper.gif" ></div>
+
+<div id="view_editor_div" class="hide">
+	<form name="tmpContentsFrm" id="tmpContentsFrm" method="post" enctype="multipart/form-data" action="../goods_process/goods_edit_upload" target="actionFrame">
+	<input type="hidden" name="goodsSeq" value="" />
+	<input type="hidden" name="regist_date" value="{goods.regist_date}" />
+	<input type="hidden" name="provider_seq" value="{goods.provider_seq}" />
+	<input type="hidden" name="contents_type" value="" />
+	<div>
+		<div id="view_common_info">
+			<input type="text" name="info_name">
+			<select name="info_select">
+				<option value="" defaultOption="1">← 좌측에 공용정보명을 입력하여 새로운 공용정보를 만드시거나 또는 ↓아래에서 이미 만들어진 공용정보를 불러오세요</option>
+				{@ info_loop }
+				{? .info_name!='== 선택하세요 ==' && .info_name!='== ←좌측에 공용정보명을 입력하여 새로운 공용정보를 만드시거나 또는 ↓아래에서 이미 만들어진 공용정보를 불러오세요 ==' }
+				<option value="{.info_seq}">{.info_name} &nbsp;[고유번호 : {.info_seq}] 고유번호는 엑셀로 상품등록/수정할 때 공용정보 셀에 입력하는 번호입니다.</option>
+				{/}
+				{/}
+			</select>
+			<span class="btn small"><input type="button" onclick="goods_info_del();" value="삭제"></span>
+		</div>
+		<div class="view_contents_area"></div>
+		<div class="contents_saveBtn center pdt10"><span class="btn large"><button type="button" onclick="view_editor_save()" style="width:100px;">저장</button></span></div>
+	</div>
+	</form>
+</div>
+<!-- 패키지 연결오류 레이어 -->
+<div id="packageErrorDialog" class="hide"></div>
+
+<div id="unable_provider_status" class="hide">
+	<table width="100%" cellpadding="0" cellspacing="0" border="0" class="info-table-style">
+		<colgroup>
+			<col width="20%" />
+			<col />
+		</colgroup>
+		<tbody>
+			<tr>
+				<th class="its-th-align center">1. 행위자</th>
+				<td class="its-td">입점사 관리자</td>
+			</tr>
+			<tr>
+				<th class="its-th-align center">2. 행위</th>
+				<td class="its-td">
+					<div>아래 항목 수정</div>
+					<div>- 일반상품 : 상품명, 정가, 판매가, 구매 대상자, 위탁배송</div>
+					<div>- 패키지/복합상품 : 상품명, 정가, 판매가, 구매 대상자, 위탁배송</div>
+					<div>- 티켓 : 상품명, 정가, 판매가, 구매 대상자, 위탁배송, 티켓 취소(환불), 미사용 티켓환불</div>
+					<div>- 사은품 : 없음</div>
+					<!--div style="margin-left:10px;">유효기간 전 후 취소(환불) 또는 미사용 티켓환불 설정</div-->
+				</td>
+			</tr>
+			<tr>
+				<th class="its-th-align center">3. 자동처리</th>
+				<td class="its-td">행위 발생 시 자동 처리 항목 : 미승인 + 판매중지 + 미노출</td>
+			</tr>
+		</tbody>
+	</table>
+</div>
+
+<!-- 구매자 추가입력만들기 다이얼로그 -->
+<div id="memberInputDialog" class="hide">
+	<table  class="info-table-style" style="width:100%">
+		<colgroup>
+			<col width="5%" />
+			<col width="60"/>
+			<col width="40%"/>
+			<col width="150"/>
+			<col />
+		</colgroup>
+		<thead>
+			<tr>
+				<th class="its-th-align center"></th>
+				<th class="its-th-align center">입력필수</th>
+				<th class="its-th-align center">옵션명</th>
+				<th class="its-th-align center" colspan="2">옵션값</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!--{ @ inputs }-->
+			<tr>
+				<td class="its-td-align center">
+					<!--{ ? .index_ == 0 }-->
+					<span class="btn-plus"><button type="button" id="addMemberInputMake"></button></span>
+					<!--{ : }-->
+					<span class="btn-minus"><button type="button" class="delMemberInputMake"></button></span>
+					<!--{ / }-->
+				</td>
+				<td class="its-td-align center">
+					<input type="checkbox" name="memberInputRequire[]" value="require" { ? .input_require }checked="checked"{ / } />
+				</td>
+				<td class="its-td-align center">
+					<input type="text" name="memberInputMakeName[]" class="line" size="10" value="{.input_name}" style="width:80%"/>
+				</td>
+				<td class="its-td-align right pd10">
+					<select name="memberInputMakeForm[]">
+						<option value="text" {?.input_form=='text'}selected{/}>텍스트박스</option>
+						<option value="edit" {?.input_form=='edit'}selected{/}>에디트박스</option>
+						<option value="file" {?.input_form=='file'}selected{/}>이미지 업로드</option>
+					</select>
+				</td>
+				<td class="its-td-align left" style="border-left:0">
+					<!--{ ? .input_form == 'text' || .input_form == 'edit' }-->
+						<div class="textLimit">
+						<input type="text" name="memberInputMakeLimit[]" class="line onlynumber" size="2" value="{.input_limit}" max="255" />자 이내
+						</div>
+						<div class="uploadLimit" style="display:none;">2M이하</div>
+					<!--{ : }-->
+						<div class="uploadLimit">2M이하</div>
+						<div class="textLimit" style="display:none;">
+						<input type="text" name="memberInputMakeLimit[]" class="line onlynumber" size="2" value="imageUpload" max="255" />자 이내
+						</div>
+					<!--{ / }-->
+				</td>
+			</tr>
+			<!--{ : }-->
+			<tr>
+				<td class="its-td-align center">
+					<span class="btn-plus"><button type="button" id="addMemberInputMake"></button></span>
+				</td>
+				<td class="its-td-align center">
+					<label><input type="checkbox" name="memberInputRequire[]" value="require" /> 필수</label>
+				</td>
+				<td class="its-td-align center">
+					<input type="text" name="memberInputMakeName[]" class="line" value="" style="width:80%" />
+				</td>
+				<td class="its-td-align right pd10">
+					<select name="memberInputMakeForm[]">
+						<option value="text">텍스트박스</option>
+						<option value="edit">에디트박스</option>
+						<option value="file">이미지 업로드</option>
+					</select>
+				</td>
+				<td class="its-td-align left">
+					<div class="textLimit"><input type="text" name="memberInputMakeLimit[]" class="line" size="2" value="" />자 이내</div>
+					<div class="uploadLimit" style="display:none;">2M이하</div>
+				</td>
+			</tr>
+			<!--{ / }-->
+		</tbody>
+	</table>
+
+	<div class="center" style="padding:10px;" id="frequentlyinplay">
+		이 상품의 옵션 정보를 자주 쓰는 상품의 입력옵션으로 사용하시겠습니까? <label><input type="checkbox" name="frequentlyinpbtn" value="1" {? goods.frequentlyinp==1} checked="checked" {/} >예, 사용하겠습니다.</label>
+	</div>
+
+	<div class="center" style="padding:10px;"><span class="btn large black"><button type="button" id="memberInputMakeApply">적용하기</button></span></div>
+</div>
+
+<!-- 결제 수단 -->
+<div id="possible_pay" class="hide">
+	<div id="pay_method_basic" class="pay_method_type">
+		<label><input type="radio" name="possible_pay_type" value="shop" { ? goods.possible_pay_type != 'goods' }checked{ / }> 통합세팅</label>
+	</div>
+	<div id="pay_method_basic_set" class="pay_method_set">
+		<table class="info-table-style" style="width:96%" align="center">
+			<colgroup>
+				<col width="10%" />
+				<col width="15%" />
+				<col />
+			</colgroup>
+			<tbody>
+				<tr>
+					<th class="its-th-align center">무통장</th>
+					<td class="its-td">무통장입금</td>
+					<td class="its-td" rowspan="8">설정에따름</td>
+				</tr>
+				<tr>
+					<th class="its-th-align center" rowspan="6">전자결제</th>
+					<td class="its-td">통합전자결제</td>
+				</tr>
+				<tr><td class="its-td">카카오페이</td></tr>
+				<tr><td class="its-td">페이팔</td></tr>
+				<tr><td class="its-td">엑심베이</td></tr>
+			</tbody>
+		</table>
+	</div>
+	<div id="pay_method_goods" class="pay_method_type">
+		<label>
+			<input type="radio" name="possible_pay_type" value="goods" {? goods.possible_pay_type == 'goods'}checked{/}> 개별세팅
+			<span class="red">(전자결제 및 무통장 설정 기준으로 개별 설정이 동작됨)</span>
+		</label>
+	</div>
+	<div id="pay_method_goods_set" class="pay_method_set">
+		<table class="info-table-style" style="width:96%" align="center">
+			<colgroup>
+				<col width="10%" />
+				<col width="15%" />
+				<col />
+			</colgroup>
+			<tbody>
+				<tr>
+					<th class="its-th-align center">무통장</th>
+					<td class="its-td">무통장입금</td>
+					<td class="its-td">
+						<label><input type="checkbox" name="possible_pay[]" value="bank" { ? !payment.bank }disabled{ : }class="able"{ / } { ? payment_check.bank }checked{ / }> 무통장 입금</label>
+					</td>
+				</tr>
+				<tr>
+					<th class="its-th-align center" rowspan="6">전자결제</th>
+					<td class="its-td">통합전자결제</td>
+					<td class="its-td">
+						<label><input type="checkbox" name="possible_pay[]" value="card" { ? !payment.card }disabled{ : }class="able"{ / } { ? payment_check.card }checked{ / }> 신용카드</label>
+						<label><input type="checkbox" name="possible_pay[]" value="account" { ? !payment.account }disabled{ : }class="able"{ / } { ? payment_check.account }checked{ / }> 계좌이체</label>
+						<label><input type="checkbox" name="possible_pay[]" value="virtual" { ? !payment.virtual }disabled{ : }class="able"{ / } { ? payment_check.virtual }checked{ / }> 가상계좌</label>
+						<label><input type="checkbox" name="possible_pay[]" value="cellphone" { ? !payment.cellphone }disabled{ : }class="able"{ / } { ? payment_check.cellphone }checked{ / }> 핸드폰</label>
+						<label><input type="checkbox" name="possible_pay[]" value="escrow_account" { ? !escrow.account }disabled{ : }class="able"{ / } { ? escrow_check.account }checked{ / }> 계좌이체 에스크로</label>
+						<label><input type="checkbox" name="possible_pay[]" value="escrow_virtual" { ? !escrow.virtual }disabled{ : }class="able"{ / } { ? escrow_check.virtual }checked{ / }> 가상계좌 에스크로</label>
+					</td>
+				</tr>
+				<tr>
+					<td class="its-td">카카오페이</td>
+					<td class="its-td">
+						<label><input type="checkbox" name="possible_pay[]" value="kakaopay" { ? config_system.not_use_kakao != 'y' }disabled{ : }class="able"{ / } { ? payment_check.kakaopay }checked{ / }> 사용</label>
+					</td>
+				</tr>
+				<tr>
+					<td class="its-td">페이코</td>
+					<td class="its-td">
+						<label><input type="checkbox" name="possible_pay[]" value="payco" { ? config_system.not_use_payco != 'y' }disabled{ : }class="able"{ / } { ? payment_check.kakaopay }checked{ / }> 사용</label>
+					</td>
+				</tr>
+				<tr>
+					<td class="its-td">페이팔</td>
+					<td class="its-td">
+						<label><input type="checkbox" name="possible_pay[]" value="paypal" { ? config_system.not_use_paypal != 'y' }disabled{ : }class="able"{ / } { ? payment_check.paypal }checked{ / }> 사용</label>
+					</td>
+				</tr>
+				<!--tr>
+					<td class="its-td">알리페이</td>
+					<td class="its-td">
+						<label><input type="checkbox" name="possible_pay[]" value="alipay" { ?  config_system.not_use_alipay != 'y' }disabled{ : }class="able"{ / } { ? payment_check.alipay }checked{ / }> 사용</label>
+					</td>
+				</tr>
+				<tr>
+					<td class="its-td">엑시즈</td>
+					<td class="its-td">
+						<label><input type="checkbox" name="possible_pay[]" value="axes" { ? !config_system.not_use_axes != 'y' }disabled{ : }class="able"{ / } { ? payment_check.axes }checked{ / }> 사용</label>
+					</td>
+				</tr-->
+				<tr>
+					<td class="its-td">엑심베이</td>
+					<td class="its-td">
+						<label><input type="checkbox" name="possible_pay[]" value="eximbay" { ? config_system.not_use_eximbay }disbled{ : }class="able"{ / } { ? payment_check.eximbay }checked{ / }> 사용</label>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+		<!--tr>
+		<th class="its-th-align center">모바일/태블릿</th>
+		<td class="its-td" colspan="3">
+			<label><input type="checkbox" name="possible_mobile_pay[]" value="card" { ? !mobile_payment.card }disabled{/} { ? mobile_payment_check.card }checked{/}>신용카드</label>
+			<label><input type="checkbox" name="possible_mobile_pay[]" value="account" { ? !mobile_payment.account }disabled{/} { ? mobile_payment_check.account }checked{/}>계좌이체</label>
+			<label><input type="checkbox" name="possible_mobile_pay[]" value="virtual" { ? !mobile_payment.virtual }disabled{/} { ? mobile_payment_check.virtual }checked{/}>가상계좌</label>
+			<label><input type="checkbox" name="possible_mobile_pay[]" value="cellphone" { ? !mobile_payment.cellphone }disabled{/} { ? mobile_payment_check.cellphone }checked{/}>핸드폰</label>
+			<label><input type="checkbox" name="possible_mobile_pay[]" value="escrow_account" { ? !mobile_escrow.account }disabled{/} { ? mobile_escrow_check.account }checked{/}>계좌이체 에스크로</label>
+			<label><input type="checkbox" name="possible_mobile_pay[]" value="escrow_virtual" { ? !mobile_escrow.virtual }disabled{/} { ? mobile_escrow_check.virtual }checked{/}>가상계좌 에스크로</label>
+			<label><input type="checkbox" name="possible_mobile_pay[]" value="bank" { ? !mobile_payment.bank }disabled{/} { ? mobile_payment_check.bank }checked{/}>무통장 입금</label>
+		</td>
+	</tr-->
+	</div>
+	<br>
+	<div class="center" style="padding:10px;"><span class="btn large black"><button type="button" id="possible_pay_button">확  인</button></span></div>
+</div>
+
+<!-- 노출 설정 -->
+<div id="display_terms_lay" class="hide">
+	<table class="info-table-style" style="width:900px">
+		<colgroup>
+			<col width="15%" />
+			<col />
+		</colgroup>
+		<tbody>
+			<tr>
+				<th class="its-th-align center">관리</th>
+				<td class="its-td">
+					<label><input type="radio" name="display_terms_set" value="MENUAL" { ? goods.display_terms != 'AUTO' }checked{ / }> 수동관리</label>
+					<label><input type="radio" name="display_terms_set" value="AUTO" { ? goods.display_terms == 'AUTO' }checked{ / }> 자동관리</label>
+				</td>
+			</tr>
+			<tr>
+				<th class="its-th-align center display-auto">자동 노출</th>
+				<td class="its-td display-auto">
+					<input type="text" id="display_terms_begin" value="{goods.display_terms_begin}" class="datepicker line display-form" maxlength="10" style="width:73px;"> -
+					<input type="text" id="display_terms_end" value="{goods.display_terms_end}" class="datepicker line display-form" maxlength="10" style="width:73px;">
+					에 자동 노출되는
+					<select id="display_terms_type" class="display-form">
+						<option value="SELLING" { ? goods.display_terms_type != 'LAYAWAY' }selected{ / }>상품</option>
+						<option value="LAYAWAY" { ? goods.display_terms_type == 'LAYAWAY' }selected{ / }>예약상품</option>
+					</select>
+					으로 상품명 앞에
+					<input type="text" id="display_terms_text" value="{goods.display_terms_text}" maxlength="20" class="display-form" style="width:60px;">
+					<input type="text" id="display_terms_color" value="{ ? goods.display_terms_color }{goods.display_terms_color}{ : }#FF0000{ / }" class="colorpicker display-form"/>
+					를 붙임
+					<div class="ableShippingDateLay { ? goods.display_terms_type != 'LAYAWAY' }hide{ / }" style="margin-top:5px;">
+						예약 발송일 안내 : <input type="text" id="possible_shipping_date" value="{goods.possible_shipping_date}" class="datepicker line display-form" maxlength="10" style="width:73px;">
+						<input type="text" id="possible_shipping_text" value="{ ? goods.possible_shipping_text }{goods.possible_shipping_text}{ : }부터 순차적으로 배송됩니다.{ / }" size="20"/> (관리자는 예약발송일로 주문 검색 가능)<br/>
+						※ 예약상품(예약판매기간동안)의 배송은 배송그룹을 예약상품 전용으로 별도 생성하여 연결하는 것을 권장 드립니다.
+					</div>
+				</td>
+			</tr>
+			<tr>
+				<th class="its-th-align center display-auto">자동 노출 이전</th>
+				<td class="its-td display-auto">
+					<span id="display_terms_begin_before">0000-00-00</span> 까지는
+					<select id="display_terms_before" class="display-form">
+						<option value="CONCEAL" { ? goods.display_terms_before != 'DISPLAY' }selected{ / }>미노출</option>
+						<option value="DISPLAY" { ? goods.display_terms_before == 'DISPLAY' }selected{ / }>노출</option>
+					</select>
+				</td>
+			</tr>
+			<tr>
+				<th class="its-th-align center display-auto">자동 노출 이후</th>
+				<td class="its-td display-auto">
+					<span id="display_terms_end_after">0000-00-00</span> 부터는
+					<select id="display_terms_after" class="display-form">
+						<option value="CONCEAL" { ? goods.display_terms_after != 'DISPLAY' }selected{ / }>미노출(수동관리)</option>
+						<option value="DISPLAY" { ? goods.display_terms_after == 'DISPLAY' }selected{ / }>노출(수동관리)</option>
+					</select>
+				</td>
+			</tr>
+		</tbody>
+	</table>
+
+	<br>
+	<div class="center" style="padding:10px;"><span class="btn large black"><button type="button" onClick="displayTermsSet()">확  인</button></span></div>
+</div>
+
+<!-- 수출입상품코드 설정 -->
+<div id="hscode_lay" class="hide">
+	<table class="info-table-style" style="width:643px;">
+		<colgroup>
+			<col width="30" />
+			<col width="175" />
+			<col width="95" />
+			<col width="95" />
+			<col />
+			<col width="105" />
+		</colgroup>
+		<thead>
+			<tr>
+				<th class="its-th-align" rowspan="3"><input type="checkbox" id="nation_all"/></th>
+				<th class="its-th-align pd5" rowspan="3">국가</th>
+				<td class="its-td center pd5" colspan="3">HS CODE</td>
+				<td class="its-td center pd5" rowspan="2">세율</td>
+			</tr>
+			<tr>
+				<td class="its-td center pd5">류</td>
+				<td class="its-td center pd5">호</td>
+				<td class="its-td center pd5">번호</td>
+			</tr>
+			<tr>
+				<td class="its-td left pd5">
+					<input type="text" id="hscode_type_all" value="{goodsHscodeInfo.hscodeTypeCode}" style="width:43px"/>
+					<span class="btn small black"><button type="button" class="hscode_all_btn" target="hscode_type" target_name="류">▼</button></span>
+				</td>
+				<td class="its-td left pd5">
+					<input type="text" id="hscode_unit_all" value="{goodsHscodeInfo.hscodeUnitCode}" style="width:43px"/>
+					<span class="btn small black"><button type="button" class="hscode_all_btn" target="hscode_unit" target_name="호">▼</button></span>
+				</td>
+				<td class="its-td left pd5">
+					<input type="text" id="hscode_num_all" class="" style="width:90px"/>
+					<span class="btn small black"><button type="button" class="hscode_all_btn" target="hscode_num" target_name="번호">▼</button></span>
+				</td>
+				<td class="its-td left pd5">
+					<input type="text" id="hscode_tax_all" class="onlyfloat" style="width:53px"/>
+					<span class="btn small black"><button type="button" class="hscode_all_btn" target="hscode_tax"  target_name="세율">▼</button></span>
+				</td>
+			</tr>
+		</thead>
+	</table>
+	<div style="height:580px;overflow:auto">
+		<form name="hscode_form">
+
+		<input type="hidden" name="hscode_type" value="{goodsHscodeInfo.hscodeTypeCode}" class="hscode_type"/>
+		<input type="hidden" name="hscode_unit" value="{goodsHscodeInfo.hscodeUnitCode}" class="hscode_unit"/>
+		<table class="info-table-style" style="width:643px;border-top:0">
+			<colgroup>
+				<col width="30" />
+				<col width="175" />
+				<col width="95" />
+				<col width="95" />
+				<col />
+				<col width="105" />
+			</colgroup>
+			<tbody>
+				<!--{ @nationsInfo }-->
+				<tr>
+					<th class="its-th-align">
+						<input type="checkbox" name="hscode_key[]" value="{.key_}" class="nations" { ? goodsHscodeInfo.nationList[.key_] }checked{ / }/>
+					</th>
+					<th class="its-th pd5">
+						<img src="../images/common/icon/nation/{.nationCode}.png" style="vertical-align:middle"/>
+						<input type="hidden" name="nation_name[{.key_}]" value="{.nationName}" { ? !goodsHscodeInfo.nationList[.key_] }disabled{ / }/>
+						<input type="hidden" name="nation_flag[{.key_}]" value="../images/common/icon/nation/{.nationCode}.png" { ? !goodsHscodeInfo.nationList[.key_] }disabled{ / }/>
+						{.nationName}
+					</th>
+					<td class="its-td center pd5"><span class="{.key_}_type_text hscode_type_text { ? !goodsHscodeInfo.nationList[.key_] }disabled{ / }">
+						{ ? goodsHscodeInfo.nationList[.key_] }{goodsHscodeInfo.hscodeType}{ / }
+					</td>
+					<td class="its-td center pd5"><span class="{.key_}_unit_text hscode_unit_text { ? !goodsHscodeInfo.nationList[.key_] }disabled{ / }">
+						{ ? goodsHscodeInfo.nationList[.key_] }{goodsHscodeInfo.hscodeUnit}{ / }
+					</td>
+					<td class="its-td left pd5">
+						<input type="text" name="hscode_num[{.key_}]" class="hscode_num" style="width:90px" { ? goodsHscodeInfo.nationList[.key_] } value="{goodsHscodeInfo.hscodeNum}" { : } disabled{ / }/>
+					</td>
+					<td class="its-td left pd5">
+						<input type="text" name="hscode_tax[{.key_}]" class="hscode_tax onlyfloat" style="width:53px"  { ? goodsHscodeInfo.nationList[.key_] } value="{goodsHscodeInfo.nationList[.key_].customs_tax}" { : } disabled{ / }/> %
+					</td>
+				</tr>
+				<!--{ / }-->
+			</tbody>
+		</table>
+
+		</form>
+	</div>
+	<div class="contents_saveBtn center pdt10">
+		<span class="btn large"><button type="button" onclick="hscodeSet()" style="width:100px;">적 용</button></span>
+	</div>
+</div>
+
+<div id="makeGoodsCodLay" class="hide">
+	<div class="center" style="padding-top:10px;color:blue">현재 상품 기본코드 자동생성규칙</div>
+	<div class="center" style="padding-top:10px;">
+		{ ? goodscodesettingview }{=substr(goodscodesettingview,0,strlen(goodscodesettingview)-3)}{ : }규칙없음{ / }
+	</div>
+	<div class="center" style="padding:20px;">
+		<!--{ ? goodscodesettingview && _GET.no }-->
+		<span class="btn large"><button type="button" onClick="makeGoodsCode();">자동생성</button></span>
+		<!--{ : }-->
+		<span class="btn large gray disabled"><button type="button" disabled>자동생성</button></span>
+		<!--{ / }-->
+	</div>
+</div>
+
+<!--추가구성옵션 상황별 처리-->
+<div id="subOptionProcessSet" class="hide">
+	<table class="info-table-style" width="100%">
+		<colgroup>
+			<col width="34%" />
+			<col width="33%" />
+			<col width="33%" />
+		</colgroup>
+		<thead>
+			<tr>
+				<th class="its-th-align center">취소 시</th>
+				<th class="its-th-align center">출고 시</th>
+				<th class="its-th-align center">반품 시</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>
+				<td class="its-td">
+					<label><input type="radio" id="individual_refund_set_1" name="individual_refund" value="1" /> 개별취소 가능</label>
+					<label><input type="checkbox" id="individual_refund_inherit_set" name="individual_refund_inherit" value="1" /> 단, 필수 상품이 취소되면 함께 취소</label><br /><br />
+					<label><input type="radio" id="individual_refund_set_0" name="individual_refund" value="0" checked /> 개별 취소 불가하며 필수 상품이 취소될 때 함께 취소</label>
+				</td>
+				<td class="its-td">
+					<label><input type="radio" id="individual_export_set_1" name="individual_export" value="1" /> 개별 출고 가능</label><br /><br />
+					<label><input type="radio" id="individual_export_set_0" name="individual_export" value="0" checked /> 개별 출고 불가하며 필수 상품이 출고될 때 함께 출고</label>
+				</td>
+				<td class="its-td">
+					<label><input type="radio" id="individual_return_set_1" name="individual_return" value="1" /> 개별 반품 가능</label><br /><br />
+					<label><input type="radio" id="individual_return_set_2" name="individual_return" value="0" checked /> 개별 반품 불가하며 필수 상품이 반품될 때 함께 반품</label>
+				</td>
+			</tr>
+		</tbody>
+	</table>
+	<div class="contents_saveBtn center pdt10">
+		<span class="btn large"><button type="button" onclick="setSubOptionProcess();" style="width:100px;">적 용</button></span>
+	</div>
+</div>
+
+<!-- 대량구매 설정 다이얼로그 -->
+<div id="multiDiscountDialog" class="hide">
+	<table class="info-table-style" id="multiDiscountTable" style="width:100%">
+		<colgroup>
+			<col width="5%" />
+			<col width="55%"/>
+			<col width="40%"/>
+		</colgroup>
+		<thead>
+			<tr>
+				<th class="its-th-align center bold pd10"><span class="btn-plus"><button type="button" class="addDiscountSet"></button></span></th>
+				<th class="its-th-align center bold pd10">필수옵션 상품수량</th>
+				<th class="its-th-align center bold pd10">
+					필수옵션 할인
+					<select name="multi_discount_unit" class="line">
+					<option value="PER" { ? goods.multi_discount_policy.discountUnit != 'PRI'}selected{ / }>%</option>
+					<option value="PRI" { ? goods.multi_discount_policy.discountUnit == 'PRI'}selected{ / }>{=config_system['basic_currency']}</option>
+				</select>
+				</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!--{ @ goods.multi_discount_policy.policyList }-->
+			<tr>
+				<td class="its-td-align pd10 center">
+					<span class="btn-minus { ? .index_ == 0 && count(goods.multi_discount_policy.policyList) > 1 }hide{ / }"><button type="button" class="delDiscountSet"></button></span>
+				</td>
+				<td class="its-td-align pd10">
+					<input type="text" name="discount_over_qty[]" value="{.discountOverQty}" class="line onlynumber { ? .index_ != 0 }readonly-color{ / }" size="4" maxlength="5" { ? .index_ != 0 }readonly{ / }/> 개 이상
+					<span class="discount_under_qty {?.discountUnderQty==''}hide{/}">
+						<input type="text" name="discount_under_qty[]" value="{?.discountUnderQty==''}{.discountOverQty+1}{:}{.discountUnderQty}{/}" class="line onlynumber" size="4" maxlength="5"/> 개 미만
+					</span>
+				</td>
+				<td class="its-td-align pd10">
+					<input type="text" name="discount_amount[]" value="{.discountAmount}" class="line onlynumber" size="7" maxlength="10"/>
+					<span class="discount_unit">{ ? goods.multi_discount_policy.discountUnit == 'PRI'}{=config_system['basic_currency']} / 1개{ : }%{ / }</span>
+				</td>
+			</tr>
+			<!--{ / }-->
+		</tbody>
+		<tfoot class="center max_qty_set { ? goods.multi_discount_policy_count<=1 }hide{ / }">
+			<tr>
+				<td class="its-td-align pd10"></td>
+				<td class="its-td-align pd10 left">
+					<input type="text" name="discount_max_over_qty" value="{goods.multi_discount_policy.discountMaxOverQty}" class="line onlynumber readonly-color" size="4" maxlength="5" readonly/> 개 이상
+				</td>
+				<td class="its-td-align pd10 left">
+					<input type="text" name="discount_max_amount" value="{goods.multi_discount_policy.discountMaxAmount}" class="line onlynumber" size="7" maxlength="10"/>
+					<span class="discount_unit">{ ? goods.multi_discount_policy.discountUnit == 'PRI'}{=config_system['basic_currency']} / 1개{ : }%{ / }</span>
+				</td>
+			<tr>
+		</tfoot>
+	</table>
+	<div class="center" style="padding:10px;"><span class="btn large black"><button type="button" id="applyMultiDiscountBtn">적용하기</button></span></div>
+</div>
+
+<!-- 메시지 출력용 -->
+<div id="helperMessageShow" class="hide"><span id="helperMessage"></div></div>
+
+{#barcodeInfo}
+{ #layout_footer }

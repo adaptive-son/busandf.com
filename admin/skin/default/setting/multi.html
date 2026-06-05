@@ -1,0 +1,231 @@
+{ #layout_header }
+
+<style>
+	a.pg-link { color: rgb(205, 80, 11); }
+	table.multi tr td.domain-title-favicon {vertical-align:top;}
+	table.curr-simbol tr td.curr_amout {text-align:right;}
+	table.curr-simbol tr td.curr_exchange {text-align:left;}
+	table.multi tr td.basic-curr-rate {}
+</style>
+
+<form name="settingForm" method="post" enctype="multipart/form-data" action="../setting_process/multi" target="actionFrame">
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar" class="gray-bar">
+		{#require_info}
+
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2><span class="darkgray">설정 →</span> 상점정보</h2>
+		</div>
+
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right">
+			<li><span class="btn large black"><button type="button" onclick="location.href='../setting/alert_setting';">안내 언어 설정<span class="arrowright"></span></button></span></li>
+			<li><span class="btn large black"><a href="javascript: openDialog('쇼핑몰 추가','mallAdd',{'width':380, 'height':200});">쇼핑몰 추가</a><span class="arrowright"></span></span></li>
+		</ul>
+
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+<!-- 서브 레이아웃 영역 : 시작 -->
+<div class="sub-layout-container body-height-resizing">
+
+	<!-- 서브메뉴 탭 : 시작 -->
+	{ #setting_menu }
+	<!-- 서브메뉴 탭 : 끝 -->
+
+	<!-- 서브메뉴 바디 : 시작-->
+	<div class='slc-body-wrap'>
+		<div class="slc-body">
+			<!-- <div class="center top">
+				<span>쇼핑몰{config_system.admin_env_seq} {config_system.basic_currency} {language_codes[config_system.language].name},{currency_codes[config_system.basic_currency].hangul}</span>
+				<span>메뉴얼 ></span>
+			</div> -->
+
+			<div class="item-title">상점정보</div>
+			<div class="">
+				<table width="100%" class="info-table-style multi">
+					<colgroup>
+						<col width="10%" />
+						<col  />
+						<col width="8%" />
+						<col width="10%" />
+						<col width="6%" />
+						<col width="15%" />
+						<col width="10%" />
+						<col width="6%" />
+						<col width="10%" />
+						<col width="7%" />
+					</colgroup>
+					<tr>
+						<th class="its-th-align" rowspan="2">
+							관리명
+						</th>
+						<th class="its-th-align" colspan="2">
+							기본정보
+						</th>
+						<th class="its-th-align" colspan="3">
+							통화
+						</th>
+						<th class="its-th-align" colspan="2">
+							결제통화
+						</th>
+						<th class="its-th-align" rowspan="2">
+							통화표기/절사
+						</th>
+						<th class="its-th-align" rowspan="2">
+							관리
+						</th>
+					</tr>
+					<tr>
+						<th class="its-th-align">
+							도메인, 파비콘
+						</th>
+						<th class="its-th-align">
+							안내 언어
+						</th>
+						<th class="its-th-align">
+							기본통화
+						</th>
+						<th class="its-th-align">
+							비교통화
+						</th>
+						<th class="its-th-align">
+							환율
+						</th>
+						<th class="its-th-align">
+							PG사
+						</th>
+						<th class="its-th-align">
+							무통장
+						</th>
+					</tr>
+	<!--{ @loop }-->
+					<tr>
+						<td class="its-td">
+							<div style="width:80px;overflow:hidden;white-space: nowrap;text-overflow: ellipsis;	">{.admin_env_name}</div>
+						</td>
+						<td class="its-td domain-title-favicon">
+							<div>
+								<span class="platform-title">[데스크탑 임시]</span>
+								<span class="platform-domain">{.temp_domain}</span>
+							</div>
+							<div>
+								<span class="platform-title">[모바일 임시]</span>
+								<span class="platform-domain">m.{.temp_domain}</span>
+							</div>
+		<!--{ ? .domain }-->
+							<div>
+								<span class="platform-title">[데스크탑 정식]</span>
+								<span class="platform-domain">{.domain}</span>
+							</div>
+							<div>
+								<span class="platform-title">[모바일 정식]</span>
+								<span class="platform-domain">m.{.domain}</span>
+							</div>
+		<!--{ / }-->
+							<div>
+		<!--{ ? .favicon }-->
+								<img src="http://{.temp_domain}{.favicon}" border="0" style="max-width:26px;max-height:26px;">
+		<!--{ / }-->
+
+							</div>
+						</td>
+						<td class="its-td">
+							<img src="/data/brand_country/{=strtolower(.language)}.png" border="0">
+							{language_codes[.language].name}
+						</td>
+						<td class="its-td">
+		<!--{ ? currency_codes[.currency] }-->
+							{.currency},{currency_codes[.currency].nation},{currency_codes[.currency].hangul}
+		<!--{ / }-->
+						</td>
+						<td class="its-td">
+							{=str_replace(',','<br/>',.compare_currency)}
+						</td>
+
+						<td class="its-td basic-curr-rate">
+							<table class="curr-rate">
+		<!--{ @ .currency_loop }-->
+			<!--{ ? ..currency != .currency }-->
+							<tr>
+								<td>
+				<!--{ @code_load('currency_amout',.currency) }-->
+								{=number_format(...value)}
+								<span class="basic_currency">{.currency}</span>
+				<!--{ / }-->
+								</td>
+								<td class="pdl5">=</td>
+								<td class="pdl5">
+								{..currency_exchange}
+								{..currency}
+								</td>
+							</tr>
+			<!--{ / }-->
+		<!--{ / }-->
+							</table>
+						</td>
+						<td class="its-td">
+							설정 →
+							<a class="pg-link" href="../setting/pg" target="_blank">전자결제</a>
+						</td>
+						<td class="its-td">
+							{.currency}
+						</td>
+						<td class="its-td">
+		<!--{ ? count(.currency_loop) > 0 }-->
+							<table class="curr-simbol">
+			<!--{ @ .currency_loop }-->
+							<tr>
+								<td class="curr_amout">
+									{..currency}
+								</td>
+								<td class="pdl5 pdr5">:</td>
+								<td class="curr_exchange">
+				<!--{ ? ..currency_symbol_position == 'before' }-->
+									{..currency_symbol}
+				<!--{ / }-->
+				<!--{ @ code_load('currency_amout',.currency) }-->
+									{=number_format(cutting_number(...value,..cutting_price,..cutting_action))}{? ..cutting_price == '0.001'}.00{ : ..cutting_price == '0.01' }.0{ / }
+				<!--{ / }-->
+				<!--{ ? ..currency_symbol_position == 'after' }-->
+									{..currency_symbol}
+				<!--{ / }-->
+								</td>
+							</tr>
+			<!--{ / }-->
+							</table>
+		<!--{ / }-->
+						</td>
+						<td class="its-td-align center">
+						<!--{? .shopSno == config_system.shopSno }-->
+							<span class="btn small black"><button type="button" onclick="location.href='../setting/multi_basic?no={.admin_env_seq}';">설정</button></span>
+						<!--{:}-->
+							<span class="btn small black"><button type="button" onclick="env_move('{.temp_domain}/admin/setting/multi_basic?no={.admin_env_seq}');" class="btn_link">설정</button></span>
+						<!--{/}-->
+						</td>
+					</tr>
+	<!--{ / }-->
+				</table>
+			</div>
+		</div>
+	</div>
+	<div class="hide" id="mallAdd">
+		<div>
+		쇼핑몰을 추가하여 단일한 관리자 화면으로 한국어, <br/>
+		영어 등 다국어 쇼핑몰 혹은 동일한 언어로 2개 <br/>
+		이상의 쇼핑몰을 운영할 수 있습니다. 추가를 원하시면 <br/>
+		“쇼핑몰 추가” 를 클릭해 주세요.
+		</div>
+		<div class="center pdt5">
+		<a href="https://firstmall.kr/myshop/index.php" target="_blank"><span class="btn large black"><button type="button">쇼핑몰 추가</button></span></a>
+		</div>
+	</div>
+	<!-- 서브메뉴 바디 : 끝 -->
+</div>
+<!-- 서브 레이아웃 영역 : 끝 -->
+</form>
+
+{ #layout_footer }

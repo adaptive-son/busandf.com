@@ -1,0 +1,34 @@
+<div class="slc-head">
+	<ul>
+		<li><span class="mitem multi"><a href="multi">상점정보</a></span></li>
+		<li><span class="mitem seo"><a href="seo">SEO</a></span></li>
+		<li><span class="mitem"><a href="snsconf">SNS/외부연동</a></span></li>
+		<li><span class="mitem"><a href="operating">운영방식</a></span></li>
+		<li><span class="mitem pg"><a href="pg">전자결제</a></span></li>
+		<li><span class="mitem bank"><a href="bank">무통장</a></span></li>
+		<li><span class="mitem"><a href="member">회원</a></span></li>
+		<!--{ ? serviceLimit('H_FR') }-->
+		<li><span class="mitem"><a href="#" onclick="{=serviceLimit('A1')}">상품 코드</a></span></li>
+		<li><span class="mitem"><a href="#" onclick="{=serviceLimit('A1')}">검색</a></span></li>
+		<!--{ : }-->
+		<li><span class="mitem"><a href="goods">상품 코드</a></span></li>
+		<li><span class="mitem"><a href="search">검색</a></span></li>
+		<!--{ / }-->
+		<li><span class="mitem"><a href="video">동영상</a></span></li>
+		<li><span class="mitem"><a href="order">주문</a></span></li>
+		<li><span class="mitem"><a href="sale">매출증빙</a></span></li>
+		<li><span class="mitem"><a href="reserve">마일리지/포인트/예치금</a></span></li>
+		<li><span class="mitem shipping"><a href="shipping_group">배송그룹</a></span></li>
+		<li><span class="mitem delivery"><a href="delivery_company">택배사</a></span></li>
+		<li><span class="mitem"><a href="protect">보안</a></span></li>
+        <li><span class="mitem"><a href="cache">캐시</a></span></li>        
+		<li><span class="mitem"><a href="manager">관리자</a></span></li>
+		<li><span class="mitem"><a href="alert_setting">안내언어</a></span></li>
+	</ul>
+</div>
+
+<script type="text/javascript">
+	$(document).ready(function(){
+		$("div.slc-head a[href='{selected_setting_menu}']").parent().parent().addClass("selected");
+	});
+</script>

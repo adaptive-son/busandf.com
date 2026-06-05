@@ -1,0 +1,108 @@
+<script>
+	var arrSkinInfo = {};
+</script>
+<table class="info-table-style" width="100%" border="0" cellpadding="0" cellspacing="0" id="skin-list-tbl">
+	<caption>보유스킨 설정</caption>
+	<colgroup>
+		<col width="5%"><col><col width="11%"><col width="11%"><col width="11%"><col width="14%">
+	</colgroup>
+	<thead>
+		<tr>
+			<th scope="col" class="its-th-align">선택</th>
+			<th scope="col" class="its-th-align">
+			<!--{ ? skinPrefix == 'mobile' }-->Mobile/Tablet
+			<!--{ : skinPrefix == 'fammerce' }-->Facebook PC
+			<!--{ : }-->PC<!--{ / }-->
+			보유 스킨
+			</th>
+			<th scope="col" class="its-th-align">등록 일시</th>
+			<th scope="col" class="its-th-align">실제적용</th>
+			<th scope="col" class="its-th-align">디자인작업용</th>
+			<th scope="col" class="its-th-align">관리</th>
+		</tr>
+	</thead>
+	<tbody>
+		<!--{ @ my_skin_list }-->
+		<tr>
+			<td class="its-td-align center">
+				<input type="radio" name="skin_chk" value="{.skin}" { ? _GET.checkedSkin == .skin }checked{ / } onclick="bg_checked_skin();" />
+				<script>
+					arrSkinInfo["{.skin}"] = {=json_encode(my_skin_list)}[{.index_}];
+				</script>
+			</td>
+			<td class="its-td-align">
+				<div class="my-skin-list">
+					<ul class="clearbox">
+						<li class="img">
+							<!--{ ? skinPrefix=='mobile' }-->
+							<img src="/data/skin/{.skin}/configuration/{.screenshot}" alt="{.name}" />
+							<!--{ : skinPrefix=='fammerce'}-->
+							<img src="/data/skin/{.skin}/configuration/{.screenshot}" alt="{.name}" />
+							<!--{ : }-->
+							<img src="/data/skin/{.skin}/configuration/{.screenshot}" alt="{.name}" />
+							<!--{ / }-->
+						</li>
+						<li class="txt">
+							<dl>
+								<dt><span>ㆍ</span>스킨명</dt><dd>: {.name}</dd>
+								<dt><span>ㆍ</span>스킨폴더</dt><dd>: {.skin}</dd>
+								<dt><span>ㆍ</span>스킨언어</dt><dd>:
+									<!--{ ? .language == 'EN' }-->
+									영어
+									<!--{ : .language == 'CN' }-->
+									중국어
+									<!--{ : .language == 'JP' }-->
+									일본어
+									<!--{ : }-->
+									한국어
+									<!--{ / }-->
+								</dd>
+								<dt><span>ㆍ</span>스킨환경</dt>
+								<dd>:
+									<!--{ ? skinPrefix=='mobile' }-->
+									모바일,
+									<!--{ : }-->
+									데스크탑,
+									<!--{ / }-->
+									다국어 버전용
+								</dd>
+							</dl>
+							<span class="btn small"><input type="button" value="이름변경"  {? isdemo.isdemo } {isdemo.isdemojs1} {:} onclick="rename_skin('{.skin}','{.name}')"{/}  /></span>
+							<span class="btn small"><a href="{?skinPrefix == 'mobile'}http://{mobileDomain}?previewSkin={.skin}{:}/?previewSkin={.skin}&setMode=pc{/}" target="_blank">미리보기</a></span>
+						</li>
+					</ul>
+				</div>
+			</td>
+			<td class="its-td-align center">{.regdate}</td>
+			<td class="its-td-align center my-skin-work">
+				<!--{ ? preg_match('/실제적용/',implode(' ',my_skin_list_icon[.index_])) }-->
+				<img src="../images/common/admin_check_in.gif" alt="" />
+				<!--{ : }-->
+				<span class="btn small red"><input type="button" class="btnRealSkinApply"  value="적용하기" onclick="{ ? serviceLimit('H_FR') }btnSkinApply(this);{ : }btnRealSkinApply(this);{ / }"  /></span>
+				<!--{ / }-->
+			</td>
+			<td class="its-td-align center my-skin-work">
+				<!--{ ? preg_match('/디자인작업용/',implode(' ',my_skin_list_icon[.index_])) }-->
+				<img src="../images/common/admin_check_in.gif" alt="" />
+				<!--{ : }-->
+					<!--{ ? serviceLimit('H_FR') }-->
+				<span class="gray">좌동</span>
+					<!--{ : }-->
+				<span class="btn small lightblue"><input type="button" class="btnWorkingSkinApply"  value="적용하기" onclick="btnWorkingSkinApply(this);" /></span>
+					<!--{ / }-->
+				<!--{ / }-->
+			</td>
+			<td class="its-td-align center">
+				<span class="btn small"><input type="button" value="백업"  {? isdemo.isdemo } {isdemo.isdemojs1} {:}  onclick="backup_skin('{.skin}')" {/}/></span>
+				<span class="btn small"><input type="button" value="복사"  {? isdemo.isdemo } {isdemo.isdemojs1} {:}  onclick="copy_skin('{.skin}')"{/} /></span>
+				<span class="btn small"><input type="button" value="삭제"  {? isdemo.isdemo } {isdemo.isdemojs1} {:} onclick="delete_skin('{.skin}')" {/} /></span>
+			</td>
+		</tr>
+		<!--{ / }-->
+	</tbody>
+</table>
+<script>
+	var height = ({my_skin_list.size_}*150) + 30;
+	$(".sst-skin-list-container").height(height);
+	bg_checked_skin();
+</script>

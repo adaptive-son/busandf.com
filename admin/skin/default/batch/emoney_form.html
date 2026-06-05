@@ -1,0 +1,177 @@
+{ #layout_header_popup }
+<script type="text/javascript" src="/app/javascript/js/batch.js?v={=date('YmdHis')}"></script>
+<script type="text/javascript">
+$(document).ready(function() {
+
+	$("#send_submit").click(function(){
+		var memo = $("select[name='memo_type']").val();
+		if(memo=='direct'){
+			$("input[name='memo']").val($("input[name='memo_direct']").val());
+		}else{
+			$("input[name='memo']").val(memo);
+		}
+
+		document.emoneyForm.submit();
+		loadingStart();
+	});
+
+	$("select[name='memo_type']").live('change',function(){
+		if($(this).val()=='direct'){
+			$("input[name='memo_direct']").show();
+		}else{
+			$("input[name='memo_direct']").hide();
+		}
+	});
+
+	$("select[name='reserve_select']").live("change",function(){
+		span_controller('reserve');
+	});
+	$("select[name='gb']").live('change',function(){
+		if($(this).val()=='minus'){
+			$(".reserve_select_lay").hide();
+			$(".reserve_select_lay_minus").show();
+		}else{
+			$(".reserve_select_lay").show();
+			$(".reserve_select_lay_minus").hide();
+		}
+	});
+
+	$("#downloadMemberBtn").click(function(){
+		{? auth_member_down}
+		if($("input[name='mcount']").val() == 0){
+			openDialogAlert('다운로드 파일이 없습니다.<br />먼저 회원을 검색해 주세요.', 400, 150);
+			return;
+		}
+
+		{? preg_match("/chrome/", strtolower(_SERVER['HTTP_USER_AGENT'])) || preg_match("/firefox/", strtolower(_SERVER['HTTP_USER_AGENT']))}
+		if($("input[name='mcount']").val() > 30000){
+			openDialogAlert("현재 브라우져에서는 대량 다운로드가 원할하지 않을 수 있습니다.<br />다운로드가 되지 않을 시 IE에서 다운로드 하시기 바랍니다.", 450, 160);
+		}
+		{/}
+
+		openDialog('회원정보 다운로드','admin_member_download', {'width':550,'height':420});
+		{:}
+			openDialogAlert('다운로드 권한이 없습니다.<br /> <a href="../setting/manager"><span class="orange"><b>설정 > 관리자</b></span></a>에서 설정할 수 있습니다.', 400, 150);
+			return;
+		{/}
+	});
+
+	$('#reserve_year').val('{reserve.reserve_year}');
+});
+
+function excelDownloadOk(){
+	closeDialog('admin_member_download');
+	document.emoneyForm.action = "/admin/batch_process/sms_member_download";
+	document.emoneyForm.submit();
+	document.emoneyForm.action = "/admin/batch_process/set_emoney";
+}
+
+
+function span_controller(name){
+	var reserve_y = $("span[name='"+name+"_y']");
+	var reserve_d = $("span[name='"+name+"_d']");
+	var value = $("select[name='"+name+"_select'] option:selected").val();
+	if(value==""){
+		reserve_y.hide();
+		reserve_d.hide();
+	}else if(value=="year"){
+		reserve_y.show();
+		reserve_d.hide();
+	}else if(value=="direct"){
+		reserve_y.hide();
+		reserve_d.show();
+	}
+}
+</script>
+
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar">
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2>마일리지 지급 및 차감</h2>
+		</div>
+
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+<form name="emoneyForm" id="emoneyForm" method="post" target="actionFrame" action="../batch_process/set_emoney">
+<input type="hidden" name="send_member" />
+<input type="hidden" name="memo" />
+<input type="hidden" name="mode" value="" />
+<input type="hidden" name="serialize" id="serialize" value=""/>
+<input type="hidden" name="mcount" value="0">
+<input type="hidden" name="member" value="search">
+<input type="hidden" name="searchSelect" value="search">
+<input type="hidden" name="selectMember" value="">
+
+<br style="line-height:10px;" />
+
+<table class="info-table-style" style="width:100%">
+<colgroup>
+	<col width="25%" />
+	<col width="75%" />
+</colgroup>
+<tbody>
+
+<tr>
+	<th class="its-th-align center">지급자</th>
+	<td class="its-td">{managerInfo.mname}({managerInfo.manager_id})</td>
+</tr>
+<tr>
+	<th class="its-th-align center">대상 회원(검색)</th>
+	<td class="its-td"><span id="searchSelectText">검색된</span> 회원 (<span id="search_member">0</span>명 <span class="hand" id="downloadMemberBtn"><img src="../images/common/btn_img_ex.gif" align="absmiddle" />엑셀다운로드</span>)
+	<span class="btn small"><button type="button" id="searchMemberBtn" callpage="emoney">회원검색</button></span>
+	</td>
+</tr>
+<tr>
+	<th class="its-th-align center">사유</th>
+	<td class="its-td">
+		<select name="memo_type">
+			<option value="">== 선택해 주세요 ==</option>
+			<option value="신규 회원가입 지급">신규 회원가입 지급</option>
+			<option value="상품구매 추가 적립">상품구매 추가 적립</option>
+			<option value="상품구매 사용 차감">상품구매 사용 차감</option>
+			<option value="direct">▶ 직접 입력</option>
+		</select>
+		<input type="text" name="memo_direct" class="line hide">
+	</td>
+</tr>
+<tr>
+	<th class="its-th-align center">마일리지</th>
+	<td class="its-td">
+		<select name="gb">
+			<option value="plus">지급(+)</option>
+			<option value="minus">차감(-)</option>
+		</select>
+		<input type="text" name="emoney" class="line onlyfloat" size="7">{=basic_currency}
+		
+		<span class="reserve_select_lay">
+		→	유효기간 : <select name="reserve_select">
+				<option value="">제한하지 않음</option>
+				<option value="year" {?reserve.reserve_select=='year'}selected{/}>제한 - 12월31일</option>
+				<option value="direct" {?reserve.reserve_select=='direct'}selected{/}>제한 - 직접입력</option>
+			</select>
+		<span name="reserve_y" class="hide">→ 
+		<select name="reserve_year" id="reserve_year">
+		{@range(0, 9)}
+			<option value="{.key_}">{=intval(date('Y'))+intval(.key_)}년</option>
+		{/}
+		</select>
+		12월 31일</span>
+		<span name="reserve_d" class="hide">→ <input type="text" name="reserve_direct" class="line onlynumber" style="text-align:right" size="3" value="{reserve.reserve_direct}" />개월</span>
+		</span>
+	
+		<span class="reserve_select_lay_minus hide">
+		※ 차감할 마일리지 보다 적은 마일리지를 보유한 회원은 적용대상에서 제외됩니다.
+		</span>
+
+	</td>
+</tr>
+</table>
+<div style="text-align:center; padding-top:20px;"><span class="btn large cyanblue"><button type="button" id="send_submit">실행하기</button></span></div>
+</form>
+
+{#member_download_info}
+{ #layout_footer_popup }

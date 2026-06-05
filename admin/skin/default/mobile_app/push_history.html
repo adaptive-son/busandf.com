@@ -1,0 +1,227 @@
+{ #layout_header }
+<!-- 푸시 내용 출력 css -->
+<style>
+	.push_list li{float:left; }
+	.push_list > li:first-child{width:80%;}
+	.push_list > li:last-child{width:20%;}
+	.push_sample > div{display:table; width:calc(100% - 20px); -webkit-calc:calc(100% - 20px); -moz-calc:calc(100% - 20px); margin:0 10px; background:#eeeeee; height:100%;}
+	.push_sample > div > ul{padding:10px;  }
+	.push_sample > div > ul > li{ width:100%;  padding:10px 0;}
+	.push_sample .title {font-size:14px;}
+	.push_sample .mess_title{font-size:13px;}
+</style>
+
+<script type="text/javascript">
+	var today = new Date();
+	var currentdate = today.getDate();
+	$(document).ready(function() {
+		
+		$("input[name='select_date'],.select_date").click(function() 
+		{
+			var sdate	= "start_date";
+			var edate	= "end_date";
+			var ssetdate	= '';
+			var esetdate	= '';
+			
+			switch($(this).attr("id")) 
+			{
+				case 'today' :
+					ssetdate	= getDate(0);
+					esetdate	= getDate(0);
+					break;
+				case '3day' :
+					ssetdate	= getDate(3);
+					esetdate	= getDate(0);
+					break;
+				case '1week' :
+					ssetdate	= getDate(7);
+					esetdate	= getDate(0);
+					break;
+				case '1month' :
+					ssetdate	= getDate(30);
+					esetdate	= getDate(0);
+					break;
+				case '3month' :
+					ssetdate	= getDate(90);
+					esetdate	= getDate(0);
+					break;
+			}
+			
+			$("input[name='" + sdate + "']").val(ssetdate);
+			$("input[name='" + edate + "']").val(esetdate);			
+		});
+
+		var saveNo = 2;
+		
+		//리스트 행 클릭시 푸시 내용 출력
+		$(".list-row").click(function() 
+		{			
+			var no = $(this).attr('idx')
+
+			if(no!=saveNo)
+			{
+				$(this).css("background", "#eeeeee");
+
+				$(".list-row").eq(saveNo).css("background", "#FFFFFF");
+
+				var img		= $(this).attr('push_img');
+				var title	= $(this).attr('push_title');
+				var body	= $(this).attr('push_body').replace(/(\r\n|\n|\n\n)/gi, '<br/>');
+				
+				$(".push_sample > div").html("<ul><li class='title'>< 알림내용 ></li><li><img width='100%'; src='"+ img +"'/></li><li class='mess_title'><strong>"+title+"</strong></li><li>"+body+"</li></ul>");
+			}
+
+			saveNo = no;
+		});
+
+		if($(".list-row").attr('size')==0 || $(".list-row").attr('size') == undefined){
+			
+			$(".push_list > li:first-child").css("width", "100%");
+			$(".push_list > li:last-child").css("width", "0");
+	
+		}else{
+			$(".push_list > li:first-child").css("width", "80%");
+			$(".push_list > li:last-child").css("width", "20%");
+
+			$(".list-row").eq(0).trigger('click');
+		}
+	})
+
+</script>
+
+
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar">	
+
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2>푸시발송관리</h2>
+		</div>
+		
+	</div>
+</div>
+
+{#top_menu}
+
+<br style="line-height:30px;" />
+
+<form name="memberForm" id="memberForm">
+<input type="hidden" name="searchcount" value="{sc.searchcount}"/>
+<input type="hidden" name="perpage"  id="perpage" value="{sc.perpage}" />
+
+<div class="clearbox">
+	<table class="info-table-style" style="width:100%; ">
+		<colgroup>
+			<col width="15%" />
+			<col />					
+		</colgroup>
+		<tbody>				
+		<tr>
+			<th class="its-th-align center">발송요청일</th>
+			<td class="its-td-align left" style="padding-left:10px;">
+				<input type="text" name="start_date" value="{sc.start_date}" class="datepicker line"  maxlength="10" size="10" />
+				&nbsp;&nbsp;<span class="gray">-</span>&nbsp;&nbsp;
+				<input type="text" name="end_date" value="{sc.end_date}" class="datepicker line" maxlength="10" size="10" />
+				&nbsp;&nbsp;
+				<span class="btn small"><input type="button" value="오늘" id="today" name="select_date" settarget="regist"/></span>
+				<span class="btn small"><input type="button" value="3일간" id="3day" name="select_date" settarget="regist"/></span>
+				<span class="btn small"><input type="button" value="일주일" id="1week" name="select_date" settarget="regist"/></span>
+				<span class="btn small"><input type="button" value="1개월" id="1month" name="select_date" settarget="regist"/></span>
+				<span class="btn small"><input type="button" value="3개월" id="3month" name="select_date" settarget="regist"/></span>
+				<span class="btn small"><input type="button" value="전체" id="all" name="select_date" settarget="regist"/></span>
+			</td> 
+		</tr> 
+		<tr>
+			<th class="its-th-align center">발송제목</th>
+			<td class="its-td-align left" style="padding-left:10px;">
+				<input type="text" id="search_title" name="search_title" size="70" value="{sc.search_title}" />
+			</td> 
+		</tr>		
+		</tbody>
+	</table>
+</div>
+
+<div style="text-align:center; padding:20px 0px;">
+	<span class="btn large cyanblue">
+		<button type="submit" id="send_submit">검색</button>
+		<!-- button type="submit"><span>검색</span></button-->
+	</span>	
+	
+</div>
+
+<br style="line-height:30px;" />
+
+<ul class="push_list">
+	<li>
+		<!-- 서비스 현황 테이블 : 시작 -->
+		<table class="list-table-style" cellspacing="0">
+			<!-- 테이블 헤더 : 시작 -->
+			<colgroup>
+				<col width="20" /><!--번호-->
+				<col width="30" /><!--발송구분-->
+				<col width="30" /><!--발송조건-->
+				<col width="40" /><!--발송요청일-->
+				<col width="40"/><!--발송완료일-->
+				<col width="100"/><!--발송제목-->	
+				<col width="30"/><!--수신대상자-->
+				<col width="30"/><!--발송상태-->
+			</colgroup>
+			
+			<thead class="lth">
+				<tr>
+					<th align="center">번호</th>
+					<th align="center">발송구분</th>
+					<th align="center">발송조건</th>
+					<th align="center">발송요청일</th>
+					<th align="center">발송완료일</th>
+					<th align="center">발송제목</th>
+					<th align="center">수신대상자</th>
+					<th align="center">발송상태</th>
+				</tr>
+			</thead>
+			<!-- 테이블 헤더 : 끝 -->
+
+			<!-- 리스트 : 시작 -->
+			<tbody class="ltb">
+		{? pushlist }
+			{@ pushlist }
+				<tr class="list-row" style="height:40px;" size="{.size_}" idx="{.index_}" push_img="{.image}" push_title='{.title}' push_body='{.body}'>
+					<td align="center">{.seq}</td>
+					<td align="center">{?.is_auto == 'y'} 자동발송 {:.is_auto == 'n'}수동발송 {/}</td>
+					<td align="center">{?.send_type == 'i'}즉시발송 {:.send_type == 'r'}예약발송{/}</td>
+					<td align="center">{.req_date}</td>
+					{? .send_date == '' || .send_date == null  }					
+					<td align="center">발송 대기 중</td>
+					{:}
+					<td align="center">{.send_date}</td>
+					{/}
+					<td align="left">{.title}</td>
+					<td align="center">{?.member_seq_count == '-1'}전체{:.member_seq_count != '-1'}{.member_seq_count}{/}</td>
+					<td align="center">{?.complete_yn=='N'}발송대기{:.send_total != '0'}{.succ_android + .succ_ios}/{.send_total}{:.complete_yn=='Y'}발송실패{/}</td>
+				</tr>	
+			{ / }
+		{ : }
+		<tr class="list-row">
+			<td colspan="8" align="center">	
+					푸시발송내역이 없습니다.	
+			</td>
+		<tr>
+		{ / }
+			</tbody>
+			<!-- 리스트 : 끝 -->
+		</table>
+
+		<!-- 페이징 -->
+		<div class="paging_navigation">{pagin}</div>
+	</li>
+
+	<li class="push_sample">
+		<div>
+		</div>
+
+	</li>
+</ul>
+
+</form>
+{ #layout_footer }

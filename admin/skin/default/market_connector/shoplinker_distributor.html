@@ -1,0 +1,82 @@
+<div id="distributorLay" class="pd20 hide">
+	
+	<div class="item-title">STEP 1. 판매마켓 및 판매자 아이디를 선택하세요.</div>
+	<table class="info-table-style" width="100%">
+		<tbody>
+			<tr>
+				<th class="its-th bold pdl20 left" width="110">판매마켓</th>
+				<td class="its-td pdl20 left" width="*">
+					<select name="market" class="line width-50per"  id="market">
+						<option value="">마켓을 선택하세요</option>
+					</select>
+				</td>
+			</tr>
+			<tr>
+				<th class="its-th bold pdl20 left"">판매자 아이디</th>
+				<td class="its-td pdl20 left">
+					<select name="sellerId" class="line width-50per" id="sellerId">
+						<option value="">판매자 아이디를 선택하세요</option>
+					</select>
+				</td>
+			</tr>
+		</tbody>
+	</table>
+	
+	<div class="item-title">STEP 2. 그룹정보를 선택하세요</div>
+	<table class="info-table-style" width="100%">
+		<tbody>
+			<tr>
+				<th class="its-th bold pdl20 left" width="110">그룹정보</th>
+				<td class="its-td pdl20 left" width="*">
+					<select name="addInfo" id="addInfo" class="sellerSelectChk line width-90per">
+						<option value="">그룹정보를 선택하세요</option>
+					</select>
+				</td>
+			</tr>
+		</tbody>
+	</table>	
+	
+	<div class="item-title">STEP 3. 전송할 상품을 선택하세요</div>
+	<table class="info-table-style" width="100%">
+		<tbody>
+			<tr>
+				<th class="its-th bold pdl20 left" width="110" rowspan="2">
+					상품 검색
+				</th>
+				<td class="its-td pdl20 left" width="*">
+					<span class="btn medium gray">
+						<button type="button" id="openSelectGoodsLay" class="sellerSelectChk">상품 선택</button>
+					</span>
+				</td>
+			</tr>
+			<tr>
+				<td class="its-td pd10 left">
+					<div id="addGoodsWrap" class="pd10" style="border:1px solid #9a9a9a;overflow-y:auto;">
+						<div id="countOverDistributorSelected" class="hide"></div>
+						<div id="distributorSelected"></div>
+						<div id="distributorGoods"></div>
+					</div>
+				</td>
+			</tr>
+			<tr>
+				<th class="its-th bold pdl20 left">중복전송여부</th>
+				<td class="its-td pdl20 left" width="*">
+					<label><input type="radio" name="registed" value="N" class="sellerSelectChk" checked/> 등록상품 제외</label>&nbsp;&nbsp;
+					<!-- <label><input type="radio" name="registed" value="Y" class="sellerSelectChk"/> 모두등록</label> -->
+					&nbsp;&nbsp;&nbsp;&nbsp;<span id="alreadyInfo" class="blue bold"></span>
+				</td>
+			</tr>
+			<tr>
+				<th class="its-th bold pdl20 left"">카테고리 타입</th>
+				<td class="its-td pdl20 left">
+					<label><input type="radio" name="categoryType" value="M" class="sellerSelectChk" checked/> 매칭 카테고리</label>&nbsp;&nbsp;
+					<label><input type="radio" name="categoryType" value="G" class="sellerSelectChk"/> 그룹정보 카테고리</label>
+				</td>
+			</tr>
+		</tbody>
+	</table>
+	<div class="mt30 center">
+		<span class="btn medium"><button type="button"class="" onclick="addDistributeGoods();">추가</button></span>
+		<span class="btn medium"><button type="button" onclick="$('#distributorLay').dialog('close')">취소</button></span>
+	</div>
+</div>

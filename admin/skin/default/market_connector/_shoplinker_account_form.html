@@ -1,0 +1,92 @@
+<script type="text/javascript" src="/app/javascript/js/admin-connectorSetting.js?dummy={=date('YmdHis')}"></script>
+<div class="th-setting">
+	계정 설정
+</div>
+
+<div class="shoplinker_btn mgt20">
+	<div class="set-btns">
+		<span class="btn medium cyanblue"><button type="button" id="linkageAddBtn"> + 마켓 추가 </button></span>&nbsp;<span class="btn medium red"><button type="button" id="linkageDeleteBtn"> 선택 삭제 </button></span>
+	</div>
+</div>
+
+<div class="shoplinker_setting mgt20">
+	<table class="listTl">
+		<thead>
+			<colgroup>
+				<col width="50%"><col width="50%">
+			</colgroup>
+		</thead>
+		<tbody>
+			<tr>
+				<td class="its-th left" style="border-left:0px;border-bottom:0px;">
+					<select name="linkeageMarket" class="custom-select-box-multi " id="linkeageMarket">
+						<option value="">마켓 선택</option>
+						<!-- {@ marketAccountGroup} -->
+						<option value="{.marketCode}" {? searchMarket == .marketCode}selected{/}>{.marketName}</option>
+						<!-- { / } -->				
+					</select>				
+				</td>		
+			</tr>
+		</tbody>		
+	</table>
+	
+	<table class="list-table-style" cellspacing="0" style="width:98%">
+	<!-- 테이블 헤더 : 시작 -->
+	<colgroup>
+		<col width="3%" /><!-- checkbox -->
+		<col width="8%" /><!-- 마켓 -->
+		<col width="8%" /><!-- 판매자아이디 -->
+		<col width="" /><!-- 판매가격 -->
+		<col width="15%" /><!-- 재고수량 -->
+		<col width="5%" /><!-- 사용설정 -->
+		<col width="10%"/><!-- 관리 -->
+	</colgroup>
+	<thead class="lth">
+		<tr>
+			<th><input type="checkbox" onclick="chkAll();" name="chkAll"/></th>
+			<th>마켓</th>
+			<th>판매자아이디</th>
+			<th>판매가격</th>
+			<th>재고수량</th>
+			<th>사용설정</th>
+			<th class="rightBor">관리</th>
+		</tr>
+	</thead>
+
+	<!-- 리스트 : 시작 -->
+	<tbody class="ltb otb" >
+	
+	<!-- {@ marketAccountList} -->	
+		
+		<tr class="list-row">
+			<td class="ctd"><input type="checkbox" name="chkSeq" value="{.market}`{.sellerId}"/></td>
+			<td class="ctd">{.marketName}</td>
+			<td class="ctd">{.sellerId}</td>
+			<td class="ctd">{.goodsPriceSet}</td>
+			<td class="ctd">{.goodsStockSet}</td>
+			<td class="ctd">{.accountUse}</td>
+			<td class="ctd">
+				<span class="btn small whiteblue"><button type="button" id="marketDetailBtn" rel="{.market}" rel2="{.seq}"> 수정 </button></span>
+				<span class="btn small red"><button type="button" id="marketDeleteBtn" rel="{.market}" rel2="{.sellerId}"> 삭제 </button></span>			
+			</td>
+		</tr>
+		
+	<!-- { : } -->	
+		
+		<tr class="list-row">
+			<td class="ctd" colspan="7">
+				등록된 마켓이 없습니다.
+			</td>
+		</tr>
+		
+	<!-- { / } -->		
+	
+	</tbody>
+	<!-- 리스트 : 끝 -->
+
+	</table>
+	<!-- 주문리스트 테이블 : 끝 -->
+</div>
+<!-- 각 마켓 설정 창 -->
+<div id="shoplinker_setting_div" class="hide"></div>
+<!-- 각 마켓 설정 창 -->

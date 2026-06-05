@@ -1,0 +1,91 @@
+<script type="text/javascript">
+	var keyword					= "{=sc.keyword}";
+	var search_type				= "{=sc.search_type}";
+</script>
+<script type="text/javascript" src="/app/javascript/js/admin-exchange-searchForm.js?v={=date('YmdHis')}"></script>
+<link rel="stylesheet" type="text/css" href="../css/searchform.css" />
+<style>
+	table.helpicon_table{padding:0px;margin:0px;border-top:1px solid #ddd;}
+	table.helpicon_table th,table.helpicon_table td {font-weight:normal;padding:3px;margin:0px;border-right:1px solid #ddd;border-bottom:1px solid #ddd;text-align:center;}
+	table.helpicon_table th:first-child,table.helpicon_table td:first-child {border-left:1px solid #ddd;}
+</style>
+
+<p class="mt25"></p>
+<table class="search-form-table">
+	<tr>
+		<td width="765">
+			<table class="sf-keyword-table">
+				<tr>
+					<td class="sfk-td-txt">
+					<div class="relative">
+						<input type="text" name="keyword" id="search_keyword" value="{=sc.keyword}" title="{=implode(',',arr_search_keyword)}" />
+						<!-- 검색어 입력시 레이어 박스 : start -->
+						<div class="search_type_text hide">{=sc.keyword}</div>
+						<div class="searchLayer hide">
+							<input type="hidden" name="search_type" id="search_type" value="" />
+							<ul class="searchUl">
+								<li><a class="link_keyword" s_type="all" href="#"><span class="txt_keyword"></span> <span class="txt_title">-전체검색</span></a></li>
+								{@ arr_search_keyword }
+								<li><a class="link_keyword" s_type="{=.key_}" href="#">{=.value_}: <span class="txt_keyword"></span> <span class="txt_title">-{=.value_}로 찾기</span></a></li>
+								{ / }
+							</ul>
+						</div>
+						<!-- 검색어 입력시 레이어 박스 : end -->
+					</div>
+					</td>
+					<td class="sfk-td-btn"><button type="submit"><span>검색</span></button></td>
+				</tr>
+			</table>
+		</td>
+	</tr>
+</table>
+<!-- 상세검색 시작 -->
+<div class="search-detail-lay mt15">
+	<table class="search-form-table" id="search_detail_table" width="800px">
+		<tr>
+			<td>
+				<table class="sf-option-table" width="100%">
+					<col width="110" /><col width="490" />
+					<col width="70" /><col width="220" />
+					<col width="70" /><col />
+					<tr><!-- 날짜 -->
+						<th>날짜</th>
+						<td colspan="5">
+							<input type="hidden" name="regist_date_type" value="{=sc.regist_date_type}" default_none />
+							<select name="date_field" default_none class="line" style="width:100px;">
+								<option value="regist_date" {?_GET.date_field=='regist_date' || !_GET.date_field}selected{/}>주문일</option>
+								<option value="deposit_date" {?_GET.date_field=='deposit_date'}selected{/}>입금일</option>
+							</select>
+							<input type="text" name="regist_date[]" value="{=sc.regist_date[0]}" class="datepicker line"  maxlength="10" style="width:80px;" default_none />
+							&nbsp;<span class="gray">-</span>&nbsp;
+							<input type="text" name="regist_date[]" value="{=sc.regist_date[1]}" class="datepicker line" maxlength="10" style="width:80px;" default_none />
+							&nbsp;
+							<span class="btn small"><input type="button" value="오늘" id="today" class="select_date"/></span>
+							<span class="btn small"><input type="button" value="3일간" id="3day" class="select_date"/></span>
+							<span class="btn small"><input type="button" value="일주일" id="1week" class="select_date"/></span>
+							<span class="btn small"><input type="button" value="1개월" id="1month" class="select_date"/></span>
+							<span class="btn small"><input type="button" value="3개월" id="3month" class="select_date"/></span>
+							<span class="btn small"><input type="button" value="전체" id="all" class="select_date" /></span>
+						</td>
+					</tr>
+					
+					<!-- 출력여부 -->
+					<tr>
+						<th>출력여부
+							<span class="helpicon2 detailDescriptionLayerBtn" title="출력여부"></span>
+						</th>
+						<td colspan="5">
+							<label class="search_label" style="width:65px;">
+								<input type="radio" name="print_yn" value="Y" {? in_array('Y',sc.print_yn)}checked{/}/> 출력
+							</label>
+							<label class="search_label" style="width:auto;letter-spacing:-1px;">
+								<input type="radio" name="print_yn" value="N" {? in_array('N',sc.print_yn)}checked{/} /> 미출력
+							</label>
+						</td>
+					</tr>					
+				</table>
+			</td>
+		</tr>
+	</table>
+</div>
+<!-- 상세검색 끝 -->

@@ -1,0 +1,127 @@
+<script type="text/javascript">
+$(document).ready(function() {
+	var otpHtml = "<option value=\"direct_input\">직접입력</option>";
+	$("#address_category").empty().data('options');
+	$("#address_category").append(otpHtml);
+	otpHtml = "<option value=\"\">전체분류</option>";
+	$("#src_address_category").empty().data('options');
+	$("#src_address_category").append(otpHtml);
+
+	<!--{ ? category }-->
+		<!--{ @ category }-->
+		otpHtml = "<option value=\"{.address_category}\">{.address_category}</option>";
+		$("#address_category").append(otpHtml);
+		$("#src_address_category").append(otpHtml);
+		<!--{ / }-->
+	<!--{ / }-->
+
+	<!--{ ? sc.address_category }-->
+	$("#src_address_category").val("{=sc.address_category}").attr("selected", "selected");
+	<!--{ / }-->
+	<!--{ ? msg }-->
+	$(".control-btn").hide();
+	<!--{ : }-->
+	$(".control-btn").show();
+	<!--{ / }-->
+});
+
+// 전체 체크
+function chkAll(){
+	var chk_status = $("#allchk").attr('checked');
+	if(chk_status == 'checked'){
+		$("input[name='add_chk[]']").each(function(){ $(this).trigger('click'); });
+	}else{
+		$("input[name='add_chk[]']").prop('checked',false);
+	}
+}
+</script>
+
+<!--{ ? msg }-->
+<div class="center pdt20">
+	{=msg}
+</div>
+<!--{ : }-->
+<table class="info-table-style" cellspacing="0" cellpadding="0" width="100%">
+<colgroup>
+	<col width="30px" />
+	<col width="30px" />
+	<col width="100px" />
+	<col width="100px" />
+	<col width="50px" />
+	<col />
+	<col width="150px" />
+	<col width="50px" />
+</colgroup>
+<thead>
+<tr>
+	<th class="its-th center">
+		<input type="checkbox" name="allchk" id="allchk" onclick="chkAll();"/>
+	</th>
+	<th class="its-th center">번호</th>
+	<th class="its-th center">분류</th>
+	<th class="its-th center">명칭</th>
+	<th class="its-th center">해외</th>
+	<th class="its-th center">주소</th>
+	<th class="its-th center">연락처</th>
+	<!--{ ? tabtype == 'input' }-->
+	<th class="its-th center">관리</th>
+	<!--{ / }-->
+</tr>
+</thead>
+<tbody>
+<!--{ ? loop }-->
+	<!--{ @ loop }-->
+<tr class="address_tr_{.shipping_address_seq}" add_type="{.add_type}">
+	<td class="its-td center nonpd" height="30">
+		<input type="checkbox" name="add_chk[]" value="{.shipping_address_seq}" {?.wh_use=='N'}disabled{/} />
+	</td>
+	<td class="its-td center nonpd">{._rno}</td>
+	<td class="its-td center nonpd category">{.address_category}</td>
+	<td class="its-td">
+		<div class="address_name">{.address_name}</div>
+		<!--{ ? .wh_use == 'Y' }-->
+		<div class="blue address_use">(사용 창고)</div>
+		<!--{ : .wh_use == 'N' }-->
+		<div class="red address_use">(미사용 창고)</div>
+		<!--{ / }-->
+	</td>
+	<td class="its-td center nonpd nation">{?.address_nation=='korea'}N{:}Y{/}</td>
+	<td class="its-td address">
+	<!--{ ? .address_zipcode }-->
+		<!--{ ? .address_nation == 'korea' }-->
+		({.address_zipcode})
+			<!--{ ? .address_type == 'street' }-->
+			{.address_street}
+			<!--{ : }-->
+			{.address}
+			<!--{ / }-->
+			{.address_detail}
+		<!--{ : }-->
+		({.international_postcode}) {.international_address} {.international_town_city} {.international_county} {.international_country}
+		<!--{ / }-->
+	<!--{ / }-->
+	</td>
+	<td class="its-td center nonpd shipping_phone">{.shipping_phone}</td>
+	<!--{ ? tabtype == 'input' }-->
+	<td class="its-td center nonpd">
+		<span class="btn small white"><button type="button" onclick="insert_address_pop('{.shipping_address_seq}');">수정</button></span>
+	</td>
+	<!--{ / }-->
+</tr>
+	<!--{ / }-->
+<!--{ : }-->
+<tr>
+	<td colspan="8" class="its-td center">
+		<!--{ ? sc }-->
+		검색된 장소리스트가 없습니다.
+		<!--{ : }-->
+		설정된 장소리스트가 없습니다.
+		<!--{ / }-->
+	</td>
+</tr>
+<!--{ / }-->
+</tbody>
+</table>
+
+<div class="paging_navigation" style="padding-top:20px; margin:auto;">{page.html}</div>
+<!--{ / }-->

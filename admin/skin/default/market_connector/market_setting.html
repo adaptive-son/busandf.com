@@ -1,0 +1,55 @@
+{ #layout_header }
+<link rel="stylesheet" type="text/css" href="/admin/skin/default/css/market_connector.css" />
+<script type="text/javascript" src="/app/javascript/js/admin-connectorCommon.js?dummy={=date('YmdHis')}"></script>
+<script type="text/javascript">
+	function addNewAccount(market) {
+		if (typeof market == 'undefined' || market == '')
+			window.open('./account_add_popup','accountAdd','toolbar=no, scrollbars=yes, resizable=yes, width=800, height=600');
+		else
+			window.open('./account_add_popup?market=' + market,'accountAdd','toolbar=no, scrollbars=yes, resizable=yes, width=800, height=600');
+	}
+
+	function moveMenu(target) {window.location.href = target}
+	
+	$('document').ready(function(){
+		$('.slc-body').resize(function(){
+			alert('dd');
+		});	
+		
+		//$('#rightContentLay').height($('.slc-body').height() - 90);
+	});
+</script>
+
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar" class="gray-bar">
+		<!-- {? MarketLinkage.shopCode == 'shoplinker'} -->
+		{#scm_login}	
+		<!-- { / } -->
+		
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2>마켓 설정</h2>
+		</div>
+	</div>
+</div>
+<div class="sub-layout-container body-height-resizing" style="min-height:0 !important;">
+	<div class='slc-body-wrap'>
+		<div class="slc-body pd20">
+			<ul class="sst-skin-wrap">
+				<li class="item-title">마켓 설정</li>
+				<!-- {? MarketLinkage.shopCode == 'firstmall'} -->
+				<li id="firstmall_set_btn"><span class="btn large black"><button type="button" onclick="addNewAccount('{market}');">+ 판매마켓 계정 추가</button></span></li>
+				<!-- { / } -->				
+			</ul>
+			
+			<!--{? MarketConnectorClause == 'NOT_YET' }-->
+			{# CLAUSE}
+			<!--{ : }-->			
+			{# CONTENT}
+			<!-- { / } -->	
+	
+		</div>
+	</div>
+</div>
+{ #layout_footer }

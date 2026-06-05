@@ -1,0 +1,202 @@
+{ #layout_header }
+<style>
+div.all-display-cach {float:right;}
+table.cache-search-tbl {margin: 0px auto 0px auto; padding:3px 0px 0px 3px;}
+input {height:15px; line-height:16px; font-size:11px; font-weight:normal;letter-spacing:-1px;}
+select {height:24px; line-height:25px; font-size:11px; font-weight:normal;letter-spacing:-1px;}
+input:disabled, select:disabled, button:disabled {background:lightgray;}
+div#cacheListContents table tr td .link {font-family:'돋움',Dotum,AppleGothic,sans-serif;font-size:12px;letter-spacing:0px;cursor:pointer;color:#d13b00;text-decoration:underline;}
+div#info-display-cache table tr td.its-td-align {vertical-align: top;}
+div#info-display-cache-auto table tr td {vertical-align: top;}
+</style>
+<script type="text/javascript">
+var gl_cache_area       = '{cache_area}';
+var gl_platform         = '{platform}';
+var gl_auto_generation  = '{auto_generation}';
+var gl_cache_use        = '{cache_use}';
+var gl_search_favorite  = '{search_favorite}';
+</script>
+<script type="text/javascript" src="/app/javascript/js/admin-settingCache.js"></script>
+<script type="text/javascript">
+$(document).ready(function() {
+    if(gl_cache_area) $("input[name='cache_area']").each(function(){if($(this).val()==gl_cache_area) $(this).attr('checked', true);});    
+    if(gl_platform) $("select[name='platform'] option[value="+gl_platform+"]").attr("selected", true);
+    if(gl_auto_generation) $("select[name='auto_generation'] option[value="+gl_auto_generation+"]").attr("selected", true);    
+    if(gl_cache_use) $("select[name='cache_use'] option[value='"+gl_cache_use+"']").attr("selected", true);    
+    if(gl_search_favorite) $("select[name='search_favorite'] option[value="+gl_search_favorite+"]").attr("selected", true);
+    set_availability();
+    get_contents();
+});
+</script>
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar" class="gray-bar">
+		
+		{#require_info}
+
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2><span class="darkgray">설정 →</span> 캐시</h2>
+		</div>		
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+<!-- 서브 레이아웃 영역 : 시작 -->
+<div class="sub-layout-container">
+	<!-- 서브메뉴 탭 : 시작 -->
+	{ #setting_menu }
+	<!-- 서브메뉴 탭 : 끝 -->
+	<!-- 서브메뉴 바디 : 시작-->
+	<div class='slc-body-wrap'>
+		<div class="slc-body">
+            <form method="get" id="cache-search-form">            
+            <div class="center">                
+                <table class="cache-search-tbl">
+                    <colgroup>
+                        <col width="70" /><col width="350" />                                    
+                    </colgroup>
+                    <tr>
+                        <th>캐시 영역</th>
+                        <td class="left">
+                            <input type="hidden" name="page" value="{page}" />
+                            <label>
+                                <input type="radio" name="cache_area" value="display" checked onclick="set_availability();get_contents();"> 상품디스플레이
+                                <select name="platform" class="cache-search">
+                                    <option value="">전체</option>
+                                    <option value="pc">데스크탑</option>
+                                    <option value="mobile">모바일</option>
+                                </select>
+                            </label>
+                            &nbsp;&nbsp;&nbsp;
+                            <label><input type="radio" name="cache_area" value="main" onclick="set_availability();get_contents();"> 메인페이지</label>                            
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>검색어</th>
+                        <td class="left">
+                            <input type="text" class="cache-search" name="keyword" size="45" value="{keyword}" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>상세검색</th>
+                        <td class="left">
+                            <select name="auto_generation" class="cache-search">
+                                <option value="">캐시파일 자동생성</option>                                
+                                <option value="y">생성</option>
+                                <option value="n">미생성</option>
+                            </select>                            
+                            <select name="cache_use" class="cache-search">
+                                <option value="">캐시파일 사용</option>
+                                <option value="y">사용</option>
+                                <option value="n">미사용</option>
+                            </select>                            
+                            <select name="search_favorite" class="cache-search">
+                                <option value="">즐겨찾기</option>
+                                <option value="y">선택됨</option>                                
+                            </select>                            
+                        </td>
+                    </tr>                                
+                </table>
+            </div>
+            <div class="center pd3">
+                <span class="btn large cyanblue"><button type="button" class="cache-search" onclick="get_contents()">검색</button></span>
+            </div>
+            </form>
+            <div id="cacheListContents"></div>            
+        </div>
+	</div>
+	<!-- 서브메뉴 바디 : 끝 -->
+</div>
+<!-- 서브 레이아웃 영역 : 끝 -->
+<div id="info-display-cache" class="hide">
+    <table width="100%" class="info-table-style">
+	<col width="5%" />
+    <col width="15%" />
+    <col width="40%" />
+    <col width="40%" />
+    <thead>
+        <tr>
+            <th colspan="2" class="its-th-align center">구분</th>
+            <th class="its-th-align center">상품디스플레이</th>
+            <th class="its-th-align center">메인페이지</th>            
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <th rowspan="2" class="its-th-align center">생성</th>
+            <th class="its-th-align center">수동</th>
+            <td class="its-td-align">
+                정적인 상품디스플레이만 생성 가능<br>
+                탭으로 구분된 상품디스플레이는 탭별로 생성 가능
+            </td>
+            <td class="its-td-align">
+                실제적용 스킨의 메인페이지 생성<br>
+                단, 메인페이지에 속한 상품디스플레이는<br>
+                해당 상품디스플레이의 캐시 사용여부를 따름
+            </td>
+        </tr>
+        <tr>            
+            <th class="its-th-align center">자동</th>
+            <td class="its-td-align">캐시파일 생성 가능하며, 캐시파일 사용 중일 때 자동생성 가능</td>
+            <td class="its-td-align">-</td>
+        </tr>
+        <tr>
+            <th rowspan="3" class="its-th-align center">사용</th>
+            <th class="its-th-align center">캐시파일 적용</th>
+            <td class="its-td-align">사용자 로그아웃 및 관리자 로그아웃 상태일 때 적용</td>
+            <td class="its-td-align">사용자 로그아웃 및 관리자 로그아웃 상태일 때 적용</td>
+        </tr>        
+    </tbody>
+    </table>
+</div>
+<div id="info-display-cache-view" class="hide">
+    <table width="100%" class="info-table-style">	
+    <col width="50%" />
+    <col width="50%" />
+    <thead>
+        <tr>
+            <th class="its-th-align center">구분</th>
+            <th class="its-th-align center">사용 시 캐시파일 동작</th>            
+        </tr>
+    </thead>
+    <tbody>
+        <tr>            
+            <td class="its-td-align">회원 로그인</td>
+            <td class="its-td-align center">X</td>
+        </tr>
+        <tr>            
+            <td class="its-td-align">관리자 로그인</td>
+            <td class="its-td-align center">X</td>
+        </tr>
+        <tr>            
+            <td class="its-td-align">회원 또는 관리자 로그아웃</td>
+            <td class="its-td-align center">O</td>
+        </tr>
+        
+    </tbody>
+    </table>
+</div>
+<div id="info-display-cache-auto" class="hide">
+    <table>	
+    <col width="160" />
+    <col />    
+    <tbody>
+        <tr>            
+            <td>1. 캐시파일 자동생성이란? : </td>
+            <td>
+                캐시파일을 매시 30분경에 자동 생성하여 노출되는 상품 및 정보를 최신으로 자동 유지하게 합니다.
+            </td>
+        </tr>
+        <tr>            
+            <td>2. 캐시파일 자동생성 조건 : </td>
+            <td>
+                캐시파일이 생성 가능(정적인 상품디스플레이)하며, 캐시파일을 사용 중일 때 자동생성 가능합니다.<br>
+                자동생성 조건을 만족하지 못하면 자동생성 설정은 자동으로 해제됩니다.<br>
+                캐시파일 자동생성은 최대 20개까지 설정 가능합니다.
+            </td>
+        </tr>        
+    </tbody>
+    </table>
+</div>
+{ #layout_footer }

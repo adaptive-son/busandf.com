@@ -1,0 +1,62 @@
+<ul class="page-buttons-left">
+	<li>
+		<span class="btn large orange"><input type="button" value="마켓 관리자 자동 로그인" class="scm_login_btn" /></span>
+	</li>
+</ul>
+<div id="scm_login_layer" class="hide">
+	<table class="list-table-style" cellspacing="0" style="width:100%">
+	<!-- 테이블 헤더 : 시작 -->
+	<colgroup>
+		<col width="" /><!-- 마켓 -->
+		<col width="" /><!-- 판매자아이디 -->
+		<col width="30%" /><!-- 자동 로그인 -->
+	</colgroup>
+	<thead class="lth">
+		<tr>
+			<th>마켓</th>
+			<th>판매자아이디</th>
+			<th class="rightBor">자동 로그인</th>
+		</tr>
+	</thead>
+	<tbody class="ltb otb" >
+<!-- {@ scmLoginList} -->		
+		<tr class="list-row">
+			<td class="ctd">{.marketName}</td>
+			<td class="ctd">{.sellerId}</td>
+			<td class="ctd"><span class="btn small"><input type="button" value="자동 로그인" class="scmLoginBtn" id="scmLoginBtn" onclick="scmLogin('{.market}','{.sellerId}')"/></span></td>
+	<!-- { : } -->	
+		
+		<tr class="list-row">
+			<td class="ctd" colspan="3">
+				등록된 마켓이 없습니다.
+			</td>
+		</tr>
+		
+	<!-- { / } -->	
+	</tbody>
+	</table>
+	<br style="line-height:10px;" />
+	
+	<div class="option-message" style="margin:0 0 0 0px; border:1px solid #dadada; padding:10px 5px; background-color:#f1f1f1;">
+		<ul class="desc">	
+			<li style="margin-bottom:5px">샵링커 관리자에 등록된 마켓 관리자 정보 입니다. ([샵링커관리자>기본정보관리>쇼핑몰등록관리] 에서 등록 가능)</li>
+		</ul>
+	</div>
+</div>
+<script>
+	$(".scm_login_btn").click(function() {
+		openDialog("마켓 관리자 자동 로그인", "scm_login_layer", {"width":"400","show" : "fade","hide" : "fade"});
+	});
+	
+	function scmLogin(market, sellerId){
+		$.post('../market_connector/getMarketScmLogin', {'market':market,'user_id':sellerId}, function(response){
+			if(response.success == "Y"){
+				window.open(response.resultData, '_blank');
+			}else{
+				openDialogAlert(response.message, 0, 0);			
+			}
+				
+		}, 'json');	
+		
+	}
+</script>

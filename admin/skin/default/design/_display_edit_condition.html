@@ -1,0 +1,99 @@
+		<!--{ ? display_tabs }-->
+		<!--{ @ display_tabs }-->
+		<tbody class="displayTabGoodsContainer" tabIdx="{.index_}">
+			<tr>
+				<th class="dsts-th">
+					<span class="strTab">[탭 <span class="strTabIdx">{=.index_+1}</span>]</span><br />
+					<select name="contents_type[]" class="contents_type">
+						<option value="auto" {?.contents_type=='auto'}selected{/}>상품 자동 노출</option>
+						<option value="auto_sub" {?.contents_type=='auto_sub'}selected{/}>상품 자동 노출(2)</option>
+						<option value="select" {?.contents_type=='select'}selected{/}>선택 상품 노출</option>
+						{? platform!='mobile'}
+						<option value="text" {?.contents_type=='text'}selected{/}>직접입력 노출</option>
+						{/}
+					</select>
+					<div class="displayTypeInfo">고객의 최근 행동<br />또는 관리자 지정<br />기준</div>
+					<div class="displayTypeInfo">고객의 현재<br />보고 있는 상품<br />기준</div>
+					<div class="displayTypeInfo">관리자가<br />지정한 상품</div>
+					<div class="displayTypeInfo">관리자가<br />해당 영역을 꾸밈</div>
+				</th>
+				<td class="dsts-td left" colspan="2">
+					<div class="displayTabAutoTypeContainer" type="auto">
+						<span class="btn small gray"><button type="button" class="displayCriteriaButton displayCriteriaType" attr="pc" auto_type="auto">조건 선택</button></span>
+						<div class="clearbox" style="height:5px;"></div>
+						<input type='hidden' class="displayCriteria" id="displayCriteria{.index_}" name='auto_criteria[]' value="{.auto_criteria}" />
+						<input type='hidden' class="auto_condition_use" id="auto_condition_use{.index_}" name='auto_condition_use[]' value="{.auto_condition_use}" />
+						<div class="displayCriteriaDesc pdt10"></div>
+					</div>
+					<div class="displayTabAutoTypeContainer" type="select">
+						<span class="btn small gray"><button type="button" class="displayGoodsButton" attr="pc">상품 검색</button></span>
+						<span class="desc">↓ 아래의 상품을 드래그하여 노출순서를 변경할 수도 있습니다.</span>
+						<div class="clearbox" style="height:5px;"></div>
+						<input type='hidden' name='auto_goods_seqs[]' />
+						<div id="displayGoods{.index_}" class="displayGoods">
+							<!--{ @ .items }-->
+							<div class='goods fl move'>
+								<div align='center' class='image'><img src="{..image}" class="goodsThumbView" width="50" height="50" alt="{=htmlspecialchars(..goods_name)}" onerror="this.src='../images/common/noimage_list.gif'" /></div>
+								<div align='center' class='name' style='width:70px;overflow:hidden;white-space:nowrap;'>{=htmlspecialchars(..goods_name)}</div>
+								<div align='center' class='price'>{=get_currency_price(..price)}</div>
+								<input type='hidden' name='displayGoods{.index_}[]' value='{..goods_seq}' />
+								<!--{ ? serviceLimit('H_AD') }-->
+								<div align='center' class='provider_name red'>{..provider_name}</div>
+								<!--{ / }-->
+							</div>
+							<!--{ / }-->
+						</div>
+					</div>
+					<div class="displayTabAutoTypeContainer" type="text">
+						데스크탑/태블릿用
+						<textarea name="tab_contents[]" style="width:100%" contentHeight="150px" class="daumeditor hide" tinyMode="1">{.tab_contents}</textarea><br />
+					</div>
+					<div class="displayTabAutoTypeContainer tab_contents_mobile" type="text">
+						모바일用
+						<textarea name="tab_contents_mobile[]" style="width:100%" contentHeight="150px" class="daumeditor hide" tinyMode="1">{.tab_contents_mobile}</textarea>
+					</div>
+				</td>
+			</tr>
+		</tbody>
+		<!--{/}-->
+		<!--{:}-->
+		<tbody class="displayTabGoodsContainer" tabIdx="0">
+			<tr>
+				<th class="dsts-th">
+					<span class="strTab">[탭 <span class="strTabIdx">1</span>]</span><br />
+					<select name="contents_type[]" class="contents_type">
+						<option value="auto" selected>상품 자동 노출</option>
+						<option value="auto_sub">상품 자동 노출(2)</option>
+						<option value="select">선택 상품 노출</option>
+						<option value="text">직접입력 노출</option>
+					</select>
+					<div class="displayTypeInfo">고객의 최근 행동<br />또는 관리자 지정<br />기준</div>
+					<div class="displayTypeInfo">고객의 현재<br />보고 있는 상품<br />기준</div>
+					<div class="displayTypeInfo">관리자가<br />지정한 상품</div>
+					<div class="displayTypeInfo">관리자가<br />해당 영역을 꾸밈</div>
+				</th>
+				<td class="dsts-td left" colspan="2">
+					<div class="displayTabAutoTypeContainer" type="auto">
+						<span class="btn small gray"><button type="button" class="displayCriteriaButton displayCriteriaType" attr="pc" auto_type="auto">조건 선택</button></span>
+						<div class="clearbox" style="height:5px;"></div>
+						<input type='hidden' class="displayCriteria" id="displayCriteria0" name='auto_criteria[]' value="admin∀type=select_auto,provider=all,month=1,act=recently,min_ea=1" />
+						<input type='hidden' class="auto_condition_use" id="auto_condition_use0" name='auto_condition_use[]' value="1" />
+						<div class="displayCriteriaDesc pdt10"></div>
+					</div>
+					<div class="displayTabAutoTypeContainer" type="select">
+						<span class="btn small gray"><button type="button" class="displayGoodsButton" attr="pc">상품 검색</button></span>
+						<span class="desc">↓ 아래의 상품을 드래그하여 노출순서를 변경할 수도 있습니다.</span>
+						<div class="clearbox" style="height:5px;"></div>
+						<input type='hidden' name='auto_goods_seqs[]' />
+						<div id="displayGoods0" class="displayGoods"></div>
+					</div>
+					<div class="displayTabAutoTypeContainer" type="text">
+						데스크탑/태블릿用
+						<textarea name="tab_contents[]" style="width:100%" contentHeight="150px" class="daumeditor hide" tinyMode="1"></textarea><br />
+						모바일用
+						<textarea name="tab_contents_mobile[]" style="width:100%" contentHeight="150px" class="daumeditor hide" tinyMode="1"></textarea>
+					</div>
+				</td>
+			</tr>
+		</tbody>
+		<!--{/}-->

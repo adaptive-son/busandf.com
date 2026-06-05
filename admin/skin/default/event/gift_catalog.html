@@ -1,0 +1,546 @@
+{ #layout_header }
+
+<script type="text/javascript">
+	$(document).ready(function() {
+
+		$( "select[name='provider_seq_selector']" ).combobox().change(function(){
+			if( $(this).val() > 0 ){
+				$("input[name='provider_seq']").val($(this).val());
+				$("input[name='provider_name']").val($("option:selected",this).text());
+
+				var src_ship_grp	= '{_GET.ship_grp}';
+				// 배송그룹 검색
+				$.ajax({
+					'type': "get",
+					'url': "../event/ship_grp_ajax",
+					'data': "provider_seq="+$(this).val(),
+					'dataType': 'json',
+					success: function(res){
+						$("#ship_grp").html('<option value="">배송그룹 선택</option>');
+						$.each(res, function(){
+							var selected		= '';
+							if(this.shipping_group_seq == src_ship_grp)	selected = 'selected';
+							var opt = '<option value="' + this.shipping_group_seq + '" '+selected+'>' + this.shipping_group_name + '</option>'
+							$("#ship_grp").append(opt);
+						});
+					}
+				});
+				$(".ship_grp").show();
+			}else{
+				$("input[name='provider_seq']").val('');
+				$("input[name='provider_name']").val('');
+				$(".ship_grp").hide();
+			}
+		})
+		.next(".ui-combobox").children("input")
+		.bind('focus',function(){
+			if($(this).val()==$("select[name='provider_seq_selector'] option:first-child" ).text()){
+				$(this).val('');
+			}
+		});
+
+		$(".all-check").toggle(function(){
+			$(this).parent().find('input[type=checkbox]').attr('checked',true);
+		},function(){
+			$(this).parent().find('input[type=checkbox]').attr('checked',false);
+		});
+
+
+		$("[name='select_date']").click(function() {
+			switch($(this).attr("id")) {
+				case 'today' :
+					$("input[name='sdate']").val(getDate(0));
+					$("input[name='edate']").val(getDate(0));
+					break;
+				case '3day' :
+					$("input[name='sdate']").val(getDate(3));
+					$("input[name='edate']").val(getDate(0));
+					break;
+				case '1week' :
+					$("input[name='sdate']").val(getDate(7));
+					$("input[name='edate']").val(getDate(0));
+					break;
+				case '1month' :
+					$("input[name='sdate']").val(getDate(30));
+					$("input[name='edate']").val(getDate(0));
+					break;
+				case '3month' :
+					$("input[name='sdate']").val(getDate(90));
+					$("input[name='edate']").val(getDate(0));
+					break;
+				default :
+					$("input[name='sdate']").val('');
+					$("input[name='edate']").val('');
+					break;
+			}
+		});
+
+		$("#search_set").click(function(){
+			openDialog("기본검색 설정", "search_detail_dialog", {"width":"800","height":"300"});
+		});
+
+		$("#get_default_button").click(function(){
+			$.getJSON('get_search_default', function(result) {
+				for(var i=0;i<result.length;i++){
+					if(result[i][0]=='goodsStatus[0]' || result[i][0]=='goodsView[0]'){
+						//alert(result[i][0]+" : "+result[i][1]);
+						if(result[i][1]=='normal') $("input[name='goodsStatus[]']").eq(0).attr("checked",true);
+						else if(result[i][1]=='runout') $("input[name='goodsStatus[]']").eq(1).attr("checked",true);
+						else if(result[i][1]=='unsold') $("input[name='goodsStatus[]']").eq(2).attr("checked",true);
+						else if(result[i][1]=='look') $("input[name='goodsView[]']").eq(0).attr("checked",true);
+						else if(result[i][1]=='notLook') $("input[name='goodsView[]']").eq(1).attr("checked",true);
+					}else if(result[i][0]=='regist_date'){
+						if(result[i][1] == 'today'){
+							set_date('{=date('Y-m-d')}','{=date('Y-m-d')}');
+						}else if(result[i][1] == '3day'){
+							set_date('{=date('Y-m-d',strtotime("-3 day"))}','{=date('Y-m-d')}');
+						}else if(result[i][1] == '7day'){
+							set_date('{=date('Y-m-d',strtotime("-7 day"))}','{=date('Y-m-d')}');
+						}else if(result[i][1] == '1mon'){
+							set_date('{=date('Y-m-d',strtotime("-1 month"))}','{=date('Y-m-d')}');
+						}else if(result[i][1] == '3mon'){
+							set_date('{=date('Y-m-d',strtotime("-3 month"))}','{=date('Y-m-d')}');
+						}
+					}
+					$("*[name='"+result[i][0]+"']",document.memberForm).val(result[i][1]);
+				}
+			});
+		});
+
+
+		$("#order_star").click(function(){
+			var status = "";
+			if($(this).hasClass("checked")){
+				$(this).removeClass("checked");
+				status = "asc";
+			}else{
+				$(this).addClass("checked");
+				status = "desc";
+			}
+			location.href = "../goods/catalog?orderby=favorite_chk&sort="+status;
+		});
+
+		$(".event_modify_btn").click(function(){
+			document.location.href="gift_regist?event_seq="+$(this).attr("event_seq");
+		});
+
+		$(".event_copy_btn").click(function(){
+
+			if(!confirm("이 이벤트를 복사하시겠습니까?")) return;
+
+			$.ajax({
+				type: "get",
+				url: "../event_process/event_copy",
+				data: "event_seq="+$(this).attr("event_seq"),
+				success: function(result){
+					location.reload();
+				}
+			});
+		});
+
+		$(".event_delete_btn").click(function(){
+
+			if(!confirm("이 이벤트를 삭제하시겠습니까?")) return;
+
+			$.ajax({
+				'type': "get",
+				'url': "../event_process/gift_delete?ajaxcall=Y",
+				'data': "event_seq="+$(this).attr("event_seq"),
+				'dataType': 'json',
+				success: function(res){
+					if(res.result == 'auth'){
+						alert(res.msg);
+						document.location.reload();
+					}else{
+						document.location.reload();
+					}
+				}
+			});
+		});
+
+
+		$(".mypage_view").click(function(){
+			window.open("/mypage/point_exchange","","");
+		});
+
+		// 검색조건에 보내는 판매자가 있을경우 :: 2016-11-09 lwh
+		var src_provider_seq = '{_GET.provider_seq}';
+		if(src_provider_seq)	$("select[name='provider_seq_selector']").trigger("change");
+	});
+
+	function set_date(start,end){
+		$("input[name='sdate']").val(start);
+		$("input[name='edate']").val(end);
+	}
+
+	function contView(seq, type){
+		if(type == "order"){
+			if(!confirm("본 구매 조건 사은품 이벤트를 진행하시겠습니까?")) return;
+		}else{
+			if(!confirm("본 사은품 이벤트를 노출 하시겠습니까?")) return;
+		}
+		actionFrame.location.href = "../event_process/gift_cont?seq="+seq;
+	}
+
+	function gift_help(){
+		openDialog("사은품 안내", "gift_help", {"width":1000,"height":380});
+	}
+
+	function event_view(tpl_path,platform){
+		window.open("/link/"+tpl_path+"?setDesignMode=on&setMode="+platform);
+	}
+</script>
+
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar">
+
+		<!-- 좌측 버튼 -->
+		<ul class="page-buttons-left">
+			<li>
+				<span class="btn large red"><button onclick="location.href='event_view?mode=gift_event';">전체 이벤트 페이지 설정</button></span>
+			</li>
+			<li>
+				<span class="btn large orange"><input type="button" value="안내) 사은품" onclick="gift_help();"></span>
+			</li>
+		</ul>
+
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2>사은품이벤트 리스트</h2>
+		</div>
+
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right">
+			<li><span class="btn large black"><button onclick="location.href='/admin/event/gift_regist?gb=order';">구매조건 사은품 이벤트 만들기<span class="arrowright"></span></button></span></li>
+			<li><span class="btn large black"><button onclick="location.href='/admin/event/gift_regist?gb=buy';">교환조건 사은품 이벤트 만들기<span class="arrowright"></span></button></span></li>
+		</ul>
+
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+<form name="orderForm" id="orderForm">
+<!-- 이벤트리스트 검색폼 : 시작 -->
+<div class="search-form-container">
+	<table class="search-form-table">
+		<tr>
+			<td width="760">
+				<table class="sf-keyword-table">
+					<tr>
+						<td class="sfk-td-txt"><input type="text" name="keyword" value="{=htmlspecialchars(sc.keyword)}" title="사은품 이벤트명" /></td>
+						<td class="sfk-td-btn"><button type="submit"><span>검색</span></button></td>
+					</tr>
+				</table>
+			</td>
+		</tr>
+	</table>
+	<table class="search-form-table" id="serch_tab">
+		<tr id="goods_search_form" style="display:block;">
+			<td>
+				<table class="sf-option-table">
+					<colgroup>
+						<col width="130" /><col />
+						<col width="70" /><col />
+					</colgroup>
+					<!--{ ? serviceLimit('H_AD') }-->
+					<tr>
+						<th>배송책임</th>
+						<td>
+							<div class="ui-widget">
+								<select name="provider_seq_selector" style="vertical-align:middle;">
+									<option value="0">- 검색 -</option>
+									<option value="1" {?_GET.provider_seq=='1'}selected{/}>본사</option>
+									<!--{ @ provider }-->
+									<option value="{.provider_seq}" {?_GET.provider_seq == .provider_seq}selected{/}>{.provider_name}({.provider_id})</option>
+									<!--{ / }-->
+								</select>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+								<input type="hidden" class="provider_seq" name="provider_seq" value="{_GET.provider_seq}" />
+								<input type="text" name="provider_name" value="{_GET.provider_name}" style="width:150px" readonly />
+							</div>
+						</td>
+						<th class="ship_grp hide">배송그룹</th>
+						<td class="ship_grp hide">
+							<select name="ship_grp" id="ship_grp">
+								<option value="">배송그룹 선택</option>
+							</select>
+						</td>
+					</tr>
+					<!--{ / }-->
+					<tr>
+						<th>날짜</th>
+						<td colspan="3">
+							<select name="date" style="width:100px">
+								<option value="start_date" {?_GET.date=='start_date'}selected{/}>시작일</option>
+								<option value="end_date" {?_GET.date=='end_date'}selected{/}>종료일</option>
+								<option value="regist_date" {?_GET.date=='regist_date'}selected{/}>등록일</option>
+							</select>
+							<input type="text" name="sdate" value="{_GET.sdate}" class="datepicker line"  maxlength="10" style="width:80px" />
+							&nbsp;<span class="gray">-</span>&nbsp;
+							<input type="text" name="edate" value="{_GET.edate}" class="datepicker line" maxlength="10" style="width:80px" />
+							&nbsp;&nbsp;
+							<span class="btn small"><input type="button" value="오늘" id="today" name="select_date" class="non-border"/></span>
+							<span class="btn small"><input type="button" value="3일간" id="3day" name="select_date" class="non-border"/></span>
+							<span class="btn small"><input type="button" value="일주일" id="1week" name="select_date" class="non-border"/></span>
+							<span class="btn small"><input type="button" value="1개월" id="1month" name="select_date" class="non-border"/></span>
+							<span class="btn small"><input type="button" value="3개월" id="3month" name="select_date" class="non-border"/></span>
+							<span class="btn small"><input type="button" value="전체" id="all" name="select_date" class="non-border"/></span>
+						</td>
+					</tr>
+					<tr>
+						<th>종류</th>
+						<td colspan="3">
+							<label><input type="checkbox" name="gift_gb[]" value="order" {?_GET.gift_gb && in_array('order',_GET.gift_gb)}checked{/}> 구매 조건</label>
+							<label><input type="checkbox" name="gift_gb[]" value="buy" {?_GET.gift_gb && in_array('buy',_GET.gift_gb)}checked{/}> 마일리지/포인트 교환 조건</label>
+						</td>
+					</tr>
+					<tr>
+						<th>상태</th>
+						<td colspan="3">
+							<label class="search_label"><input type="checkbox" name="event_status[]" value="before" {?_GET.event_status && in_array('before',_GET.event_status)}checked{/}/> 시작전</label>
+							<label class="search_label"><input type="checkbox" name="event_status[]" value="ing" {?_GET.event_status && in_array('ing',_GET.event_status)}checked{/}/> 진행중</label>
+							<label class="search_label"><input type="checkbox" name="event_status[]" value="end" {?_GET.event_status && in_array('end',_GET.event_status)}checked{/}/> 종료</label>
+							<label class="search_label"><input type="checkbox" name="event_status[]" value="noship" {?_GET.event_status && in_array('noship',_GET.event_status)}checked{/}/> 배송그룹 없음</label>
+							<span class="icon-check hand all-check"><b>전체</b></span>
+						</td>
+					</tr>
+					<tr>
+						<th>이벤트페이지</th>
+						<td colspan="3">
+							<label class="search_label2"><input type="checkbox" name="display[]" value="y" {?_GET.display && in_array('y',_GET.display)}checked{/}/> 사은품 이벤트페이지 접속 가능</label>
+							<label class="search_label2"><input type="checkbox" name="display[]" value="n" {?_GET.display && in_array('n',_GET.display)}checked{/}/> 사은품 이벤트페이지 접속 불가(단, 관리자는 가능)</label>
+							<span class="icon-check hand all-check"><b>전체</b></span>
+						</td>
+					</tr>
+					<tr>
+						<th>전체 이벤트페이지</th>
+						<td colspan="3">
+							<label class="search_label2"><input type="checkbox" name="event_view[]" value="y" {?_GET.event_view && in_array('y',_GET.event_view)}checked{/}/> 사은품 이벤트 배너 노출</label>
+							<label class="search_label2"><input type="checkbox" name="event_view[]" value="n" {?_GET.event_view && in_array('n',_GET.event_view)}checked{/}/> 사은품 이벤트 배너 미노출</label>
+							<span class="icon-check hand all-check"><b>전체</b></span>
+						</td>
+					</tr>
+				</table>
+			</td>
+		</tr>
+	</table>
+</div>
+<!-- 이벤트리스트 검색폼 : 끝 -->
+</form>
+
+<div class="clearbox">
+	<ul class="left-btns">
+		<!--
+		<li><select class="custom-select-box-multi" id="multichkec" >
+			<option value="true">전체선택</option>
+			<option value="false">전체해제</option>
+			</select>
+		</li>
+		<li><select class="custom-select-box-multi" id="multicmode" >
+			<option value="boardmanager_multi_delete">선택삭제</option>
+			</select>
+		</li>
+		-->
+		<li><div class="left-btns-txt">총 <b>{=number_format(count.total)}</b>개 이벤트 중 <b>{=number_format(page.totalcount)}</b>개 검색 (진행 중 <b>{=number_format(count.ing)}</b>, 종료 <b>{=number_format(count.end)}</b>)</div></li>
+	</ul>
+	<ul class="right-btns">
+		<li>
+			<select class="custom-select-box-multi" name="sort" onchange="$(this.form).submit();">
+				<option value="evt.regist_date desc" {?sc.sort=='evt.regist_date desc'}selected{/}>최근등록순↓</option>
+				<option value="evt.title desc" {?sc.sort=='evt.title desc'}selected{/}>이벤트명순↓</option>
+				<option value="evt.pageview asc" {?sc.sort=='evt.pageview asc'}selected{/}>페이지뷰↑</option>
+				<option value="evt.pageview desc" desc" {?sc.sort=='evt.pageview desc'}selected{/}>페이지뷰↓</option>
+			</select>
+		</li>
+		<li>
+			<select  class="custom-select-box-multi" name="perpage" onchange="$(this.form).submit();">
+				<option id="dp_qty10" value="3" {? sc.perpage == 3 } selected{/} >3개씩</option>
+				<option id="dp_qty10" value="10" {? sc.perpage == 10 } selected{/} >10개씩</option>
+				<option id="dp_qty50" value="50" {? sc.perpage == 50 } selected{/} >50개씩</option>
+				<option id="dp_qty100" value="100" {? sc.perpage == 100 } selected{/} >100개씩</option>
+				<option id="dp_qty200" value="200" {? sc.perpage == 200 } selected{/} >200개씩</option>
+			</select>
+		</li>
+	</ul>
+</div>
+
+<!-- 이벤트리스트 테이블 : 시작 -->
+<table class="list-table-style" cellspacing="0">
+	<!-- 테이블 헤더 : 시작 -->
+	<colgroup>
+		<col width="40" /><!--번호-->
+		<col /><!--판매자/배송그룹-->
+		<col width="70" /><!--종류-->
+		<col /><!--이벤트명-->
+		<col width="100" /><!--시작일/종료일-->
+		<col width="130" /><!--등록일/수정일-->
+		<col width="70" /><!--상태-->
+		<col width="130" /><!--사은품이벤트페이지-->
+		<col width="100" /><!--전체이벤트페이지-->
+		<col width="100" /><!--관리-->
+		<col width="100" /><!--페이지꾸미기-->
+	</colgroup>
+	<thead class="lth">
+	<tr>
+		<th>번호</th>
+		<!--{ ? serviceLimit('H_AD') }-->
+		<th>보내는 판매자 → 배송그룹</th>
+		<!--{ : }-->
+		<th>배송그룹</th>
+		<!--{ / }-->
+		<th>종류</th>
+		<th>사은품 이벤트명</th>
+		<th>시작일/종료일</th>
+		<th>등록일/수정일</th>
+		<th>상태</th>
+		<th>사은품<br/>이벤트페이지 (PV)</th>
+		<th>전체<br/>이벤트페이지</th>
+		<th>관리</th>
+		<th>페이지꾸미기</th>
+	</tr>
+	</thead>
+	<!-- 테이블 헤더 : 끝 -->
+
+	<!-- 리스트 : 시작 -->
+	<tbody class="ltb otb" >
+<!--{? record }-->
+	<!--{@ record }-->
+		<!-- 리스트타이틀(이벤트상태 및 버튼) : 시작 -->
+		<tr class="list-row" {? .status == "진행 중" && .display=='y'}bgcolor="#ffffe8"{/}>
+			<td align="center">{._rno}</td>
+			<!--{ ? serviceLimit('H_AD') }-->
+			<td align="center" bgcolor="{?.provider_seq>1}#feeded{:}#dfeaff{/}">
+				{.provider_name} → {.shipping_group_name} (<span class="hand" onclick="window.open('../setting/shipping_group_regist?shipping_group_seq={.shipping_group_seq}');">{.shipping_group_seq}</span>)
+			</td>
+			<!--{ : }-->
+			<td align="center">
+				{.shipping_group_name} (<span class="hand" onclick="window.open('../setting/shipping_group_regist?shipping_group_seq={.shipping_group_seq}');">{.shipping_group_seq}</span>)
+			</td>
+			<!--{ / }-->
+			<td align="center">{?.gift_gb=='order'}구매조건{:}교환조건{/}</td>
+			<td style="padding-left:5px;">{.title}</td>
+			<td align="center">{.start_date}<br/>{.end_date}</td>
+			<td align="center">{.regist_date}<br/>{.update_date}</td>
+			<td align="center">{.status}</td>
+			<td align="center">
+				<!--{ ? .display == 'y' }-->
+				접속가능
+				<!--{ : }-->
+				<span onclick="contView('{.gift_seq}', '{.gift_gb}');" class="red hand">접속불가</span>
+				<!--{ / }-->
+				&nbsp;
+				({=number_format(.pageview)})
+				<br/>
+			</td>
+			<td align="center">{?.event_view=='y'}노출{:}미노출{/}</td>
+			<td align="center">
+				<span class="btn small"><input type="button" value="상세" class="event_modify_btn" event_seq="{.gift_seq}" /></span>
+				<span class="btn small"><input type="button" value="삭제" class="event_delete_btn"  event_seq="{.gift_seq}"/></span>
+			</td>
+			<td align="center">
+				<span class="btn small"><input type="button" value="PC" onclick="event_view('{.tpl_path}','pc');" /></span>
+				<span class="btn small"><input type="button" value="Mobile" onclick="event_view('{.tpl_path}','mobile');" /></span>
+			</td>
+		</tr>
+		<!-- 리스트데이터 : 끝 -->
+	<!--{ / }-->
+<!--{ : }-->
+		<!-- 리스트타이틀(이벤트상태 및 버튼) : 시작 -->
+		<tr class="list-row">
+			<td align="center" colspan="10">
+				{ ? _GET.keyword }
+					'{_GET.keyword}' 검색된 이벤트가 없습니다.
+				{:}
+					등록된 이벤트가 없습니다.
+				{/}
+			</td>
+		</tr>
+		<!-- 리스트데이터 : 끝 -->
+<!--{ / }-->
+	</tbody>
+	<!-- 리스트 : 끝 -->
+
+</table>
+<!-- 이벤트리스트 테이블 : 끝 -->
+
+<!-- 페이징 -->
+<div class="paging_navigation">{page.html}</div>
+
+<div id="gift_help" style="display:none;">
+
+	<table class="list-table-style" style="width:950px;" class="center" cellspacing="0" border=0>
+	<colgroup>
+		<col width="50" />
+		<col width="450" />
+		<col width="450" />
+	</colgroup>
+
+	<thead class="lth">
+		<tr>
+			<th>단계</th>
+			<th>구매 조건 사은품 이벤트</th>
+			<th style="border-right:1px solid #CCC;">교환 조건 사은품 이벤트</th>
+		</tr>
+	</thead>
+	<!-- 리스트 : 시작 -->
+	<tbody class="ltb">
+		<tr class="list-row" style="height:30px;">
+			<td align="center">1</td>
+			<td class="left">
+				<div class="pd10">
+				<span class="bold">관리자</span>는 구매 조건으로 사은품 이벤트 생성<br />
+				사은품 이벤트 페이지 생성 [자동, 수정 가능]<br />
+				사은품 지급 대상 상품상세페이지에 사은품 이벤트 노출 [자동, 수정 가능]
+				</div>
+			</td>
+			<td class="left">
+				<div class="pd10">
+				<span class="bold">관리자</span>는 적립금 교환 조건으로 사은품 이벤트 생성<br />
+				사은품 이벤트 페이지 생성 [자동, 수정 가능]
+				</div>
+			</td>
+		</tr>
+		<tr class="list-row" style="height:30px;">
+			<td align="center">2</td>
+			<td class="left">
+				<div class="pd10"><span class="bold">구매자</span>는 주문 시 사은품 지급 조건 만족하면 사은품 선택 및 확인하여 신청</div>
+			</td>
+			<td class="left">
+				<div class="pd10"><span class="bold">구매자</span>는 마이페이지에서 정해진 적립금을 사용하여 사은품 교환 신청</div>
+			</td>
+		</tr>
+		<tr class="list-row" style="height:30px;">
+			<td align="center">3</td>
+			<td class="left">
+				<div class="pd10"><span class="bold">관리자</span>는 주문 내역에 사은품을 출고처리</div>
+			</td>
+			<td class="left">
+				<div class="pd10"><span class="bold">관리자</span>는 주문 내역에 사은품을 출고처리</div>
+			</td>
+		</tr>
+	</tbody>
+	</table>
+
+	<div class="pd10 left mt15 fx12" style="line-height:20px;">
+		※ 구매자가 사은품 지급 대상 상품을 반품할 때 안내 문구가 노출 됩니다.
+		<ul class="mt5 ml30 ">
+			<li style="list-style-type:disc">노출 조건 : 반품 신청 시  + 사은품의 반품가능수량 1 이상</li>
+			<li style="list-style-type:disc">노출 화면 : 반품 신청 화면</li>
+			<li style="list-style-type:disc">노출 문구 : 사은품 지급 대상 상품 반품 시 사은품도 함께 반품해 주십시오.</li>
+		</ul>
+	</div>
+
+	<!--
+	<br /><br />
+
+
+	<table width="100%" class="info-table-style">
+		<tr>
+			<td class="its-td-align center"><img src="../images/design/guide_img_gift.gif"></td>
+		</tr>
+	</table>
+	-->
+</div>
+
+
+{ #layout_footer }

@@ -1,0 +1,126 @@
+{ #layout_header }
+<!--[if IE]><script language="javascript" type="text/javascript" src="/app/javascript/plugin/jqplot/excanvas.min.js"></script><![endif]-->
+<script language="javascript" type="text/javascript" src="/app/javascript/plugin/jqplot/jquery.jqplot.min.js"></script>
+<script language="javascript" type="text/javascript" src="/app/javascript/plugin/jqplot/plugins/jqplot.barRenderer.min.js"></script>
+<script language="javascript" type="text/javascript" src="/app/javascript/plugin/jqplot/plugins/jqplot.categoryAxisRenderer.min.js"></script>
+<script language="javascript" type="text/javascript" src="/app/javascript/plugin/jqplot/plugins/jqplot.pointLabels.min.js"></script>
+<script language="javascript" type="text/javascript" src="/app/javascript/plugin/jqplot/plugins/jqplot.pieRenderer.min.js"></script>
+<script language="javascript" type="text/javascript" src="/app/javascript/plugin/jqplot/plugins/jqplot.donutRenderer.min.js"></script>
+<link class="include" rel="stylesheet" type="text/css" href="/app/javascript/plugin/jqplot/jquery.jqplot.min.css" />
+<script type="text/javascript" src="/app/javascript/js/admin-providershipping.js"></script>
+<script type="text/javascript">
+	
+	function alliance_save()
+	{
+		// reset
+		var hangul = '', nation = '';
+
+			alliance_submit();
+		
+	}
+
+	function alliance_submit()
+	{
+		document.settingForm.submit();
+	
+	}
+</script>
+<style type="text/css">
+	.status-isY {background-color:#0386d6; color:white;}
+	.status-isN {background-color:#f8272e; color:white;}
+	#main_visual_name		{cursor:pointer;}
+	#preview_main_visual	{position:absolute; border:1px solid #e4e4e4; z-index:1000; background-color:#ffffff; display:none;}
+	table.change_password tr th {font-weight:normal; padding-right:10px; text-align:right;}
+	
+	.info-table-style ul{list-style-type: disc;}
+	#accountallConfirmPopup .info-table-style {text-align:center;}
+	#accountallConfirmPopup .info-table-style .tl {text-align:left;}
+	#accountallConfirmPopup .info-table-style .its-th{text-align:center; padding:8px 0px 8px 0px;}
+	#accountallConfirmPopup .info-table-style .its-td{text-align:left; padding:5px 0 5px 15px;}
+	#accountallConfirmPopup .asd-center{width:100%; text-align:center; padding:5px 0 5px 0;}
+	#accountallConfirmPopup .info-table-style .its-td-nodata{text-align:center; padding:5px 0 5px 0; border-left:1px solid #dadada; border-bottom:1px solid #dadada; line-height:180%; letter-spacing:0px; background-color:#f1f1f1;}
+</style>
+
+
+<!-- { ? _GET.no } -->
+<form name="settingForm" method="post" action="../alliance_process/alliance_modify" target="actionFrame">
+<input type="hidden" name="alliance_seq" value="{alliance_seq}"/>
+<!-- { : } -->
+<form name="settingForm" method="post" action="../alliance_process/alliance_reg" target="actionFrame">
+<!-- { / } -->
+
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar" class="gray-bar">
+		<!-- 타이틀 -->
+		<div class="page-title">
+		{? alliance_seq }
+			<h2>{alliance_name}</h2>
+			<select name="alliance_status" class="status-isY" style="margin:-7px 0 0 5px">
+				<option value="Y" class="status-isY" {? alliance_status=="Y"}SELECTED{/}>정상 </option>
+				<option value="N" class="status-isN" {? alliance_status=="N"}SELECTED{/}>종료 </option>
+			</select>
+		{ : }
+			<h2>제휴사 등록</h2>
+			<input type="hidden" name="alliance_status" value="Y">
+		{ / }
+		</div>
+
+		<!-- 좌측 버튼 -->
+		<ul class="page-buttons-left">
+			<li><span class="btn large white"><button type="button" onclick="document.location.href='catalog';">제휴사 리스트<span class="arrowright"></span></button></span></li>
+		</ul>
+
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right">
+			<li><span class="btn large black"><button type="button" onclick="alliance_save();">{? _GET.no}수정{:}저장{/}하기</button></span></li>		
+		</ul>
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+<br style="line-height:30px;" />
+
+
+	<div class="item-title">기본 정보</div>
+	<table width="100%" class="info-table-style">
+		<col width="15%" /><col width="35%" />
+		<col width="15%" /><col width="35%" />
+		<tr>
+			<th class="its-th">등록일</th>
+			<td class="its-td" >{regdt}</td>
+			<th class="its-th">등록여부</th>
+			<td class="its-td" >
+				{? use_yn=="Y"}
+				등록중({member.userid})
+				{:}
+				미등록
+				{/}
+			</td>
+		</tr>
+		
+		<tr>
+			<th class="its-th">제휴사명 <span class="goods_required"></span></th>
+			<td class="its-td"><input type="text" name="alliance_name" value="{alliance_name}" class="line" style="width:80%" /></td>
+			<th class="its-th">제휴사코드 <span class="goods_required"></span></th>
+			<td class="its-td"><input type="text" name="alliance_code" value="{alliance_code}" class="line" style="width:60%" maxlength="10"/></td>
+		</tr>
+		<tr>
+			<th class="its-th">담당자명 </th>
+			<td class="its-td"><input type="text" name="alliance_manager" value="{alliance_manager}" class="line" style="width:60%" /></td>
+			<th class="its-th">담당자 연락처</th>
+			<td class="its-td">
+				<input type="text" name="alliance_manager_phone" value="{alliance_manager_phone}" class="line" style="width:60%" maxlength="15" />
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th">관리자 메모 </th>
+			<td class="its-td" colspan="3">
+				<textarea name="admin_memo" style="width:90%;height:200px;"></textarea>
+			</td>
+		</tr>
+	</table>
+
+</form>
+
+
+{ #layout_footer }

@@ -1,0 +1,502 @@
+{ #layout_header }
+
+<script type="text/javascript">
+	function check_operating(type){
+		var obj = $("input[name='operating']:checked").parent();
+		var chkValue = $("input[name='operating']:checked").val();
+		var tdx = obj.parent().parent("tr").index();
+	
+		obj.parent().parent().parent().children().each(function(idx){
+			if (tdx == idx) {
+							console.log(tdx + ' - ' + idx);
+				$(this).find("td[rowspan]").css({"border-bottom":"2px solid #ab0804"});
+			} else {
+				$(this).find("td[rowspan]").css({"border-bottom":"1px solid #dadada"});
+				$(this).next().css({"border":"1px solid #dadada","background-color":"#fff"});
+			}
+		});
+	
+		obj.parent().parent("tr").css({
+			"border-top":"2px solid #ab0804", "border-left":"2px solid #ab0804", "border-right":"2px solid #ab0804", "background-color":"#ffffe8"
+		});
+		obj.parent().parent("tr").next().css({
+			"border-top":"1px solid #dadada", "border-left":"2px solid #ab0804", "border-right":"2px solid #ab0804", "border-bottom":"2px solid #ab0804", "background-color":"#ffffe8"});
+	
+		if(type!='chg'){
+			$("#now_operating").html(obj.children("span").html());
+		}
+	}
+	$(document).ready(function() {
+		$("input[name='operating']").live("click",function(){
+			var idx = $(this).parent().parent().parent().index();
+			<!--{ ? realname.adult_chk!='Y' }-->
+			if(idx == 5) { // 성인몰
+				if(confirm('성인 쇼핑몰을 운영 하시려면 먼저 휴대폰인증&아이핀서비스를 설정하셔야 합니다.\n설정>회원>본인확인으로 이동하시겠습니까?')){
+					location.href = "/admin/setting/member?gb=realname";
+				}
+				$("input[name='operating']").val(['general']);
+			}
+			<!--{ / }-->
+			check_operating('chg');
+		});
+		<!--{ ? operating }-->
+		$("input[name='operating'][value='{operating}']").attr('checked','checked');
+		$("input[name='intro_use'][value='{intro_use}']").attr('checked','checked');
+		$("input[name='general_use'][value='{general_use}']").attr('checked','checked');
+		$("input[name='member_use'][value='{member_use}']").attr('checked','checked');
+		$("input[name='adult_use'][value='{adult_use}']").attr('checked','checked');
+
+		// 운영방식 모바일(태블릿) 추가 2014-05-20 leewh
+		var intro_m_use = ('{intro_m_use}') ? '{intro_m_use}' : '{intro_use}';
+		var general_m_use = ('{general_m_use}') ? '{general_m_use}' : '{general_use}';
+		var member_m_use = ('{member_m_use}') ? '{member_m_use}' : '{member_use}';
+		var adult_m_use = ('{adult_m_use}') ? '{adult_m_use}' : '{adult_use}';
+
+		$("input[name='intro_m_use'][value='"+intro_m_use+"']").attr('checked',true);
+		$("input[name='general_m_use'][value='"+general_m_use+"']").attr('checked',true);
+		$("input[name='member_m_use'][value='"+member_m_use+"']").attr('checked',true);
+		$("input[name='adult_m_use'][value='"+adult_m_use+"']").attr('checked',true);
+		<!--{ / }-->
+		check_operating('init');
+
+		$("input[name='operating']").live("click", function(){
+			init_process();
+		});
+
+		$("input[name='intro_use'], input[name='general_use'], input[name='intro_m_use'], input[name='general_m_use']").live("click",function(){
+			set_img_general();
+		});
+
+		$("input[name='member_use'], input[name='member_m_use']").live("click",function(){
+			set_img_member();
+		});
+
+		$("input[name='adult_use'], input[name='adult_m_use']").live("click",function(){
+			set_img_adult();
+		});
+
+		<!--{? service_limit }-->
+		$("input[name='operating'][value='member']").attr("disabled",true);
+		$("input[name='operating'][value='adult']").attr("disabled",true);
+		<!--{ / }-->
+
+		init_process();
+
+		// 미리보기 샘플 설정
+		set_img_general();
+		set_img_member();
+		set_img_adult();
+	});
+
+	function init_process(){
+		var chk = $("input[name='operating']:checked").val();
+		if(chk=='general'){
+			$("input[name='general_use']").attr("disabled",false);
+			$("input[name='general_m_use']").attr("disabled",false);
+			$("input[name='member_use']").attr("disabled",true);
+			$("input[name='member_m_use']").attr("disabled",true);
+			$("input[name='adult_use']").attr("disabled",true);
+			$("input[name='adult_m_use']").attr("disabled",true);
+		}else if(chk=='member'){
+			$("input[name='general_use']").attr("disabled",true);
+			$("input[name='general_m_use']").attr("disabled",true);
+			$("input[name='member_use']").attr("disabled",false);
+			$("input[name='member_m_use']").attr("disabled",false);
+			$("input[name='adult_use']").attr("disabled",true);
+			$("input[name='adult_m_use']").attr("disabled",true);
+		}else if(chk=='adult'){
+			$("input[name='general_use']").attr("disabled",true);
+			$("input[name='general_m_use']").attr("disabled",true);
+			$("input[name='member_use']").attr("disabled",true);
+			$("input[name='member_m_use']").attr("disabled",true);
+			$("input[name='adult_use']").attr("disabled",false);
+			$("input[name='adult_m_use']").attr("disabled",false);
+		}
+	}
+
+	function set_img_general() {
+			var intro = $("input[name='intro_use']:checked").val();
+			var general = $("input[name='general_use']:checked").val();
+			var img_box = $("#img_box_intro img");
+
+			// PC
+			if (intro=="Y" && general=="Y" || intro=="N" && general=="Y") {
+				img_box.attr("src","../images/common/intro_sample_underconstruction.gif");
+			} else if (intro=="Y" && general=="N") {
+				img_box.attr("src","../images/common/intro_sample_intro.gif");
+			} else if (intro=="N" && general=="N") {
+				img_box.attr("src","../images/common/intro_sample_main.gif");
+			}
+
+			var intro_m = $("input[name='intro_m_use']:checked").val();
+			var general_m = $("input[name='general_m_use']:checked").val();
+			var img_box_m = $("#img_box_intro_m img");
+
+			// 모바일
+			if (intro_m=="Y" && general_m=="Y" || intro_m=="N" && general_m=="Y") {
+				img_box_m.attr("src","../images/common/intro_sample_underconstruction_m.gif");
+			} else if (intro_m=="Y" && general_m=="N") {
+				img_box_m.attr("src","../images/common/intro_sample_intro_m.gif");
+			} else if (intro_m=="Y" && general_m=="P") {
+				img_box_m.attr("src","../images/common/intro_sample.gif");
+			} else if (intro_m=="N" && general_m=="N") {
+				img_box_m.attr("src","../images/common/intro_sample_main_m.gif");
+			} else if (intro_m=="N" && general_m=="P") {
+				img_box_m.attr("src","../images/common/intro_sample_main_pc.gif");
+			}
+	}
+
+	function set_img_member() {
+			var member = $("input[name='member_use']:checked").val();
+			var img_box = $("#img_box_member img");
+
+			// PC
+			if (member=="Y") {
+				img_box.attr("src","../images/common/intro_sample_member.gif");
+			} else if (member=="N") {
+				img_box.attr("src","../images/common/intro_sample_underconstruction.gif");
+			}
+
+			var member_m = $("input[name='member_m_use']:checked").val();
+			var img_box_m = $("#img_box_member_m img");
+
+			// 모바일
+			if (member_m=="Y") {
+				img_box_m.attr("src","../images/common/intro_sample_member_m.gif");
+			} else if (member_m=="P") {
+				img_box_m.attr("src","../images/common/intro_sample_member_pc.gif");
+			} else if (member_m=="N") {
+				img_box_m.attr("src","../images/common/intro_sample_underconstruction_m.gif");
+			}
+	}
+
+	function set_img_adult() {
+			var adult = $("input[name='adult_use']:checked").val();
+			var img_box = $("#img_box_adult img");
+
+			// PC
+			if (adult=="Y") {
+				img_box.attr("src","../images/common/intro_sample_19.gif");
+			} else if (adult=="N") {
+				img_box.attr("src","../images/common/intro_sample_underconstruction.gif");
+			}
+
+			var adult_m = $("input[name='adult_m_use']:checked").val();
+			var img_box_m = $("#img_box_adult_m img");
+
+			// 모바일
+			if (adult_m=="Y") {
+				img_box_m.attr("src","../images/common/intro_sample_19_m.gif");
+			} else if (adult_m=="P") {
+				img_box_m.attr("src","../images/common/intro_sample_19_pc.gif");
+			} else if (adult_m=="N") { // 오픈 준비 중
+				img_box_m.attr("src","../images/common/intro_sample_underconstruction_m.gif");
+			}
+	}
+</script>
+
+<form name="settingForm" method="post" enctype="multipart/form-data" action="../setting_process/operating" target="actionFrame">
+
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar" class="gray-bar">
+		{#require_info}
+
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2><span class="darkgray">설정 →</span> 운영방식</h2>
+		</div>
+
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right">
+			<li><span class="btn large black"><button type="submit">저장하기<span class="arrowright"></span></button></span></li>
+		</ul>
+
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+<!-- 서브 레이아웃 영역 : 시작 -->
+<div class="sub-layout-container">
+	<!-- 서브메뉴 탭 : 시작 -->
+	{ #setting_menu }
+	<!-- 서브메뉴 탭 : 끝 -->
+
+	<!-- 서브메뉴 바디 : 시작-->
+	<div class='slc-body-wrap'>
+		<div class="slc-body">
+			<table style="margin:10px auto 0;">
+				<tr>
+					<td><img src="../images/common/icon_setting_now.gif" align="absmiddle" hspace="5" /></td>
+					<td>
+						<span class="bold fx16">현재설정 : </span>
+						<span class="bold fx16 blue" id="now_operating"></span>
+					</td>
+				</tr>
+			</table>
+
+			<div class="item-title">운영 방식 <span class="desc" style="font-weight:normal;">일반, 회원전용, 성인전용의 운영방식을 플랫폼(데스크탑, 모바일/태블릿)별로 세팅할 수 있습니다.</span></div>
+			<table width="100%" class="info-table-style">
+				<col width="8%" /><col width="8%" /><col width="20%" /><col /><col width="16%" /><col width="16%" />
+				<tr>
+					<th class="its-th-align" colspan="2">운영 방식</th>
+					<th class="its-th-align">샘플 미리보기</th>
+					<th class="its-th-align">인트로 페이지 및 운영 여부</th>
+					<th class="its-th-align">정상 운영 시 방문 권한</th>
+					<th class="its-th-align">정상 운영 시 구매 권한</th>
+				</tr>
+				<tr>
+					<td class="its-td" rowspan="2"><label><input type="radio" name="operating" value="general" checked="checked" /> <span>일반</span></label></td>
+					<td class="its-td-align center"><span style="line-height:120%;">데스크탑<br />(페이스북)</span></td>
+					<td class="its-td-align"><div id="img_box_intro" style="text-align:center;"><img src="../images/common/intro_sample_underconstruction.gif"></div></td>
+					<td class="its-td">
+						<!--일반->PC 인트로 페이지 설정-->
+						<div>① 인트로 페이지
+						<div style="padding-left:15px;"><label><input type="radio" name="intro_use" value="N" checked="checked"> 사용안함</label></div>
+						<div style="padding-left:15px;"><label><input type="radio" name="intro_use" value="Y"> 사용함</label> </div>
+
+						<!--일반->PC 성인상품 인증 설정-->
+						<div>② 휴대폰본인인증/아이핀 : 성인상품 판매 시 사용 필수
+							<img src="../images/common/auth_img.png" alt="성인" style="vertical-align: middle;"/>
+							<span class="helpicon" title="방송통신위원회 고시에 따라서 청소년 유해매체물로 지정되는 상품은 19세 미만 유해매체물 표시를 해야 하며,<br/>성인인증을 하기 전에는 해당 상품의 상세정보 확인 및 주문을 할 수 없어야 합니다."></span>
+						</div>
+
+						<!--일반->PC 정상 운영여부 설정-->
+						<div>③ 정상 운영 여부
+							<div style="padding-left:15px;"><label><input type="radio" name="general_use" value="N" checked="checked"> 운영 중</label></div>
+							<div style="padding-left:15px;"><label><input type="radio" name="general_use" value="Y"> 오픈 준비 중(공사 중)</label> </div>
+
+							<div style="padding-left:28px;">단, 관리자 로그인 상태에서는 접속 가능</div>
+						</div>
+					</td>
+					<td class="its-td-align center">회원, 비회원</td>
+					<td class="its-td">
+						<div>
+							일반상품
+							<div>- 회원, 비회원</div>
+							<br/>
+							성인상품
+							<div>- 회원 + 19세({=date('Y')-19}년생) 성인인증</div>
+							<div>- 비회원 + 19세({=date('Y')-19}년생) 성인인증</div>
+						</div>
+					</td>
+				</tr>
+				<tr>
+					<td class="its-td-align center">모바일/태블릿</td>
+					<td class="its-td-align"><div id="img_box_intro_m" style="text-align:center;"><img src="../images/common/intro_sample_underconstruction.gif"></div></td>
+					<td class="its-td">
+						<!--일반->M 인트로 페이지 설정-->
+						<div>① 인트로 페이지
+							<div style="padding-left:15px;"><label><input type="radio" name="intro_m_use" value="N" checked="checked"> 사용안함</label></div>
+							<div style="padding-left:15px;"><label><input type="radio" name="intro_m_use" value="Y"> 사용함</label> </div>
+						</div>
+
+						<!--일반->M 성인상품 인증 설정-->
+						<div>② 휴대폰본인인증/아이핀 : 성인상품 판매 시 사용 필수
+							<img src="../images/common/auth_img.png" alt="성인" style="vertical-align: middle;"/>
+							<span class="helpicon" title="방송통신위원회 고시에 따라서 청소년 유해매체물로 지정되는 상품은 19세 미만 유해매체물 표시를 해야 하며,<br/>성인인증을 하기 전에는 해당 상품의 상세정보 확인 및 주문을 할 수 없어야 합니다."></span>
+						</div>
+
+						<!--일반->M 정상 운영여부 설정-->
+						<div>③ 정상 운영 여부
+						<div style="padding-left:15px;"><label><input type="radio" name="general_m_use" value="N" checked="checked"> 운영 중(최적화된 모바일 환경)</label></div>
+						<div style="padding-left:15px;"><label><input type="radio" name="general_m_use" value="P"> 운영 중(PC와 동일)</label></div>
+						<div style="padding-left:15px;"><label><input type="radio" name="general_m_use" value="Y"> 오픈 준비 중(공사 중)</label> </div>
+
+						<div style="padding-left:28px;">단, 관리자 로그인 상태에서는 접속 가능</div>
+					</td>
+					<td class="its-td-align center">회원, 비회원</td>
+					<td class="its-td">
+						<div>
+							일반상품
+							<div>- 회원, 비회원</div>
+							<br/>
+							성인상품
+							<div>- 회원 + 19세({=date('Y')-19}년생) 성인인증</div>
+							<div>- 비회원 + 19세({=date('Y')-19}년생) 성인인증</div>
+						</div>
+					</td>
+				</tr>
+				<!--{ ? serviceLimit('H_NFR') }-->
+				<tr>
+					<td class="its-td" rowspan="2"><label><input type="radio" name="operating" value="member" /> <span>회원 전용</span></label></td>
+					<td class="its-td-align center"><span style="line-height:120%;">데스크탑<br />(페이스북)</span></td>
+					<td class="its-td-align"><div id="img_box_member" style="text-align:center;"><img src="../images/common/intro_sample_member.gif"></div></td>
+					<td class="its-td">
+						<!--회원전용->PC 인트로 페이지 설정-->
+						<div>① 인트로 페이지 : 사용 필수</div>
+
+						<!--회원전용->PC 성인상품 인증 설정-->
+						<div>② 휴대폰본인인증/아이핀 : 성인상품 판매 시 사용 필수
+							<img src="../images/common/auth_img.png" alt="성인" style="vertical-align: middle;"/>
+							<span class="helpicon" title="방송통신위원회 고시에 따라서 청소년 유해매체물로 지정되는 상품은 19세 미만 유해매체물 표시를 해야 하며,<br/>성인인증을 하기 전에는 해당 상품의 상세정보 확인 및 주문을 할 수 없어야 합니다."></span>
+						</div>
+
+						<!--회원전용->PC 정상 운영여부 설정-->
+						<div>③ 정상 운영 여부</div>
+						<div style="padding-left:15px;"><label><input type="radio" name="member_use" value="Y" checked="checked"> 운영 중</label></div>
+						<div style="padding-left:15px;"><label><input type="radio" name="member_use" value="N"> 오픈 준비 중(공사 중) - 로그인 및 회원가입 제한됨</label></div>
+						<div style="padding-left:28px;">단, 관리자 로그인 상태에서는 접속 가능</div>
+					</td>
+					<td class="its-td-align center">회원</td>
+					<td class="its-td">
+						<div>
+							일반상품
+							<div>- 회원, 비회원</div>
+							<br/>
+							성인상품
+							<div>- 회원 + 19세({=date('Y')-19}년생) 성인인증</div>
+						</div>
+					</td>
+				</tr>
+				<tr>
+					<td class="its-td-align center">모바일/태블릿</td>
+					<td class="its-td-align"><div id="img_box_member_m" style="text-align:center;"><img src="../images/common/intro_sample_member.gif"></div></td>
+					<td class="its-td">
+						<!--회원전용->M 인트로 페이지 설정-->
+						<div>① 인트로 페이지 : 사용 필수</div>
+
+						<!--회원전용->M 성인상품 인증 설정-->
+						<div>② 휴대폰본인인증/아이핀 : 성인상품 판매 시 사용 필수
+							<img src="../images/common/auth_img.png" alt="성인" style="vertical-align: middle;"/>
+							<span class="helpicon" title="방송통신위원회 고시에 따라서 청소년 유해매체물로 지정되는 상품은 19세 미만 유해매체물 표시를 해야 하며,<br/>성인인증을 하기 전에는 해당 상품의 상세정보 확인 및 주문을 할 수 없어야 합니다."></span>
+						</div>
+
+						<!--회원전용->M 정상 운영여부 설정-->
+						<div>③ 정상 운영 여부</div>
+						<div style="padding-left:15px;"><label><input type="radio" name="member_m_use" value="Y" checked="checked"> 운영 중(최적화된 모바일 환경)</label></div>
+						<div style="padding-left:15px;"><label><input type="radio" name="member_m_use" value="P"> 운영 중(PC와 동일)</label></div>
+						<div style="padding-left:15px;"><label><input type="radio" name="member_m_use" value="N"> 오픈 준비 중(공사 중) - 로그인 및 회원가입 제한됨</label></div>
+						<div style="padding-left:28px;">단, 관리자 로그인 상태에서는 접속 가능</div>
+					</td>
+					<td class="its-td-align center">회원</td>
+					<td class="its-td">
+						<div>
+							일반상품
+							<div>- 회원, 비회원</div>
+							<br/>
+							성인상품
+							<div>- 회원 + 19세({=date('Y')-19}년생) 성인인증</div>
+						</div>
+					</td>
+				</tr>
+				<!--{ / }-->
+				<!--{ ? serviceLimit('H_NFR') }-->
+				<tr>
+					<td class="its-td" rowspan="2"><label><input type="radio" name="operating" value="adult" /> <span>성인 전용</span></label></td>
+					<td class="its-td-align center"><span style="line-height:120%;">데스크탑<br />(페이스북)</span></td>
+					<td class="its-td-align"><div id="img_box_adult" style="text-align:center;"><img src="../images/common/intro_sample_19.gif"></div></td>
+					<td class="its-td">
+						<!--성인전용->PC 인트로 페이지 설정-->
+						<div>① 인트로 페이지 : 사용 필수</div>
+
+						<!--성인전용->PC 성인상품 인증 설정-->
+						<div>② 휴대폰본인인증/아이핀 : 성인상품 판매 시 사용 필수
+							<img src="../images/common/auth_img.png" alt="성인" style="vertical-align: middle;"/>
+							<span class="helpicon" title="방송통신위원회 고시에 따라서 청소년 유해매체물로 지정되는 상품은 19세 미만 유해매체물 표시를 해야 하며,<br/>성인인증을 하기 전에는 해당 상품의 상세정보 확인 및 주문을 할 수 없어야 합니다."></span>
+						</div>
+
+						<!--성인전용->PC 정상 운영여부 설정-->
+						<div>③ 정상 운영 여부</div>
+						<div style="padding-left:15px;"><label><input type="radio" name="adult_use" value="Y" checked="checked"> 운영 중</label></div>
+						<div style="padding-left:15px;"><label><input type="radio" name="adult_use" value="N"> 오픈 준비 중(공사 중) - 로그인 및 회원가입 제한됨</label></div>
+						<div style="padding-left:28px;">단, 관리자 로그인 상태에서는 접속 가능</div>
+					</td>
+					<td class="its-td">19세({=date('Y')-19}년생) 성인 인증된<br />회원, 비회원</td>
+					<td class="its-td">19세({=date('Y')-19}년생) 성인 인증된<br />회원, 비회원</td>
+				</tr>
+				<tr>
+					<td class="its-td-align center">모바일/태블릿</td>
+					<td class="its-td-align"><div id="img_box_adult_m" style="text-align:center;"><img src="../images/common/intro_sample_19.gif"></div></td>
+					<td class="its-td">
+						<!--성인전용->M 인트로 페이지 설정-->
+						<div>① 인트로 페이지 : 사용 필수</div>
+
+						<!--성인전용->M 성인상품 인증 설정-->
+						<div>② 휴대폰본인인증/아이핀 : 성인상품 판매 시 사용 필수
+							<img src="../images/common/auth_img.png" alt="성인" style="vertical-align: middle;"/>
+							<span class="helpicon" title="방송통신위원회 고시에 따라서 청소년 유해매체물로 지정되는 상품은 19세 미만 유해매체물 표시를 해야 하며,<br/>성인인증을 하기 전에는 해당 상품의 상세정보 확인 및 주문을 할 수 없어야 합니다."></span>
+						</div>
+
+						<!--성인전용->M 정상 운영여부 설정-->
+						<div>③ 정상 운영 여부</div>
+						<div style="padding-left:15px;"><label><input type="radio" name="adult_m_use" value="Y" checked="checked"> 운영 중(최적화된 모바일 환경)</label></div>
+						<div style="padding-left:15px;"><label><input type="radio" name="adult_m_use" value="P"> 운영 중(PC와 동일)</label></div>
+						<div style="padding-left:15px;"><label><input type="radio" name="adult_m_use" value="N"> 오픈 준비 중(공사 중) - 로그인 및 회원가입 제한됨</label></div>
+						<div style="padding-left:28px;">단, 관리자 로그인 상태에서는 접속 가능</div>
+					</td>
+					<td class="its-td">19세({=date('Y')-19}년생) 성인 인증된<br />회원, 비회원</td>
+					<td class="its-td">19세({=date('Y')-19}년생) 성인 인증된<br />회원, 비회원</td>
+				</tr>
+				<!--{ / }-->
+			</table>
+			
+			<div style="margin-top:20px;">
+				<div class="item-title">성인인증 안내</div>
+				<table cellpadding="0" class="info-table-style" cellspacing="0" border="1" width="100%">
+					<colgroup>
+						<col width="20%" /><col width="40%" /><col width="40%" />
+					</colgroup>
+					<tr>
+						<th class="its-th-align">구분</th>
+						<th class="its-th-align">성인인증이 필요한 경우</th>
+						<th class="its-th-align">비고</th>
+					</tr>
+					<tr>
+						<th class="its-th">일반 쇼핑몰</th>
+						<td class="its-td">회원/비회원이 → 성인전용 상품 접근 시</td>
+						<td class="its-td">인증 필요 없음 : 성인인증 정보가 존재하는 회원이 로그인 시</td>
+					</tr>
+					<tr>
+						<th class="its-th">회원 전용 쇼핑몰</th>
+						<td class="its-td">회원이 → 성인전용 상품 접근 시</td>
+						<td class="its-td">인증 필요 없음 : 성인인증 정보가 존재하는 회원이 로그인 시</td>
+					</tr>
+					<tr>
+						<th class="its-th" rowspan="2">성인 전용 쇼핑몰 </th>
+						<td class="its-td">방문자가 → 성인사이트 회원가입 시</td>
+						<td class="its-td">인증 필요 없음 : 성인인증 정보가 존재하는 회원이 로그인 시</td>
+					</tr>
+					<tr>
+						<td class="its-td">방문자가 → 성인사이트 비회원 접근 시</td>
+						<td class="its-td">인증 필요 : 비회원 접근 시</td>
+					</tr>
+				</table>
+				<br/>
+				<span class="bold">[관련법규]</span>
+				<div style="padding-top:5px; padding-bottom:20px;">
+					판매하는 상품에 청소년에 유해한 정보를 담고 있거나 청소년이 구입할 수 없는 상품인 경우 정보통신망 이용촉진 및 정보보호 등에 관한 법률 청소년 보호법의 규정에 의하여 청소년이 이용할 수 없습니다. <br/> “청소년 보호법” 규정에 의해 (2012년 9월 16일 시행)  해당 상품을 조회하거나 구매할 경우 성인인증(이용자의 나이 확인)을 해야 합니다.
+				</div>
+				<span class="bold">[성인인증 수단]</span>
+				<div style="padding-top:5px; padding-bottom:20px;">
+					‘휴대폰 본인인증’ 과 ‘ 아이핀 인증’ 2가지를 제공하며 설정 &gt; 회원 : <a href="/admin/setting/member?gb=realname"><span class="highlight-link">본인확인</span></a> 에서 설정할 수 있습니다.
+				</div>
+				<span class="bold">[성인전용 상품]</span>
+				<div style="padding-top:5px; padding-bottom:20px;">
+					일반 쇼핑몰 또는 회원 전용 쇼핑몰에서 성인전용 상품 판매 시 상품등록/수정페이지에서 성인전용 상품을 설정할 수 있습니다.
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- 서브메뉴 바디 : 끝 -->
+</div>
+<!-- 서브 레이아웃 영역 : 끝 -->
+</form>
+
+<div id="shopBranchPopup" style="display: none">
+	<div align="center">
+	<select name="shopBranchSel">
+		<option value="">쇼핑몰 분류1을 선택하세요.</option>
+		<!--{ @ code_load('shopBranch') }-->
+		<option value='{.codecd}'>{.value}</option>
+		<!--{ / }-->
+	</select>
+	<select name="shopBranchSub">
+		<option value="">쇼핑몰 분류2를 선택하세요.</option>
+	</select>
+	</div>
+
+	<div style="padding:10px 0 0 0" align="center"><span class="btn medium"><input type="button" value="추가" id="shopBranchButton" /></span></div>
+</div>
+
+{ #layout_footer }

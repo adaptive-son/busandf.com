@@ -1,0 +1,477 @@
+{ #layout_header }
+<style type="text/css">
+.defaultinfo-lay {margin-top:20px;}
+.defaultinfo-lay .btn-default-batchmode-lay { text-align:center;margin:20px 0; }
+.defaultinfo-lay .btn-default-modifymode-lay { text-align:center;margin:20px 0; }
+#select_trader_lay .page-html-lay {width:100%;text-align:center;margin:10px 0;}
+#select_trader_lay .page-html-lay span {cursor:pointer;margin:0 5px;color:#000;}
+#select_trader_lay .page-html-lay span:hover {text-decoration:underline;color:#0276df;}
+#select_trader_lay .page-html-lay span.current:hover {text-decoration:none;color:#000;}
+input.supply_price { text-align:right; }
+.link-lay {color:#06c;} 
+div.exchange-info-lay {position:absolute;top:15px;left:0;width:200px;line-height:27px;border:1px solid #4d4d4d;background-color:#fff;text-align:center;color:#000;display:none;}
+</style>
+<script type="text/javascript" src="/app/javascript/plugin/jquery.slides.min.js"></script>
+<script type="text/javascript" src="/app/javascript/plugin/jquery.search.keyword.dropdown.js"></script>
+<script type="text/javascript" src="/app/javascript/js/scm.common.js"></script>
+<script type="text/javascript">
+<!--{ ? exchanges }-->
+exchanges			= JSON.parse('{=json_encode(exchanges)}');
+<!--{ / }-->
+$(document).ready(function(){
+	$("#src_keyword_lay").fmsrckeyword({
+		'border'		: '1px solid #3385d4', 
+		'defaultStype'	: '{_GET.keyword_sType}'
+	});
+
+	$(".goods-images").slides({
+		container: 'slides_container',
+		width:200,
+		height:200,
+		play: 3000,
+		pause: 2500,
+		next: 'next',
+		prev: 'prev',
+		hoverPause: true,
+		autoHeight:false,
+		generatePagination: false,
+		effect: 'slide',
+		slidesLoaded: function() {
+
+		}
+	});
+});
+</script>
+
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar">
+
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2>{goods.goods_name_title}</h2>
+		</div>
+
+		<!-- 좌측 버튼 -->
+		<ul class="page-buttons-left">
+			<li><span class="btn large"><button type="button" onclick="location.href='goods';">상품 관리</button></span></li>
+		</ul>
+
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right">
+			<li><span class="btn large black"><button type="button" onclick="scmSubmit();">저장하기</button></span></li>
+		</ul>
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+<br style="line-height:20px;" />
+
+<form name="detailForm" method="post" action="../scm_process/save_order_defaultinfo" target="actionFrame">
+<input type="hidden" name="goods_seq" value="{goods.goods_seq}" />
+<table class="info-table-style" style="width:100%">
+<colgroup>
+	<col width="15%" />
+	<col />
+	<col width="15%" />
+	<col />
+	<col width="200" />
+</colgroup>
+<tbody>
+<tr>
+	<th class="its-th-align center">상품구분</th>
+	<td class="its-td">
+		<!--{ ? goods.goods_kind == 'coupon' }-->
+		티켓
+		<!--{ : }-->
+		실물
+		<!--{ / }-->
+		<span style="margin-left:30px;"><label><input type="checkbox" name="scm_auto_warehousing" {?goods.scm_auto_warehousing}checked{/} value="1" /> 공급처 배송</label></span>
+	</td>
+	<th class="its-th-align center">수출입상품코드</th>
+	<td class="its-td">{goods.hscode}</td>
+	<td class="its-td-align center" rowspan="2">
+		<!--{ ? count(goods.images) > 1 }-->
+		<table class="goods-images" cellpadding="0" cellspacing="0" border="0" align="center">
+		<tr>
+			<td class="prev" style="padding-right:2px;"><img src="../images/common/icon/mg_setting_arrow_l.gif" class="hand" width="15" height="50" /></td>
+			<td class="slides_container" style="width:80px;">
+				<!--{ @ goods.images }-->
+				<div class="slide"><img src="{.image}" width="80" height="80" /></div>
+				<!--{ / }-->
+			</td>
+			<td class="next" style="padding-left:2px;"><img src="../images/common/icon/mg_setting_arrow_r.gif" class="hand" width="15" height="50" /></td>
+		</tr>
+		</table>
+		<!--{ : goods.images }-->
+		<img src="{goods.images[0].image}" width="80" height="80" />
+		<!--{ : }-->
+		<img src="../images/common/noimage_list.gif" width="80" height="80" />
+		<!--{ / }-->
+	</td>
+</tr>
+<tr>
+	<th class="its-th-align center">상품명</th>
+	<td class="its-td">{goods.goods_name_title}</td>
+	<th class="its-th-align center">
+		분류코드 <span class="helpicon" title="재고관리용 상품 분류입니다."></span>
+	</th>
+	<td class="its-td hand" style="color:#06c;" onclick="setScmCategory('scm_category');">
+		<span id="span_scm_category">
+		<!--{ ? goods.scm_category_name }-->
+			{goods.scm_category_name}
+		<!--{ : }-->
+			분류정보 없음
+		<!--{ / }-->
+		</span>
+		<input type="hidden" name="scm_category" id="input_scm_category" value="{goods.scm_category}" />
+	</td>
+</tr>
+</tbody>
+</table>
+
+<div style="margin-top:5px;">※ 공급처 배송을 체크하시면 상품의 재고가 없는 상태로 상품출고가 가능하며 출고 시 출고수량 만큼 자동입고 후 출고됩니다.(단, 하단의 발주 정보 등록은 필수입니다.)
+</div>
+
+
+<div class="item-title">자동발주 정보</div>
+<table class="info-table-style" style="width:100%">
+<colgroup>
+	<col width="4%" />
+	<col width="8%" />
+	<col width="18%" />
+	<col />
+	<col width="7%" />
+	<col width="5%" />
+	<col width="5%" />
+	<col width="5%" />
+	<col width="7%" />
+	<col width="5%" />
+	<col width="5%" />
+	<col width="5%" />
+	<col width="5%" />
+	<col width="5%" />
+</colgroup>
+<thead>
+<tr>
+	<th class="its-th-align center" rowspan="2">번호</th>
+	<th class="its-th-align center" rowspan="2">상품번호<span class="helpicon" title="상품번호 : 상품번호(red color)와 옵션번호의 조합<br/>바코드 : 기본코드와 옵션코드의 조합"></span><br/>바코드</th>
+	<th class="its-th-align center" rowspan="2">[분류] 상품명 / 매입용 상품명</th>
+	<th class="its-th-align center" rowspan="2">옵션</th>
+	<th class="its-th-align center" colspan="3">자동발주 정보</th>
+	<th class="its-th-align center" colspan="3">
+		<select class="simple select-warehouse" onchange="chg_list_warehouse_data(this);">
+			<option value="">전체창고</option>
+			<!--{ @ warehouses }-->
+			<option value="{.wh_seq}">{.wh_name}</option>
+			<!--{ / }-->
+		</select>
+	</th>
+	<th class="its-th-align center" colspan="4">
+		<select class="simple select-store" onchange="chg_list_store_data(this);">
+			<!--{ @ stores }-->
+			<option value="{.admin_env_seq}" {?.admin_env_seq==scm_cfg.admin_env_seq}selected{/}>{.admin_env_name}</option>
+			<!--{ / }-->
+		</select>
+		<br/>
+		<span class="click-lay">
+			<span class="warehouse-count">{=count(scm_cfg.use_warehouse)}</span>개창고 / 
+			<span class="store-currency">{default_store.currency}</span>
+		</span>
+	</th>
+</tr>
+<tr>
+	<th class="its-th-align center">주거래처</th>
+	<th class="its-th-align center">발주가액</th>
+	<th class="its-th-align center">부가세</th>
+	<th class="its-th-align center">매입가액</th>
+	<th class="its-th-align center">로케이션</th>
+	<th class="its-th-align center">재고(불량)</th>
+	<th class="its-th-align center">재고(불량)</th>
+	<th class="its-th-align center">안전재고</th>
+	<th class="its-th-align center">정가</th>
+	<th class="its-th-align center">판매가격</th>
+</tr>
+</thead>
+<tbody>
+<!--{ @ options }-->
+<tr>
+	<td class="its-td-align center" style="{?.option_type=='suboption'}color:#318a00{/}">
+		{._rno}
+		<input type="hidden" class="optioninfo" value="{.goods_seq}{.option_type}{.option_seq}" />
+	</td>
+	<td class="its-td-align left" style="{?.option_type=='suboption'}color:#318a00{/}">
+		<font color="red">{.goods_seq}</font>{.option_seq}<br/>{.product_code}
+	</td>
+	<td class="its-td-align left" style="{?.option_type=='suboption'}color:#318a00{/}">
+		<!--{ ? .scm_category_name }-->
+		<div style="color:#bebebe;">[{ ? is_array(.scm_category_name) }{=implode(' > ', .scm_category_name)}{ / }]</div>
+		<!--{ / }-->
+		<div>{.goods_name}</div>
+		<!--{ ? .supply_goods_name }-->
+		<div>{ .supply_goods_name }</div>
+		<!--{ / }-->
+	</td>
+	<td class="its-td-align left" style="{?.option_type=='suboption'}color:#318a00{/}">{.option_name}</td>
+	<td class="its-td-align left click-lay" style="{?.option_type=='suboption'}color:#318a00{/}" onclick="window.open('../scm_basic/trader_regist?no={.trader_seq}');">{.trader_name}({.currency_unit})</td>
+	<td class="its-td-align right" style="{?.option_type=='suboption'}color:#318a00{/}">{=number_format(.supply_price, 2)}</td>
+	<td class="its-td-align right" style="{?.option_type=='suboption'}color:#318a00{/}">{=number_format(.supply_tax)}</td>
+	<td class="its-td-align right wh-supply_price-lay-{.goods_seq}{.option_type}{.option_seq}" style="{?.option_type=='suboption'}color:#318a00{/}"><center>-</center></td>
+	<td class="its-td-align center wh-location-lay-{.goods_seq}{.option_type}{.option_seq}" style="{?.option_type=='suboption'}color:#318a00{/}">-</td>
+	<td class="its-td-align right click-lay wh-stock-lay-{.goods_seq}{.option_type}{.option_seq}" style="{?.option_type=='suboption'}color:#318a00{/}" onclick="openGoodsWarehouseStock('goods_scm_warehouse_info', '', '{.goods_seq}', '', '');">{=number_format(.total_stock)}({=number_format(.total_badstock)})</td>
+	<td class="its-td-align right click-lay shop-stock-lay-{.goods_seq}{.option_type}{.option_seq} {?.stock<.safe_stock}bg-lightyellow{/}" style="{?.option_type=='suboption'}color:#318a00{/}" onclick="openGoodsStoreSaleInfo('goods_scm_store_sale_info', '{.goods_seq}', '', '');">{=number_format(.stock)}({=number_format(.badstock)})</td>
+	<td class="its-td-align right shop-safe_stock-lay-{.goods_seq}{.option_type}{.option_seq}" style="{?.option_type=='suboption'}color:#318a00{/}">{=number_format(.safe_stock)}</td>
+	<td class="its-td-align right shop-consumer_price-lay-{.goods_seq}{.option_type}{.option_seq}" style="{?.option_type=='suboption'}color:#318a00{/}">{=number_format(.consumer_price)}</td>
+	<td class="its-td-align right shop-price-lay-{.goods_seq}{.option_type}{.option_seq}" style="{?.option_type=='suboption'}color:#318a00{/}">{=number_format(.price)}</td>
+</tr>
+<!--{ / }-->
+</tbody>
+</table>
+<div id="goods_scm_warehouse_info" class="hide"></div>
+<div id="goods_scm_store_sale_info" class="hide"></div>
+
+<div class="item-title">
+	발주 정보 등록
+	<span class="btn small"><button type="button" chkType="1" onclick="allChkDefaultinfo(this);">전체 선택/해지</button></span>
+	<span class="btn small black"><button type="button" onclick="openDefaultinfoBatch();">전체 일괄등록</button></span>
+</div>
+<!--{ @ options }-->
+<input type="hidden" name="exist_option[]" value="{.option_type}_{.option_seq}" />
+<div id="defaultinfo_{.option_type}_{.option_seq}" class="defaultinfo-lay">
+	<div>
+		<label>
+			<input type="checkbox" name="chk_option[]" value="{.option_type}|{.option_seq}" />
+			<span {?.option_type=='suboption'}style="color:#318a00;"{/}>
+				{.goods_name} {.option_name}
+			</span>
+		</label>
+		&nbsp;&nbsp;&nbsp;
+		<span class="btn small black"><button type="button" onclick="openDefaultinfoModify('{.option_type}', '{.option_seq}');">수정</button></span>
+	</div>
+
+	<br style="line-height:2px;" />
+
+	<table class="info-table-style" style="width:100%">
+	<colgroup>
+		<col width="3%" />
+		<col width="5%" />
+		<col width="*" />
+		<col width="7%" />
+		<col width="7%" />
+		<col width="10%" />
+		<col width="20%" />
+		<col width="8%" />
+	</colgroup>
+	<thead>
+	<tr>
+		<th class="its-th-align center" rowspan="2">번호</th>
+		<th class="its-th-align center" rowspan="2">삭제</th>
+		<th class="its-th-align center" rowspan="2">매입용상품명</th>
+		<th class="its-th-align center" colspan="5">거래처별 발주 정보</th>
+	</tr>
+	<tr>
+		<th class="its-th-align center">사용여부</th>
+		<th class="its-th-align center">주거래처</th>
+		<th class="its-th-align center">거래처(코드)</th>
+		<th class="its-th-align center">발주가액</th>
+		<th class="its-th-align center">부가세</th>
+	</tr>
+	</thead>
+	<tbody class="defaultinfo-tbody">
+	<!--{ @ .defaultinfo }-->
+	<tr>
+		<td class="its-td-align center hand link-lay">
+			<!--{=..size_-..index_}-->
+		</td>
+		<td class="its-td-align center hand link-lay" onclick="delSupplyInfoRow(this);">
+			삭제
+			<input type="hidden" name="default_seq[]" value="{..default_seq}" />
+			<input type="hidden" name="option_type[]" value="{.option_type}" />
+			<input type="hidden" name="option_seq[]" value="{.option_seq}" />
+			<input type="hidden" name="use_status[]" class="use_status" value="{..use_status}" />
+			<input type="hidden" name="main_trade_type[]" class="main_trade_type" value="{..main_trade_type}" />
+			<input type="hidden" name="trader_seq[]" class="trader_seq" value="{..trader_seq}" />
+			<input type="hidden" name="trader_name[]" class="trader_name" value="{..trader_name}" />
+			<input type="hidden" name="supply_goods_name[]" value="{..supply_goods_name}" />
+			<input type="hidden" name="currency[]" value="{..currency_unit}" />
+			<input type="hidden" name="supply_price[]" value="{..supply_price}" />
+			<input type="hidden" name="use_supply_tax[]" value="{..use_supply_tax}" />
+			<input type="hidden" name="rownum[]" class="rownum" value="{=..size_-..index_}" />
+		</td>
+		<td class="its-td-align left">{..supply_goods_name}</td>
+		<td class="its-td-align center hand link-lay use-status-td" onclick="setUseStatus(this);">
+			{?..use_status=='Y'}○{:}X{/}
+		</td>
+		<td class="its-td-align center hand link-lay main-trade-type-td" onclick="setMainTrader(this);">
+			{?..main_trade_type=='Y'}○{:}X{/}
+		</td>
+		<td class="its-td-align left hand link-lay" onclick="openSelectTraders(this);">
+			{..trader_name}({..trader_seq})({..currency_unit})
+		</td>
+		<td class="its-td-align right">
+			<!--{ ? ..auto_type == 'Y' }-->
+			정가(부가세 별도)의 {=number_format(..supply_price)}%
+			<!--{ : }-->
+			{=number_format(..supply_price, 2)}
+			<!--{ / }-->
+		</td>
+		<td class="its-td-align right">
+			<!--{ ? ..auto_type == 'Y' }-->
+			{ ? ..use_supply_tax == 'Y' }있음{ : }없음{ / }
+			<!--{ : }-->
+				<!--{ ? ..use_supply_tax == 'Y' }-->
+			{=number_format(..supply_price * 0.1)}
+				<!--{ : }-->
+			0
+				<!--{ / }-->
+			<!--{ / }-->
+		</td>
+	</tr>
+	<!--{ / }-->
+	</tbody>
+	</table>
+</div>
+<!--{ / }-->
+
+<br style="line-height:30px;" />
+
+<table class="info-table-style" style="width:100%">
+<tr>
+	<th class="its-th-align center" width="50%">관리 메모</th>
+	<th class="its-th-align center" width="50%">처리 내역</th>
+</tr>
+<tr>
+	<td class="its-td-align center">
+		<textarea name="admin_memo" style="width:98%;height:72px;">{loginfo.admin_memo}</textarea>
+	</td>
+	<td class="its-td-align">
+		<div style="background:rgb(247, 247, 247);padding:10px 5px;border:1px solid rgb(204, 204, 204); border-image:none;width:98%;height:60px;overflow:auto;test-align:left;">
+			{loginfo.chg_log}
+		</div>
+	</td>
+</tr>
+</table>
+</form>
+
+<div id="defaultinfo_modify" class="defaultinfo-lay hide" style="margin:0;">
+
+	<table width="100%" cellpadding="0" cellspacing="0" border="0">
+	<tr>
+		<td align="left">
+			<span class="btn small black"><button type="button" onclick="addDefaultRow('');">추가</button></span>
+			<span class="btn small black"><button type="button" onclick="copyFirstRowData(this);">첫번째 행 일괄적용</button></span>
+		</td>
+		<td align="right">
+			부가세가 있는 상품의 상품가액에 부가세 포함가격을 입력하였을 때 →
+			<span class="btn small cyanblue"><button type="button" onclick="divide_tax(this);">재계산</button></span>
+		</td>
+	</tr>
+	</table>
+
+	<br style="line-height:2px;" />
+
+	<table class="info-table-style" style="width:100%">
+	<colgroup>
+		<col width="3%" />
+		<col width="5%" />
+		<col width="*"/>
+		<col width="7%" />
+		<col width="7%" />
+		<col width="10%" />
+		<col width="15%" />
+		<col width="3%" />
+		<col width="10%" />
+	</colgroup>
+	<thead>
+	<tr>
+		<th class="its-th-align center" rowspan="2">번호</th>
+		<th class="its-th-align center" rowspan="2">삭제</th>
+		<th class="its-th-align center" colspan="7">거래처별 발주 정보</th>
+	</tr>
+	<tr>
+		<th class="its-th-align center">
+			매입용상품명
+			<br/>
+			<input type="text" class="supply_goods_name_all" value="" />
+			<span class="btn small black"><button type="button" id="supply_goods_name_all" onclick="default_all_copy(this);">▼</button></span>
+		</th>
+		<th class="its-th-align center">사용여부</th>
+		<th class="its-th-align center">주거래처</th>
+		<th class="its-th-align center">
+			거래처(코드)
+			<br/>
+			<span class="hand link-lay" onclick="openSelectTraders(this);">검색</span>
+			<input type="hidden" id="trader_seq" class="trader_seq" />
+			<input type="hidden" id="trader" class="trader_name" />
+			<input type="hidden" id="currency" class="currency" />
+			<span class="btn small black"><button type="button" id="select_trade_all" onclick="default_all_copy(this);">▼</button></span>
+		</th>
+		<th class="its-th-align center">
+			발주가액
+			<br/>
+			<input type="text" size="10" class="supply_price_all" />
+			<span class="btn small black"><button type="button" id="supply_price_all" onclick="default_all_copy(this);">▼</button></span>
+		</th>
+		<th class="its-th-align center" colspan="2">
+			<label><input type="checkbox" id="use_supply_tax_all" onclick="default_all_copy(this);" /> 부가세</label>
+		</th>
+	</tr>
+	</thead>
+	<tbody class="defaultinfo-tbody modify-tbody">
+	</tbody>
+	</table>
+
+	<div class="btn-default-batchmode-lay">
+		<div style="margin-bottom:10px;">위 발주 정보를 일괄로 적용하시겠습니까?</div>
+		<span class="btn large black"><button type="button" onclick="applyBatchDefaultinfo();">일괄 적용</button></span>
+	</div>
+
+	<div class="btn-default-modifymode-lay hide">
+		<span class="btn large black"><button type="button" onclick="applyModifyDefaultinfo();">적용</button></span>
+	</div>
+</div>
+
+
+<div id="select_trader_lay" class="hide">
+	<table border="0" align="center">
+	<tr>
+		<td><div id="src_keyword_lay"><input type="text" name="keyword" class="src-keyword-input" value="{_GET.keyword}" title="{keyword_title}" style="width:500px;" /></div></td>
+		<td><span class="src-keyword-button"><button type="button" onclick="getTradersList(1);">검색</button></span></td>
+	</tr>
+	</table>
+
+	<br style="line-height:5px;" />
+
+	<table class="info-table-style" style="width:100%">
+	<colgroup>
+		<col width="40" />
+		<col width="80" />
+		<col width="40" />
+		<col width="100" />
+		<col width="80" />
+		<col />
+		<col width="80" />
+		<col width="50" />
+	</colgroup>
+	<thead>
+	<tr>
+		<th class="its-th-align center">번호</th>
+		<th class="its-th-align center">분류</th>
+		<th class="its-th-align center">구분</th>
+		<th class="its-th-align center">거래/정산 통화</th>
+		<th class="its-th-align center">아이디</th>
+		<th class="its-th-align center">거래처명</th>
+		<th class="its-th-align center">대표자</th>
+		<th class="its-th-align center">선택</th>
+	</tr>
+	</thead>
+	<tbody class="trader-list">
+	</tbody>
+	</table>
+
+	<div class="page-html-lay"></div>
+</div>
+
+<div id="div_scm_category"></div>
+
+{ #layout_footer }

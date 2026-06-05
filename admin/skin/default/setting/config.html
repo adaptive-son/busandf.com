@@ -1,0 +1,550 @@
+{ #layout_header }
+
+{? APP_USE == 'f' }
+<div id="fb-root"></div>
+<script>
+  window.fbAsyncInit = function() {
+    FB.init({
+      appId      : '{APP_ID}', //App ID
+      status     : true, // check login status
+      cookie     : true, // enable cookies to allow the server to access the session
+      xfbml      : true,  // parse XFBML,
+      oauth      : true,
+      version    : 'v{APP_VER}'
+    });
+    // Additional initialization code here
+  };
+  // Load the SDK Asynchronously
+  (function(d){
+     var js, id = 'facebook-jssdk', ref = d.getElementsByTagName('script')[0];
+     if (d.getElementById(id)) {return;}
+     js = d.createElement('script'); js.id = id; js.async = true;
+     js.src = "//connect.facebook.net/ko_KR/sdk.js";
+     ref.parentNode.insertBefore(js, ref);
+   }(document));
+   $(document).ready(function() {
+    $(".fb-login-button").click(function(){
+    });
+   });
+		
+	 function pagetab(){
+	  FB.ui({
+		method: 'pagetab',
+		redirect_uri: '{redirect_uri_new}'
+	  }, function(response){ 
+		  if (response != null && response.tabs_added != null) {
+                $.each(response.tabs_added, function(pageid) {
+					FB.api(pageid, function(response) {
+						var pagename = response.name;
+						var pageurl		= response.link;
+						var pageapplink		= response.link+"/app_{APP_ID}";
+						$.ajax({
+						'url' : '../sns_process/config_facebook_page',
+						'type' : 'post',
+						'data': {"method":"connect", "pageid":pageid, "pagename":pagename, "pageurl":pageurl, "pageapplink":pageapplink},
+						'dataType': 'json',
+						'success': function(res) {
+						 if(res.result == true) {
+							openDialogAlert("성공적으로 설정되었습니다. <br> 이제부터 쇼핑몰의 상품을 facebook에서도 판매할 수 있게 되었습니다.",'480','150',function(){{? APP_DOMAIN == _SERVER.HTTP_HOST }document.location.reload();{/}});
+						 }else{
+							openDialogAlert(res.msg,'550','140',function(){});
+						 }
+						}
+					   });
+					});
+                });
+            } 
+		}); 
+	 }
+</script>
+ {/}
+
+
+<script type="text/javascript">
+$(document).ready(function() {
+
+	$(".btn_facebook_pagetab_guide").click(function(){
+ 		openDialog("<img src=\"../images/sns/sns_f0.gif\" alt=\"naver\"  align=\"absmiddle\" /> 안내)페이스북 페이지탭 추가 방법 안내", "facebook_pagetab_guide", {"width":"900","height":"550","show" : "fade","hide" : "fade","modal":false}); 
+	});
+
+	$("button#configlikebtn").bind("click",function(){
+		openDialog("좋아요 버튼 넣기", "configlikepopup", {"width":"600","height":"200"});
+	});
+
+	$("button#configfacebookpagebtn").bind("click",function(){
+		openDialog("보안 안내란?", "configfacebookpagepopup", {"top":"100","width":"680","height":"800"});
+	});
+
+
+
+
+	/* mobile sale 추가 */
+	<!-- {? !systemmobiles } -->
+			$("#system_mobile_tbl tbody tr").eq(1).remove();
+	<!-- { / } -->
+	$("#system_mobile_tbl button#etcAdd").live("click",function(){
+		var tblObj = $("#system_mobile_tbl tbody");
+		var trObj = $("#system_mobile_tbl tbody tr");
+		var rowspannum = parseInt(trObj.length+1);
+		$("#system_mobile_tbl tbody tr th").eq(0).attr("rowspan",rowspannum);
+		var addtr = "<tr>";
+		addtr += "<td class='its-td'><span class='btn-minus'><button type='button' class='etcDel'>-</button></span></td>";
+		addtr += "<td class='its-td'> 모바일 또는 태블릿 환경에서 구매 시 &#123;상품 할인가(판매가) x 수량&#125;+&#123;좌동&#125;+&#123;좌동&#125;…이<input type='text' name='mobile_price1[]' value='0' size='6' class='line onlyfloat input-box-default-text' /> ~ <input type='text' name='mobile_price2[]' value='0' size='6' class='line onlyfloat input-box-default-text' />이면 <br/>";
+		addtr += "상품별로 ① 상품 할인가(판매가) x 수량의 <input type='text' name='mobile_sale_price[]' value='0' size='3' class='line onlynumber input-box-default-text' />%추가할인,<br>";
+		addtr += "<span style='padding-left:50px;'></span>② 마일리지은 실 결제금액의 <input type='text' name='mobile_sale_emoney[]' value='0' size='3' class='line onlynumber input-box-default-text' />% 추가 지급, 지급 마일리지의 유효기간은 {reservetitle}<br>";
+		{? !isplusfreenot || !isplusfreenot.ispoint } addtr += "<span readonly='readonly'  class='gray readonly'    >";{/}
+		addtr += "<span style='padding-left:50px;'></span>③ 포인트는 실 결제금액의 <input type='text' name='mobile_sale_point[]' value='0' size='3' class='line onlynumber input-box-default-text' />% 추가 지급, 지급 포인트의 유효기간은 {pointtitle}";
+		{? !isplusfreenot || !isplusfreenot.ispoint } addtr += "</span>";{/}
+		addtr += "</td>";
+		addtr += "</tr>";
+		tblObj.append(addtr);
+	});
+
+	/* mobile sale  삭제 */
+	$("#system_mobile_tbl button.etcDel").live("click",function(){
+		var trObj = $("#system_mobile_tbl tbody tr");
+		var rowspannum = parseInt(trObj.length-1);
+		$("#system_mobile_tbl tbody tr th").eq(0).attr("rowspan",rowspannum);
+		if($("#system_mobile_tbl tbody tr").length > 1) $(this).parent().parent().parent().remove();
+	});
+
+
+	/* facebook like sale 추가 */
+	<!-- {? !systemfblike } -->
+			$("#system_fblike_tbl tbody tr").eq(1).remove();
+	<!-- { / } -->
+	$("#system_fblike_tbl button#etcAdd").live("click",function(){
+		var tblObj = $("#system_fblike_tbl tbody");
+		var trObj = $("#system_fblike_tbl tbody tr");
+		var rowspannum = parseInt(trObj.length+1);
+		$("#system_fblike_tbl tbody tr th").eq(0).attr("rowspan",rowspannum);
+		var addtr = "<tr>";
+		addtr += "<td class='its-td'><span class='btn-minus'><button type='button' class='etcDel'>-</button></span></td>";
+		addtr += "<td class='its-td'> Like(좋아요)한 상품 구매 시 Like(좋아요)한 상품의 &#123;상품 할인가(판매가) x 수량&#125;이 <input type='text' name='fblike_price1[]' value='0' size='6' class='line onlyfloat input-box-default-text' /> ~ <input type='text' name='fblike_price2[]' value='0' size='6' class='line onlyfloat input-box-default-text' />이면 <br/> ";
+		addtr += "상품별로 ① 상품 할인가(판매가) x 수량의 <input type='text' name='fblike_sale_price[]' value='0' size='3' class='line onlynumber input-box-default-text' />% 추가할인, <br>";
+		addtr += "<span style='padding-left:50px;'></span>② 마일리지은 실 결제금액의 <input type='text' name='fblike_sale_emoney[]' value='0' size='3' class='line onlynumber input-box-default-text' />% 추가 지급, 지급 마일리지의 유효기간은 {reservetitle}<br>";
+		{? !isplusfreenot || !isplusfreenot.ispoint } addtr += "<span readonly='readonly'  class='gray readonly' >";{/}
+		addtr += "<span style='padding-left:50px;'></span>③ 포인트는 실 결제금액의 <input type='text' name='fblike_sale_point[]' value='0' size='3' class='line onlynumber input-box-default-text' />% 추가 지급, 지급 포인트의 유효기간은 {pointtitle}";
+		{? !isplusfreenot || !isplusfreenot.ispoint } addtr += "</span>";{/}
+		addtr += "</td>";
+		addtr += "</tr>";
+		tblObj.append(addtr);
+	});
+
+	/* facebook like  sale  삭제 */
+	$("#system_fblike_tbl button.etcDel").live("click",function(){
+		var trObj = $("#system_fblike_tbl tbody tr");
+		var rowspannum = parseInt(trObj.length-1);
+		$("#system_fblike_tbl tbody tr th").eq(0).attr("rowspan",rowspannum);
+		if($("#system_fblike_tbl tbody tr").length > 1) $(this).parent().parent().parent().remove();
+	});
+
+	$("#facebookpagepopuplay").live("click",function(){
+		{? sns.key_f && sns.secret_f  && sns.name_f }
+			{? APP_DOMAIN == _SERVER.HTTP_HOST }
+				pagetab();
+				//window.open('../sns/config_facebook?popup=1&snsreferer={_SERVER.HTTP_HOST}', 'config_facebook', 'width=850px,height=480px,toolbar=no,location=no,resizable=yes, scrollbars=no'); 
+				
+			{: APP_DOMAIN != config_system.subDomain//전용앱 }
+				window.open('http://{APP_DOMAIN}/admin/sns/config_facebook?popup=1&snsreferer={_SERVER.HTTP_HOST}&pagetab=1', 'config_facebook', 'width=850px,height=480px,toolbar=no,location=no,resizable=yes, scrollbars=no');
+			{:}
+				window.open('http://{config_system.subDomain}/admin/sns/config_facebook?popup=1&snsreferer={_SERVER.HTTP_HOST}', 'config_facebook', 'width=850px,height=480px,toolbar=no,location=no,resizable=yes, scrollbars=no');
+			{/}
+		{:}
+			openDialogAlert("전용앱 정보를 다시 확인해 주세요.<br/>(설정 -> SNS/외부연동)",'400','140',function(){});
+		{/}
+	});
+
+	$("#facebookpagepopuploginlay").live("click",function(){
+		facebookLogin();
+	});//
+
+	$(".facebookpageconnectdel").click(function() {
+		var pageid			= $(this).attr("pageid");
+		var pagename		= $(this).attr("pagename");
+		var pageurl			= $(this).attr("pageurl");
+		var pageapplink	= $(this).attr("pageapplink");
+
+		var params = "&pageid="+pageid+"pagename="+pagename+"&pageurl="+pageurl+"&pageapplink="+pageapplink;
+		
+		{? APP_DOMAIN == _SERVER.HTTP_HOST }
+			$.ajax({
+			'url' : '../sns_process/config_facebook_page',
+			'type' : 'post',
+			'data': {"method":"delete","pageid":pageid, "pagename":pagename, "pageurl":pageurl, "pageapplink":pageapplink},
+			'dataType': 'json',
+			'success': function(res) {
+			 if(res.result == true) {
+				openDialogAlert('페이지를 해지하였습니다.','400','140',function(){document.location.reload();});
+			 }else{
+				openDialogAlert(res.msg,'400','140',function(){});
+			 }
+			}
+		   });
+		{: APP_DOMAIN != config_system.subDomain//전용앱 }
+			var url = 'http://{APP_DOMAIN}/admin/sns_process/config_facebook_page?method=delete'+params;
+			$.getJSON(url + "&jsoncallback=?", function(res) {
+				 if(res.result == true) {
+					openDialogAlert('페이지를 해지하였습니다.','400','140',function(){document.location.reload();});
+				 }else{
+					openDialogAlert(res.msg,'400','140',function(){});
+				 }
+			});
+		{:} 
+			var url = 'http://{config_system.subDomain}/admin/sns_process/config_facebook_page?method=delete'+params;
+			$.getJSON(url + "&jsoncallback=?", function(res) {
+				 if(res.result == true) {
+					openDialogAlert('페이지를 해지하였습니다.','400','140',function(){document.location.reload();});
+				 }else{
+					openDialogAlert(res.msg,'400','140',function(){});
+				 }
+			});
+		{/}
+	});
+
+
+	/* ### */
+	$("select[name='fblike_reserve_select[]']").live("change",function(){
+		span_controllers('fblike', 'reserve');
+	});
+
+	$("select[name='fblike_point_select[]']").live("change",function(){
+		span_controllers('fblike', 'point');
+	});
+
+	$("select[name='mobile_reserve_select[]']").live("change",function(){
+		span_controllers('mobile', 'reserve');
+	});
+
+	$("select[name='mobile_point_select[]']").live("change",function(){
+		span_controllers('mobile', 'point');
+	});
+
+	span_controllers('fblike', 'reserve');
+	span_controllers('fblike', 'point');
+	span_controllers('mobile', 'reserve');
+	span_controllers('mobile', 'point');
+});
+
+function span_controllers(type, name){
+	var nm = type+"_"+name;
+	$("select[name='"+nm+"_select[]']").each(function(idx){
+		var reserve_y = $("span[name='"+nm+"_y[]']").eq(idx);
+		var reserve_d = $("span[name='"+nm+"_d[]']").eq(idx);
+		if($(this).val()==""){
+			reserve_y.hide();
+			reserve_d.hide();
+		}else if($(this).val()=="year"){
+			reserve_y.show();
+			reserve_d.hide();
+		}else if($(this).val()=="direct"){
+			reserve_y.hide();
+			reserve_d.show();
+		}
+	});
+	/*
+	$("select[name='"+nm+"_select[]']").each(function(idx){
+		var point_y = $("span[name='"+nm+"_y[]']").eq(idx);
+		var point_d = $("span[name='"+nm+"_d[]']").eq(idx);
+		if($(this).val()==""){
+			point_y.hide();
+			point_d.hide();
+		}else if($(this).val()=="year"){
+			point_y.show();
+			point_d.hide();
+		}else if($(this).val()=="direct"){
+			point_y.hide();
+			point_d.show();
+		}
+	});
+	*/
+}
+</script>
+<form name="settingForm" id="settingForm" method="post" enctype="multipart/form-data" action="../setting_process/config" target="actionFrame">
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar" class="gray-bar">
+
+		{#require_info}
+
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2><span class="darkgray">설정 →</span> 판매환경</h2>
+		</div>
+
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right">
+			<li><span class="btn large black"><button type="submit">저장하기<span class="arrowright"></span></button></span></li>
+		</ul>
+
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+<!-- 서브 레이아웃 영역 : 시작 -->
+<div class="sub-layout-container body-height-resizing">
+
+	<!-- 서브메뉴 탭 : 시작 -->
+	{ #setting_menu }
+	<!-- 서브메뉴 탭 : 끝 -->
+
+	<!-- 서브메뉴 바디 : 시작-->
+	<div class='slc-body-wrap'>
+		<div class="slc-body">
+			<br class="table-gap" />
+			<table style="margin:auto;">
+			<tr>
+				<td><img src="../images/common/icon_setting_now.gif" align="absmiddle" hspace="5" /></td>
+				<td>
+					<span class="bold fx16">현재설정 : </span>
+					{? config_system.subDomain } <span class="bold fx16 blue" >PC 사용,</span> {:}<span class="bold fx16 gray" > PC 미사용,</span> {/}
+					{? && config_system.subDomain } <span class="bold fx16 blue" >모바일/태블릿 사용,</span> {:}<span class="bold fx16 gray" > 모바일/태블릿 미사용,</span> {/}
+					{? && facebookConnected } <span class="bold fx16 blue" >Facebook PC 사용</span> {:}<span class="bold fx16 gray" > Facebook PC 미사용</span> {/}
+				</td>
+			</tr>
+			</table>
+			<br class="table-gap" />
+
+
+			<style>
+			table.platform-info-table-style {border-collapse:collapse;}
+			table.platform-info-table-style th {background-color:#f1f1f1; height:38px;}
+			table.platform-info-table-style td {padding:0 10px; border:1px solid #dadada; font-size:11px; letter-spacing:-1px;}
+			</style>
+			<div>
+			<table align="center" cellpadding="0" cellspacing="0" border="0" align="center" width="930">
+			<tr>
+				<td align="left" >
+
+					<div class="item-title">판매환경 설정 <span class="helpicon" title="귀사가 운영할 수 있는 쇼핑몰 플랫폼(판매환경)입니다."></span></div>
+
+					<table class="platform-info-table-style " border="0" cellpadding="0" cellspacing="0" width="100%">
+					<tr>
+						<td style=" border:0px;padding:5px;" colspan="2"><img src="../images/design/img_setting_desktop.gif" /></td>
+						<td style=" border:0px;padding:5px;" ><img src="../images/design/img_setting_facebook.gif" /></td>
+						<td style=" border:0px;padding:5px;" ><img src="../images/design/img_setting_mobile.gif" /></td>
+					</tr>
+					<tr >
+						<th style="border:1px solid #dadada;" width="195">구분</th>
+						<th style="border:1px solid #dadada;  " align="center">PC 또는 노트북 <img src="../images/common/icon/icon_live.gif" />{/}</th>
+						<th style="border:1px solid #dadada;  " align="center"  >페이스북 <br />PC 또는 노트북  {?serviceLimit('H_NFR') && facebookConnected } <img src="../images/common/icon/icon_live.gif" /> {/}</th>
+						<th style="border:1px solid #dadada;" align="center">모바일 또는 태블릿 <img src="../images/common/icon/icon_live.gif" /></th>
+					</tr>
+					<tr >
+						<th style="border:1px solid #dadada;">
+							<div style="font-size:13px;font-weight:bold;text-align:center">소비자는 귀사 쇼핑몰을<br />어디에서 볼 수 있나요?</div>
+						</th>
+						<td>
+							<div style=" padding:5px;" >
+								(임시)
+								<span style="letter-spacing:0px;">http://{config_system.subDomain}</span><br />
+								<br />
+								(정식) <span style="letter-spacing:0px;">{? config_system.domain } http://{config_system.domain}{/}</span>
+								<br />
+								<span class="gray">정식도메인은 <a href="http://firstmall.kr/myshop" target="_blank" style="color:#cd500b; text-decoration:underline">MY퍼스트몰</a>에서 연결신청하세요.</span>
+							</div>
+						</td>
+
+						<td>
+							<div style=" padding:10px 5px 10px 8px;">
+							<!--{ ? serviceLimit('H_NFR') }-->
+								{? APP_USE == 'f' } 페이지 연결 <span class="btn small cyanblue"><button type="button" id="facebookpagepopuplay">설정</button></span><br />{/}
+								
+								<div id="snsdiv_f" style="width:210px;word-break:break-all">
+									<ul >
+									{@ pageloop }
+										<li style="padding:0 5px;">
+										<input type="hidden" name="page_id_f" value="{.page_id_f}" size="40"  />
+										<input type="hidden" name="page_url_f" value="{.page_url_f}" size="100"  />
+										<input type="hidden" name="page_name_f" value="{.page_name_f}" size="40"  />
+										{=(.index_+1)}. {? .page_name_f }[{.page_name_f}]{/}
+										{? .page_app_link_f }
+											<span class="btn small"><input type="button" value="facebook" onclick="window.open('{.page_app_link_f}','facebookpage');"/></span>
+											<input type="hidden" name="page_app_link_f" value="{.page_app_link_f}" size="100"  />
+
+											<span class="btn small"><input type="button" value="해제"  {? isdemo.isdemo } {isdemo.isdemojs1} {:}  class="facebookpageconnectdel" {/}  pageid="{.page_id_f}"  pagename="{.page_name_f}"  pageurl="{.page_url_f}"  pageapplink="{.page_app_link_f}" ></span>
+											<div style="padding-top:3px;"><a href="{.page_app_link_f}"  target="_blank" style="color:#cd500b; text-decoration:underline">연결된 페이스북 페이지 바로가기 ></a><div>
+										{: .page_url_f }
+											<span class="btn small"><input type="button" value="facebook" onclick="window.open('{.page_url_f}?sk=app_{.key_f}','facebookpage');"/></span>
+											<span class="btn small"><input type="button" value="해제" class="facebookpageconnectdel" pageid="{.page_id_f}"  pagename="{.page_name_f}"  pageurl="{.page_url_f}"  pageapplink="{.page_url_f}?sk=app_{.key_f}" ></span>
+											<br/><a href="{.page_url_f}?sk=app_{.key_f}" target="_blank" style="color:#cd500b; text-decoration:underline">연결된 페이스북 페이지 바로가기 ></a><br/>
+										{/}
+										</li>
+									{/}
+									</ul>
+								</div>
+								
+								<div style="margin-top:15px;">
+									앱종류 : {? sns.facebook_app == 'new' }전용앱{:}기본앱{/}<br />
+									설정 &gt; <a href="snsconf" target="_blank" style="color:#cd500b; text-decoration:underline">SNS/외부연동</a>에서 앱종류 설정
+								</div>
+								{? !pageloop }
+								<div style="margin-top:15px;">
+									※ 연결된 페이스북 페이지는 facebook.com에서 확인 가능합니다.<br/>※ 연결된 페이스북 페이지 연결해제는 developer.facebook.com 에서 가능합니다.
+								</div>
+								{/}
+								<div style="margin-top:15px;">
+									[페이스북 쇼핑몰 보안 안내]
+								</div>
+								<div style="margin:5px 0;">
+								{? sns.facebook_app == 'new' }
+								유료보안서버(SSL) 사용 필수. <span class="btn small orange" style="line-height:14px;"><button type="button"  class="btn_facebook_pagetab_guide" >안내) 페이지탭 추가 방법 안내 </button></span></div>  
+								{:}
+								기본앱 -  페이스북 사용자가 보안 연결(https) 사용시 페이스북 內 쇼핑몰 페이지를 방문하면 보안 안내 후 페이스북 쇼핑몰 화면이 보여지게 됩니다.  
+								&nbsp;&nbsp; <span class="btn small red"><button type="button" id="configfacebookpagebtn">보안 안내란?</button></span>
+								{/}
+								</div>
+							<!--{ : }-->
+								<span class="desc" style="font-weight:normal">페이스북 쇼핑몰 운영은<br />업그레이드가 필요합니다.</span><br /><img src='../images/common/btn_upgrade.gif' class='hand' onclick='serviceUpgrade();' align='absmiddle' />
+							<!--{ / }-->
+							</div>
+						</td>
+						<td class="left">
+							<div style="margin-left:10px;  padding:5px;">
+								(임시)
+								<span style="letter-spacing:0px;">http://m.{config_system.subDomain}</span><br />
+								<br />
+								<!--{? config_system.domain }-->
+								<a href="http://m.{=str_replace("www.","",config_system.domain)}" target="_blank" style="color:#000;">(정식) <span style="letter-spacing:0px;">http://m.{=str_replace("www.","",config_system.domain)}</span></a>
+								<!--{ : }-->
+								<span class="desc">(정식) http://m.도메인</span>
+								<!--{ / }-->
+
+								<br />
+								<span class="gray">PC의 정식도메인 연결신청 시 자동 생성됨</span>
+							</div>
+						</td>
+					</tr>
+					<tr>
+						<th class="right"  style="border:1px solid #dadada; padding:5px;">
+							<div style="font-size:13px;font-weight:bold;text-align:center">소비자는 귀사 쇼핑몰에서<br />SNS 및 외부 연동 기능을<br />이용할 수 있나요?
+							</div>
+						</th>
+						<td class="left" colspan="3">
+							<div style="padding:10px;line-height:26px;">
+								소비자는 귀사의 PC, FACEBOOK, MOBILE/TABLET 사이트에서 ↓ 아래의 SNS 및 외부 연동 기능을 이용할 수 있습니다.
+								<ul style="list-style-type:square;margin-left:18px;line-height:24px;">
+								<li>
+									<img src="../images/sns/sns_f0.gif" alt="페이스북" title="페이스북" align="absmiddle"/>
+									<img src="../images/sns/sns_t0.gif" alt="트위터" title="트위터" align="absmiddle"/>
+									<img src="../images/sns/sns_k0.gif" alt="카카오" title="카카오" align="absmiddle"/>
+									<img src="../images/sns/sns_n0.gif" alt="네이버" title="네이버" align="absmiddle"/>
+									<!--<img src="../images/sns/sns_c0.gif" alt="싸이월드" title="싸이월드" align="absmiddle"/>-->
+									<img src="../images/sns/sns_d0.gif" alt="다음(daum)" title="다음(daum)" align="absmiddle"/> 로 가입하고 로그인
+								</li>
+								<li><img src="../images/sns/sns_f0.gif" alt="페이스북" title="페이스북" align="absmiddle"/> '좋아요'하고 추가 할인 받기</li> 
+								<li>
+									<img src="../images/board/icon/sns_f0.gif" alt="페이스북" title="페이스북" align="absmiddle"/>
+									<img src="../images/board/icon/sns_t0.gif" alt="트위터" title="트위터" align="absmiddle"/>
+									<img src="../images/board/icon/sns_g0.gif" alt="구글플러스" title="구글플러스" align="absmiddle"/>
+									<!--<img src="../images/board/icon/sns_c0.gif" alt="싸이월드" title="싸이월드" align="absmiddle"/>-->
+									<img src="../images/board/icon/sns_k0.gif" alt="카카오톡" title="카카오톡" align="absmiddle"/>
+									<img src="../images/board/icon/sns_ks0.png" alt="카카오스토리" title="카카오스토리" align="absmiddle"/>
+									<img src="../images/board/icon/sns_ln0.png" alt="라인" title="라인" align="absmiddle"/>
+									에 상품, 게시물 이벤트 공유하기
+								</li>
+								</ul>
+								↑ 위 기능은 설정 &gt; <a href="snsconf" target="_blank" style="color:#cd500b; text-decoration:underline">SNS/외부연동</a>에서 설정할 수 있습니다.
+							</div>
+						</td>
+					</tr>
+					<tr>
+					<td class="left" colspan="4" style=" border:0px;padding:5px;" >
+						<div >
+						<span class="darkgray" style="line-height:20px;">
+							※ 페이스북 쇼핑몰은 설정(앱을 페이스북 페이지에 연결)해야만 보여집니다. 계속 설정하면 여러 개의 페이스북 페이지에 연결할 수도 있습니다.<br />
+							※ 페이스북 모바일의 뉴스피드 또는 프로필에서 보여지는 상품을 클릭 시 모바일 쇼핑몰로 이동합니다.<br />
+							※ 관리환경 우측 상단 &gt; 디자인 &gt; 디자인환경(PC) 또는 디자인환경(Mobile/Tablet) 또는 디자인환경(Facebook PC) 에서 판매환경별 디자인을 할 수 있습니다.<br />
+						</span>
+						</div>
+					</td></tr>
+					</table>
+				</td>
+			</tr>
+			</table>
+			</div>
+			<a name="config_sales"></a>
+
+			<br class="table-gap" /><br class="table-gap" />
+			<table  align="center" cellpadding="0" cellspacing="0" border="0"  width="930" >
+			<tr>
+				<td valign="top" width="100%" >
+				<table width="100%" class="info-table-style" id="system_mobile_tbl">
+					<colgroup><col width="230" /><col width="40" /><col width="" /></colgroup>
+					<tbody>
+						<tr>
+							<th class="its-th" rowspan="{=count(systemmobiles)+1}">모바일/태블릿에서 구매 시<br/> 상품별 혜택 설정
+							
+							<div>
+								<span class="btn small orange addsaleGuideBtn "><button type="button" class="hand" >안내) 추가 혜택 적용 범위</button></span>
+							</div>
+							<div>
+								<span class="gray">
+									※ 모바일/태블릿에서 발생한 주문은 주문리스트에서 표시되며, 검색 가능
+								</span>
+							</div>
+							</th>
+							<td class="its-td" valign="top"><span class="btn-plus"><button type="button" id="etcAdd">+</button></span>
+							</td>
+							<td class="its-td" valign="top">'+'을 클릭하여 모바일/태블릿 환경에서 주문하는 소비자(구매자)를 위한 추가혜택을 설정할 수 있습니다.<br>
+							※ 마일리지 및 포인트 지급 시점은 관리환경 > 설정 > <a href="/admin/setting/reserve" target="_blank"><span class=" highlight-link hand">마일리지/포인트/예치금</span></a>에 따릅니다.<br>
+							※ 상품 실 결제금액 = &#123;상품 할인가(판매가) x 수량&#125; – 할인(쿠폰,등급,좋아요,모바일,프로모션코드)
+							</td>
+						</tr>
+					{? systemmobiles }
+						{ @ systemmobiles }
+						<tr>
+							<td class="its-td"><span class="btn-minus"><button type="button" class="etcDel" >-</button></span></td>
+							<td class="its-td"> 모바일 또는 태블릿 환경에서 구매 시 <span style="color:red;">&#123;상품 할인가(판매가) x 수량&#125;+&#123;좌동&#125;+&#123;좌동&#125;</span>…이<input type="text" name="mobile_price1[]" value="{.price1}" size="6" class="line onlyfloat input-box-default-text" /> ~ <input type="text" name="mobile_price2[]" value="{.price2}" size="6" class="line onlyfloat input-box-default-text" />이면
+								<br/>
+								상품별로 ① 상품 할인가(판매가) x 수량의 <input type="text" name="mobile_sale_price[]" value="{.sale_price}" size="3" class="line onlynumber input-box-default-text" />%추가할인, <br>
+								<span style="padding-left:50px;"></span>② 마일리지은 실 결제금액의 <input type="text" name="mobile_sale_emoney[]" value="{.sale_emoney}" size="3" class="line onlynumber input-box-default-text" />% 추가 지급, 지급 마일리지의 유효기간은 {reservetitle}
+								<br>
+								<span {? !isplusfreenot || !isplusfreenot.ispoint } readonly='readonly' disabled='disabled'class='gray readonly'  {/}  > <span style="padding-left:50px;"></span>③ 포인트는 실 결제금액의 <input type="text" name="mobile_sale_point[]" value="{.sale_point}" size="3" class="line onlynumber input-box-default-text" />% 추가 지급, 지급 포인트의 유효기간은 {pointtitle}
+							</td>
+						</tr>
+						{/}
+					{/}
+					</tbody>
+				</table>
+
+			</td>
+			</tr>
+			</table>
+
+
+
+
+		</div>
+	</div>
+	<!-- 서브메뉴 바디 : 끝 -->
+</div>
+<!-- 서브 레이아웃 영역 : 끝 -->
+</form>
+
+<div id="facebook_pagetab_guide" class="hide" style="margin-top:5px;;">
+	<table width="100%" class="joinform-user-table info-table-style"  align="center">
+		<col width="150" /><col width="" />
+		<tbody>
+			<tr>
+				<td class="its-td center"><img src="../images/sns/facebook_api_pagetab.jpg" usemap="#facebook_api_pagetab" />
+				<map id="facebook_api_pagetab" name="facebook_api_pagetab">
+				<area shape="rect" alt="전용앱안내" title="전용앱안내" coords="323,43,402,70" href="../setting/snsconf" target="_blank" />
+				<area shape="rect" alt="페이스북 개발자페이지" title="페이스북 개발자페이지" coords="30,75,221,90" href="https://developers.facebook.com" target="_blank" />
+				</map>
+				</td>
+			</tr>
+		</tbody>
+	</table>
+</div>
+
+<div id="configlikepopup" class="hide">
+	<div style="padding-bottom:10px;">우선 설정 > <a href="./snsconf#likebox" target="_blank"><span class=" highlight-link hand">SNS마케팅</span></a> 메뉴에서 좋아요 사용여부를 확인해 주세요.</div>
+ Q. 메인페이지처럼 상품이 보여지는 상품리스트에서 상품마다 좋아요 버튼을 넣고 싶어요!<br/>
+ A. EYE-DESIGN > 상품디스플레이 에서 좋아요 버튼을 노출 시키세요.<br/>
+ <br/>
+ Q. 상품상세페이지에서 해당 상품의 좋아요 버튼을 넣고 싶어요!<br/>
+ A. 자동으로 보여집니다. 물론, 좋아요를 했을 때의 혜택도 자동으로 안내되어집니다.
+</div>
+
+{ #layout_footer }

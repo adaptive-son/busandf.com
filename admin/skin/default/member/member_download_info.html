@@ -1,0 +1,60 @@
+<div id="admin_member_download" class="hide">
+	회원정보 다운로드 기능 사용 시 개인정보 보호 주의사항<br/>
+	<br/>
+	<div class="red">관련 법령에 의거한 귀사의 개인정보처리방침으로 개인정보를 보호 하십시오.</div>
+	<p>회원정보 다운로드 기능 사용 시 더욱 엄격히 개인정보를 보호하셔야 합니다.</p><br/>
+	<p style="padding-bottom:5px;">개인정보 보호 주의사항</p>
+	<p style="padding-bottom:5px;">- 개인정보 취급 직원을 최소화 하십시오.</p>
+	<p style="padding-bottom:5px;">- 개인정보를 일정기간 저장 후 파기하십시오.</p>
+	<p style="padding-bottom:5px;">- 종이에 출력된 개인정보는 분쇄하거나 소각하여 파기하십시오.</p>
+	<p style="padding-bottom:5px;">- 파일 형태로 저장된 개인정보는 재생할 수 없는 기술적 방법으로 파기하십시오.</p>
+	<p style="padding-bottom:2px;">- 엑셀 다운로드를 위해서 보안키 입력이 필요합니다.</p>
+	<p style="padding-left:10px;"><span class="desc">보안키는 My 퍼스트몰에서 확인 가능합니다. </span> <span class="btn small orange"><button type="button" onclick="openSafeKeyInfo();">안내)보안키 확인방법</button></span></p>
+	<br/>
+	<div align="center"><input type="password" name="member_download_passwd" placeholder="보안키 입력" class="line" /></div>
+	<br/>
+	<div align="center">
+	<span class="btn large"><button type="button" onclick="safeKeyCheck();">확인</button></span>
+	</div>
+	<br/>
+</div>
+
+<div id="safekey_input_info" class="hide" style="padding-left:30px; padding-top:30px;">
+	<div style="padding-bottom:30px; font-size:13px; color:#2d2c2d;">
+		가비아회원로그인 > My퍼스트몰 > `보안키 확인`에서 찾을 수 있습니다.<br />
+		(쇼핑몰 소유자의 가비아 계정으로 로그인 해야 합니다.)
+	</div>
+	<img src="../images/design/admin_security_pop.jpg">	
+
+</div>
+
+<!-- member/sms_auth에도 보안키 확인 방법 소스 있음-->
+<script>
+	function openSafeKeyInfo(){
+		openDialog('보안키 확인 방법','safekey_input_info', {'width':772,'height':635});
+	}
+
+	function safeKeyCheck(){
+		var safe_key = $("input[name='member_download_passwd']").val();
+		$.ajax({
+			type: "post",
+			url: "/admin/member_process/safe_key_check",
+			data: "safe_key="+safe_key,
+			dataType: "json",
+			success: function(result){
+				if(result.code == "200"){
+					excelDownloadOk();
+					$("input[name='member_download_passwd']").val('');
+					if(parseInt($("input[name='mcount']").val()) > 2000){
+						setTimeout(function(){
+							loadingStart();
+						},50);
+					}
+				}else{
+					openDialogAlert('보안키가 맞지 않습니다', 400, 150);
+				}
+			}
+		});		
+	}
+</script>
+

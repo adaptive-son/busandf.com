@@ -1,0 +1,79 @@
+<div style="line-height:30px;">{goods_name}</div>
+<table width="{layoutWidth.total}" class="info-table-style" cellspacing="0">
+<colgroup>
+<!--{ ? option_use == 1 && optTitCnt > 0 }-->
+	<!--{ @ optTit }-->
+	<col width="{layoutWidth.optTit}" />
+	<!--{ / }-->
+<!--{ : }-->
+	<col width="{layoutWidth.optTit}"/>
+<!--{ / }-->
+	<col width="{layoutWidth.optType}" />
+<!--{ @ store }-->
+	<col width="{layoutWidth.store}" />
+<!--{ / }-->
+</colgroup>
+<thead>
+<!--{ ? option_use == 1 && optTitCnt > 0 }-->
+<tr>
+	<th class="its-th-align center" colspan="{optTitCnt}">필수옵션</th>
+	<th class="its-th-align center" rowspan="2">정보<span class="helpicon" title="재고(불량) : 해당 쇼핑몰 사용창고(N개)의 재고수량, 재고 中 불량수량<br/>안전재고 : 해당 쇼핑몰의 적정재고수량<br/>정가 : 해당 쇼핑몰에서의 정가(부가세 포함)<br/>판매가 : 해당 쇼핑몰에서의 판매가(부가세 포함)"></span></th>
+	<!--{ @ store }-->
+	<th class="its-th-align center" rowspan="2">
+		<div>{.admin_env_name}</div>
+		<div><span class="click-lay" onclick="window.open('../scm_basic/store_regist?sno={.admin_env_seq}');">{=count(.store_warehouse)}개 창고</span>/
+		<span class="click-lay">{.currency}</span>
+	</th>
+	<!--{ / }-->
+</tr>
+<tr>
+	<!--{ @ optTit }-->
+	<th class="its-th-align center">{.value_}</th>
+	<!--{ / }-->
+</tr>
+<!--{ : }-->
+<tr>
+	<th class="its-th-align center">필수옵션</th>
+	<th class="its-th-align center">정보<span class="helpicon" title="재고(불량) : 해당 쇼핑몰 사용창고(N개)의 재고수량, 재고 中 불량수량<br/>안전재고 : 해당 쇼핑몰의 적정재고수량<br/>정가 : 해당 쇼핑몰에서의 정가(부가세 포함)<br/>판매가 : 해당 쇼핑몰에서의 판매가(부가세 포함)"></span></th>
+	<!--{ @ store }-->
+	<th class="its-th-align center">
+		<div>{.admin_env_name}</div>
+		<div><span class="click-lay" onclick="window.open('../scm_basic/store_regist?sno={.admin_env_seq}');">{=count(.store_warehouse)}개 창고</span>/
+		<span class="click-lay">{.currency}</span>
+	</th>
+	<!--{ / }-->
+</tr>
+<!--{ / }-->
+</thead>
+<tbody>
+<!--{ @ goods }-->
+<tr>
+	<!--{ @ .opt }-->
+	<td class="its-td-align center" rowspan="4">{..value_}</td>
+	<!--{ / }-->
+	<td class="its-td-align left">재고(불량)</td>
+	<!--{ @ .store }-->
+	<td class="its-td-align right">{=number_format(..stock)}({=number_format(..badstock)})</td>
+	<!--{ / }-->
+</tr>
+<tr>
+	<td class="its-td-align left">안전재고</td>
+	<!--{ @ .store }-->
+	<td class="its-td-align right">{=number_format(..safe_stock)}</td>
+	<!--{ / }-->
+</tr>
+<tr>
+	<td class="its-td-align left">정가</td>
+	<!--{ @ .store }-->
+	<td class="its-td-align right">{=number_format(..consumer_price)}</td>
+	<!--{ / }-->
+</tr>
+<tr>
+	<td class="its-td-align left">판매가액</td>
+	<!--{ @ .store }-->
+	<td class="its-td-align right">{=number_format(..price)}</td>
+	<!--{ / }-->
+<tr>
+<!--{ / }-->
+</tbody>
+</table>

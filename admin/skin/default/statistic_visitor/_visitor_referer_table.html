@@ -1,0 +1,28 @@
+<script type="text/javascript">
+	$(function(){
+		$(".referer_link").click(function(){
+			var refer		= $(this).attr("href");
+			var refer_tmp	= refer.split("?");
+			$(this).attr("href",refer_tmp[0].replaceAll("adcr.naver","search.naver")+"?"+refer_tmp[1]);
+		});
+	});
+</script>
+
+<table width="100%" class="simpledata-table-style" style="margin:auto;">
+	<col /><col width="100" />
+	<tr>
+		<th>유입경로</th>
+		<th>방문자수</th>
+	</tr>
+	{@refererData}
+	<?php {refererCountSum} += {.count}?>
+	<tr>
+		<td style="word-break:break-all;" class="pdl10">{?.referer}<a href="{.referer}" target="_blank" class="referer_link">{.referer}</a>{:}직접입력{/}</td>
+		<td class="center"><font color="{seriesColors[1]}">{=number_format(.count)}</font></td>
+	</tr>
+	{/}
+	<tr>
+		<td class="pdl10"><b>합계</b></td>
+		<td class="center"><font color="{seriesColors[1]}">{=number_format(refererCountSum)}</font></td>
+	</tr>
+</table>

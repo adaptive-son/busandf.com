@@ -1,0 +1,235 @@
+{ #layout_header }
+<script type="text/javascript" src="/app/javascript/js/scm.common.js"></script>
+<style type="text/css">
+.upload-form	{ margin-bottom:30px; }
+.upload-form .notice {color:red;margin-top:5px;margin-left:35px;}
+.input-upload {margin-top:10px;margin-left:35px;}
+.upload-notice {margin-top:20px;width:100%;}
+.excel-upload-table { width:100%;border-top:1px solid #dadada;border-left:1px solid #dadada; }
+.excel-upload-table th {border-bottom:1px solid #dadada;border-right:1px solid #dadada; background-color:#f1f1f1;height:28px;line-height:28px;text-align:center;padding:0 5px;} 
+.excel-upload-table td {border-bottom:1px solid #dadada;border-right:1px solid #dadada;background-color:#ffffff; height:25px;line-height:25px;text-align:left;padding-left:5px;}
+
+.btn_add_excel { width: 20px; height: 20px; font-size: 11pt }
+.cy { background: #FFF612 !important;}
+</style>
+<script type='text/javascript'>
+	$(document).ready(function(){
+		$('.btn_add_excel').click(function(){
+			var divObj = $('.input-upload > div:first-child').clone();
+			var btnObj = $(divObj).find('.btn_add_excel');
+			
+			$(divObj).find('select').remove();
+			$(divObj).find("input[name='excel_file[]']").val('');
+			$(btnObj).text("-").css('margin-left', '127px');
+			$(btnObj).click(function(){
+				$(this).closest('div').remove();
+			});
+
+			$('.input-upload').append(divObj);
+		});
+	});
+</script>
+<form name="excelUploadFrm" method="post" action="../scm_process/goods_excel_upload" enctype="multipart/form-data" target="actionFrame">
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar">
+
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2>상품관리 엑셀 일괄 등록/수정</h2>
+		</div>
+
+		<!-- 좌측 버튼 -->
+		<ul class="page-buttons-left">
+			<li><span class="btn large"><button type="button" onclick="location.href='goods';">상품관리</button></span></li>
+		</ul>
+
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right">
+			<li><span class="btn large black"><button type="submit">업로드</button></span></li>
+		</ul>
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+<div class="upload-form">
+	<div class="item-title">.xls 형식으로 저장된 파일 업로드 → 상품별 매입정보 일괄 등록/수정</div>
+	<div class="input-upload">
+		<div style="margin-bottom: 5px;">
+			<select name="excel_form" class="simple" style="vertical-align:baseline;">
+				<option value="supply">자동발주정보</option>
+				<option value="shop">쇼핑몰별안전재고</option>
+				<option value="stock">창고별재고</option>
+			</select>
+			<button type="button" class="btn_add_excel">+</button>
+			<input type="file" name="excel_file[]" style="height:20px;" />
+		</div>
+	</div>
+	<div class="notice">[주의] <b>'Excel 97 - 2003 통합 문서'</b>로 저장하셔야 합니다.</div>
+</div>
+
+<div class="upload-notice">
+	<div class="item-title red">업로드 주의사항!  반드시 정독하시고 숙지해 주세요.</div>
+	<table class="excel-upload-table" cellpadding="0" cellspacing="0" border="0">
+	<colgroup>
+		<col />
+	</colgroup>
+	<tbody>
+	<tr>
+		<td>
+			<div>1. 자동발주정보 엑셀</div>
+			<div>- 업데이트 가능 열 : 매입용상품명, 사용여부, 주거래처, 거래처코드, 발주가액, 부가세</div>
+			<div>- 행 추가 업데이트 : 가능</div>
+			<div>- 업데이트 시 필수 열 : 상품번호, 옵션번호</div>
+			<div>
+				<table class="list-table-style" cellspacing="0" style="border-collapse: collapse;">
+					<colgroup>
+						<col width="*"/>
+						<col width="*"/>
+						<col width="*"/>
+						<col width="*"/>
+						<col width="*"/>
+						<col width="100px"/>
+						<col width="*"/>
+						<col width="*"/>
+						<col width="*"/>
+						<col width="*"/>
+						<col width="*"/>
+						<col width="*"/>
+					</colgroup>
+					<tr>
+						<th colspan="5">마스터 상품정보</th>
+						<th colspan="7">자동발주 정보</th>
+					</tr>
+					<tr>
+						<th>상품번호</th>
+						<th>옵션번호</th>
+						<th>상품코드</th>
+						<th>상품명</th>
+						<th>옵션</th>
+						<th>매입용상품명</th>
+						<th>사용여부</th>
+						<th>주거래처</th>
+						<th>거래처코드</th>
+						<th>거래처(통화)</th>
+						<th>발주가액</th>
+						<th>부가세</th>
+					</tr>
+					<tr>
+						<td>&nbsp;</td>
+						<td>&nbsp;</td>
+						<td>&nbsp;</td>
+						<td>&nbsp;</td>
+						<td>&nbsp;</td>
+						<td class="cy">&nbsp;</td>
+						<td class="cy">&nbsp;</td>
+						<td class="cy">&nbsp;</td>
+						<td class="cy">&nbsp;</td>
+						<td>&nbsp;</td>
+						<td class="cy">&nbsp;</td>
+						<td class="cy">&nbsp;</td>
+					</tr>
+				</table>
+			</div>
+
+			<br style="line-height:30px;" />
+
+			<div>2. 쇼핑몰별안전재고 엑셀</div>
+			<div>- 업데이트 가능 열 : 해당 쇼핑몰의 상품명, 옵션, 안전재고, 정가, 판매가액, 적립금</div>
+			<div>- 행 추가 업데이트 : 불가</div>
+			<div>- 업데이트 시 필수 열 : 상품번호, 옵션번호</div>
+			<div>
+				<table class="list-table-style" cellspacing="0" style="border-collapse: collapse; width: 70%">
+					<tr>
+						<th colspan="3">마스터 상품정보</th>
+						<th colspan="6">F마켓=1</th>
+					</tr>
+					<tr>
+						<th>상품번호</th>
+						<th>옵션번호</th>
+						<th>상품코드</th>						
+						<th>상품명</th>
+						<th>옵션</th>
+						<th>안전재고</th>
+						<th>정가(KRW)</th>
+						<th>판매가액(KRW)</th>
+						<th>적립금</th>
+					</tr>
+					<tr>
+						<td>&nbsp;</td>
+						<td>&nbsp;</td>
+						<td>&nbsp;</td>
+						<td class="cy">&nbsp;</td>
+						<td class="cy">&nbsp;</td>
+						<td class="cy">&nbsp;</td>
+						<td class="cy">&nbsp;</td>
+						<td class="cy">&nbsp;</td>
+						<td class="cy">&nbsp;</td>
+					</tr>
+				</table>
+			</div>
+
+			<br style="line-height:30px;" />
+
+			<div>3. 창고별재고 엑셀</div>
+			<div>- 업데이트 가능 열 : 기본코드, 옵션코드, 분류코드</div>
+			<div>- 행 추가 업데이트 : 불가</div>
+			<div>- 업데이트 시 필수 열 : 상품번호, 옵션번호</div>
+			<div>
+				<table class="list-table-style" cellspacing="0" style="border-collapse: collapse;">
+					<tr>
+						<th colspan="7">마스터 상품정보</th>
+						<th colspan="3">여주</th>
+						<th colspan="3">양재</th>
+						<th colspan="3">합계</th>
+					</tr>
+					<tr>
+						<th>상품번호</th>
+						<th>옵션번호</th>
+						<th>기본코드</th>
+						<th>옵션코드</th>
+						<th>분류코드</th>
+						<th>상품명</th>
+						<th>옵션</th>
+						<th>수량</th>
+						<th>단가</th>
+						<th>금액</th>
+						<th>수량</th>
+						<th>단가</th>
+						<th>금액</th>
+						<th>수량</th>
+						<th>단가</th>
+						<th>금액</th>
+					</tr>
+					<tr>
+						<td rowspan="2">&nbsp;</td>
+						<td rowspan="2">&nbsp;</td>
+						<td rowspan="2" class="cy">&nbsp;</td>
+						<td rowspan="2" class="cy">&nbsp;</td>
+						<td rowspan="2" class="cy">&nbsp;</td>
+						<td rowspan="2">&nbsp;</td>
+						<td rowspan="2">&nbsp;</td>
+						<td>&nbsp;</td>
+						<td>&nbsp;</td>
+						<td>&nbsp;</td>
+						<td>&nbsp;</td>
+						<td>&nbsp;</td>
+						<td>&nbsp;</td>
+						<td>&nbsp;</td>
+						<td>&nbsp;</td>
+						<td>&nbsp;</td>
+					</tr>
+					<tr>
+						<td colspan="3">&nbsp;</td>
+						<td colspan="3">&nbsp;</td>
+						<td colspan="3">&nbsp;</td>
+					</tr>
+				</table>
+			</div>
+		</td>
+	</tr>
+	</tbody>
+	</table>
+</div>
+</form>
+{ #layout_footer }

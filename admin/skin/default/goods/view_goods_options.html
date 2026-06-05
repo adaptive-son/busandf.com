@@ -1,0 +1,425 @@
+<div id="optionLayer">
+	<table class="info-table-style" style="width:100%">
+		<input type="hidden" name="optionAddPopup" value="y" />
+		<input type="hidden" name="reserve_policy" value="{options[0].tmp_policy}" />
+		<input type="hidden" name="goodsCode" id="goodsCode" value="{_GET.goodsCode}" />
+		<thead>
+		<tr>
+			<th class="its-th-align center" rowspan="2">기준</th>
+			<!--{ ? package_yn != 'y' }-->
+				<!--{ ? isplusfreenot }-->
+				<th class="its-th-align center" rowspan="2">상품코드</th>
+				<!--{ / }-->
+				<!--{ @ options[0].option_divide_title }-->
+				<th class="its-th-align center" rowspan="2">
+					{.value_}
+					<input type="hidden" name="optionTitle[]" value="{.value_}" />
+					<input type="hidden" name="optionType[]" value="{options[0].option_divide_type[.index_]}" />
+				</th>
+				<!--{ / }-->
+				{ ? !_GET.socialcp_input_type }<th class="its-th-align center" rowspan="2">무게<br/>(kg)</th>{ / }
+			<!--{ : }-->
+				<th class="its-th-align center" { ? count(options[0].option_divide_title) > 0 }colspan="{=count(options[0].option_divide_title)}"{ : }rowspan="2"{ / }>필수옵션</th>
+			<!--{ / }-->
+			<!--{ ? _GET.socialcp_input_type }-->
+			<th class="its-th-align center couponinputtitle" rowspan="2">쿠폰1장→값어치<br/><span class="couponinputsubtitle">{? _GET.socialcp_input_type =='price' }금액{:}횟수{/}</span></th>
+			<!--{ / }-->
+
+			<!--{ ? package_yn == 'y' }-->
+			<th class="its-th-align center">
+				실제 상품
+			</th>
+			<!--{ : }-->
+			<th class="its-th-align center" colspan="{ ? goods.provider_seq == 1 }5{ : }4{ / }">
+				<!--{ ? goods.provider_seq == 1 }-->
+				<span class="storeinfo_title">
+					<!--{ ? scm_cfg['use'] == 'Y' }-->
+					{scm_cfg['admin_env_name']} = {=implode(', ', scm_cfg['use_warehouse'])}
+					<input type="hidden" name="use_warehouse" value="|{=implode('|', array_keys(scm_cfg['use_warehouse']))}|" />
+					<!--{ : }-->
+					기본매장 = 기본창고
+					<!--{ / }-->
+				</span>
+				<span class="helpicon" title="해당 상점(매장)에서 판매 재고로 사용하는 창고 기준의 재고입니다."></span>
+				<!--{ : }-->
+				<span class="storeinfo_title">재고: {provider_info.provider_name}</span>
+				<!--{ / }-->
+			</th>
+			<!--{ / }-->
+			<th class="its-th-align center {? _GET.provider_seq == 1}hide{/}" rowspan="2">정산 금액<br />KRW, 원</th>
+			<th class="its-th-align center {? _GET.provider_seq == 1}hide{/}" rowspan="2">
+				<!--{? provider_info.commission_type == 'SACO' || provider_info.commission_type == ''}-->
+				수수료
+				<span class="helpicon" title="수수료 입력 시<br/>정산기준금액 = 판매가격 X (100-수수료)%"></span>
+				<!--{:}-->
+				<span class="SUCO_title">
+					공급가
+					<span class="helpicon" title="1. 공급율 입력 시 정산기준금액 = 정상가격 X 공급율%<br/>2. 공급가 입력 시 정산기준금액 = 공급가격"></span>
+				</span>
+				<!--{/}-->
+			</th>
+			<th class="its-th-align center" rowspan="2">
+				정가 → 판매가
+				<span class="goods_required"></span>
+				<span class="price_text helpicon" title="정가는 소비자가격이며,<br/>판매가는 할인가격입니다."></span>
+			</th>
+			<th class="its-th-align center" rowspan="2">부가세</th>
+			<th class="its-th-align center" rowspan="2">
+				<div>
+				<!--{ ? options[0].tmp_policy == 'goods' || tmp_policy == 'goods' }-->
+				개별정책
+				<!--{ : }-->
+				통합정책
+				<!--{ / }-->
+				</div>
+				지급 마일리지
+			</th>
+			<th class="its-th-align center optionStockSetText" rowspan="2"></th>
+			<th class="its-th-align center" rowspan="2">설명 <span class="optionmemo_text helpicon" title="해당 옵션에 대한 안내 문구입니다.<br/>옵션설명이 있는 경우 구매자가<br/>해당 옵션을 선택하면 옵션설명이 보여지게 됩니다."></span></th>
+		</tr>
+		<tr>
+		<!--{ ? package_yn == 'y' }-->
+			
+			{ @ options[0].option_divide_title }<th class="its-th-align center" rowspan="2">{.value_}</th>{ / }
+
+			<th class="its-th-align center package-product-width">
+				<table class="reg_package_option_title_tbl">
+					<tr>
+				<!--{ @ range(1,package_count) }-->
+						<td>상품{.value_}</td>
+				<!--{ / }-->
+					</tr>
+				</table>
+			</th>
+		<!--{ : }-->
+			<th class="its-th-align center">재고 <a href="javascript:helperMessage('stock');"><img src="../images/common/btn_help.gif"/></a></th>
+			<th class="its-th-align center">불량</th>
+			<th class="its-th-align center">가용 <a href="javascript:helperMessage('solubleStock');"><img src="../images/common/btn_help.gif"/></a></th>
+			<th class="its-th-align center">
+				안전재고
+				<!--{ ? (goods.provider_seq == '1' || _GET.provider == 'base') && scm_cfg['use'] }-->
+					<a href="javascript:helperMessage('safeStockForScm', '{scm_cfg['admin_env_name']}');"><img src="../images/common/btn_help.gif"/></a>
+					<input type="hidden" class="safestock_text" title="{scm_cfg['admin_env_name']}"/>
+				<!--{ : }-->
+					<a href="javascript:helperMessage('safeStock', '{ ? (goods.provider_seq == '1' || _GET.provider == 'base') }기본매장{ : }입점사{ / }');"><img src="../images/common/btn_help.gif"/></a>
+					<input type="hidden" class="safestock_text" title="{ ? (goods.provider_seq == '1' || _GET.provider == 'base') }기본매장{ : }입점사{ / }"/>
+				<!--{ / }-->
+			</th>
+			<!--{ ? goods.provider_seq == 1 }-->
+			<th class="its-th-align center">매입가(평균)</th>
+			<!--{ / }-->
+		<!--{ / }-->
+		</tr>
+		</thead>
+	<!--{ ? options }-->
+		<tbody>
+		<!--{ @ options }-->
+			<!--{ ? !config_goods.option_view_count || config_goods.option_view_count > .index_ || islimit != 'limit' }-->
+		<tr class="optionTr">
+			<td class="its-td-align center">
+				<!--{ ?.default_option == 'y' }-->●<!--{ / }-->
+				<input type="hidden" name="optionSeq[]" value="{.option_seq}" />
+			</td>
+
+			{ ? package_yn != 'y' && isplusfreenot }<td class="its-td-align center"><span class="goodsCode"></span>{.optioncode}</td>{ / }
+
+				<!--{ @ .opts }-->
+			<td class="its-td-align center optionTitle" >
+				{..value_}
+				{? .optcodes[..index_] && package_yn != 'y' }<br/><span class="desc">[{.optcodes[..index_]}]</span>{/}
+				<input type="hidden" name="optionNames[]" value="{..value_}" />
+				<!--{? .divide_newtype[..key_] }-->
+				<input type="hidden"  name="optnewtype[]" value="{.divide_newtype[..key_]}">
+				<br/>
+					<!--{? .divide_newtype[..key_] == 'color' }-->
+					<input type="hidden"  name="optcolor[]" value="{.color}">
+					<div class="colorPickerBtn helpicon1" opttype="{.option_divide_type[..key_]}" style="background-color:{.color}" ></div>
+					<!--{: .divide_newtype[..key_] == 'address'  }-->
+					<span class="addrhelpicon helpicon" opttype="{.option_divide_type[..key_]}" title="{? .zipcode }[{.zipcode}]  <br> (지번) {.address} {.addressdetail}<br>(도로명) {.address_street} {.addressdetail} {/} {? .biztel}업체 연락처:{.biztel}{/}<br/>수수료 : {.address_commission} %">지역</span>
+					<!--{: .divide_newtype[..key_] == 'date'  }-->
+					<input type="hidden"  name="codedate[]" value="{.codedate}">
+					<span class="codedatehelpicon helpicon" opttype="{.option_divide_type[..key_]}" title="{? .codedate && .codedate !='0000-00-00' }{.codedate}{/}">날짜</span>
+					<!--{: .divide_newtype[..key_] == 'dayinput'  }-->
+					<input type="hidden"  name="sdayinput[]" value="{.sdayinput}">
+					<input type="hidden"  name="fdayinput[]" value="{.fdayinput}">
+					<span class="dayinputhelpicon helpicon" opttype="{.option_divide_type[..key_]}" title="{? .sdayinput && .fdayinput }{.sdayinput} ~ {.fdayinput}{/}">수동기간</span>
+					<!--{: .divide_newtype[..key_] == 'dayauto'  }-->
+					<span class="dayautohelpicon helpicon"  opttype="{.option_divide_type[..key_]}" title="{? .dayauto_type }'결제확인' {.dayauto_type_title} {.sdayauto}일 {? .dayauto_type == 'day' }이후{/}부터 + {.fdayauto}일{.dayauto_day_title}{/}">자동기간</span>
+					<!--{ / }-->
+				<!--{ / }-->
+			</td>
+				<!--{ / }-->
+			{ ? package_yn != 'y' && !_GET.socialcp_input_type }<td class="its-td-align center">{.weight}</td>{ / }
+			<!--{ ? _GET.socialcp_input_type }-->
+			<td class="its-td-align right pdr10 couponinputtitle">{=get_currency_price(.coupon_input)}</td>
+			<!--{ / }-->
+
+		<!--{ ? package_count }-->
+			<td class="its-td-align">
+				<table class="reg_package_option_tbl">
+					<tr>
+			<!--{ @ range(1,package_count) }-->
+				<!--{ ? ..value_ == 1  }-->
+						<td class="pdl5">
+							<input type="hidden" name="stock[]" value="{.stock}" />
+							<div>
+								<a href="/goods/view?no={.package_goods_seq1}" target="_blank">
+								{?.package_goods_seq1}[{.package_goods_seq1}]{ / }
+								<span class="reg_package_goods_name1">{.package_goods_name1}</span>
+								</a>
+							</div>
+							<div class="reg_package_option1">{.package_option1}</div>
+							<div class="reg_package_option_code1">{.package_option_code1} | {.weight1}kg</div>
+							<div class="reg_package_unit_ea1">주문당 {.package_unit_ea1}<input type="hidden" name="package_unit_ea1[]" size="3" value="{.package_unit_ea1}"> 발송 <span title="해당 판매상품 주문수량 1개일때 해당 실제상품의 발송수량" class="helpicon"></span></div>
+							<div class="reg_package_option_seq1">
+					<!--{ ? .package_option_seq1  }-->
+							{=number_format(.package_stock1)}
+							({=number_format(.package_badstock1)})
+							/
+							{=number_format(.package_ablestock1)}
+							/
+							{=number_format(.package_safe_stock1)}
+					<!--{ / }-->
+							</div>
+							<input type="hidden" name="reg_package_option_seq1[]" value="{.package_option_seq1}">
+						</td>
+				<!--{ / }-->
+				<!--{ ? ..value_ == 2  }-->
+						<td class="pdl5">
+							<div>
+								<a href="/goods/view?no={.package_goods_seq2}" target="_blank">
+								{?.package_goods_seq2}[{.package_goods_seq2}]{ / }
+								<span class="reg_package_goods_name1">{.package_goods_name2}</span>
+								</a>
+							</div>
+							<div class="reg_package_option2">{.package_option2}</div>
+							<div class="reg_package_option_code2">{.package_option_code2} | {.weight2}kg</div>
+							<div class="reg_package_unit_ea2">주문당 {.package_unit_ea2}<input type="hidden" name="package_unit_ea2[]" size="3" value="{.package_unit_ea2}"> 발송 <span title="해당 판매상품 주문수량 1개일때 해당 실제상품의 발송수량" class="helpicon"></span></div>
+							<div class="reg_package_option_seq2">
+					<!--{ ? .package_option_seq2  }-->
+							{=number_format(.package_stock2)}
+							({=number_format(.package_badstock2)})
+							/
+							{=number_format(.package_ablestock2)}
+							/
+							{=number_format(.package_safe_stock2)}
+					<!--{ / }-->
+							</div>
+							<input type="hidden" name="reg_package_option_seq2[]" value="{.package_option_seq2}">
+						</td>
+				<!--{ / }-->
+				<!--{ ? ..value_ == 3  }-->
+						<td class="pdl5">
+							<div>
+								<a href="/goods/view?no={.package_goods_seq1}" target="_blank">
+								{?.package_goods_seq3}[{.package_goods_seq3}]{ / }
+								<span class="reg_package_goods_name1">{.package_goods_name3}</span>
+								</a>
+							</div>
+							<div class="reg_package_option3">{.package_option3}</div>
+							<div class="reg_package_option_code3">{.package_option_code3} | {.weight3}kg</div>
+							<div class="reg_package_unit_ea3">주문당 {.package_unit_ea3}<input type="hidden" name="package_unit_ea3[]" size="3" value="{.package_unit_ea3}"> 발송 <span title="해당 판매상품 주문수량 1개일때 해당 실제상품의 발송수량" class="helpicon"></span></div>
+							<div class="reg_package_option_seq3">
+					<!--{ ? .package_option_seq3  }-->
+							{=number_format(.package_stock3)}
+							({=number_format(.package_badstock3)})
+							/
+							{=number_format(.package_ablestock3)}
+							/
+							{=number_format(.package_safe_stock3)}
+					<!--{ / }-->
+							</div>
+							<input type="hidden" name="reg_package_option_seq3[]" value="{.package_option_seq3}">
+						</td>
+				<!--{ / }-->
+				<!--{ ? ..value_ == 4  }-->
+						<td class="pdl5">
+							<div>
+								<a href="/goods/view?no={.package_goods_seq4}" target="_blank">
+								{?.package_goods_seq4}[{.package_goods_seq4}]{ / }
+								<span class="reg_package_goods_name1">{.package_goods_name4}</span>
+								</a>
+							</div>
+							<div class="package_option4">{.package_option4}</div>
+							<div class="reg_package_option_code4">{.package_option_code4} | {.weight4}kg</div>
+							<div class="reg_package_unit_ea4">주문당 {.package_unit_ea4}<input type="hidden" name="package_unit_ea4[]" size="3" value="{.package_unit_ea4}"> 발송 <span title="해당 판매상품 주문수량 1개일때 해당 실제상품의 발송수량" class="helpicon"></span></div>
+							<div class="package_option_seq4">
+					<!--{ ? .package_option_seq4  }-->
+							{=number_format(.package_stock4)}
+							({=number_format(.package_badstock4)})
+							/
+							{=number_format(.package_ablestock4)}
+							/
+							{=number_format(.package_safe_stock4)}
+					<!--{ / }-->
+							</div>
+							<input type="hidden" name="reg_package_option_seq4[]" value="{.package_option_seq4}">
+						</td>
+				<!--{ / }-->
+				<!--{ ? ..value_ == 5  }-->
+						<td class="pdl5">
+							<div>
+								<a href="/goods/view?no={.package_goods_seq5}" target="_blank">
+								{?.package_goods_seq5}[{.package_goods_seq5}]{ / }
+								<span class="reg_package_goods_name1">{.package_goods_name5}</span>
+								</a>
+							</div>
+							<div class="reg_package_option5">{.package_option5}</div>
+							<div class="reg_package_option_code5">{.package_option_code5} | {.weight5}kg</div>
+							<div class="reg_package_unit_ea5">주문당 {.package_unit_ea5}<input type="hidden" name="package_unit_ea5[]" size="3" value="{.package_unit_ea5}"> 발송 <span title="해당 판매상품 주문수량 1개일때 해당 실제상품의 발송수량" class="helpicon"></span></div>
+							<div class="reg_package_option_seq5">
+					<!--{ ? .package_option_seq5  }-->
+							{=number_format(.package_stock5)}
+							({=number_format(.package_badstock5)})
+							/
+							{=number_format(.package_ablestock5)}
+							/
+							{=number_format(.package_safe_stock5)}
+					<!--{ / }-->
+							</div>
+							<input type="hidden" name="reg_package_option_seq5[]" value="{.package_option_seq5}">
+						</td>
+				<!--{ / }-->
+			<!--{ / }-->
+					</tr>
+				</table>
+			</td>
+		<!--{ : }-->
+			<!--{ ? scm_cfg['use'] == 'Y' && provider_seq == 1 && goods.goods_seq > 0 && .org_option_seq > 0 }-->
+			<td class="its-td-align right pdr10 hand" onmouseover="scm_warehouse_on('{goods.goods_seq}', this);" onmouseout="scm_warehouse_off('{goods.goods_seq}', this);">
+				<span class="option-stock" optType="option" optSeq="{.org_option_seq}">{=number_format(.stock)}</span>
+				<input type="hidden" name="stock[]" value="{.stock}" />
+			</td>
+			<!--{ : }-->
+			<td class="its-td-align right pdr10">
+				{=number_format(.stock)}
+				<input type="hidden" name="stock[]" value="{.stock}" />
+			</td>
+			<!--{ / }-->
+			<td class="its-td-align right pdr10">
+				{=number_format(.badstock)}
+				<input type="hidden" name="badstock[]" value="{.badstock}" />
+			</td>
+			<td class="its-td-align right pdr10">
+				<input type="hidden" name="reservation15[]" value="{.reservation15}" />
+				<input type="hidden" name="reservation25[]" value="{.reservation25}" />
+				<!--{ ? cfg_order.ableStockStep == 15 }-->
+				<input type="hidden" name="unUsableStock[]" value="{.badstock + .reservation15}" />
+				<span class="optionUsableStock">{=number_format(.stock - .badstock - .reservation15)}</span>
+				<!--{ / }-->
+				<!--{ ? cfg_order.ableStockStep == 25 }-->
+				<input type="hidden" name="unUsableStock[]" value="{.badstock + .reservation25}" />
+				<span class="optionUsableStock">{=number_format(.stock - .badstock - .reservation25)}</span>
+				<!--{ / }-->
+			</td>
+			<td class="its-td-align right pdr10">
+				{=number_format(.safe_stock)}
+				<input type="hidden" name="safe_stock[]" value="{.safe_stock}" />
+			</td>
+			<!--{ ? goods.provider_seq == 1 }-->
+			<td class="its-td-align right pdr10"><span title="{.supply_price}">{.supply_price}</span></td>
+			<!--{ / }-->
+		<!--{ / }-->
+			<td class="its-td-align center {? _GET.provider_seq == 1}hide{/}">{=get_currency_price(.commission_price,'','KRW')}</td>
+			<td style="padding-right: 10px;" class="its-td-align right {? _GET.provider_seq == 1}hide{/}">
+				<!--{?.commission_rate}-->
+				{?.commission_type == 'SUPR'}{=get_currency_price(.commission_rate,2,'basic')}{:}{.commission_rate}%{/}
+				<!--{:}-->
+				0
+				<!--{/}-->
+			</td>
+			<td class="its-td-align right pdr10 pricetd">
+				{=get_currency_price(.consumer_price)}
+				→
+				<span class="priceSpan">{=get_currency_price(.price)}</span>
+				<input type="hidden" name="price[]" value="{.price}" />
+			</td>
+			<td style="padding-right: 10px;" class="its-td-align right">
+				<!--{ ? goodsTax == 'exempt' }-->0<!--{ : }-->{=get_currency_price(.tax)}<!--{ / }-->
+			</td>
+			<td class="its-td-align center">
+				<!--{? .reserve_unit == 'percent' }-->
+				{=number_format(.reserve_rate)}% ({=get_currency_price(.reserve,2,'basic')})
+				<!--{ : }-->
+				{=get_currency_price(.reserve,2,'basic')}
+				<!--{ / }-->
+			</td>
+			<td class="its-td-align center">{ ? .option_view == 'N' }미노출{ : }노출{ / }</td>
+			<td class="its-td-align center">
+				<!--{ ? .infomation }-->
+				<span class="click-lay" onclick="viewOptionInfomation(this);">보기</span>
+				<textarea class="optionInfomation" style="display:none;">{.infomation}</textarea>
+				<!--{ : }-->
+				<span class="desc">미입력</span>
+				<!--{ / }-->
+			</td>
+		</tr>
+			<!--{ / }-->
+		<!--{ / }-->
+		</tbody>
+	<!--{ / }-->
+	</table>
+</div>
+
+
+<div id="preview_option_divide">
+	{ ? options }
+	<table class="goods_option_table" width="100%" cellpadding="0" cellspacing="5" border="0">
+	{ @ options[0].option_divide_title }
+	<tr>
+		<th>{.value_}</th>
+		<td><select style='width:200px;'><option>- 선택 -</option>
+		{ @ options[0].optionArr[.index_] }
+			<option>{..value_}</option>
+		{/}
+		</select><td>
+	</tr>
+	{/}
+	</table>
+	{/}
+</div>
+<div id="preview_option_sum">
+	{ ? options }
+	<table class="goods_option_table" width="100%" cellpadding="0" cellspacing="5" border="0">
+	<tr>
+		<th>옵션</th>
+		<td><select style='width:200px;'><option>- 선택 -</option>
+		{ @ options }
+			<option>{ @ .opts }{ ? ..index_ > 0 } / { / }{..value_}{ / }</option>
+		{/}
+		</select><td>
+	</tr>
+	</table>
+	{/}
+</div>
+
+<script type="text/javascript">
+{ ? isAddr == 'Y' }
+parent.show_mapView();
+{ : }
+parent.hide_mapView();
+{ / }
+
+{ ? reload == 'y' }
+location.replace('?provider_seq={provider_seq}&mode=view&tmp_seq={tmp_seq}&tmp_policy={tmp_policy}&goodsTax={goodsTax}&goods_seq={goods_seq}&socialcp_input_type={_GET.socialcp_input_type}&islimit={islimit}');
+{ : }
+	{ ? options }
+		parent.document.goodsRegist.tmp_option_seq.value	= '{tmp_seq}';
+		parent.document.getElementById("optionLayer").innerHTML	= document.getElementById("optionLayer").innerHTML;
+		parent.document.getElementById("preview_option_divide").innerHTML	= document.getElementById("preview_option_divide").innerHTML;
+		parent.document.getElementById("preview_option_sum").innerHTML	= document.getElementById("preview_option_sum").innerHTML;
+		parent.help_tooltip();
+		parent.set_option_select_layout();
+	{ / }
+{ / }
+
+var goodsCode	= parent.document.getElementById('goodsCode').value;
+
+var optionList	= parent.document.getElementsByClassName("goodsCode");
+
+for (i = 0, cnt = optionList.length; i < cnt; i++) {
+	optionList[i].innerHTML	= goodsCode;
+} 
+
+parent.setOptionStockSetText();
+</script>

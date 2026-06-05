@@ -1,0 +1,330 @@
+{ #common_html_header }
+<script>window.print();</script>
+<style type="text/css">
+div.print-page-wrap { position:relative;width:(100% - 10px); padding:5px;}
+div.sorder-title {font-weight:bolder;font-size:16pt;margin:10px 0;text-align:center;}
+div.th-title {font-weight:bold;font-size:14pt;}
+div.sorder-list-title {width:100%;}
+div.sorder-list-title ul { background-color:#d8d8d8;padding:4px; }
+div.sorder-list-title ul li {background-color:#fff;line-height:30px;text-align:left;padding-left:10px;font-weight:bold;border:1px solid #868686;}
+div.no-complite-order {position:absolute;top:40%;left:40%;font-weight:bold;color:#ff0000;padding:20px 50px;border:8px dotted #ff0000;opacity:0.3;filter.alpha(opacity=30);-webkit-opacity:0.3;-ms-opacity:0.3;-o-opacity:0.3;-khtml-opacity:0.3;-moz-opacity:0.3;transform:rotate(-25deg);-webkit-transform:rotate(-25deg);-ms-transform:rotate(-25deg);-o-transform:rotate(-25deg);-khtml-transform:rotate(-25deg);-moz-transform:rotate(-25deg);}
+.ht30 {height:30px;}
+.ht25 {height:25px;}
+.ht20 {height:20px;}
+.up2Border { border-top:2px solid #aaa; }
+</style>
+<!--{ @ sorder }-->
+	<!--{ ? .index_ > 0 }-->
+<div style='page-break-before:always;'></div>
+	<!--{ / }-->
+<div class="print-page-wrap">
+	<!--{ ? .currency == 'KRW' }-->
+		<!--{ ? !.sorder_status }-->
+	<div class="no-complite-order" style="font-size:80pt;margin-left:-90px;">대 기</div>
+		<!--{ : .sorder_status == 2 }-->
+	<div class="no-complite-order" style="font-size:80pt;margin-left:-170px;">발주취소</div>
+	<div style="font-size:12pt;margin:10px 0;text-align:center;color:red;">발주서가 취소되었습니다. (발주번호 : {.sorder_code})</div>
+		<!--{ : .modified_num > 0 }-->
+	<div style="font-size:12pt;margin:10px 0;text-align:center;color:red;">발주서가 수정되었습니다.수정된 내용을 확인하여 주시기 바랍니다. (발주번호 : {.sorder_code})</div>
+		<!--{ / }-->
+	<div class="sorder-title">발 주 서</div>
+	<table class="info-table-style left" style="width:100%;">
+	<colgroup>
+		<col width="12%" />
+		<col width="30%" />
+		<col width="30px" />
+		<col width="12%" />
+		<col />
+		<col width="12%" />
+		<col />
+	</colgroup>
+	<tbody>
+	<tr>
+		<td class="its-td-align center" colspan="2">{.trader.trader_name}</td>
+		<th class="its-th-align center" rowspan="9" style="line-height:40px;">
+			공<br/>급<br/>받<br/>는<br/>자
+		</th>
+		<th class="its-th-align center">상 호</th>
+		<td class="its-td-align left pdl5" colspan="3">{.basic.companyName}</td>
+	</tr>
+	<tr>
+		<th class="its-th-align center">발주 일자</th>
+		<td class="its-td-align left pdl5">{.complete_date}</td>
+		<th class="its-th-align center">대표자</th>
+		<td class="its-td-align left pdl5" colspan="3">{.basic.ceo}</td>
+	</tr>
+	<tr>
+		<th class="its-th-align center">수 신</th>
+		<td class="its-td-align left pdl5"></td>
+		<th class="its-th-align center">사업자 번호</th>
+		<td class="its-td-align left pdl5" colspan="3">{.basic.businessLicense}</td>
+	</tr>
+	<tr>
+		<th class="its-th-align center">전 화</th>
+		<td class="its-td-align left pdl5">{.trader.phone_number}</td>
+		<th class="its-th-align center">담당자</th>
+		<td class="its-td-align left pdl5" colspan="3">{.basic.member_info_manager}</td>
+	</tr>
+	<tr>
+		<th class="its-th-align center">F A X</th>
+		<td class="its-td-align left pdl5">{.trader.fax_number}</td>
+		<th class="its-th-align center">전 화</th>
+		<td class="its-td-align left pdl5" colspan="3">{.basic.companyPhone}</td>
+	</tr>
+	<tr>
+		<th class="its-th-align center">발주 번호</th>
+		<td class="its-td-align left pdl5">{.sorder_code}</td>
+		<th class="its-th-align center">FAX</th>
+		<td class="its-td-align left pdl5" colspan="3">{.basic.companyFax}</td>
+	</tr>
+	<tr>
+		<th class="its-th-align center">유효 기간</th>
+		<td class="its-td-align left pdl5">견적일로부터 30일간</td>
+		<th class="its-th-align center">이메일</th>
+		<td class="its-td-align left pdl5" colspan="3">{.basic.companyEmail}</td>
+	</tr>
+	<tr>
+		<th class="its-th-align center">납기 일자</th>
+		<td class="its-td-align left pdl5">{.shipping_date}</td>
+		<th class="its-th-align center">주 소</th>
+		<td class="its-td-align left pdl5" colspan="3">
+		<!--{ ? .wh_address_street }-->
+			{.wh_address_street}
+		<!--{ : .wh_address }-->
+			{.wh_address}
+		<!--{ : .basic.companyAddress_street }-->
+			{.basic.companyZipcode} {.basic.companyAddress_street} {.basic.companyAddressDetail}
+		<!--{ : .basic.companyAddress }-->
+			{.basic.companyZipcode} {.basic.companyAddress} {.basic.companyAddressDetail}
+		<!--{ / }-->
+		</td>
+	</tr>
+	<tr>
+		<th class="its-th-align center">결제 조건</th>
+		<td class="its-td-align left pdl5">{.payment_date}</td>
+		<th class="its-th-align center">업 태</th>
+		<td class="its-td-align left pdl5">{.basic.businessConditions}</td>
+		<th class="its-th-align center">종 목</th>
+		<td class="its-td-align left pdl5">{.basic.businessLine}</td>
+	</tr>
+	</tbody>
+	</table>
+
+	<div style="line-height:24px;">아래와 같이 발주합니다.</div>
+	<div class="sorder-list-title">
+	<ul>
+		<li>합계금액(부가세 포함) 일금 {=number_format(.krw_total_price)}원</li>
+	</ul>
+	</div>
+
+	<div style="margin:10px 0;">
+		<table class="info-table-style" style="width:100%;">
+		<colgroup>
+			<col width="5%">
+			<col width="10%">
+			<col width="7%">
+			<col width="10%">
+			<col>
+			<col width="10%">
+			<col width="8%">
+			<col width="10%">
+			<col width="10%">
+			<col width="8%">
+		</colgroup>
+		<thead>
+		<tr>
+			<th class="its-th-align center">No.</th>
+			<th class="its-th-align center">상품코드</th>
+			<th class="its-th-align center" colspan="4">품목</th>
+			<th class="its-th-align center">수량</th>
+			<th class="its-th-align center">단가</th>
+			<th class="its-th-align center">공급가액</th>
+			<th class="its-th-align center">세액</th>
+		</tr>
+		</thead>
+		<tbody>
+		<!--{ @ .goodsData }-->
+		<tr>
+			<td class="its-td-align center">{..index_ + 1}</td>
+			<td class="its-td-align">{..goods_code}</td>
+			<td class="its-td-align" colspan="4">{..goods_name} - {..option_name}</td>
+			<td class="its-td-align right">{..ea}</td>
+			<td class="its-td-align right">{=number_format(..supply_price)}</td>
+			<td class="its-td-align right">{=number_format(..krw_supply_price)}</td>
+			<td class="its-td-align right">{=number_format(..supply_tax)}</td>
+		</tr>
+		<!--{ / }-->
+		</tbody>
+		<tfoot>
+		<tr>
+			<th class="its-th-align center bold up2Border" colspan="2">수량</th>
+			<td class="its-td-align bold right up2Border" style="padding-right:8px">{=number_format(.total_ea)}</td>
+			<th class="its-th-align center bold up2Border">금액</th>
+			<td class="its-td-align bold right up2Border" style="padding-right:8px">{=number_format(.krw_total_supply_price)}</td>
+			<th class="its-th-align center bold up2Border">부가세</th>
+			<td class="its-td-align bold right up2Border" style="padding-right:8px">{=number_format(.krw_total_supply_tax)}</td>
+			<th class="its-th-align center bold up2Border">합계금액</th>
+			<td class="its-td-align bold right up2Border" style="padding-right:8px" colspan="2">{=number_format(.krw_total_price)}</td>
+		</tr>
+		</tfoot>
+		</table>
+	</div>
+	<!--{ : }-->
+		<!--{ ? !.sorder_status }-->
+	<div class="no-complite-order" style="font-size:50pt;margin-left:-200px;">INCOMPLETE</div>
+		<!--{ : .sorder_status == 2 }-->
+	<div class="no-complite-order" style="font-size:80pt;margin-left:-270px;">CANCELED</div>
+	<div style="font-size:12pt;margin:10px 0;text-align:center;color:red;">Order has been canceled. (PO Number : {.sorder_code})</div>
+		<!--{ : .modified_num > 0 }-->
+	<div style="font-size:12pt;margin:10px 0;text-align:center;color:red;">The Order has been modified. (PO Number : {.sorder_code})</div>
+		<!--{ / }-->
+	<div class="sorder-title">Purchase Order</div>
+	<table cellpadding="0" cellspacing="0" border="0" align="right"><tbody>
+	<tr><td class="left">PO Number</td><td class="left pdl10"><B>{.sorder_code}</B></td></tr>
+	<tr><td class="left">PO Date</td><td class="left pdl10">{=date('F d, Y', strtotime(.sorder_complite))}</td></tr>
+	</tbody></table>
+	<table width="100%" cellpadding="0" cellspacing="0" border="0">
+	<colgroup>
+		<col width="20%" />
+		<col width="30%" />
+		<col width="20%" />
+		<col />
+	</colgroup>
+	<thead>
+	<tr><th colspan="2" class="ht30 left th-title">Ordered By</th>
+	<th colspan="2" class="ht30 left th-title">Deliver To</th></tr>
+	</thead>
+	<tbody>
+	<tr><td class="ht20">Buyer Company name</td><td>{.basic.companyName}</td>
+	<td class="ht20">Seller Company name</td><td>{.trader.trader_name}</td></tr>
+	<tr><td class="ht20">Street Address</td><td></td>
+	<td class="ht20">Street Address</td><td></td></tr>
+	<tr><td class="ht20">City</td><td></td>
+	<td class="ht20">City</td><td></td></tr>
+	<tr><td class="ht20">Country</td><td></td>
+	<td class="ht20">Country</td><td></td></tr>
+	<tr><td class="ht20">Postcode</td><td></td>
+	<td class="ht20">Postcode</td><td></td></tr>
+	<tr><td class="ht20">Tel : </td><td>{.basic.companyPhone}</td>
+	<td class="ht20">Tel : </td><td>{.trader.phone_number}</td></tr>
+	<tr><td class="ht20">Fax : </td><td>{.basic.companyFax}</td>
+	<td class="ht20">Fax : </td><td>{.trader.fax_number}</td></tr>
+	<tr><td class="ht20">Email : </td><td>{.basic.companyEmail}</td>
+	<td class="ht20">Email : </td><td>{.trader.email}</td></tr>
+	</tbody>
+	</table>
+
+	<div class="left" style="margin:10px 0;">Gentlemen ;</div>
+
+	<div class="left" style="margin:3px 0;">
+	<ul>
+		<li style="line-height:25px;">Please kindly supply the following goods under the terms and conditions as below :</li>
+		<li style="line-height:25px;">1. Origin : Made in U.S.A</li>
+		<li style="line-height:25px;">2. Shipping Port : New York Port, U.S.A</li>
+		<li style="line-height:25px;">3. Destination : Busan Port, Korea</li>
+	</ul>
+	</div>
+
+	<div style="margin:10px 0;">
+		<table class="info-table-style" style="width:100%;">
+		<colgroup>
+			<col width="20%" />
+			<col width="30%" />
+			<col />
+			<col width="20%" />
+		</colgroup>
+		<thead>
+		<tr>
+			<th class="its-th-align center"><b>SHIPPING DATE</b></th>
+			<th class="its-th-align center"><b>SHIPPING TERMS</b></th>
+			<th class="its-th-align center"><b>PAYMENT TERMS</b></th>
+			<th class="its-th-align center"><b>CURRENCY</b></th>
+		</tr>
+		</thead>
+		<tbody>
+		<tr>
+			<td class="its-td-align center">{.shipping_date}</td>
+			<td class="its-td-align center">{.trade_terms}</td>
+			<td class="its-td-align center">{.payment_date}</td>
+			<td class="its-td-align center">{.currency}</td>
+		</tr>
+		</tbody>
+		</table>
+	</div>
+
+	<div style="margin:10px 0;">
+		<table class="info-table-style" style="width:100%;">
+		<colgroup>
+			<col width="5%" />
+			<col width="15%" />
+			<col />
+			<col width="13%" />
+			<col width="17%" />
+			<col width="20%" />
+		</colgroup>
+		<thead>
+		<tr>
+			<th class="its-th-align center"><b>No.</b></th>
+			<th class="its-th-align center"><b>CODE</b></th>
+			<th class="its-th-align center"><b>DESCRIPTION OF GOODS</b></th>
+			<th class="its-th-align center"><b>QUANTITY</b></th>
+			<th class="its-th-align center"><b>UNIT PRICE</b></th>
+			<th class="its-th-align center"><b>AMOUNT</b></th>
+		</tr>
+		</thead>
+		<tbody>
+		<!--{ @ .goodsData }-->
+		<tr>
+			<td class="its-td-align center">{..index_ + 1}</td>
+			<td class="its-td-align left pdl5">{..goods_code}</td>
+			<td class="its-td-align left pdl5">{..goods_name} {..option_name}</td>
+			<td class="its-td-align right pdr5">{=number_format(..ea)}</td>
+			<td class="its-td-align right pdr5">{=number_format(..supply_price,2)}</td>
+			<td class="its-td-align right pdr5">{=number_format(..supply_price * ..ea,2)}</td>
+		</tr>
+		<!--{ / }-->
+		</tbody>
+		<tfoot>
+		<tr>
+			<td class="its-td-align right pdr10" colspan="5"><b>SUBTOTAL</b></td>
+			<td class="its-td-align right pdr5">{=number_format(.total_goods_price,2)}</td>
+		</tr>
+		<tr>
+			<td class="its-td-align right pdr10" colspan="5"><b>TAX</b></td>
+			<td class="its-td-align right pdr5"></td>
+		</tr>
+		<tr>
+			<td class="its-td-align right pdr10" colspan="5"><b>SHIPPING</b></td>
+			<td class="its-td-align right pdr5">
+			<!--{ ? .trade_terms != 'CIN' }-->
+				{=number_format(.total_freight_price, 2)}
+			<!--{ / }-->
+			</td>
+		</tr>
+		<tr>
+			<td class="its-td-align right pdr10" colspan="5"><b>OTHER</b></td>
+			<td class="its-td-align right pdr5">
+			<!--{ ? .trade_terms != 'CFR' }-->
+				{=number_format(.total_insurance_price, 2)}
+			<!--{ / }-->
+			</td>
+		</tr>
+		<tr>
+			<td class="its-td-align right pdr10" colspan="5"><b>TOTAL AMOUNT</b></td>
+			<td class="its-td-align right pdr5">
+		<!--{ ? .trade_terms == 'CFR' }-->
+				{=number_format(.total_goods_price + .total_freight_price, 2)}
+		<!--{ : .trade_terms == 'CIN' }-->
+				{=number_format(.total_goods_price + .total_insurance_price, 2)}
+		<!--{ : }-->
+				{=number_format(.total_goods_price + .total_freight_price + .total_insurance_price, 2)}
+		<!--{ / }-->
+			</td>
+		</tr>
+		</tfoot>
+		</table>
+	</div>
+	<!--{ / }-->
+</div>
+<!--{ / }-->
+{ #common_html_footer }

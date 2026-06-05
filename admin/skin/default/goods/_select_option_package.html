@@ -1,0 +1,305 @@
+<!--{ @ loop }-->
+	<!--{ ? .index_ == 0 }-->
+<input type="hidden" name="group_seq" value="{.group_seq}">
+<input type="hidden" name="goods_seq" value="{.goods_seq}">
+	<!--{ / }-->
+<input type="hidden" name="option_seq[]" value="{.option_seq}">
+<input type="hidden" name="temp_seq[]" value="{.temp_seq}">
+<!--{ / }-->
+<table cellspacing="0" cellpadding="0" border="0" width="100%">
+<col width="15%"/><col width="85%"/>
+<tr>
+	<td valign="top">
+		<table style="width:100%" id="option_select_form_table" cellpadding="0" cellspacing="0" border="0">
+		<col width="100" />
+<!--{ ? !option_title_loop }-->
+		<tr>
+			<th class="th-option">필수옵션</th>
+		</tr>
+		<tr>
+			<th class="th-option">기본</td>
+		</tr>
+		<tr>
+			<td class="th-option">기본</td>
+		</tr>
+<!--{ : }-->
+		<tr>
+			<th class="th-option">필수옵션</th>
+		</tr>
+	<!--{ @ loop }-->
+		<!--{ ? .index_ == 0 }-->
+		<tr>
+			<th class="th-option">
+				<span class="option-title hand" title="{ @ range(0,4) }{ ? ..value_ == 0 && option_title_loop[..value_] }{.title1}{ : option_title_loop[..value_] } / {.option_divide_title[..value_]}{ / }{ / } ">
+			<!--{ @ range(0,4) }-->
+				<!--{ ? ..value_ == 0 && option_title_loop[..value_] }-->
+				{.title1}
+				<!--{ : option_title_loop[..value_] }-->
+				/ {.option_divide_title[..value_]}
+				<!--{ / }-->
+			<!--{ / }-->
+				</span>
+			</th>
+		</tr>
+		<!--{ / }-->
+		<tr>
+			<td class="td-option">
+				<span class="option-value hand" title="{ @ range(0,4) }{ ?  ..value_ == 0 && .opts[..value_] }{.opts[..value_]}{ : .opts[..value_] } / {.opts[..value_]}{ / }{ / }">
+			<!--{ @ range(0,4) }-->
+				<!--{ ?  ..value_ == 0 && .opts[..value_] }-->
+				{.opts[..value_]}
+				<!--{ : .opts[..value_] }-->
+				/ {.opts[..value_]}
+				<!--{ / }-->
+			<!--{ / }-->
+				</span>
+			</td>
+		</tr>
+	<!--{ / }-->
+<!--{ / }-->
+		</table>
+	</td>
+	<td valign="top">
+		<table id="package_select_form_table1" style="width:100%" cellpadding="0" cellspacing="0" border="0">
+		<tr>
+			<th class="th-package1" colspan="{=count(title_loop)}">실제 상품 : ‘상품(1)’열만은 필수적으로 연결하세요!</th>
+		</tr>
+		<tr>
+		<!--{ @ range(1,5) }-->
+			<!--{ ? title_loop[.value_] }-->
+			<th class="th-package1"  width="{=(100 / count(title_loop))}%">
+				<label><input type="checkbox" name="check_allpackage{.value_}" value="{.value_}" onclick="check_allpackage({.value_},this)" class="check_allpackage" /> 상품({.value_})</label>
+			</th>
+			<!--{ / }-->
+		<!--{ / }-->
+		</tr>
+		<tr>
+<!--{ ? title_loop[1] }-->
+			<td class="td-package1">
+				<table class="package_select_form_table2" style="width:100%">
+	<!--{ @ loop }-->
+				<tr>
+					<td>
+						<div><img src="../images/common/icon_move.gif" /></div>
+						<div class="pdt10">
+							<span class="btn-minus">
+								<button class="del_package_selected" type="button" onclick="del_package_selected(this);"></button>
+							</span>
+						</div>
+					</td>
+					<td>
+						<label>
+							<input type="checkbox" name="check_package_option1[]" class="check_package_option" value="1" />
+						</label>
+						<input type="hidden" name="package_option_seq1[]" class="package_option_seq" value="{.package_option_seq1}" />
+						<input type="hidden" name="package_option_stock1[]" class="package_option_stock" value="{.package_stock1}" rstock="{.package_ablestock1}" badstock="{.package_badstock1}" safe_stock="{.package_safe_stock1}" />
+						<div class="package_error">
+						<!--{ ? .error_msg1 }-->
+							{.error_msg1}
+						<!--{ / }-->
+						</div>
+						<div class="pdt3">
+							<span class="package_goods_seq1 package_goods_seq">{?.package_goods_seq1}[{.package_goods_seq1}]{/}</span>
+							<span class="package_goods_name1 package_goods_name hand" title="{.package_goods_name1}">{.package_goods_name1}</span>
+						</div>
+						<div class="pdt3">
+							<div class="package_option_name1 package_option_name hand" title="{.package_option1}">{.package_option1}</div>
+						</div>
+					</td>
+				</tr>
+	<!--{ / }-->
+				</table>
+			</td>
+<!--{ / }-->
+<!--{ ? title_loop[2] }-->
+			<td class="td-package1">
+				<table class="package_select_form_table2" style="width:100%">
+	<!--{ @ loop }-->
+				<tr>
+					<td>
+						<div><img src="../images/common/icon_move.gif" /></div>
+						<div class="pdt10">
+							<span class="btn-minus">
+								<button class="del_package_selected" type="button" onclick="del_package_selected(this);"></button>
+							</span>
+						</div>
+					</td>
+					<td>
+						<label>
+							<input type="checkbox" name="check_package_option2[]" class="check_package_option" value="2" />
+						</label>
+						<input type="hidden" name="package_option_seq2[]" class="package_option_seq" value="{.package_option_seq2}" />
+						<input type="hidden" name="package_option_stock2[]" class="package_option_stock" value="{.package_stock2}" rstock="{.package_ablestock2}" badstock="{.package_badstock2}" safe_stock="{.package_safe_stock2}" />
+						<div class="package_error">
+						<!--{ ? .error_msg2 }-->
+							{.error_msg2}
+						<!--{ / }-->
+						</div>
+						<div class="pdt3">
+							<span class="package_goods_seq2 package_goods_seq">{?.package_goods_seq2}[{.package_goods_seq2}]{/}</span>
+							<span class="package_goods_name2 package_goods_name hand" title="{.package_goods_name2}">{.package_goods_name2}</span>
+						</div>
+						<div class="pdt3">
+							<div class="package_option_name2 package_option_name hand" title="{.package_option2}">{.package_option2}</div>
+						</div>
+					</td>
+				</tr>
+	<!--{ / }-->
+				</table>
+			</td>
+<!--{ / }-->
+<!--{ ? title_loop[3] }-->
+			<td class="td-package1">
+				<table class="package_select_form_table2" style="width:100%">
+	<!--{ @ loop }-->
+				<tr>
+					<td>
+						<div><img src="../images/common/icon_move.gif" /></div>
+						<div class="pdt10">
+							<span class="btn-minus">
+								<button class="del_package_selected" type="button" onclick="del_package_selected(this);"></button>
+							</span>
+						</div>
+					</td>
+					<td>
+						<label>
+							<input type="checkbox" name="check_package_option3[]" class="check_package_option" value="3" />
+						</label>
+						<input type="hidden" name="package_option_seq3[]" class="package_option_seq" value="{.package_option_seq3}" />
+						<input type="hidden" name="package_option_stock3[]" class="package_option_stock" value="{.package_stock3}" rstock="{.package_ablestock3}" badstock="{.package_badstock3}" safe_stock="{.package_safe_stock3}" />
+						<div class="package_error">
+						<!--{ ? .error_msg3 }-->
+							{.error_msg3}
+						<!--{ / }-->
+						</div>
+						<div class="pdt3">
+							<span class="package_goods_seq3 package_goods_seq">{?.package_goods_seq3}[{.package_goods_seq3}]{/}</span>
+							<span class="package_goods_name3 package_goods_name hand" title="{.package_goods_name3}">{.package_goods_name3}</span>
+						</div>
+						<div class="pdt3">
+							<div class="package_option_name3 package_option_name hand" title="{.package_option3}">{.package_option3}</div>
+						</div>
+					</td>
+				</tr>
+	<!--{ / }-->
+				</table>
+			</td>
+<!--{ / }-->
+<!--{ ? title_loop[4] }-->
+			<td class="td-package1">
+				<table class="package_select_form_table2" style="width:100%">
+	<!--{ @ loop }-->
+				<tr>
+					<td>
+						<div><img src="../images/common/icon_move.gif" /></div>
+						<div class="pdt10">
+							<span class="btn-minus">
+								<button class="del_package_selected" type="button" onclick="del_package_selected(this);"></button>
+							</span>
+						</div>
+					</td>
+					<td>
+						<label>
+							<input type="checkbox" name="check_package_option4[]" class="check_package_option" value="4" />
+						</label>
+						<input type="hidden" name="package_option_seq4[]" class="package_option_seq" value="{.package_option_seq4}" />
+						<input type="hidden" name="package_option_stock4[]" class="package_option_stock" value="{.package_stock4}" rstock="{.package_ablestock4}" badstock="{.package_badstock4}" safe_stock="{.package_safe_stock4}" />
+						<div class="package_error">
+						<!--{ ? .error_msg4 }-->
+							{.error_msg4}
+						<!--{ / }-->
+						</div>
+						<div class="pdt3">
+							<span class="package_goods_seq4 package_goods_seq">{?.package_goods_seq4}[{.package_goods_seq4}]{/}</span>
+							<span class="package_goods_name4 package_goods_name hand" title="{.package_goods_name4}">{.package_goods_name4}</span>
+						</div>
+						<div class="pdt3">
+							<div class="package_option_name4 package_option_name hand" title="{.package_option4}">{.package_option4}</div>
+						</div>
+					</td>
+				</tr>
+	<!--{ / }-->
+				</table>
+			</td>
+<!--{ / }-->
+<!--{ ? title_loop[5] }-->
+			<td class="td-package1">
+				<table class="package_select_form_table2" style="width:100%">
+	<!--{ @ loop }-->
+				<tr>
+					<td>
+						<div><img src="../images/common/icon_move.gif" /></div>
+						<div class="pdt10">
+							<span class="btn-minus">
+								<button class="del_package_selected" type="button" onclick="del_package_selected(this);"></button>
+							</span>
+						</div>
+					</td>
+					<td>
+						<label>
+							<input type="checkbox" name="check_package_option5[]" class="check_package_option" value="5" />
+						</label>
+						<input type="hidden" name="package_option_seq5[]" class="package_option_seq" value="{.package_option_seq5}" />
+						<input type="hidden" name="package_option_stock5[]" class="package_option_stock" value="{.package_stock5}" rstock="{.package_ablestock5}" badstock="{.package_badstock5}" safe_stock="{.package_safe_stock5}" />
+						<div class="package_error">
+						<!--{ ? .error_msg5 }-->
+							{.error_msg5}
+						<!--{ / }-->
+						</div>
+						<div class="pdt3">
+							<span class="package_goods_seq5 package_goods_seq">{?.package_goods_seq5}[{.package_goods_seq5}]{/}</span>
+							<span class="package_goods_name5 package_goods_name hand" title="{.package_goods_name5}">{.package_goods_name5}</span>
+						</div>
+						<div class="pdt3">
+							<div class="package_option_name5 package_option_name hand" title="{.package_option5}">{.package_option5}</div>
+						</div>
+					</td>
+				</tr>
+	<!--{ / }-->
+				</table>
+			</td>
+<!--{ / }-->
+		</tr>
+		</table>
+	</td>
+</tr>
+</table>
+<script>
+$("table.package_select_form_table2").sortable({items:'tr'});
+// 필수옵션 미사용일 때
+if( $("input[name='optionUse']").eq(0).is(":checked") ){
+	var cellobj = $("table.reg_package_option_tbl tr td");
+	var tobj = $("table#package_select_form_table1");
+	var tmp_error = '';
+	cellobj.each(function(idx){
+		var tmp_error = '';
+		var num = idx+1;
+		var package_goods_name = $(this).find("span.reg_package_goods_name"+num).html();
+		var package_goods_seq = $(this).find("span.reg_package_goods_seq"+num).html();
+		var package_option = $(this).find("div.reg_package_option"+num).html();
+		var package_unit_ea = $(this).find("input[name='package_unit_ea"+num+"[]']").val();
+		var package_option_seq = $(this).find("input[name='reg_package_option_seq"+num+"[]']").val();
+		var optseqObj = $(this).find(".reg_package_option_seq"+num);
+		var stock = optseqObj.attr('stock');
+		var rstock = optseqObj.attr('rstock');
+		var badstock = optseqObj.attr('badstock');
+		var safe_stock = optseqObj.attr('safe_stock');
+		var targetObj = tobj.find("tr td.td-package1 table.package_select_form_table2").eq(idx);
+		var tcellobj = targetObj.find("tr td").eq(1);
+		var error = $(this).find("div.package_error").html();
+		if(error) tmp_error = error.split('<\/script>');
+		if(package_goods_name){
+			tcellobj.find("input.package_option_seq").val(package_option_seq);
+			tcellobj.find("input.package_option_stock").val(stock);
+			tcellobj.find("input.package_option_stock").attr('stock',stock);
+			tcellobj.find("input.package_option_stock").attr('rstock',rstock);
+			tcellobj.find("input.package_option_stock").attr('badstock',badstock);
+			tcellobj.find("input.package_option_stock").attr('safe_stock',safe_stock);
+			tcellobj.find("span.package_goods_name").html(package_goods_name);
+			tcellobj.find("div.package_option_name").html(package_option);
+			tcellobj.find("span.package_goods_seq").html(package_goods_seq);
+			tcellobj.find("div.package_error").html(tmp_error[1]);
+		}
+	});
+}
+</script>

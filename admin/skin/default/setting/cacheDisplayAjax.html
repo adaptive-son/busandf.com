@@ -1,0 +1,99 @@
+<div class="pdb5">
+    <span class="desc normal">상품디스플레이를 미리 저장해 두어 더 빠른 속도로 페이지를 접속할 수 있게 합니다.</span>
+    <span class="btn small orange"><button type="button" onclick="infoDisplayCache();">안내</button></span>    
+</div>
+<table width="100%" class="info-table-style">
+<colgroup>
+    <col width="90" />
+    <col width="90" />
+    <col width="200" />
+    <col width="" />
+    <col width="100" />
+    <col width="100" />
+    <col width="100" />
+    <col width="200" />
+</colgroup>
+<thead>
+    <tr>
+        <th class="its-th-align center" rowspan="2">즐겨찾기<br/><span class="icon-star-gray hand" onclick="setAllFavorite(this)" ></span></th>
+        <th class="its-th-align center" rowspan="2">번호</th>
+        <th class="its-th-align center" rowspan="2">[플랫폼] 영역</th>
+        <th class="its-th-align center" rowspan="2">상품디스플레이명</th>                    
+        <th class="its-th-align center" colspan="2">캐시파일 생성</th>
+        <th class="its-th-align center" rowspan="2">캐시파일 사용<br><span class="helpicon2" onclick="infoDisplayCacheView();"></span></th>
+        <th class="its-th-align center" rowspan="2">캐시파일</th>
+    </tr>
+    <tr>
+        <th class="its-th-align center">자동 <span class="helpicon2" onclick="infoDisplayCacheAuto();"></span></th>
+        <th class="its-th-align center">수동 <span class="btn-gradient hand view-goods-display-cach-set-btn" style="width:40px;" onclick="allGoodsDisplayCache();">일괄</span></th>        
+    </tr>
+</thead>
+<tbody>
+<!--{ @ display_list.record }-->
+    <tr>        
+        <td class="its-td-align center"><span class="icon-star-gray hand {?.favorite=='y'}checked{ / }" onclick="setFavorite(this,{'display_seq':'{.display_seq}','display_tab_index':'{.display_tab_index}','favorite':'{.favorite}'})"></span></td>
+        <td class="its-td-align center">{._no}</td>
+        <td class="its-td-align left">
+            [{?.platform=='pc'}데스크톱{:.platform=='mobile'}모바일{:.platform=='fammerce'}페이스북{/}] 상품디스플레이
+        </td>                    
+        <td class="its-td-align left pdl20">
+            ({.display_seq})
+            <!--{ ? .admin_comment }-->
+            {=htmlspecialchars(.admin_comment)}
+            <!--{ : }-->
+            없음
+            <!--{ / }-->
+            <!--{ ? display_list.record[.index_-1].display_seq == .display_seq || display_list.record[.index_+1].display_seq == .display_seq }-->
+            - 탭 {.display_tab_index + 1}
+            <!--{ / }-->
+        </td>
+        <td class="its-td-align center">            
+            <input type="checkbox" name="auto_generation[]" value="{.display_seq}_{.display_tab_index}" onclick="setAutoGeneration(this,{'display_seq':'{.display_seq}','display_tab_index':'{.display_tab_index}','auto_generation':'{.auto_generation}'})" />
+            <script type="text/javascript">chkAutoGeneration({'idx':'{.index_}','auto_generation':'{.auto_generation}','auto_use':'{.auto_use}','cache_use':'{.cache_use}','cache_file':'{.cache_file}'})</script>
+        </td>
+        <td class="its-td-align center select_style">
+            <div onclick="chgGoodsDisplayCache(this, {'display_seq':'{.display_seq}', 'display_tab_index':'{.display_tab_index}', 'perpage':'{.perpage}', 'kind':'{.kind}'});">
+                <!--{ ? .auto_use != 'y' }-->
+                <span class="btn-gradient hand goods-display-cach-btn" style="width:40px;">생성</span>
+                <!--{ : }-->
+                <span class="link">불가</span>
+                <!--{ / }-->
+            </div>
+        </td>
+        <td class="its-td-align center">
+            <div onclick="setGoodsDisplayCache(this, {'display_seq':'{.display_seq}', 'display_tab_index':'{.display_tab_index}', 'perpage':'{.perpage}', 'kind':'{.kind}'});">
+                <!--{ ? !.cache_file }-->
+                <span class="link">불가</span>
+                <!--{ : }-->            
+                    <!--{ ? .cache_use == 'y' }-->
+                <span class="btn-gradient hand view-goods-display-cach-set-btn" style="width:40px;">사용</span>
+                    <!--{ : }-->            
+                <span class="btn-gradient hand off view-goods-display-cach-set-btn" style="width:40px;">미사용</span>
+                    <!--{ / }-->
+                <!--{ / }-->
+            </div>
+        </td>
+        <td class="its-td-align center">
+            <div onclick="viewGoodsDisplayCache(this, {'display_seq':'{.display_seq}', 'display_tab_index':'{.display_tab_index}', 'perpage':'{.perpage}', 'kind':'{.kind}'});">
+                <!--{ ? !.cache_file || .cache_use != 'y' }-->
+                -
+                <!--{ : }-->
+                    <!--{ ? .auto_generation == 'y' }-->
+                [자동]
+                    <!--{ : }-->
+                [수동]
+                    <!--{ / }-->
+                {.cache_file}
+                <span class="link">보기</span>
+                <!--{ / }-->
+            </div>
+        </td>
+    </tr>                
+<!--{ : }-->
+    <tr>
+        <td class="its-td-align center" colspan="8">검색된 결과가 없습니다.</td>
+    </tr>
+<!--{ / }-->
+</tbody>
+</table>
+<div class="paging_navigation">{display_list.page.html}</div>

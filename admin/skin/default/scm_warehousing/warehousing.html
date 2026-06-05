@@ -1,0 +1,232 @@
+{ #layout_header }
+
+<style type="text/css">
+	tr.comp_row { background-color:#d2efff; }
+
+	/* 기본검색설정 글자 */
+	#search_set, #btn_search_detail {color:#636363;font-size:12px;text-decoration: underline;}
+</style>
+<script type="text/javascript" src="/app/javascript/js/scm.common.js"></script>
+<script type="text/javascript" src="/app/javascript/plugin/jquery.search.keyword.dropdown.js"></script>
+<script type="text/javascript">
+	/* default search */
+	var default_search_pageid	= "warehousing";
+	var default_obj_width		= 640;
+	var default_obj_height		= 350;
+
+	$(document).ready(function(){
+		$("#src_keyword_lay").fmsrckeyword({		
+			'border'		: '1px solid #3385d4', 
+			'defaultStype'	: '{_GET.keyword_sType}'
+		});
+	});
+</script>
+
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar">
+
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2>입고 리스트</h2>
+		</div>
+
+		<!-- 좌측 버튼 -->
+		<ul class="page-buttons-left">
+			<li></li>
+		</ul>
+
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right">
+			<li><span class="btn large black"><button type="button" onclick="location.href='warehousing_regist';">정규 입고</button></span></li>
+			<li><span class="btn large black"><button type="button" onclick="location.href='warehousing_regist?except=1';">비정규 입고</button></span></li>
+		</ul>
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+<!-- 리스트검색폼 : 시작 -->
+<div class="search-form-container">
+	<form name="listSrcForm" method="get" action="">
+	<table class="search-form-table">
+		<tr>
+			<td>
+				<table>
+					<colgroup>
+						<col width="623"/>
+						<col width="60"/>
+						<col />
+					</colgroup>
+					<tr>
+						<td><div id="src_keyword_lay"><input type="text" name="keyword" class="src-keyword-input" value="{_GET.keyword}" title="{keyword_title}" default_none/></div></td>
+						<td><span class="src-keyword-button"><button type="submit">검색</button></span></td>
+						<td>
+							<span id="set_default_button"><button type="button" id="search_set" class="ml10" title="기본검색설정"></button></span>
+							<button type="button" id="get_default_button" onclick="set_search_form('warehousing', 'scm')" title="기본검색적용"></button>
+						</td>
+					</tr>
+				</table>
+			</td>
+		</tr>
+		<tr>
+			<td height="10"></td>
+		</tr>
+		<tr>
+			<td>
+				<table id="search_detail_table" class="sf-option-table">
+					<colgroup>
+						<col width="70" /><col width="140"/>
+						<col width="50" /><col width="130"/>
+						<col width="60" /><col width="250" />
+						<col width="70" /><col />
+					</colgroup>
+					<tr>
+						<th>구분 <span class="helpicon" title="정규 : 발주서를 기준으로 입고처리된 입고건<br/>비정규 : 발주서 없이 입고처리된 입고건<br/>단, 비정규 입고처리 시 발주서가 자동 생성됨"></span></th>
+						<td no="0">
+							<label><input type="checkbox" name="sc_whs_type[]" value="M" { ? _GET.sc_whs_type && in_array('M', _GET.sc_whs_type) }checked{ / } /> 정규</label>
+							<label><input type="checkbox" name="sc_whs_type[]" value="E" { ? _GET.sc_whs_type && in_array('E', _GET.sc_whs_type) }checked{ / } /> 비정규</label>
+						</td>
+						<th>상태</th>
+						<td no="1">
+							<label><input type="checkbox" name="sc_whs_status[]" value="0" { ? _GET.sc_whs_status && in_array('0', _GET.sc_whs_status) }checked{ / } /> 대기</label>
+							<label><input type="checkbox" name="sc_whs_status[]" value="1" { ? _GET.sc_whs_status && in_array('1', _GET.sc_whs_status) }checked{ / } /> 완료</label>
+						</td>
+						<th>거래처</th>
+						<td no="2">
+							<select name="sc_trader_group" class="simple line" size="1" style="width:100px;" onchange="get_trader_to_group(this);" afterfunc="trader_set">
+								<option value="">그룹</option>
+								<!--{ @ tradersGroup }-->
+								<option value="{.value_}" {?_GET.sc_trader_group==.value_}selected{/}>{.value_}</option>
+								<!--{ / }-->
+							</select>
+							<select name="sc_trader" class="simple line" size="1" style="width:100px;">
+								<option value="">전체</option>
+								<!--{ @ traders }-->
+								<option value="{.trader_seq}" { ? _GET.sc_trader  == .trader_seq }selected{ / }>{.trader_name} {.currency_unit}</option>
+								<!--{ / }-->
+							</select>
+						</td>
+						<th>입고창고</th>
+						<td no="3">
+							<select name="sc_warehouse" class="simple line" size="1" style="width:100px;">
+								<option value="">전체</option>
+								<!--{ @ warehouse }-->
+								<option value="{.wh_seq}" { ? _GET.sc_warehouse  == .wh_seq }selected{ / }>{.wh_name}</option>
+								<!--{ / }-->
+							</select>
+						</td>
+					</tr>
+					<tr>
+						<th colspan="8" no="0">
+							<select name="sc_date_fld" class="simple" default_none style="width:100px;">
+								<option value="regist" {?_GET.sc_date_fld == 'regist'}selected{/}>입고등록일</option>
+								<option value="complete" {?_GET.sc_date_fld == 'complete'}selected{/}>입고완료일</option>
+							</select>
+							<input type="hidden" name="date_selected" value="{?_GET.date_selected}{_GET.date_selected}{:}today{/}" default_none/>
+							<input type="text" name="sc_sdate" value="{?_GET.sc_sdate}{_GET.sc_sdate}{:}{=date('Y-m-d')}{/}" class="datepicker line" maxlength="10" style="width:90px;" default_none />
+							&nbsp;<span class="gray">-</span>&nbsp;
+							<input type="text" name="sc_edate" value="{?_GET.sc_edate}{_GET.sc_edate}{:}{=date('Y-m-d')}{/}" class="datepicker line" maxlength="10" style="width:90px;" default_none />
+							&nbsp;&nbsp;
+							<span class="btn-list">
+								<span class="btn small {?!_GET.date_selected || _GET.date_selected == 'today'}lightblue{/}"><input type="button" onclick="set_date(this, 'today');" id="today" class="select_date" value="오늘"/></span>
+								<span class="btn small {?_GET.date_selected == 'yesterday'}lightblue{/}"><input type="button" onclick="set_date(this, 'yesterday');" id="yesterday" class="select_date" value="전일"/></span>
+								<span class="btn small {?_GET.date_selected == 'work_thisweek'}lightblue{/}"><input type="button" onclick="set_date(this, 'work_thisweek');" id="work_thisweek" class="select_date" value="금주"/></span>
+								<span class="btn small {?_GET.date_selected == 'work_lastweek'}lightblue{/}"><input type="button" onclick="set_date(this, 'work_lastweek');" id="work_lastweek" class="select_date" value="전주"/></span>
+								<span class="btn small {?_GET.date_selected == 'thismonth'}lightblue{/}"><input type="button" onclick="set_date(this, 'thismonth');" id="thismonth" class="select_date" value="금월"/></span>
+								<span class="btn small {?_GET.date_selected == 'lastmonth'}lightblue{/}"><input type="button" onclick="set_date(this, 'lastmonth');" id="lastmonth" class="select_date" value="전월"/></span>
+							</span>
+						</td>						
+					</tr>
+				</table>
+			</td>
+		</tr>
+	</table>
+	</form>
+</div>
+
+<ul class="left-btns clearbox">
+	<li><span class="btn small black"><button type="button" onclick="autoRemoveWarehousing();">삭제</button></span></li>
+	<li><span class="btn small cyanblue"><button type="button" onclick="wareHousingPrint('','multi');">입고명세서 인쇄</button></span></li>
+</ul>
+<!-- 리스트 테이블 : 시작 -->
+<form method="get" name="listFrm" action="" target="actionFrame">
+<table class="list-table-style" cellspacing="0">
+	<colgroup>
+		<col width="3%" />
+		<col width="5%" />
+		<col width="14%"/>
+		<col width="10%"/>
+		<col width="7%"/>
+		<col width="*"	/>
+		<col width="7%"/>
+		<col width="5%"/>
+		<col width="7%" />
+		<col width="6%" />
+		<col width="8%" />
+		<col width="3%" />
+	</colgroup>
+	<thead class="lth">
+		<tr>
+			<th><input type="checkbox" id="chkAll" /></th>
+			<th>번호</th>
+			<th>구분</th>
+			<th>입고번호</th>
+			<th>거래처</th>
+			<th>상품</th>
+			<th>입고창고</th>
+			<th>입고수량</th>
+			<th>입고가액</th>
+			<th>부가세</th>
+			<th>상태</th>
+			<th>관리</th>
+		</tr>
+	</thead>
+	<tbody class="ltb">
+		<!--{ ? whs }-->
+		<!--{ @ whs }-->
+		<tr class="list-row  {? .whs_status > 0 }comp_row{/}" style="height:25px;">
+			<td align="center">
+				<input type="hidden" name="whs_status[]" value="{.whs_status}" />
+				<input type="checkbox" class="chk" name="whsSeqArr[]" value="{.whs_seq}" />
+			</td>
+			<td align="left">{._rno}</td>
+			<td align="left">{ ? .whs_type == 'E' }비정규{ : }정규{ / }<a href='sorder_regist?sono={.sorder_seq}' style="color:#ff7337;" target="_blank">{.sorder_code}</a></td>
+			<td align="left"><a href='warehousing_regist?whsno={.whs_seq}' style="color:#0060ca;">{.whs_code}</a></td>
+			<td align="left">{.trader_name}</td>
+			<td align="left">{.whs_goods_name}</td>
+			<td align="left">{.wh_name}</td>
+			<td align="right">{.total_ea}</td>
+			<td align="right">{=number_format(.krw_total_supply_price, 2)}</td>
+			<td align="right">{=number_format(.krw_total_supply_tax, 2)}</td>
+			<td align="center">{ ? .whs_status > 0 }완료({=date('Y-m-d', strtotime(.complete_date))}){ : }대기{ / }</td>
+			<td align="center"><span class="btn small black"><button type="button" onclick="location.href='warehousing_regist?whsno={.whs_seq}';">상세</button></span></td>
+		</tr>
+		<!--{ / }-->
+		<!--{:}-->
+		<tr class="list-row" >
+			<td align="center" colspan="12">검색결과가 없습니다.</td>
+		</tr>
+		<!--{/}-->
+	</tbody>
+</table>
+</form>
+<br style="line-height:10px;" />
+<!-- {=debug(whs)} -->
+<!-- 페이징 -->
+<div class="paging_navigation" style="margin:auto;">{page.html}</div>
+<script type="text/javascript">
+$(document).ready(function(){
+	$("#src_keyword_lay").find('ul').css('z-index', '999');
+});
+</script>
+
+<!-- 기본검색설정 -->
+<script type="text/javascript" src="/app/javascript/js/admin-searchDefaultConfig.js"></script>
+<script type="text/javascript">
+$(document).ready(function(){
+	$('.select_date').unbind('click');
+	help_tooltip();
+});
+</script>
+
+{ #layout_footer }

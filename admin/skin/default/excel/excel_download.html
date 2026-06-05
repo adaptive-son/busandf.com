@@ -1,0 +1,250 @@
+{ #layout_header }
+
+<script type="text/javascript" src="/app/javascript/plugin/editor/js/editor_loader.js?dummy={=date('Ymd')}"></script>
+<script type="text/javascript" src="/app/javascript/plugin/editor/js/daum_editor_loader.js?dummy={=date('Ymd')}"></script>
+<script type="text/javascript" src="/app/javascript/js/admin-goodsRegist.js?dummy={=date('YmdHis')}"></script>
+<script type="text/javascript" src="/app/javascript/plugin/custom-color-picker.js"></script>
+<script type="text/javascript">
+	var gl_first_goods_date = '{config_system.first_goods_date}';
+	<!--{ @code_load('currency', config_system.basic_currency) }-->
+	var gl_basic_currency_hangul		= '{.value_.value.hangul}';
+	var gl_basic_currency_nation		= '{.value_.value.nation}';
+	<!--{ / }-->
+	
+	//jquery 스크립트 로드
+	$(document).ready(function() {
+		//입점사 선택 시(입점형 일때만)
+		<!--{ ? serviceLimit('H_AD') == true }-->
+		$("select[name='provider_seq']").on('change',function(){
+			var provider_seq = $(this).val();
+
+			if(provider_seq > 0){
+				$("input[name='provider_name']").css("background-color", "#EEE").attr("readonly", true).val(''); 
+			} else {
+				$("input[name='provider_name']").css("background-color", "").attr("readonly", false); 
+			}
+		});
+		<!--{ / }-->
+
+		//리스트 보기 갯수 변경 시
+		$("select[name='perpage']").on('change',function(){
+			$("form[name='searchForm']").submit();
+		});
+
+		//다운로드 하기
+		$(".excel_download").on('click',function(){
+			var params = $(this).val().split("|");
+			var category = params[0];
+			if(category == "상품") {
+				category = "goods";
+			} else if(category == "주문") {
+				category = "order";
+			} else if(category == "회원") {
+				category = "member";
+			} else {
+				alert("[Error] 카테고리를 찾을 수 없습니다.");
+				return false;
+			}
+			var file_id = params[1];
+
+			if( file_id > 0 ){
+				$.ajax({      
+					type: 'GET',  
+					url: '/admin/excel_spout/file_download',
+					data: {type: 'list', category: category, id: file_id}, 
+					success:function(args){ 
+						if(args.indexOf("[Error]") >= 0){
+							alert(args);
+						} else {
+							window.location.href = '/admin/excel_spout/file_download?url=' + args; 
+						}
+					}, error:function(e){  
+						alert(e.responseText);  
+					}  
+				});
+			} else {
+				alert("[Error] 파일이름을 찾을 수 없습니다.");
+				return false;
+			}
+		});
+	});
+</script>
+<link rel="stylesheet" type="text/css" href="../css/layer_stock.css" />
+<style>
+	.goodsOptionTable {display:none; position:absolute; border-collapse:collapse; top:-10px; left:60px; border:1px solid #f5f5f5;}
+	.goodsOptionTable table {width:220px;}
+	.goodsOptionTable th {padding:5px; border:1px solid #ddd; background-color:#f5f5f5}
+	.goodsOptionTable td {height:25px !important; border:1px solid #ddd; background-color:#ffffff; text-align:center;}
+
+	div.sub-choose-lay div.choose-form-lay {top:27px;right:0;width:200px;}
+	div.sub-choose-lay div.choose-down-lay {top:27px;right:140px;width:150px;}
+	div.list-string-price-lay {position:relative;}
+	div.list-string-price-lay img {cursor:pointer;}
+	div.view-string-price-lay {position:absolute;top:20px;left:41px;width:300px;z-index:100;background-color:#fff;}
+	.t_tot_stock {text-align:center; border-collapse:collapse; width:570px;}
+	.t_tot_stock td {border:1px solid #666; padding:5px;}
+	.gr_col {color:#666;}
+</style>
+
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar">
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2><!--span class="icon-goods-kind-goods"></span-->엑셀 다운로드</h2>
+		</div>
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+<form name="searchForm" id="searchForm" method="get" action="/admin/excel_spout/excel_download">
+
+<!-- 상품 검색폼 : 시작 -->
+<div class="search-form-container">
+	<table class="search-form-table search_detail_form {? _GET.show_search_form=='close'}hide{:gdsearchdefault.search_form_view=='close'}hide{/}" id="serch_tab">
+		<tr id="goods_search_form" style="display:none;"><td></td></tr>
+		<tr>
+			<td>
+				<table class="sf-option-table">
+					<colgroup>
+						<col width="70" /><col width="350" />
+						<col width="70" /><col width="410" />
+						<col width="70" /><col />
+					</colgroup>
+					<!--{ ? serviceLimit('H_AD') == true }-->
+					<!-- 입점형만 보이기 -->
+					<tr>
+						<th>구분</th>
+						<td>
+							<input type="radio" id="category" name="category" value="0" {? category == 0 } checked{/} />
+							<label for="category">전체</label>
+							<input type="radio" id="category_goods" name="category" value="1" {? category == 1 } checked{/} />
+							<label for="category_goods">상품</label>
+							<input type="radio" id="category_order" name="category" value="2" {? category == 2 } checked{/} />
+							<label for="category_order">주문</label>
+							<input type="radio" id="category_member" name="category" value="3" {? category == 3 } checked{/} />
+							<label for="category_member">회원</label>
+						</td>
+					</tr>
+					<tr>
+						<th>입점사</th>
+						<td>
+							<div class="ui-widget">
+								<select name="provider_seq" style="width:160px;">
+									<option value="0" { ? provider_seq == 0 } selected{/}>- 입점사 검색 -</option>
+									{ @ provider }
+									<option value="{.provider_seq}" { ? provider_seq == .provider_seq } selected{/}>{ ? .provider_seq == 1 }본사매입{ : }{.provider_name}({.provider_id}){ / }</option>
+									{ / }
+								</select>
+								<input type="text" name="provider_name" value="{_GET.provider_name}" { ? provider_seq > 0 }  style="width:140px;background-color:#EEE;" readonly{:}style="width:140px;"{/}>
+								<button type="submit"><span>검색</span></button>
+							</div>
+							<span class="ptc-charges hide"></span>
+						</td>
+					</tr>
+					<!--{ / }-->
+				</table>
+			</td>
+		</tr>
+	</table>
+</div>
+<!-- 상품 검색폼 : 끝 -->
+
+<div class="clearbox">
+	<ul class="left-btns">
+		<li>
+			<div class="left-btns-txt" id="search_count" class="hide">
+				총 <b>{excel_total}</b> 개
+			</div>
+		</li>
+	</ul>
+	<ul class="right-btns">		
+		<li>
+			<select  class="custom-select-box-multi" name="perpage">
+				<option id="dp_qty10" value="10" {? perpage == 10 } selected{/} >10개씩</option>
+				<option id="dp_qty50" value="50" {? perpage == 50 } selected{/} >50개씩</option>
+				<option id="dp_qty100" value="100" {? perpage == 100 } selected{/} >100개씩</option>
+				<option id="dp_qty200" value="200" {? perpage == 200 } selected{/} >200개씩</option>
+			</select>
+		</li>
+	</ul>
+</div>
+
+<!-- 주문리스트 테이블 : 시작 -->
+<table class="list-table-style" cellspacing="0">
+	<!-- 테이블 헤더 : 시작 -->
+	<colgroup>
+		<col width="80" /><!--번호-->
+		<col width="100" /><!--구분-->
+		<col width="150" /><!--요청일시-->
+		<col width="120" /><!--요청사-->
+		<col width="100"/><!--요청자-->
+		<col width="120" /><!--요청내용-->
+		<col width="80" /><!--요청건수-->
+		<col width="85" /><!--상태-->
+		<col width="150" /><!--완료일시-->
+		<col width="80" /><!--다운로드-->
+		<col width="215" /><!--다운로드 가능 기간-->
+	</colgroup>
+	<thead class="lth">
+	<tr>
+		<th>번호</th>
+		<th>구분</th>
+		<th>요청일시</th>
+		<th>요청사</th>
+		<th>요청자</th>
+		<th>요청내용</th>
+		<th>요청건수</th>
+		<th>상태</th>
+		<th>완료일시</th>
+		<th>다운로드</th>
+		<th>다운로드 가능 기간</th>
+	</tr>
+	</thead>
+	<!-- 테이블 헤더 : 끝 -->
+
+	<!-- 시작 -->
+	<tbody class="ltb">
+	<!--{? loop }-->
+	<!-- 리스트 있으면 -->
+		<!--{@ loop }-->
+		<!-- 리스트 시작 -->
+		<tr class="list-row" style="height:70px;">
+			<td align="center" class="page_no">{.no}</td>
+			<td align="center" class="category">{.category}</td>
+			<td align="center" class="request_date">{.reg_date}</td>
+			<td align="center" class="provider_id">{.provider_name}</td>
+			<td align="center" class="request_user">{.manager_id}</td>
+			<td align="center" class="request_type">{.excel_type}</td>
+			<td align="center" class="count">{.count}</td>
+			<td align="center" class="status">{.state}</td>
+			<td align="center" class="complete_date">{.com_date}</td>
+			<td align="center" class="download">
+				{? .state == "완료"} 
+					<button type="button" class="excel_download" value='{.category}|{.id}'>다운로드</button>
+				{:}
+					{.state}
+				{/}
+			</td>
+			<td align="center" class="expired_date">{.expired_date}</td>
+		</tr>
+		<!--{ / }-->
+		<!-- 리스트 끝 -->
+	<!--{ : }-->
+	<!-- 리스트 없으면 -->
+	<tr class="list-row">
+		<td align="center" colspan="11">등록된 상품이 없습니다.</td>
+	</tr>
+	<!--{ / }-->
+	</tbody>
+	<!-- 끝 -->
+
+</table>
+<!-- 주문리스트 테이블 : 끝 -->
+<div class="clearbox">
+	<!-- 페이징 -->
+	<div class="paging_navigation">{pagin}</div>
+</div>
+</form>
+
+{ #layout_footer }

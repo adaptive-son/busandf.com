@@ -1,0 +1,656 @@
+
+<link rel="stylesheet" type="text/css" href="/app/javascript/plugin/jquploadify/uploadify.css" />
+<script type="text/javascript" src="/app/javascript/plugin/jquploadify/jquery.uploadify.v2.1.4.js"></script>
+<script type="text/javascript" src="/app/javascript/plugin/jquploadify/swfobject.js"></script>
+
+<script type="text/javascript">
+
+function isKorean(objStr) {
+	for (var i = 0; i < objStr.length; i++) {
+		if (((objStr.charCodeAt(i) > 0x3130 && objStr.charCodeAt(i) < 0x318F) || (objStr.charCodeAt(i) >= 0xAC00 && objStr.charCodeAt(i) <= 0xD7A3))) {
+			return true;		// 한글 포함이면 false 반환
+		} else {
+			return false;		// 한글 미포함이면 true 반환
+		}
+	}
+}
+
+function punycode_encode(str){
+
+	if(str.trim() != ''){
+
+		if(isKorean(str)){
+			var unicode_domain	= $.trim($("#nid_client_url").val());
+			if(unicode_domain.indexOf('http://') > -1){
+				unicode_domain	= unicode_domain.replace('http://', '');
+			}
+
+			$("#nid_client_url").val(unicode_domain);
+
+			if(unicode_domain.length < 4){
+				alert('한글도메인을 정확히 입력해 주세요.');
+				$("#nid_client_url").focus();
+				return;
+			}
+
+			var punycode_domain	= punycode.toASCII(unicode_domain);
+			$("#punycode_domain_lay").val("http://"+punycode_domain);
+			$("#punycode_domain_lay").css("display","block");
+			//$("#puny_domain").val(punycode_domain);
+			//$("#uni_domain").val(unicode_domain);
+		}else{
+			$("#punycode_domain_lay").css("display","none");
+			$("#punycode_domain_lay").val('');
+		}
+	}
+}
+
+function nidReload(){
+	$.get("/admin/setting/sns_nid_api", function(data) { 
+		$(".ui-dialog").animate({height:"555px"}, 300);
+		$("#snsdiv_n").html(data); 
+	});
+}
+
+/*사용여부 업데이트*/
+function nidUseUpdate(now_use,upt_use,btn_obj){
+
+	$.ajax({
+		'url' : '../member_process/naver_login_use_change',
+		'type' : 'post',
+		'data': {'use_n':upt_use},
+		'dataType': 'json',
+		'success': function(res) {
+
+			var span_title,btn_title;
+
+			if(now_use == "Y"){ 
+				span_title	= "사용안함";
+				btn_title	= "사용함";
+				usen		= "N";
+				btn_obj.parent().removeClass("black");
+				btn_obj.parent().addClass("cyanblue");
+			}else{
+				span_title	= "사용함";
+				btn_title	= "사용안함";
+				usen		= "Y";
+				btn_obj.parent().removeClass("cyanblue");
+				btn_obj.parent().addClass("black");
+			}
+			if(res.result == true){
+				openDialogAlert("["+span_title+"]으로 저장되었습니다.",350,140);
+				btn_obj.html(btn_title);
+				$(".nid_use").html(span_title);
+				
+				$("input[name='use_n']").val(usen);
+			}else{
+				openDialogAlert("사용여부 변경중 오류가 발생하였습니다.",350,140);
+			}
+		}
+		,'error': function(e){
+		}
+	});
+
+
+}
+
+function nid_icon_delete(){
+
+	if(confirm("등록된 로고를 삭제하시겠습니까?")){
+		$.ajax({
+			'url' : '../member_process/nid_icon_delete',
+			'type' : 'post',
+			'data': {'nid_icon':$(".nid_icon").attr("src")},
+			'dataType': 'json',
+			'success': function(res) {
+				if(res.result == "ok"){
+					var noimg = $(".nid_icon.noimg").attr("oldsrc");
+					$(".nid_icon").attr("src",noimg);
+					$(".nid_icon").attr("oldsrc",noimg);
+					$("#upload_nid_icon_url").val("");
+					alert("삭제되었습니다.");
+				}else if(res.result == "fail"){
+					alert("삭제 실패!");
+				}else if(res.result == "noimg"){
+					alert("삭제할 이미지가 없습니다.");
+				}else{
+					alert("삭제 오류1!");
+				}
+			}
+			,'error': function(e){
+				alert("삭제 오류2!");
+				return false;
+			}
+		});
+	}else{
+		return false;
+	}
+}
+
+/* 신청/재신청 클릭시 레이어 창 변경 */
+function nidApplyLayMov(mode){
+	$(".update_layer").addClass("hide");
+	$("input[name='nid_mode']").val(mode);
+	$(".sub_title.update").removeClass("show").addClass("hide");
+	$(".sub_title.apply").removeClass("hide").addClass("show");
+	$(".ui-dialog").animate({height:"490px"}, 300);
+	$("#snsdiv_n").css("height","100%");
+	$(".view").removeClass("show").addClass("hide");
+	$(".mod").removeClass("hide").addClass("show");
+	$(".btnlay.apply").removeClass("hide").addClass("show"); 
+	$(".btnlay.modify").removeClass("show").addClass("hide"); 
+	$(".btnlay.update").removeClass("show").addClass("hide");
+	$(".nid_icon_url.none").removeClass("hide").addClass("show");
+	$(".nid_icon_url.use").removeClass("show").addClass("hide");
+
+}
+
+/* 재신청 모드 */
+function nidReApplyLayMov(){
+
+	$(".nid_cancel.apply").attr("applymode","reapplication");
+	$(".btnlay.apply .nid_request").html("재신청하기");
+	$("#reapply_agree").prop("checked",false);
+
+	openDialog("{=sns.nid_logo} 네이버 아이디로 로그인 서비스 재신청 안내", "nid_guide_reapply", {"width":"620","height":"520","show" : "fade","hide" : "fade","modal":false});
+}
+
+
+$(function(){
+
+	/* 파일업로드버튼 Uploadify 적용 */
+	$("#imageUploadButton").uploadify({
+		'script'			: krdomain+'/admin/member_process/joinform_naver_fileupload',
+	    'uploader'			: '/app/javascript/plugin/jquploadify/uploadify.swf',
+	    'buttonImg'			: $(".imageUploadBtnImage").attr('src'),
+	    'cancelImg'			: '/app/javascript/plugin/jquploadify/uploadify-cancel.png',
+	    'fileTypeExts'		: '*.jpg;*.gif;*.png;*.jpeg',
+	    'fileTypeDesc'		: 'Image Files (.JPG, .GIF, .PNG)',
+	    'removeCompleted'	: false,
+		'width'				: 63,
+		'height'			: 20,
+	    'folder'			: '/data/tmp',
+	    'auto'				: true,
+	    'multi'				: false,
+	    'onComplete'		: function (event, ID, fileObj, response, data) {
+			var data = eval(response)[0];
+			if(data.status){
+				$(".nid_icon").attr("src",data.saveFile);
+				$("#upload_nid_icon_url").val(data.file_name);
+			}else{
+				openDialogAlert("<span class='fx12'>"+data.message+"</span>",500,150,function(){});
+			}
+		},
+		'onError'			: function (event,ID,fileObj,errorObj) {
+			alert(errorObj.type + ' Error: ' + errorObj.info);
+		}
+	});
+
+	/* 재신청 동의 체크 */
+	$(".nid_reapplication").on("click",function(){
+
+		if($("#reapply_agree").is(":checked") == false ){
+			openDialogAlert("<span class='fx12'>네이버 아이디로 로그인 서비스 재신청 안내 동의를 하셔야 합니다.</span>",500,150,function(){
+				$("#reapply_agree").prop("checked",false);
+			});
+		}else{
+			$("div#nid_guide_reapply").dialog("close");
+			nidApplyLayMov('reapply');
+		}
+
+		//return false;
+
+	});
+
+	$("#reapply_agree").on("click",function(){
+		openDialogAlert("<span class='fx12 red'>중요! 네이버 아이디로 로그인 재신청시 발생되는 문제들에 대해 동의하셨습니다.</span>",520,150,function(){ $("input[name='reapply_agree']").prop("checked",true)});
+		return false;
+	});
+
+
+	/* 정보수정 모드 */
+	$(".nid_modify").on("click",function(){
+		openDialogConfirm("<span class='fx12'>지금 등록된 정보를 수정하시겠습니까?</span>",400,140,function(){
+
+			$("input[name='nid_mode']").val("update");
+			$(".ui-dialog").animate({height:"620px"}, 300);
+			$("#snsdiv_n").css("height","100%");
+			//$(".sub_title").removeClass("hide").addClass("show");
+			$(".sub_title.apply").removeClass("show").addClass("hide");
+			$(".sub_title.update").removeClass("hide").addClass("show");
+			$(".view").removeClass("show").addClass("hide");
+			$(".mod").removeClass("hide").addClass("show");
+			$(".btnlay.update").removeClass("hide").addClass("show");
+			$(".btnlay.nid_use_change").removeClass("show").addClass("hide"); 
+			$(".btnlay.modify").removeClass("show").addClass("hide"); 
+			$(".btnlay.apply").removeClass("show").addClass("hide");
+			{? sns.nid_icon_url}
+			$(".nid_icon_url.use").removeClass("hide").addClass("show");
+			$(".nid_icon_url.none").removeClass("show").addClass("hide");
+			{:}
+			$(".nid_icon_url.use").removeClass("show").addClass("hide");
+			$(".nid_icon_url.none").removeClass("hide").addClass("show");
+			{/}
+
+		},function(){
+
+
+		});
+
+	});
+
+	$(".reapply_cancel").on("click",function(){
+		openDialogAlert("<span class='fx12'>취소 되었습니다.</span>",300,140,function(){ 
+			$("div#nid_guide_reapply").dialog("close");
+			$("#reapply_agree").prop("checked",false);
+		});
+
+	});
+
+	/* 취소버튼 클릭시 레이어 창 변경 */
+	$(".nid_cancel").on("click",function(){
+
+		$("input[name='nid_mode']").val("");
+		/* 신청 -> 취소 */
+		if($(this).attr("applymode") == "apply"){
+
+			$("div#snsdiv_n").dialog("close");
+
+		/* 재신청 -> 취소 */
+		}else{
+			
+			if($(this).attr("applymode") == "reapplication"){
+				$(".sub_title").removeClass("show").addClass("hide");
+				$(".update_layer").removeClass("hide").addClass("show");
+				$(".btnlay.apply .nid_request").html("신청하기");
+			}
+
+			/* 공통 */
+			$("#reapply_agree").prop("checked",false);
+			$(".ui-dialog").animate({height:"555px"}, 300);
+			$(".sub_title.apply").removeClass("show").addClass("hide");
+			$(".sub_title.update").removeClass("show").addClass("hide");
+			$(".view").removeClass("hide").addClass("show");
+			$(".mod").removeClass("show").addClass("hide");
+			$(".btnlay.modify").removeClass("hide").addClass("show"); 
+			$(".btnlay.nid_use_change").removeClass("hide").addClass("show");
+			$(".btnlay.update").removeClass("show").addClass("hide");
+			$(".btnlay.apply").removeClass("show").addClass("hide");
+			{? sns.nid_icon_url}
+			$(".nid_icon_url.use").removeClass("hide").addClass("show");
+			$(".nid_icon_url.none").removeClass("show").addClass("hide");
+			{:}
+			$(".nid_icon_url.use").removeClass("show").addClass("hide");
+			$(".nid_icon_url.none").removeClass("hide").addClass("show");
+			{/}
+			
+			$(".nid_icon_url.none .nid_icon").attr("src",$(".nid_icon_url.none .nid_icon").attr("oldsrc"));
+			$(".nid_icon_url.use .nid_icon").attr("src",$(".nid_icon_url.use .nid_icon").attr("oldsrc"));
+			var imagebtn = $(".uploadifyQueueItem").attr("id").replace("imageUploadButton","");
+			$('#imageUploadButton').uploadifyCancel(imagebtn);
+
+			$("input[name='nid_service_name']").val($("input[name='nid_service_name']").attr('stitle'));
+			$("input[name='nid_client_url']").val($("input[name='nid_client_url']").attr('stitle'));
+			$("input[name='nid_client_url_punycode']").val($("input[name='nid_client_url_punycode']").attr('stitle'));
+			
+		}
+	});
+
+	/* 로고 이미지 사용 안내 */
+	$(".nid_icon_guide").on("click",function(){
+
+		openDialog("{=sns.nid_logo} 쇼핑몰 로고 이미지 어디에 사용되나요?", "nid_icon_guide_layer", {"width":"480","height":"540","show" : "fade","hide" : "fade","modal":false});
+
+	});
+
+	/* 관리자 권한 양도방법 안내 */
+	$(".nid_admin_guide").on("click",function(){
+
+		openDialog("{=sns.nid_logo} 네이버 아이디로 로그인 관리자 권한 양도방법 안내", "nid_admin_guide_layer", {"width":"650","height":"800","show" : "fade","hide" : "fade","modal":false});
+
+	});
+
+	/* 사용,미사용 */
+	$("#nidUseChange").on("click",function(){
+
+		var msg		= '';
+		var btn_obj = $(this);
+		if($("#nid_use").val() == "Y"){
+			upt_use = "N";
+			msg		= "미사용 시 네이버 아이디로 회원가입 및 로그인이 되지 않습니다.<br />미사용 하시겠습니까?";
+		}else{
+			upt_use = "Y";
+			msg		= "사용 시 네이버 아이디로 회원가입 및 로그인 서비스 이용이 가능합니다.<br />사용 하시겠습니까?";
+		}
+
+		openDialogConfirm("<span class='fx12'>"+msg+"</span>",500,170,function(){
+			nidUseUpdate($("#nid_use").val(),upt_use,btn_obj);
+		},function(){});
+	});
+
+	/* 신청, 재신청 Submit */
+	$(".nid_request").on("click",function(){
+
+		$.ajax({
+			'url' : '../member_process/nid_api_stats',
+			'type' : 'post',
+			'data': '',
+			'dataType': 'html',
+			'success': function(res) {
+
+				$("#nid_stats").val(res);
+
+				if(nidApiCheck()){
+					$("#nidloginAPIform").submit();
+				}
+			}
+			,'error': function(e){
+			}
+		});
+
+	});
+	
+});
+
+</script>
+
+<style>
+	#snsdiv_n .joinform-user-table .its-td {height:30px; }
+	#snsdiv_n .mod input { width:94%; }
+</style>
+
+<!-- 네이버 설정 가이드 : API 연동 정보 입력 Layer -->
+
+	<div class="sub_title apply hide" style="width:100%;">
+		<div class="apply darkgray fx12 apply">네이버 아이디로 로그인 서비스를 신청 합니다. (네이버 애플리케이션이 자동으로 등록됩니다.)<br />아래 정보를 정확히 입력해 주세요.</div>
+	</div>
+	<div class="sub_title update hide" style="width:100%;">
+		<div class="update darkgray fx12 ">아래 정보를 정확히 입력해 주세요.</div>
+	</div>
+
+	<div class="service" style="margin-top:5px;display:block">
+
+		<div>
+
+		<form method="post" action="{=apicallurl}" name="nidloginAPIform" id="nidloginAPIform" target="actionFrame"> 
+		<input type="hidden" name="nid_mode" >
+		<input type="hidden" name="shopcode" value="{=shopcode}">
+		<input type="hidden" name="shop_callbackurl" value="{=shop_callbackurl}">
+		<input type="hidden" name="nid_stats" id="nid_stats">
+		<input type="hidden" name="shop_protocol" value="{=shop_protocol}">
+		<table width="100%" class="joinform-user-table info-table-style">
+			<tbody >
+				<tr class="update_layer">
+					<th class="its-th"><span style="line-height:18px;">사용여부</span></th>
+					<td class="its-td" colspan="2"><span class="nid_use">{? sns.use_n }사용하여 운영함{:}사용안함{ / }</span>
+					<input type="hidden" name="use_n" id="nid_use" value="{? sns.use_n }Y{:}N{/}">
+					
+					<div class="btnlay nid_use_change" style="float:right;margin-right:10px;"><span class="btn small {? sns.use_n }black{:}cyanblue{/}"><button  type="button" {? isdemo.isdemo }  {isdemo.isdemojs1} {:} id="nidUseChange" {/} >{? sns.use_n }사용안함{:}사용하여 운영함{/}</button></span></div>
+					</td>
+				</tr class="update_layer">
+				<tr class="update_layer">
+					<th class="its-th" rowspan="2" width="30%">* 연동정보</th>
+					<td class="its-td" width="20%">Client ID</td>
+					<td class="its-td"><span class="darkgray">{? sns.nid_client_id }{sns.nid_client_id}{:}{/}</span>
+						<input type='hidden'  name="nid_client_id"  id="key_n_lay" value="{? sns.nid_client_id }{=sns.nid_client_id}{:}{/}"></td>
+				</tr>
+				<tr class="update_layer">
+					<td class="its-td">Client Secret</td>
+					<td class="its-td"><span class="darkgray">{? sns.nid_client_secret }{sns.nid_client_secret}{:}{/}</span>
+						<input type='hidden'  name="nid_secret"  id="nid_secret" value="{? sns.nid_client_secret }{=sns.nid_client_secret}{:}{/}"></td>
+				</tr>
+				<!--
+				<tr>
+					<th class="its-th">담당자명</th>
+					<td class="its-td" colspan="2"><span class="view">{? sns.nid_client_name }{sns.nid_client_name}{:}<span class="darkgray">등록된 정보가 없습니다.</span>{/}</span>
+					<span class="mod hide"><input type='text'  name="nid_client_name" value="{? sns.nid_client_name }{sns.nid_client_name}{:}{ceo}{/}"></span></td>
+				</tr>
+				-->
+				<tr >
+					<th class="its-th" width="30%">* 쇼핑몰이름</th>
+					<td class="its-td" colspan="2"><span class="view">{? sns.nid_service_name }{sns.nid_service_name}{:}<span class="darkgray">등록된 정보가 없습니다.</span>{/}</span>
+					<span class="mod hide"><input type='text'  name="nid_service_name" value="{? sns.nid_service_name }{=sns.nid_service_name}{:}{=shopName}{/}" stitle="{=shopName}"></span></td>
+				</tr>
+				<tr >
+					<th class="its-th">* 도메인등록</th>
+					<td class="its-td" colspan="2">
+						<div class="view">{? sns.nid_client_url_web }
+							http://{sns.nid_client_url_web}
+							{? sns.nid_client_url_mobile}<br />http://{=sns.nid_client_url_mobile}{/}
+						{:}<span class="darkgray">등록된 정보가 없습니다.</span>{/}</div>
+						<div class="mod hide">
+							http://<input type='text'  name="nid_client_url" id="nid_client_url" value="{? sns.nid_client_url_web }{=sns.nid_client_url_web}{:}{=config_system.domain}{/}" onblur="punycode_encode(this.value)" style="width:84%;" stitle="{=config_system.domain}">
+							<input type="text" name="nid_client_url_punycode" value="{=punycode_encode}" id="punycode_domain_lay" readonly  stitle="{=punycode_encode}" style="width:80%; padding:0px;color:red; line-height:24px; font-size:11px; height:18px;border:0px;background-color:#fff;" class="hide">
+							
+							<ul class="desc" style="margin-top:5px;line-height:13px;">
+								<li>※ 현재 운영하고 있는 쇼핑몰의 실제 도메인(정식도메인)을 입력해주세요.</li>
+								<li>※ 정식도메인이 없을 경우 임시도메인으로도 등록 가능합니다.</li>
+								<li>※ 모바일도메인(http://m.자사도메인)은 자동 등록됩니다.</li>
+								<li>※ 2개 이상 도메인 사용 시 하나만 등록해도 모두 연동 가능합니다.</li>
+							</ul>
+
+						</div>
+						
+						</td>
+				</tr>
+				<tr >
+					<th class="its-th" height="160">쇼핑몰 로고 이미지<br /><span class="desc">(size : 140×140)</span><br />
+						<span class="btn small orange"><button  type="button" class="nid_icon_guide">어디에 사용되나요?</button></span></th>
+					<td class="its-td" colspan="2">
+						<div style="width:150px;float:left;">
+							<div style="border:0px solid #ddd;" class="nid_icon_url use show"><img src="{sns.nid_icon_url}" width="140" height="140" class="nid_icon" oldsrc="{sns.nid_icon_url}"></div>
+							<div style="border:0px solid #ddd;" class="nid_icon_url none hide"><img src="{sns.nid_icon_noimg}" width="140" height="140" class="nid_icon noimg" oldsrc="{sns.nid_icon_noimg}"></span></div>
+						</div>
+						<div style="width:225px;float:right;">
+							<div  class="mod hide" style="margin-bottom:10px;">
+								<img src="../images/common/btn_imgdelete.gif" onclick="nid_icon_delete()" {? !sns.nid_icon_url}class="hide"{/}>
+
+								<img class="imageUploadBtnImage hide" src="../images/common/btn_filesearch.gif">
+								<input id="imageUploadButton" type="file" name="file" value="" class="uploadify" />
+								<input id="imagetype" type="text" name="imagetype" class="hide" value="" />
+								<input id="upload_nid_icon_url" type="text" name="upload_nid_icon_url" value="{sns.nid_icon_url}" class="hide" />
+							</div>
+
+							<ul class="desc">
+								<li style="line-height:14px;">※ 네이버 아이디 로그인 연동 과정에서<br />&nbsp;&nbsp;&nbsp;&nbsp;사용자에게 노출되는 이미지 입니다.</li>
+								<li style="margin-top:5px;line-height:14px;">※ 권장 크기는 140×140 사이즈이며, <br />&nbsp;&nbsp;&nbsp;&nbsp;jpg/png/gif만 등록 가능합니다.</li>
+								<li style="margin-top:5px;line-height:14px;">※ 500KB 이하의 파일을 업로드 해주세요</li>
+							</ul>
+						</div>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+		</div>
+
+		<div style="height:10px;"></div>
+
+		<!-- 재신청 모드, 정보수정 모드 변경 -->
+		<div class="btnlay modify" style="padding:10px;">
+			<ul>
+				<li style="float:left;">
+					<span class="btn large black"><button  type="button" {? isdemo.isdemo }  {isdemo.isdemojs1} {:} onclick="nidReApplyLayMov()" {/} >재신청</button></span>
+				</li>
+
+				<li style="float:right;">
+					<span class="btn large black"><button  type="button" {? isdemo.isdemo }  {isdemo.isdemojs1} {:} class="nid_modify" {/} >정보수정</button></span>
+				</li>
+			</ul>
+		</div>
+
+		<!-- 수정 api submit -->
+		<div class="btnlay update center hide" style="padding:10px;">
+			<span class="btn large black"><button  type="button" {? isdemo.isdemo }  {isdemo.isdemojs1} {:} class="nid_request" {/} >수정신청</button></span>
+			<span class="btn large black"><button  type="button" class="nid_cancel">취소</button></span>
+		</div>
+
+		<!-- 신청/재신청 api submit -->
+		<div class="btnlay apply center hide" style="padding:10px;text-align:center;">
+			<span class="btn large black"><button  type="button" {? isdemo.isdemo }  {isdemo.isdemojs1} {:} class="nid_request" {/}  applymode='apply'>신청하기</button></span>
+			<span class="btn large black"><button  type="button" class="nid_cancel apply" applymode='apply' >취소</button></span>
+		</div>
+		</form>
+	</div>
+
+
+
+<!-- 네이버 설정 가이드 : 아이콘 -->
+<div id="nid_icon_guide_layer" style="margin-top:0px;display:none;">
+	<div style="font-size:12px;">고객들이 네이버 아이디로 로그인 또는 회원가입 시에 고객정보 수집동의 확인 <br />
+	 페이지에서 이미지가 작게 노출됩니다.</div>
+
+	<div style="margin-top:35px;text-align:center;">
+		<img src="../images/common/naver_p001.jpg">
+	</div>
+</div>
+
+<!-- 네이버 설정 가이드 : 재신청안내 -->
+<div id="nid_guide_reapply" style="margin-top:0px;display:none;">
+
+	<div class="mt10" style="width:95%;margin:auto;">
+	
+		<div class="fx13 red bold">※ 재신청 주의 사항 </div>
+		<div class="mt5 fx12 red">
+		네이버 아이디로 로그인 서비스를 재신청 하실 경우 기존에 서비스를 이용하고 있던 고객들의 로그인이 불가하며, 재가입 후 로그인 가능합니다.</div>
+
+		<div class="mt5 darkgray fx12">(현재 네이버 아이디로 회원가입 및 로그인을 이용하시는 고객이 {=number_format(sns.total_n)}명 있습니다 재신청 시 네이버 아이디로 로그인을 사용하실 수 없습니다)</div>
+
+		<div class="mt25 fx12" style="line-height:20px">
+			<span class="bold blue">※ 재신청이 필요한 경우</span><br />
+			<span class="darkgray">
+			&nbsp;&nbsp;&nbsp;1) 현재 연동된 Client ID 값이 정확하지 않아 오류가 있을 때<br />
+			&nbsp;&nbsp;&nbsp;2) 담당자 변경으로 인해 Client ID를 새로 발급 받고 싶을 때 <br />
+			</span>
+				&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;⇒ 기존 Client ID에 대한 관리 권한은 타인에게 양도가능
+				<span class="btn small orange"><button  type="button" class="nid_admin_guide">관리자권한 양도방법</button></span>
+		</div>
+
+
+		<div class="mt25 fx12">
+			재신청 시 기존 회원 서비스 사용 불가 내용에 충분히 인지하셨다면 아래 [동의]에 체크하시고 재신청을 진행해 주시기 바랍니다.
+		</div>
+
+		<div class="fx12 mt20" style="border:3px solid #ddd; background-color:#F5F5F5; width:100%; ">
+			<div style="width:90%;margin:auto;padding:15px;">
+			<label class="darkgray"><input type="checkbox" name="reapply_agree" id="reapply_agree"> <span class="red fx14">네이버 아이디로 로그인 서비스 재신청 시 발생되는 문제들에 대해 충분히 안내를 받았으며, 발생 가능한 내용에 대해 인지하였음에 동의합니다.</span></label>
+			</div>
+		</div>
+		
+		<div class="mt15" style="padding:10px;text-align:center;">
+			<span class="btn large black"><button type="button" {? isdemo.isdemo }  {isdemo.isdemojs1} {:} class="nid_reapplication" {/} >재신청</button></span>
+			<span class="btn large black"><button type="button" class="reapply_cancel" >취소</button></span>
+		</div>
+
+	</div>
+
+</div>
+
+
+<!-- 네이버 설정 가이드 : 관리자 권한 양도 -->
+<div id="nid_admin_guide_layer" style="margin-top:5px;display:none;">
+	<div style="font-size:12px;">네이버 아이디로 로그인 서비스를 재신청 하지 않고 관리자 권한을 공유할 수 있습니다.</div>
+
+	<div class="mt20 fx12">
+		1. 먼저 현재 네이버 아이디로 로그인 서비스 등록시 신청한 로그인 정보로 아래 페이지에 접속합니다.<br />
+		&nbsp;&nbsp;&nbsp;&nbsp;<a href="https://nid.naver.com/devcenter/main.nhn" target=_blank style="color:#06C">https://nid.naver.com/devcenter/main.nhn</a> <span class="desc">(네이버 로그인 필요)</span>
+	</div>
+
+	<div class="mt20">
+		<img src="../images/common/naver_p002.jpg">
+	</div>
+
+	<div class="mt20 fx12">
+		2. 등록된 애플리케이션 아래 [멤버관리] 클릭
+	</div>
+
+	<div class="mt20">
+		<img src="../images/common/naver_p003.jpg">
+	</div>
+
+	<div class="mt20 fx12">
+		3. 양도하려는 관리자의 "네이버 아이디" 를 등록
+	</div>
+
+	<div class="mt20">
+		<img src="../images/common/naver_p004.jpg">
+	</div>
+	
+	<div class="mt20 fx12 mb30">
+		4. 관리자 권한 양도(관리자 공유) 완료
+	</div>
+
+</div>
+
+
+<script type="text/javascript">
+{? !sns.nid_client_id && !sns.nid_client_secret }
+	nidApplyLayMov('apply');
+{:}
+	{? sns.nid_icon_url}
+	$(".nid_icon_url.use").removeClass("hide").addClass("show");
+	$(".nid_icon_url.none").removeClass("show").addClass("hide");
+	{:}
+	$(".nid_icon_url.use").removeClass("show").addClass("hide");
+	$(".nid_icon_url.none").removeClass("hide").addClass("show");
+	{/}
+{/}
+
+
+/* api 전송전 필수값 체크 */
+function nidApiCheck(){
+
+	var f = document.nidloginAPIform;
+
+	if( !f.nid_stats.value.trim() ){
+		alert('API 연동 토큰 오류! 퍼스트몰에 문의해 주세요.');
+		return false;
+	}
+	if( !f.shopcode.value ){
+		alert('Shop 연동 정보가 누락되었습니다. 퍼스트몰에 문의해 주세요.');
+		return false;
+	}
+	if( !f.shop_callbackurl.value ){
+		alert('Shop 연동 정보가 누락되었습니다. 퍼스트몰에 문의해 주세요.');
+		return false;
+	}
+
+	if(f.nid_mode.value != "apply" && f.nid_mode.value != "reapply"){
+		if(!f.nid_client_id.value ) {
+			alert('연동정보 [Client ID] 값이 없습니다.');
+			return false;
+		}
+		if( !f.nid_secret.value ){
+			alert('연동정보 [Client Secret] 값이 없습니다.');
+			return false;
+		}
+	}
+	if( !f.nid_service_name.value.trim() ){
+		alert('쇼핑몰이름 입력해 주세요.');
+		f.nid_service_name.focus();
+		return false;
+	}
+	if( !f.nid_client_url.value.trim() ){
+		alert('도메인을 입력해 주세요.');
+		f.nid_client_url.focus();
+		return false;
+	}else{
+		var regExDomain=/^((?:(?:(?:\w[\.\-\+]?)*)\w)+)((?:(?:(?:\w[\.\-\+]?){0,62})\w)+)\.(\w{2,6})$/;
+		if(!(regExDomain.test(f.nid_client_url.value.trim()) || f.nid_client_url.value.substring(0,4)=='xn--')) { 
+			alert("도메인 형식에 맞지 않습니다.");
+			f.nid_client_url.value = "";
+			f.nid_client_url.focus();
+			return false;
+		}
+		if(isKorean(f.nid_client_url.value)){
+			if(!f.nid_client_url_punycode.value) punycode_encode(f.nid_client_url.value);
+		}
+	}
+
+	//신규신청시 사용여부는 사용함으로 설정.
+	if(f.nid_mode.value == "apply" || f.nid_mode.value == "reapply"){
+		$("input[name='use_n']").val("Y");
+	}
+
+	return true;
+}
+</script>

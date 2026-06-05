@@ -1,0 +1,28 @@
+# 설정 파일 (DB 접속정보 포함)
+app/config/database.php
+
+# 컴파일/캐시
+_compile/
+
+# 업로드 데이터
+data/
+
+# 로그
+app/logs/
+
+# 임시 파일
+*.log
+*.tmp
+*.bak
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# PHP 세션
+sess_*

@@ -1,0 +1,377 @@
+{ #layout_header }
+<style type="text/css">
+tfoot td.its-td-align {height:30px;font-size:15px;font-weight:bold;}
+input.td-input {width:92%;border:none;}
+td.input-cell div.input-value-lay { display:none; }
+</style>
+<script type="text/javascript" src="/app/javascript/plugin/editor/js/editor_loader.js"></script>
+<script type="text/javascript" src="/app/javascript/plugin/editor/js/daum_editor_loader.js"></script>
+<script type="text/javascript" src="/app/javascript/plugin/jquery.excel.table.js"></script>
+<script type="text/javascript" src="/app/javascript/js/scm.common.js"></script>
+<script type="text/javascript">
+<!--{ ? exchanges }-->
+exchanges			= JSON.parse('{=json_encode(exchanges)}');
+<!--{ / }-->
+$(document).ready(function(){
+<!--{ ? count(goodsData) > 0 }-->
+	var data			= {=json_encode(goodsData)};
+<!--{ : }-->
+	var data			= [];
+<!--{ / }-->
+<!--{ ? sorder.currency }-->
+	current_currency	= '{sorder.currency}';
+<!--{ / }-->
+	commonExcelTable('sorder', false, data, '', '');
+
+	{ ? sorder.sorder_status != 1 || sorder.in_total_ea >= sorder.total_ea }
+	alert('수정발주가 불가능한 발주입니다.');
+	history.go(-1);
+	{ / }
+});
+</script>
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar">
+
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2>발주내역</h2>
+		</div>
+
+		<!-- 좌측 버튼 -->
+		<ul class="page-buttons-left">
+			<li><span class="btn large"><button type="button" onclick="location.href='sorder';">발주 리스트</button></span></li>
+		</ul>
+
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right">
+			<li><span class="btn large black"><button type="button" onclick="submitModifySorder();">수정발주완료</button></span></li>
+		</ul>
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+<form name="detailForm" method="post" action="../scm_process/save_sorder_modify" target="actionFrame">
+<input type="hidden" name="sorder_seq" value="{sorder.sorder_seq}" />
+<input type="hidden" name="sorder_status" value="{sorder.sorder_status}" />
+<div class="item-title">기본 정보</div>
+<table class="info-table-style" style="width:100%">
+<colgroup>
+	<col width="10%" />
+	<col width="23%"/>
+	<col width="10%" />
+	<col width="23%"/>
+	<col width="10%" />
+	<col width="*"/>
+</colgroup>
+<tbody>
+<tr>
+	<th class="its-th-align center">구분</th>
+	<td class="its-td">
+		{ ? sorder.sorder_type == 'A' }정규{ : sorder.sorder_type == 'S' }정규[시]
+		{ : sorder.sorder_type == 'T' }비정규[임]{ : }비정규{ / }
+	</td>
+	<th class="its-th-align center">발주번호</th>
+	<td class="its-td">{sorder.sorder_code}</td>
+	<th class="its-th-align center">발주완료 일시</th>
+	<td class="its-td">{sorder.complete_date}</td>
+</tr>
+<tr>
+	<th class="its-th-align center">발주상태</th>
+	<td class="its-td">완료</td>
+	<th class="its-th-align center" rowspan="4">
+		거래처
+		<div><span class="btn small orange"><button type="button" onclick="open_import_information();">수입안내</button></span></div>
+	</th>
+	<td class="its-td-align center" rowspan="4" colspan="3">
+		<table class="info-table-style" style="width:94%;margin:0 auto;">
+		<colgroup>
+			<col />
+			<col width="80" />
+			<col width="60" />
+			<col width="60" />
+			<col width="60" />
+			<col width="60" />
+			<col width="60" />
+			<col width="60" />
+		</colgroup>
+		<thead>
+		<tr>
+			<th class="its-th-align center" rowspan="2">
+				거래처명
+				<span class="helpicon" title="거래처 선택에 따라 아래와 같이 거래 유형이 정의됩니다.<br/>- 원화 거래처 : 대한민국 거래<br/>- 외화 거래처 : 수입 거래 (FOB, CFR, CIF 등)<br/>"></span>
+			</th>
+			<th class="its-th-align center" rowspan="2">정산통화</th>
+			<th class="its-th-align center relative" colspan="6" style="line-height:10px;">
+				정산항목
+				<div class="absolute" style="top:3px;right:5px;">
+					<span class="btn small orange"><button type="button" onclick="open_account_information();">수입 정산원가</button></span>
+				</div>
+			</th>
+		</tr>
+		<tr>
+			<th class="its-th-align center" style="line-height:10px;">상품</th>
+			<th class="its-th-align center" style="line-height:10px;">운임</th>
+			<th class="its-th-align center" style="line-height:10px;">보험료</th>
+			<th class="its-th-align center" style="line-height:10px;">관세</th>
+			<th class="its-th-align center" style="line-height:10px;">부대비용</th>
+			<th class="its-th-align center" style="line-height:10px;">부가세</th>
+		</tr>
+		</thead>
+		<tbody>
+		<tr>
+			<td class="its-td-align center" style="line-height:10px;">{sorder.trader_name}</td>
+			<td class="its-td-align center currency-unit">{sorder.currency}</td>
+			<td class="its-td-align center bg-lightyellow gray">●</td>
+			<td class="its-td-align center freight change-bg-currency {?sorder.currency!='KRW'}bg-lightyellow{/}">
+				<span class="krw-display-target gray {?sorder.currency!='KRW'}hide{/}">X</span>
+				<span class="fc-display-target {?sorder.currency=='KRW'}hide{/}"><input type="checkbox" name="inclusion_freight" value="Y" onclick="apply_cif_set();" {?sorder.trade_terms == 'CIF'||sorder.trade_terms == 'CFR'}checked{/} /></span>
+			</td>
+			<td class="its-td-align center insurance account-target change-bg-currency  {?sorder.currency!='KRW'}bg-lightyellow{/}">
+				<span class="krw-display-target gray {?sorder.currency!='KRW'}hide{/}">X</span>
+				<span class="fc-display-target {?sorder.currency=='KRW'}hide{/}"><input type="checkbox" name="inclusion_insurance" value="Y" onclick="apply_cif_set();" {?sorder.trade_terms == 'CIF'||sorder.trade_terms == 'CIN'}checked{/} /></span>
+			</td>
+			<td class="its-td-align center gray">X</td>
+			<td class="its-td-align center gray">X</td>
+			<!--{ ? sorder.currency == 'KRW' }-->
+			<td class="its-td-align center bg-lightyellow gray change-bg-currency2">●</td>
+			<!--{ : }-->
+			<td class="its-td-align center gray change-bg-currency2">X</td>
+			<!--{ / }-->
+		</tr>
+		<tbody>
+		</table>
+	</td>
+</tr>
+<tr>
+	<th class="its-th-align center">입고예정창고</th>
+	<td class="its-td">{sorder.in_wh_name}</td>
+</tr>
+<tr>
+	<th class="its-th-align center">납기일자 <span class="helpicon" title="원화:납기일자<br/>외화:SHIPPING_DATE"></span></th>
+	<td class="its-td">{sorder.shipping_date}</td>
+</tr>
+<tr>
+	<th class="its-th-align center">결제조건 <span class="helpicon" title="원화:결제조건<br/>외화:PAYMENT_DATE"></span></th>
+	<td class="its-td">{sorder.payment_date}</td>
+</tr>
+</tbody>
+</table>
+<br style="line-height:30px;" />
+
+<div>
+	<table width="100%" cellpadding="0" cellspacing="0" border="0">
+	<tr>
+		<td class="left">
+			<span class="btn small black"><button type="button" onclick="delGoodsRow();">삭제</button></span>
+			<span class="btn small cyanblue"><button type="button" onclick="selectGoodsPopup('sorder', '', '');">상품 검색</button></span>
+		</td>
+		<td class="right">
+			<div class="krw-display-target {?sorder.currency!='KRW'}hide{/}">
+				부가세가 있는 상품의 단가에 부가세 포함가격을 입력하였을 때 →
+				<span class="btn small cyanblue"><button type="button" onclick="calculate_price_divide_tax();">재계산</button></span>
+			</div>
+			<div class="fc-display-target {?sorder.currency=='KRW'}hide{/}">
+				<span class="btn small cyanblue"><button type="button" onclick="open_cost_application();">운임 등 기타비용 배부</button></span>
+				상품 <span class="currency-unit"></span> 1 = KRW <input type="text" size="10" name="goods_exchange" value="{sorder.goods_exchange}" onblur="calculateExcelTableAllRow();" />
+				운임보험 <span class="currency-unit"></span> 1 = KRW <input type="text" size="10" name="fi_exchange" value="{sorder.fi_exchange}" onblur="calculateExcelTableAllRow();" />
+			</div>
+		</td>
+		<td class="right">
+			<input type="text" name="barcode_reader" class="line" title="바코드" />
+			<span class="btn small cyanblue"><button type="button" onclick="scanBarcodeData('sorder', '', '');">스캔</button></span>
+		</td>
+	</tr>
+	</table>
+</div>
+
+<div id="excelTable"></div>
+<div id="excelTotalTable">
+	<div class="total-division-lay {?sorder.currency!='KRW'}hide{/}">
+		<table class="info-table-style" width="100%">
+		<colgroup>
+			<col width="15%" />
+			<col width="15%" />
+			<col width="15%" />
+			<col />
+			<col width="15%" />
+			<col width="15%" />
+		</colgroup>
+		<tr>
+			<th class="its-th-align center">수량</th>
+			<td class="its-td-align right pdr5 totals total-ea">{=number_format(sorder.total_ea)}</td>
+			<th class="its-th-align center">상품 ①</th>
+			<td class="its-td-align right pdr5 totals total-supply">{=number_format(sorder.total_supply)}</td>
+			<th class="its-th-align center">부가세 ②</th>
+			<td class="its-td-align right pdr5 totals total-tax">{=number_format(sorder.total_tax)}</td>
+		</tr>
+		<tr>
+			<th class="its-th-align center" colspan="6">
+				<span class="totals total-supply">{=number_format(sorder.total_supply)}</span> (①) + 
+				<span class="totals total-tax">{=number_format(sorder.total_tax)}</span> (②) = 
+				합계금액 KRW <span class="totals total-price">{=number_format(sorder.total_price)}</span>
+			</th>
+		</tr>
+		<tr>
+			<th class="its-th-align center trader-name" colspan="2" rowspan="2"></th>
+			<th class="its-th-align center" style="border-bottom:none;">상품</th>
+			<th class="its-th-align right pdr5 totals total-supply" style="border-bottom:none;">{=number_format(sorder.total_supply)}</th>
+			<td class="its-td-align right pdr5 totals total-price" colspan="2" rowspan="2">{=number_format(sorder.total_price)}</td>
+		</tr>
+		<tr>
+			<th class="its-th-align center">부가세</th>
+			<th class="its-th-align right pdr5 totals total-tax">{=number_format(sorder.total_tax)}</th>
+		</tr>
+		</table>
+	</div>
+	<div class="total-division-lay {?sorder.currency=='KRW'}hide{/}">
+		<span class="total-weight hide">{sorder.total_weight}</span>
+		<table class="info-table-style" width="100%">
+		<colgroup>
+			<col width="10%" />
+			<col width="15%" />
+			<col width="10%" />
+			<col width="15%" />
+			<col width="10%" />
+			<col width="15%" />
+			<col width="10%" />
+			<col />
+		</colgroup>
+		<tr>
+			<th class="its-th-align center">수량</th>
+			<td class="its-td-align right pdr5 totals total-ea">{=number_format(sorder.total_ea)}</td>
+			<th class="its-th-align center">상품 <span class="currency-unit"></span></th>
+			<td class="its-td-align right pdr5 totals total-goods">{=number_format(sorder.total_goods, 2)}</td>
+			<th class="its-th-align center">운임 <span class="currency-unit"></span></th>
+			<td class="its-td-align right pdr5 totals total-freight">{=number_format(sorder.total_freight, 2)}</td>
+			<th class="its-th-align center">보험료 <span class="currency-unit"></span></th>
+			<td class="its-td-align right pdr5 totals total-insurance">{=number_format(sorder.total_insurance, 2)}</td>
+		</tr>
+		<tr>
+			<th class="its-th-align center">CIF KRW ①</th>
+			<td class="its-td-align right pdr5 totals total-cif">{=number_format(sorder.total_cif)}</td></td>
+			<th class="its-th-align center">관세 KRW ②</th>
+			<td class="its-td-align right pdr5 totals total-duty">{=number_format(sorder.total_duty)}</td></td>
+			<th class="its-th-align center">부대비용 KRW ③</th>
+			<td class="its-td-align right pdr5 totals total-accessorial">{=number_format(sorder.total_accessorial)}</td>
+			<th class="its-th-align center">부가세 KRW ④</th>
+			<td class="its-td-align right pdr5 totals total-tax">{=number_format(sorder.total_tax)}</td>
+		</tr>
+		<tr>
+			<th class="its-th-align center" colspan="8">
+				<span class="totals total-supply">{=number_format(sorder.total_supply)}</span> (①+②+③) + 
+				<span class="totals total-tax">{=number_format(sorder.total_tax)}</span> (④) = 
+				합계금액 KRW <span class="totals total-price">{=number_format(sorder.total_price)}</span>
+			</th>
+		</tr>
+		<tr>
+			<th class="its-th-align center trader-name" colspan="2" rowspan="3">{sorder.trader_name}</th>
+			<th class="its-th-align center" style="border-bottom:none;">상품</th>
+			<th class="its-th-align right pdr5 totals total-account-goods" style="border-bottom:none;" colspan="3">{=number_format(sorder.total_account_goods, 2)}</th>
+			<td class="its-td-align right pdr5 totals total-account-price" colspan="2" rowspan="3"></td>
+		</tr>
+		<tr>
+			<th class="its-th-align center" style="border-bottom:none;">운임</th>
+			<th class="its-th-align right pdr5 totals total-account-freight" style="border-bottom:none;" colspan="3">{=number_format(sorder.total_account_freight, 2)}</th>
+		</tr>
+		<tr>
+			<th class="its-th-align center">보험료</th>
+			<th class="its-th-align right pdr5 totals total-account-insurance" colspan="3">{=number_format(sorder.total_account_insurance, 2)}</th>
+		</tr>
+		</table>
+	</div>
+</div>
+
+<br style="line-height:30px;" />
+
+<table class="info-table-style" style="width:100%">
+<tr>
+	<th class="its-th-align center" width="50%">관리 메모</th>
+	<th class="its-th-align center" width="50%">처리 내역</th>
+</tr>
+<tr>
+	<td class="its-td-align center">
+		<textarea name="admin_memo" style="width:98%;height:72px;"></textarea>
+	</td>
+	<td class="its-td-align">
+		<div style="background:rgb(247, 247, 247);padding:10px 5px;border:1px solid rgb(204, 204, 204); border-image:none;width:98%;height:60px;overflow:auto;test-align:left;"></div>
+	</td>
+</tr>
+</table>
+
+<br style="line-height:30px;" />
+
+</form>
+
+<div id="selectGoodsPopup" class="hide"></div>
+<div id="scmWarehouseStock" class="hide"></div>
+<div id="costApplicationLay" class="hide"></div>
+<div id="importInformationLay" class="hide"></div>
+<div id="accountInformationLay" class="hide"></div>
+
+<div id="sorderDraftEmailForm" class="hide">
+	<form name="emailForm" method="post" target="actionFrame" action="../scm_process/sorder_draft_email_sender">
+	<table class="info-table-style" style="width:100%;">
+		<colgroup>
+			<col width="1000" />
+		</colgroup>
+		<tbody>
+			<tr><td class="its-td center">이메일 전송 [보유 이메일 건수 : <span id="left_email_count" class="bold"></span>건] </td></tr>
+			<tr>
+				<td class="its-td left">
+					<select style="width:750px" onchange="recent_email_list(this);"></select>
+				</td>
+			</tr>
+			<tr>
+				<td class="its-td">
+					<input type="text"		name="email_title"	id="email_title" style="width:80%;" title="메일 제목을 입력하세요.">
+					<input type="hidden"	name="to_email"		id="to_email"/>
+					<input type="hidden"	name="sender_email"	id="sender_email"/>
+					<input type="hidden"	name="sender_name"	id="sender_name"/>
+				</td>
+			</tr>
+			<tr>
+				<td class="its-td">
+					<textarea name="email_body" id="email_body" class="daumeditor" style="width:80%;" title="내용을 입력해 주세요."></textarea>
+				</td>
+			</tr>
+			<tr>
+				<td class="its-td center">
+					<div style="text-align:center; padding:20px 0px;">
+						<span class="btn large cyanblue"><button type="button" onclick="email_seanding(this);">보내기</button></span>
+					</div>
+				</td>
+			</tr>
+		</tbody>
+
+	</table>
+	</form>
+</div>
+<div id="sorderDraftSMSForm" class="hide">
+	<table class="info-table-style" style="width:100%;">
+		<colgroup>
+			<col width="20%" />
+			<col width="80%" />
+		</colgroup>
+		<tbody>
+			<tr><td class="its-td center" colspan="2"><label><input type="checkbox" id="sms_sand_chk" /> SMS 전송 [보유 SMS 건수 : <span id="left_sms_count" class="bold"></span>통, 90bytes 이상시 LMS로 발송이 되며 2건이 차감됩니다.]</label> </td></tr>
+			<tr>
+				<td class="its-th center" id="to_cellphone_view"></td>
+				<td class="its-td left">
+					<input type="hidden" id="to_cellphone"/>
+					<input type="text" id="sms_body" onkeyup="sms_body(this);" style="width:75%;" /> <span id="sms_body_byte"></span>Byte
+				</td>
+			</tr>
+			<tr>
+				<td class="its-td left" colspan="2">
+					<div style="text-align:center; padding:5px 0px;">
+						<span class="btn large cyanblue"><button type="button" onclick="sms_seanding(this);">보내기</button></span>
+					</div>
+				</td>
+			</tr>
+		</tbody>
+
+	</table>
+</div>
+
+{ #layout_footer }

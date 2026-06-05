@@ -1,0 +1,467 @@
+<!-- 아이콘 선택 -->
+<div id="displayImageIconPopup" class="hide">
+	<div class="icon_tab_title hide">
+		<span class="icon_title_1" icon_type="">조건 없이 노출</span>
+		<span class="icon_title_2" icon_type="condition">(고급 설정)조건 만족 시 노출</span>
+		<span class="icon_title_3"> </span>
+	</div>
+	<div class="icon_tab1 pdt30">
+		<form enctype="multipart/form-data" method="post" action="../design_process/display_icon_upload" target="actionFrame">
+			<input type="hidden" name="uniqueKey" value="" />
+			<input type="hidden" name="subPath" value="" />
+			<ul class="icon_ul"></ul>
+			<div class="clearbox"></div>
+			<div style="padding-top:15px;">
+				<input type="file" name="displayImageIconImg" /> <span class="btn small black"><button type="submit">추가</button></span>
+			</div>
+		</form>
+	</div>
+	<div class="icon_tab2 hide">
+		<div id="image_icon_wrap">
+			<div class="mt10 right">
+				노출 조건은 최대 3개까지 설정 가능하며 우선순위에 따라 노출됩니다. 배경을 클릭하여 이미지 또는 지정 색상으로 배경을 변경하세요.
+			</div>
+			<div class="mt10">
+				<ul>
+					<li class="icon_set_title">
+						<span class="title">노출 순서</span>
+						<span class="title_2">노출 여부</span>
+						<span class="title_3">노출 조건</span>
+						<span class="title_4">노출 정보 &nbsp;<strong class="btn small orange"><button onclick="openDialog('치환코드','#icon_replace_info', {'width':'500','show' : 'fade','hide' : 'fade'});">치환코드</button></strong></span>
+						<span class="title_5">배경</span>
+					</li>
+					<li>
+						<div class="icon_container"></div>
+					</li>
+				</ul>
+			</div>
+
+			<div class="clearbox"></div>
+
+			<div class="mt10 center">
+				<span class="btn medium cyanblue"><button type="button" onclick="icon_condition_apply()">확인</button></span>
+			</div>
+
+			<div class="hide icon_detail_bak">
+				<p>
+					<label>
+						<input type="radio" name="txt_use" class="txt_use" onchange="icon_condition_set_all()"/>
+					</label>
+					<input type="text" class="txt_val" onchange="icon_condition_set_all()" size="10"/>
+					<input type="text" class="txt_color colorpicker" value="#000000" onchange="icon_condition_set_all()" size="2"/>
+					<select class="txt_font" onchange="icon_condition_set_all()">
+						<option value="" selected="selected">폰트체</option>
+						<option value="gulim">굴림</option>
+						<option value="dotum">돋움</option>
+						<option value="gungsuh">궁서</option>
+					</select>
+					<select class="txt_size" onchange="icon_condition_set_all()">
+						<option value="">크기</option>
+						<option value="7">7</option>
+						<option value="8">8</option>
+						<option value="9">9</option>
+						<option value="10">10</option>
+						<option value="11">11</option>
+						<option value="12">12</option>
+					</select>
+					<span type="checkbox" class="txt_weight" onclick="font_weight_use_chk(this);icon_condition_set_all();">A</span>
+				</p>
+			</div>
+
+			<div class="limit_func_blind hide"></div>
+			<span class="limit_func_blind_txt hide">상품디스플레이 스킨을 업그레이드 해주세요</span>
+		</div>
+	</div>
+</div>
+
+<div id="displayImageIconBackground" class="hide">
+	<table>
+		<tr>
+			<td>
+				<span><input type="radio" name="icon_background_type" value="image"/></span>
+			</td>
+			<td>
+				<form enctype="multipart/form-data" method="post" action="../design_process/display_icon_upload" target="actionFrame">
+					<input type="hidden" name="uniqueKey" value="" />
+					<input type="hidden" name="subPath" value="background" />
+					<ul class="icon_ul"></ul>
+					<input type="file" name="displayImageIconImg" /> <span class="btn small black"><button type="submit">추가</button></span>
+				</form>
+			</td>
+		</tr>
+		<tr>
+			<td>
+				<span><input type="radio" name="icon_background_type" value="style" /></span>
+			</td>
+			<td>
+				<table class="info-table-style" style="width:500px;" cellpadding="0" cellspacing="0" border="0">
+					<tr>
+						<th colspan="2" class="its-th-align center">크기</th>
+						<th colspan="2" class="its-th-align center">배경</th>
+					</tr>
+					<tr>
+						<th class="its-th-align center">가로</th>
+						<th class="its-th-align center">세로</th>
+						<th class="its-th-align center">색상</th>
+						<th class="its-th-align center">투명도</th>
+					</tr>
+					<tr>
+						<td class="its-td-align center">
+							<input type="text" name="width" size="5"/> px
+						</td>
+						<td class="its-td-align center">
+							<input type="text" name="height" size="5"/> px
+						</td>
+						<td class="its-td-align center">
+							<input type="text" name="color" class="colorpicker" />
+						</td>
+						<td class="its-td-align center">
+							<input type="text" name="opacity" size="5"/> %
+						</td>
+					</tr>
+				</table>
+			</td>
+		</tr>
+	</table>
+	<div class="mt30 mb10 center">
+		<span class="btn medium cyanblue"><button type="button" onclick="apply_image_icon_background();">적용</button></span>
+	</div>
+</div>
+
+<!-- 이미지꾸미기 퀵바 아이콘 팝업 -->
+<div id="displayQuickIconPopup" class="hide">
+	<form enctype="multipart/form-data" method="post" action="../design_process/display_quick_icon_upload" target="actionFrame">
+		<input type="hidden" name="uniqueKey" value="" />
+
+		<table align="center">
+			<col width="30" /><col width="50" /><col />
+			<tr>
+				<td><input type="checkbox" name="quick_shopping_icon[]" value="newwin" /></td>
+				<td><img class="quick_shopping_icon_img" src="/data/icon/goodsdisplay/quick_shopping/thumb_newwin.gif"></td>
+				<td><input name="quick_shopping_icon_newwin" class="input-box-default-text" type="file" value="" /></td>
+			</tr>
+			<tr>
+				<td><input type="checkbox" name="quick_shopping_icon[]" value="quickview" /></td>
+				<td><img class="quick_shopping_icon_img" src="/data/icon/goodsdisplay/quick_shopping/thumb_quickview.gif"></td>
+				<td><input name="quick_shopping_icon_quickview" class="input-box-default-text" type="file" value="" /></td>
+			</tr>
+			<tr>
+				<td><input type="checkbox" name="quick_shopping_icon[]" value="send" /></td>
+				<td><img class="quick_shopping_icon_img" src="/data/icon/goodsdisplay/quick_shopping/thumb_send.gif"></td>
+				<td><input name="quick_shopping_icon_send" class="input-box-default-text" type="file" value="" /></td>
+			</tr>
+			<tr>
+				<td rowspan="2"><input type="checkbox" name="quick_shopping_icon[]" value="zzim" /></td>
+				<td><img class="quick_shopping_icon_img" src="/data/icon/goodsdisplay/quick_shopping/thumb_zzim.gif"></td>
+				<td><input name="quick_shopping_icon_zzim" class="input-box-default-text" type="file" value="" /></td>
+			</tr>
+			<tr>
+				<td><img class="quick_shopping_icon_img" src="/data/icon/goodsdisplay/quick_shopping/thumb_zzim_on.gif"></td>
+				<td><input name="quick_shopping_icon_zzim_on" class="input-box-default-text" type="file" value="" /></td>
+			</tr>
+		</table>
+
+		<div class="pdt10 center">
+			<span class="btn small black"><button type="submit">추가</button></span>
+		</div>
+	</form>
+</div>
+
+<div id="displayGoodsSelectPopup">
+	<div id="displayGoodsSelect"></div>
+</div>
+
+<div id="displayInfoDescLayer" class="hide">
+	<table class="info-table-style" width="100%" cellpadding="0" cellspacing="0" border="0">
+		<col width="110" /><col />
+		<tr>
+			<th class="its-th-align center">(혜택적용)판매가</th>
+			<td class="its-td">
+				이벤트, 회원등급, 모바일/태블릿, 유입경로의 혜택이 있을 경우 할인이 적용된 판매가격입니다.<br />
+				단, 좋아요 혜택은 장바구니와 주문하기 페이지에서 적용됩니다.
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th-align center">(혜택적용)마일리지</th>
+			<td class="its-td">
+				이벤트, 회원등급, 모바일/태블릿, 유입경로의 혜택이 있을 경우 추가 적립이 적용된 마일리지액입니다.<br />
+				단, 좋아요 혜택은 장바구니와 주문하기 페이지에서 적용됩니다.
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th-align center">무료배송</th>
+			<td class="its-td">
+				기본 배송 정책 → 택배 선불 → 무료 배송으로 지정된 상품일 때 ▶ 무료 배송으로 표시됩니다.<br />
+				기본 배송 정책 → 택배 선불 → 배송비 무료 정책일 때 ▶ 무료 배송으로 표시됩니다.<br />
+				개별 배송 정책 → 택배 선불 → 배송비 0원 일 때 ▶ 무료 배송으로 표시됩니다.
+			</td>
+		</tr>
+	</table>
+</div>
+
+<!-- 아래 네비게이션 선택 -->
+<div id="navigation_paging_dialog" class="hide">
+	<div class="mt10">
+		<label>
+			<input type="radio" name="navigation_paging_style" value="paging_style_1" />
+			<ul class="mobile_pagination_paging_style_1">
+				<li class="current">1</li>
+				<li>2</li>
+				<li>3</li>
+				<li>4</li>
+				<li>5</li>
+			</ul>
+		</label>
+	</div>
+	<div class="mt10">
+		<label>
+			<input type="radio" name="navigation_paging_style" value="paging_style_2" />
+			<ul class="mobile_pagination_paging_style_2">
+				<li class="current">1</li>
+				<li>2</li>
+				<li>3</li>
+				<li>4</li>
+				<li>5</li>
+			</ul>
+		</label>
+	</div>
+	<div class="mt10">
+		<label>
+			<input type="radio" name="navigation_paging_style" value="paging_style_3" />
+			<ul class="mobile_pagination_paging_style_3">
+				<li class="current">1</li>
+				<li>2</li>
+				<li>3</li>
+				<li>4</li>
+				<li>5</li>
+				<li>6</li>
+				<li>7</li>
+			</ul>
+		</label>
+	</div>
+	<div class="mt10">
+		<label>
+			<input type="radio" name="navigation_paging_style" value="paging_style_4" />
+			<ul class="mobile_pagination_paging_style_4">
+				<li class="paging_btn_prev"></li>
+				<li class="paging_btn_body"><span class="paging_btn_num_now">2</span>/<span class="paging_btn_num_max">8</span></li>
+				<li class="paging_btn_next"></li>
+			</ul>
+		</label>
+	</div>
+	<div class="mt10">
+		<label>
+			<input type="radio" name="navigation_paging_style" value="paging_style_5" />
+			<ul class="mobile_pagination_paging_style_5">
+				<li class="paging_btn_prev"></li>
+				<li class="paging_btn_body"><span class="paging_btn_num_now">2</span>/<span class="paging_btn_num_max">8</span></li>
+				<li class="paging_btn_next"></li>
+			</ul>
+		</label>
+	</div>
+
+	<div class="mt30 mb10 center">
+		<span class="btn small cyanblue"><button type="button" onclick="closeDialog('navigation_paging_dialog')">확인</button></span>
+	</div>
+
+</div>
+
+<div id="overay_setting_dialog" class="hide">
+	<div>
+		<table id="overay_main_setting" class="info-table-style" width="950px" align="center">
+			<tr>
+				<th class="its-th-align" colspan="2">배경</th>
+				<th class="its-th-align" colspan="6">텍스트</th>
+			</tr>
+			<tr>
+				<th class="its-th-align">색상</th>
+				<th class="its-th-align">투명도</th>
+				<th class="its-th-align" colspan="2">정렬</th>
+				<th class="its-th-align">왼쪽 여백</th>
+				<th class="its-th-align">아래쪽 여백</th>
+				<th class="its-th-align">위쪽 여백</th>
+				<th class="its-th-align">오른쪽 여백</th>
+			</tr>
+			<tr>
+				<td class="its-td-align center">
+					<input type="text" name="overay_bg_color" class="colorpicker overay_main" value=""/>
+				</td>
+				<td class="its-td-align center"><input type="text" name="overay_opacity" class="overay_main" size="3" maxlength="3"/> %</td>
+				<td class="its-td-align center">
+					<select name="overay_h_orderby" class="overay_main">
+						<option value="left">왼쪽</option>
+						<option value="center">가운데</option>
+						<option value="right">오른쪽</option>
+					</select>
+				</td>
+				<td class="its-td-align center">
+					<select name="overay_v_orderby" class="overay_main">
+						<option value="top">위쪽</option>
+						<option value="middle">중간</option>
+						<option value="bottom">아래쪽</option>
+					</select>
+				</td>
+				<td class="its-td-align center"><input type="text" name="overay_left" class="overay_main onlynumber" size="3" maxlength="3"/> px</td>
+				<td class="its-td-align center"><input type="text" name="overay_bottom" class="overay_main onlynumber" size="3" maxlength="3"/> px</td>
+				<td class="its-td-align center"><input type="text" name="overay_top" class="overay_main onlynumber" size="3" maxlength="3"/> px</td>
+				<td class="its-td-align center"><input type="text" name="overay_right" class="overay_main onlynumber" size="3" maxlength="3"/> px</td>
+			</tr>
+		</table>
+	</div>
+	<div class="mt10">
+		<table class="info-table-style" width="950px" align="center">
+			<col width="50px"/><col width="50px"/><col width="650px"/><col width="200px"/>
+			<tr>
+				<th class="its-th-align">순서</th>
+				<th class="its-th-align">
+					<span class="btn small cyanblue"><button type="button" onclick="overay_add_func('')">추가</button></span>
+				</th>
+				<th class="its-th-align">노출 정보</th>
+				<th class="its-th-align">노출 조건</th>
+			</tr>
+			<tr>
+				<td class="its-td-align" colspan="4">
+					<div class="overay_container"></div>
+				</td>
+			</tr>
+		</table>
+	</div>
+	<div class="overay_info_bak hide">
+		<div class="overay_items">
+			<ul>
+				<li class="items_li"><img src="/admin/skin/default/images/common/icon_move.gif" align="absmiddle" style="margin-left:5px" class="move"></li>
+				<li class="items_li_2"><span class="overay_del" onclick="overay_remove_func(this);">삭제</span></li>
+				<li class="items_li_3">
+					<select class="overay_info_cell_type" onchange="overay_set_event(this);">
+						<option value="goods_name" opt="0111000000">상품명</option>
+						<option value="summary" opt="0111010000">짧은 설명</option>
+						<option value="brand_title" opt="0111010000">대표 브랜드</option>
+						<option value="brand_title_eng" opt="0111010000">대표 브랜드(영문)</option>
+						<option value="discount" opt="0111101110">정가→판매가</option>
+						<option value="sale_discount" opt="0111101110">정가→(혜택)판매가</option>
+						<option value="consumer_price" opt="011110000">정가</option>
+						<option value="price" opt="0111100000">판매가</option>
+						<option value="sale_price" opt="0111100000">(혜택)판매가</option>
+						<option value="discount_per" opt="0111000001">할인율</option>
+						<option value="shpping_free" opt="0111010000">무료배송</option>
+						<option value="event_time" opt="0111000000">단독이벤트 남은시간</option>
+						<option value="event_cnt" opt="0111000000">단독이벤트 판매수량</option>
+						{?eventpage}
+						<option value="event_text" opt="0111000000">이벤트내용</option>
+						{/}
+						<option value="related_goods" opt="0000000000">관련상품</option>
+						<!--{ ? serviceLimit('H_AD') }-->
+						<option value="provider_name" opt="0111010000">판매자명</option>
+						<!--{ / }-->
+						<option value="line" opt="0100000000">구분선</option>
+						<option value="direct" opt="1111000000">직접입력</option>
+					</select>
+					<input type="text" name="overay_text" class="line hide opt0" style="width:90px"/>
+					<input type="text" name="overay_font_color" class="colorpicker_ready hide opt1" value="#000000"/>
+					<select name="overay_font_size" class="hide opt2">
+						<option value="">크기</option>
+						<option value="7">7</option>
+						<option value="8">8</option>
+						<option value="9">9</option>
+						<option value="10">10</option>
+						<option value="11">11</option>
+						<option value="12">12</option>
+					</select>
+					<span type="checkbox" name="overay_font_weight" class="font_weight hide opt3" onclick="font_weight_use_chk(this)">A</span>
+					<span name="overay_line_through" class="font_line_through font_weight hide opt4" onclick="font_weight_use_chk(this)">A</span>
+					<select name="overay_bracket" class="hide opt5">
+						<option value="">괄호</option>
+						<option value="[]">[]</option>
+						<option value="()">()</option>
+						<option value="<>">&lt;&gt;</option>
+						<option value="{}">{}</option>
+					</select>
+					<input name="overay_discount_color" type="text" class="colorpicker_ready hide opt6" value="#000000"/>
+					<select name="overay_discount_font_size" class="hide opt7">
+						<option value="">크기</option>
+						<option value="7">7</option>
+						<option value="8">8</option>
+						<option value="9">9</option>
+						<option value="10">10</option>
+						<option value="11">11</option>
+						<option value="12">12</option>
+					</select>
+					<span name="overay_discount_font_weight" class="font_weight hide opt8" onclick="font_weight_use_chk(this)">A</span>
+					<label class="hide opt9">
+						할인율 <input type="text" name="overay_discount_per" class="overay_discount_per" size="3" maxlength="3"/> % 이상
+						<span class="dicount_per_detail">
+							└
+							<select name="overay_discount_bg_color" class="overay_discount_bg_color">
+								<option value="">배경색 미사용</option>
+								<option value="1">배경색 사용</option>
+							</select>
+							<span>
+								<select name="overay_discount_position" class="overay_discount_position">
+									<option value="right">우측</option>
+									<option value="left">좌측</option>
+								</select>
+								<input type="text" name="overay_discount_per_color" class="overay_discount_per_color colorpicker_ready" value="#000000"/>
+								<input type="text" name="overay_discount_opacity" class="overay_discount_opacity" size="3" maxlength="3"/> %
+							</span>
+						</span>
+					</label>
+				</li>
+				<li class="items_li_4">
+					<span class="overay_desc desc_discount_per hide">설정된 할인율 이상일 때</span>
+					<span class="overay_desc desc_shipping hide">기본배송비가 무료인 상품</span>
+					<span class="overay_desc desc_event hide">현재 진행중인 단독이벤트 상품</span>
+				</li>
+			</ul>
+		</div>
+	</div>
+	<div class="mt10 center">
+		<span class="btn medium cyanblue"><button type="button" onclick="overay_apply()">확인</button></span>
+	</div>
+</div>
+<div id="icon_replace_info" class="hide">
+	<table class="info-table-style" width="100%" align="center">
+		<tr>
+			<th class="its-th-align center">치환코드</th>
+			<th class="its-th-align center">치환코드</th>
+		</tr>
+		<tr>
+			<td class="its-td-align center">{{'discount'}}</td>
+			<td class="its-td-align center">할인율</td>
+		</tr>
+		<tr>
+			<td class="its-td-align center">{{'brand'}}</td>
+			<td class="its-td-align center">대표 브랜드명</td>
+		</tr>
+		<tr>
+			<td class="its-td-align center">{{'brandeng'}}</td>
+			<td class="its-td-align center">대표 브랜드 영문명</td>
+		</tr>
+		<tr>
+			<td class="its-td-align center">{{'bestnum'}}</td>
+			<td class="its-td-align center">순위 (오름 차순)</td>
+		</tr>
+	</table>
+</div>
+<div id="image_deco_favorite" class="hide">
+	<input type="hidden" id="favorite_type" value=""/>
+	<input type="hidden" id="favorite_act" value=""/>
+	<input type="hidden" id="favorite_key" value=""/>
+	<input type="hidden" id="favorite_platform" value=""/>
+	<table class="design-simple-table-style" width="100%" align="center">
+		<tr>
+			<th class="dsts-th">생성일(수정일)</th>
+			<td class="dsts-td left favorite_date">자동</td>
+		</tr>
+		<tr>
+			<th class="dsts-th">타이틀</th>
+			<td class="dsts-td left"><input type="text" name="favorite_title" size="50"/></td>
+		</tr>
+		<tr>
+			<th class="dsts-th">설명</th>
+			<td class="dsts-td left"><textarea name="favorite_desc" cols="48" rows="10"></textarea></td>
+		</tr>
+	</table>
+	<div class="mt10 center">
+		<span class="btn medium cyanblue"><button type="button" onclick="image_deco_favorite_save(this)">저장</button></span>
+	</div>
+</div>

@@ -1,0 +1,151 @@
+<script type="text/javascript">
+
+var marketObj	= {marketsObj};
+var searchObj	= {search};
+
+//객체동결(변경금지)
+Object.freeze(marketObj);
+Object.freeze(searchObj);
+</script>
+
+
+<script type="text/javascript">
+
+var reloaded = false;
+
+$(document).ready(function() {
+
+	if (reloaded === true)
+		return;
+
+	reloaded = true;
+
+	$("#chkAll").click(function(){
+		if($(this).attr("checked")){
+			$(".chk").attr("checked",true).change();
+		}else{
+			$(".chk").attr("checked",false).change();
+		}
+	});
+
+	$("#delete_btn").off('click').click(function(){
+		var cnt = $("input:checkbox[name='seq[]']:checked").length;
+		if(cnt<1){
+			openDialogAlert("삭제할 필수정보를 선택해 주세요.");
+			return;
+		}
+
+		var btnOpt		= {'yesMsg':'[예] 삭제','noMsg':'[아니오] 취소'}
+		openDialogConfirm("선택한 필수정보를 삭제 시키겠습니까?<br/>", 320, 180,function(){
+			var seq = $("input:checkbox[name='seq[]']:checkbox:checked").map(function(){
+				return this.value;
+			}).get().join(',');
+
+			$.ajax({
+				type: "post",
+				url: "../market_connector_process/add_info_delete",
+				data: {'seq':seq},
+				success: function(){
+					openDialogAlert("삭제되었습니다.", 0, 0, function(){location.reload();});
+				}
+			});
+		},function(){}, btnOpt);
+	});
+
+	if (searchObj.limit > 0) {
+		var limitText	= $('#limit > option[value="' + searchObj.limit + '"]').text();
+		$('.drop_multi_main > a').text(limitText);
+	}
+});
+
+function deleteAddInfo(addInfoIdx) {
+	$(".chk").attr("checked",false);
+	$(".chk[value='" + addInfoIdx + "']").attr("checked", true);
+	$("#delete_btn").trigger('click');
+}
+
+function openAddInfo(market, seq){
+	window.location.href	= './market_setting?market=' + $('#market').val() + '&sellerId=' + $('#sellerId').val() + '&add_info_seq=' + seq + '&pageMode=AddInfoRegistSet';
+}
+
+function registAddInfo() {
+	window.location.href	= './market_setting?market=' + $('#market').val() + '&sellerId=' + $('#sellerId').val() + '&pageMode=AddInfoRegistSet';
+}
+
+function movePage(page) {
+	$('#page').val(page);
+	$('#addInfoForm').submit();
+}
+</script>
+
+
+<div class="th-setting">필수정보 설정</div>
+<div class="market_setting">
+	<div class="th-title">
+		<span class="btn medium black"><button type="button" onclick="registAddInfo()">+ 새 필수정보</button></span>
+		<span class="btn medium gray"><button type="button"id="delete_btn">삭제</button></span>
+	</div>
+	<!-- 검색폼 : 시작 -->
+	<form name="addInfoForm" id="addInfoForm">
+		<input type="hidden" name="totalCount" id="totalCount" value="0" />
+		<input type="hidden" name="page" id="page" value="1" />
+		<input type="hidden" name="market" id="market" value="{market}" />
+		<input type="hidden" name="sellerId" id="sellerId" value="{sellerId}" />
+		<input type="hidden" name="pageMode" id="pageMode" value="{pageMode}" />
+		<ul class="sst-skin-wrap pdt5 pdb10">
+		<li>
+			<input type="text" name="keyword" value="{=htmlspecialchars(sc.keyword)}" title="템플릿명" />
+			<span class="btn medium"><button type="button" onClick="movePage(1)">검색</button></span>
+		</li>
+		<li>
+			<span class="search-form-container">
+				<select name="limit" id="limit" onChange="movePage(1)" style="width:100px;">
+					<option value="3">3개씩 보기</option>
+					<option value="10">10개씩 보기</option>
+					<option value="15" selected>15개씩 보기</option>
+					<option value="50">50개씩 보기</option>
+					<option value="100">100개씩 보기</option>
+					<option value="200">200개씩 보기</option>
+				</select>
+			</span>
+		</li>
+	</ul>
+		<table class="info-table-style" width="100%" cellpadding="0" cellspacing="0">
+			<caption>필수정보 설정</caption>
+			<colgroup>
+				<col width="5%" /><col /><col /><col width="15%" /><col width="15%" />
+			</colgroup>
+			<thead>
+			<tr>
+				<th scope="col" class="its-th-align"><input type="checkbox" class="allCheckBtn" /></th>
+				<th scope="col" class="its-th-align">템플릿명</th>
+				<th scope="col" class="its-th-align">카테고리</th>
+				<th scope="col" class="its-th-align">변경일</th>
+				<th scope="col" class="its-th-align">관리</th>
+			</tr>
+			</thead>
+			<tbody>
+			<!--{ @ list }-->
+			<tr class="list-row">
+				<td class="its-td-align center"><input type="checkbox" class="chk" name="seq[]" value="{.seq}" /></td>
+				<td class="its-td">{.add_info_title}</td>
+				<td class="its-td">{.fullCategoryName}</td>
+				<td class="its-td-align center">{.registered_time}</td>
+				<td class="its-td-align center">
+					<span class="btn small"><button type="button" onClick="openAddInfo('{.market}', {.seq});">수정</button></span>
+					<span class="btn small"><button type="button" onClick="deleteAddInfo({.seq});">삭제</button></span>
+				</td>
+			</tr>
+			<!--{ : }-->
+			<tr class="list-row">
+				<td class="its-td-align center" colspan="5">
+					{? sc.keyword}'{sc.keyword}' 검색된 오픈마켓 필수정보가 없습니다.{ : }등록된 오픈마켓 필수정보가 없습니다.{ / }
+				</td>
+			</tr>
+			<!--{ / }-->
+			</tbody>
+		</table>
+	</form>
+</div>
+<!-- 페이징 -->
+<div class="paging_navigation" style="margin:auto;">{paging}</div>

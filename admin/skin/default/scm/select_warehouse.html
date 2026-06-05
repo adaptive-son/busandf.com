@@ -1,0 +1,292 @@
+<script type="text/javascript">
+<!--{ ? goodsinfoSelector }-->
+// 창고 재고 추출
+if	( typeof get_warehouse_stock != 'function'){
+	function get_warehouse_stock(whSeq){
+		var get_stock_status	= false;
+		var params				= [];
+		$("{goodsinfoSelector}").each(function(){
+			if	($(this).val()){
+				get_stock_status	= true;
+				params.push({name:'optioninfo[]',value:$(this).val()});
+			}
+		});
+		params.push({name:'shopSno',value:'{shopSno}'});
+		params.push({name:'whSeq',value:whSeq});
+		if	(get_stock_status){
+			$.ajax({
+				'type'		: 'post',
+				'url'		: '/scm/request_getstock',
+				'data'		: params,
+				'success'	: function(result){
+					if	(result){
+						set_warehouse_stock($.parseJSON(result));
+					}
+				}
+			});
+		}
+	}
+}
+
+// 재고 적용
+if	( typeof set_warehouse_stock != 'function'){
+	function set_warehouse_stock(data){
+
+		var whName	= '';
+		var cnt		= data.length;
+		if	(cnt > 0){
+			// 창고명 추출
+			for	( var i = 0; i < cnt; i++){
+				if	(data[i].wh_name){
+					whName	= data[i].wh_name;
+					break;
+				}
+			}
+
+			var auto_warehousing	= 0;
+			var default_ea			= 0;
+			var ea					= 0;
+			var supply_price		= 0;
+			var stock_list			= {};
+			for	( var i = 0; i < cnt; i++){
+				ea					= 0;
+				supply_price		= 0;
+				auto_warehousing	= 0;
+				if	(data[i].ea > 0)				ea					= data[i].ea;
+				if	(data[i].supply_price > 0)		supply_price		= data[i].supply_price;
+				if	(data[i].auto_warehousing > 0)	auto_warehousing	= data[i].auto_warehousing;
+				
+				stock_list[data[i].optioninfo]	= parseInt(ea, 10);
+
+				<!--{ ? disStockSelector }-->
+				// text 기반 노출용 재고
+				$("{goodsinfoSelector}[value='" + data[i].optioninfo + "']").closest('{lineTag}').find('{disStockSelector}').html(comma(ea));
+				<!--{ / }-->
+				<!--{ ? stockSelector }-->
+				// input 기반 form용 재고
+				$("{goodsinfoSelector}[value='" + data[i].optioninfo + "']").closest('{lineTag}').find("{stockSelector}").val(ea);
+				<!--{ / }-->
+				<!--{ ? autoWhSelector }-->
+				$("{goodsinfoSelector}[value='" + data[i].optioninfo + "']").closest('{lineTag}').find("{autoWhSelector}").val(auto_warehousing);
+				<!--{ / }-->
+				<!--{ ? supplyPriceSelector }-->
+				// 평균 매입가
+				$("{goodsinfoSelector}[value='" + data[i].optioninfo + "']").closest('{lineTag}').find("{supplyPriceSelector}").val(supply_price);
+				<!--{ / }-->
+				<!--{ ? disSupplyPriceSelector }-->
+				// 평균 매입가
+				$("{goodsinfoSelector}[value='" + data[i].optioninfo + "']").closest('{lineTag}').find("{disSupplyPriceSelector}").html(supply_price);
+				<!--{ / }-->
+				<!--{ ? eaSelector }-->
+				// 재고에 따른 출고 수량 입력 input 제어
+				if	(ea > 0 || auto_warehousing){
+					<!--{ ? eaDefaultValSelector }-->
+					$("{goodsinfoSelector}[value='" + data[i].optioninfo + "']").each(function(){
+						default_ea	= $(this).closest('{lineTag}').find('{eaDefaultValSelector}').val();
+						if	(default_ea > 0){
+							$(this).closest('{lineTag}').find('{eaSelector}').val(default_ea).attr('disabled', false);
+						}else{
+							$(this).closest('{lineTag}').find('{eaSelector}').val('0').attr('disabled', true);
+						}
+					});
+					<!--{ : }-->
+					$("{goodsinfoSelector}[value='" + data[i].optioninfo + "']").closest('{lineTag}').find('{eaSelector}').val(default_ea).attr('disabled', false);
+					<!--{ / }-->
+					if (auto_warehousing){
+						<!--{ ? disStockSelector }-->
+						// text 기반 노출용 재고
+						$("{goodsinfoSelector}[value='" + data[i].optioninfo + "']").closest('{lineTag}').find('{disStockSelector}').css('color', 'red').html('공급처 배송 (재고 : ' + comma(ea) + ')');
+						<!--{ / }-->
+					}
+				}else{
+					$("{goodsinfoSelector}[value='" + data[i].optioninfo + "']").closest('{lineTag}').find('{eaSelector}').val('0').attr('disabled', true);
+				}
+				<!--{ / }-->
+				<!--{ ? whNameSelector }-->
+				// 창고명
+				$("{goodsinfoSelector}[value='" + data[i].optioninfo + "']").closest('{lineTag}').find("{whNameSelector}").html(data[i].wh_name);
+				<!--{ / }-->
+				<!--{ ? locCodeSelector }-->
+				// 로케이션 코드
+				var org_location_code = $("{goodsinfoSelector}[value='" + data[i].optioninfo + "']").closest('{lineTag}').find("{locCodeInputer}").attr("org_location_code");
+				var org_wh_seq = '{defaultValue}';
+				if( org_wh_seq == data[i].wh_seq && org_location_code ) {
+					$("{goodsinfoSelector}[value='" + data[i].optioninfo + "']").closest('{lineTag}').find("{locCodeSelector}").html(org_location_code);
+				}else{
+				$("{goodsinfoSelector}[value='" + data[i].optioninfo + "']").closest('{lineTag}').find("{locCodeSelector}").html(data[i].location_code);
+				}
+				<!--{ / }-->
+				<!--{ ? locCodeInputer }-->
+				// 로케이션 코드
+				var org_location_code = $("{goodsinfoSelector}[value='" + data[i].optioninfo + "']").closest('{lineTag}').find("{locCodeInputer}").attr("org_location_code");
+				var org_wh_seq = '{defaultValue}';
+				if( org_wh_seq == data[i].wh_seq && org_location_code ) {
+					$("{goodsinfoSelector}[value='" + data[i].optioninfo + "']").closest('{lineTag}').find("{locCodeInputer}").val(org_location_code);
+				}else{
+				$("{goodsinfoSelector}[value='" + data[i].optioninfo + "']").closest('{lineTag}').find("{locCodeInputer}").val(data[i].location_code);
+				}
+				<!--{ / }-->
+				<!--{ ? locPositionSelector }-->
+				// 로케이션 위치
+				$("{goodsinfoSelector}[value='" + data[i].optioninfo + "']").closest('{lineTag}').find("{locPositionSelector}").html(data[i].location_position);
+				<!--{ / }-->
+				<!--{ ? locPositionInputer }-->
+				// 로케이션 위치
+				var org_location_position = $("{goodsinfoSelector}[value='" + data[i].optioninfo + "']").closest('{lineTag}').find("{locPositionInputer}").attr("org_location_position");
+				var org_wh_seq = '{defaultValue}';
+				if( org_wh_seq == data[i].wh_seq && org_location_position ) {
+					$("{goodsinfoSelector}[value='" + data[i].optioninfo + "']").closest('{lineTag}').find("{locPositionInputer}").val(org_location_position);
+				}else{
+				$("{goodsinfoSelector}[value='" + data[i].optioninfo + "']").closest('{lineTag}').find("{locPositionInputer}").val(data[i].location_position);
+				}
+				<!--{ / }-->
+				<!--{ ? badstockSelector }-->
+				// 불량재고
+				$("{goodsinfoSelector}[value='" + data[i].optioninfo + "']").closest('{lineTag}').find("{badstockSelector}").html(data[i].badea);
+				<!--{ / }-->
+				<!--{ ? showhideSelector }-->
+				// show, hide 처리
+				if	(data[i].wh_seq > 0){
+					$("{goodsinfoSelector}[value='" + data[i].optioninfo + "']").closest('{lineTag}').find("{showhideSelector}").show();
+				}else{
+					$("{goodsinfoSelector}[value='" + data[i].optioninfo + "']").closest('{lineTag}').find("{showhideSelector}").hide();
+				}
+				<!--{ / }-->
+				<!--{ ? showhideSelectorReverse }-->
+				// show, hide 처리
+				if	(data[i].wh_seq > 0){
+					$("{goodsinfoSelector}[value='" + data[i].optioninfo + "']").closest('{lineTag}').find("{showhideSelectorReverse}").hide();
+				}else{
+					$("{goodsinfoSelector}[value='" + data[i].optioninfo + "']").closest('{lineTag}').find("{showhideSelectorReverse}").show();
+				}
+				<!--{ / }-->
+				<!--{ ? showhideSelectorLocation }-->
+				// show, hide 처리
+				if	(data[i].location_position){
+					$("{goodsinfoSelector}[value='" + data[i].optioninfo + "']").closest('{lineTag}').find("{showhideSelectorLocation}").show();
+				}else{
+					$("{goodsinfoSelector}[value='" + data[i].optioninfo + "']").closest('{lineTag}').find("{showhideSelectorLocation}").hide();
+				}
+				<!--{ / }-->
+				<!--{ ? showhideSelectorReverseLocation }-->
+				// show, hide 처리
+				if	(data[i].location_position){
+					$("{goodsinfoSelector}[value='" + data[i].optioninfo + "']").closest('{lineTag}').find("{showhideSelectorReverseLocation}").hide();
+				}else{
+					$("{goodsinfoSelector}[value='" + data[i].optioninfo + "']").closest('{lineTag}').find("{showhideSelectorReverseLocation}").show();
+				}
+				<!--{ / }-->
+
+				<!--{ ? whInfoSelector }-->
+				var whinfoStr	= '{whInfoSkinStr}';
+				if	(whinfoStr){
+					if	(data[i].wh_seq > 0){
+						var loc_code = '';
+						if(data[i].location_code){
+							loc_code = '('+data[i].location_code+')';
+						}
+						whinfoStr	= whinfoStr.replace('[:WH_NAME:]', data[i].wh_name);
+						whinfoStr	= whinfoStr.replace('([:LOC_CODE:])', loc_code);
+						whinfoStr	= whinfoStr.replace('[:LOC_POS:]', data[i].location_position);
+						whinfoStr	= whinfoStr.replace('[:STOCK:]', ea);
+						whinfoStr	= whinfoStr.replace('[:BAD_STOCK:]', data[i].badea);
+					}else{
+						whinfoStr	= '';
+						if	(whName){
+							whinfoStr	= whName + '에 입고된 내역이 없습니다.';
+						}
+					}
+				}
+				$("{goodsinfoSelector}[value='" + data[i].optioninfo + "']").closest('{lineTag}').find("{whInfoSelector}").html(whinfoStr);
+				<!--{ / }-->
+			}
+			
+			<!--{ ? exportMode == 'Y' }-->
+			var exportStock		= {};
+			$('.optioninfo').each(function() {
+				if (stock_list.hasOwnProperty(this.value)){
+					exportCodeTmp	= this.name.match(/([D|B][0-9]+)/);
+					esportCode		= exportCodeTmp[0];
+					if (exportStock.hasOwnProperty(esportCode))
+						exportStock[esportCode]		+= stock_list[this.value];
+					else
+						exportStock[esportCode]		= stock_list[this.value];
+				}
+
+			});
+			
+			for (exportCode in exportStock) {
+				$('.total_stock_' + exportCode).html(comma(exportStock[exportCode]));
+			}
+			<!--{ / }-->
+		}
+	}
+}
+<!--{ / }-->
+// 패키지 보낼 수량 체크
+function set_package_whstock(trObj){
+	var stock = 0;
+	var whstockObj = '';
+	var whstock = 0;
+	var whstock_unit = 0;
+
+	trObj.each(function(){
+		whstockObj =  $(this).find("input.whstock");
+		whstock = whstockObj.val();
+		whstock_unit = whstockObj.val() / whstockObj.attr('unit');
+		$(this).find(".stock").html(whstock);
+		if( stock == 0 || stock > whstock){
+			stock = whstock;
+		}
+	});
+
+	return stock;
+}
+
+$(document).ready(function(){
+	if	(!aleadyLoad){
+		var aleadyLoad	= true;
+		<!--{ ? goodsinfoSelector && defaultValue }-->
+		get_warehouse_stock('{defaultValue}');
+		<!--{ / }-->
+	}
+
+	<!--{ ? stockSelector && eaSelector }-->
+	$('{eaSelector}').unbind('keyup');
+	$('{eaSelector}').bind('keyup', function(){
+		var stockObj	= $(this).closest('{lineTag}').find("{stockSelector}");
+		var stock		= 0;
+		if	(stockObj.val() > 0)	stock	= stockObj.val();
+		if	(stockObj.text() > 0)	stock	= stockObj.text();
+		var ea			= $(this).val();
+
+		// 패키지 보낼 수량 체크
+		var packageGrouppingKey = $(this).closest('td').find("input[name='package_grouping_key[]']").val();
+		var trObj = $(this).closest("table").find("tr." + packageGrouppingKey);
+
+		if(trObj.html()){
+			stock = set_package_whstock(trObj);
+			$(this).closest('{lineTag}').find(".stock").html(stock);
+		}
+
+		ea = parseInt(ea,10);
+		stock = parseInt(stock,10);
+
+		if	(stock < ea){
+			alert('최대 출고가능 재고는 ' + stock + '개 입니다.');
+			return false;
+		}
+	});
+	<!--{ / }-->
+});
+</script>
+{preffixHTML}
+<select {?boxName}name="{boxName}"{/} { ? goodsinfoSelector }onchange="get_warehouse_stock(this.value);"{ / }>
+	{ ? firstOptionTitle }
+	<option value="">{firstOptionTitle}</option>
+	{ / }
+	{ @ warehouses }
+	<option value="{.key_}" { ? defaultValue == .key_ }selected{ / }>{.value_}</option>
+	{ / }
+</select>
+{suffixHTML}

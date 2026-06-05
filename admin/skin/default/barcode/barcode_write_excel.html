@@ -1,0 +1,131 @@
+{ #layout_header }
+<style type="text/css">
+.upload-form	{ margin-bottom:30px; }
+.upload-form .notice {color:red;margin-top:5px;margin-left:35px;}
+.input-upload {margin-top:10px;margin-left:35px;}
+.
+.upload-log {margin-top:40px;width:100%;}
+.upload-notice {margin-top:20px;width:100%;}
+.excel-upload-table { width:100%;border-top:1px solid #dadada;border-left:1px solid #dadada; }
+.excel-upload-table th {border-bottom:1px solid #dadada;border-right:1px solid #dadada; background-color:#f1f1f1;height:28px;line-height:28px;text-align:center;padding:0 5px;} 
+.excel-upload-table td {border-bottom:1px solid #dadada;border-right:1px solid #dadada;background-color:#ffffff; height:25px;line-height:25px;text-align:left;padding-left:5px;}
+.highlight-text {margin-top:15px;font-weight:bold;color:red;}
+.amplify-text {margin-top:-8px;font-weight:normal;}
+
+.btn_add_excel { width: 20px; height: 20px; font-size: 11pt }
+</style>
+<script type="text/javascript">
+	$(document).ready(function(){
+		$('.btn_add_excel').click(function(){
+			var divObj = $('.input-upload > div:first-child').clone();
+			var btnObj = $(divObj).find('.btn_add_excel');
+
+			$(btnObj).text("-");
+			$(btnObj).click(function(){
+				$(this).closest('div').remove();
+			});
+
+			$('.input-upload').append(divObj);
+		});
+	});
+
+	// 업로드 폼 submit
+	function excel_upload(){
+		if	(!$("input[name='barcode_excel_file[]']").val()){
+			openDialogAlert('업로드할 파일이 없습니다.', 400, 150);
+			return false;
+		}
+
+		//loadingStart();
+		$("form#excelUpload").submit();
+	}
+
+	// log 파일 다운로드
+	function download_log_file(obj){
+		var f	= $(obj).text();
+		if	(!f){
+			openDialogAlert('로그파일명이 없습니다.', 400, 150);
+			return false;
+		}
+
+		actionFrame.location.replace('../barcode_process/excel_log_download?f=' + f);
+	}
+
+</script>
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar">
+
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2>바코드 등록(엑셀)</h2>
+		</div>
+
+		<!-- 좌측 버튼 -->
+		<ul class="page-buttons-left">
+			<li><a href="catalog"><span class="btn large"><button>바코드 출력</button></span></a></li>
+		</ul>
+
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right">			
+			<li><span class="btn large"><button name="excel_upload" onclick="excel_upload();">업로드</button></span></li>
+		</ul>
+
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+<div class="item-title">.xls 형식으로 저장된 파일 업로드 → 바코드 일괄 등록/수정 </div>
+<div class="upload-form">
+	<form name="excelUpload" id="excelUpload" method="post" action="../barcode_process/set_barcode_data_excel" enctype="multipart/form-data"  target="actionFrame">
+	<input type="hidden" name="goods_kind" value="{kind}" />
+	<div class="input-upload">
+		<div style="margin-bottom: 5px;">
+			<button type="button" class="btn_add_excel">+</button>
+			<input type="file" name="barcode_excel_file[]" style="height:20px;" />
+		</div>
+	</div>
+	<div class="notice">[주의] <b>'Excel 97 - 2003 통합 문서'</b>로 저장하셔야 합니다.</div>
+	<div class="notice"><span class="btn small" id="barcode_info"><button type="button">바코드 정보 입력방법</button></span></div>
+	</form>
+</div>
+
+<div class="upload-log">
+	<div class="item-title">처리 로그 (최근 10개)</div>
+
+	<table class="excel-upload-table" cellpadding="0" cellspacing="0" border="0">
+	<colgroup>
+		<col width="150" />
+		<col width="100" />
+		<col />
+		<col />
+	</colgroup>
+	<thead>
+	<tr>
+		<th>처리 일시</th>
+		<th>아이피</th>
+		<th>업로드 파일</th>
+		<th>실패 로그</th>
+		<th>성공 로그</th>
+	</tr>
+	</thead>
+	<tbody>
+	<!--{ @ logs }-->
+	<tr>
+		<td>{.upload_date}</td>
+		<td>{.uploader_ip}</td>
+		<td>{.upload_filename}</td>
+		<td class="hand" onclick="download_log_file(this);">{.result_failed}</td>
+		<td class="hand" onclick="download_log_file(this);">{.result_success}</td>
+	</tr>
+	<!--{ : }-->
+	<tr>
+		<td colspan="6" style="text-align:center;">처리 로그가 없습니다.</td>
+	</tr>
+	<!--{ / }-->
+	</tbody>
+	</table>
+</div>
+
+{ #barcode_info_popup }
+{ #layout_footer }

@@ -1,0 +1,863 @@
+{ #layout_header }
+
+<script type="text/javascript" src="/app/javascript/js/admin-goodsaddlayer.js?v=20140309"></script>
+<script type="text/javascript" src="/app/javascript/plugin/jquery.colorpicker.min.js"></script>
+<script type="text/javascript" src="/app/javascript/plugin/custom-color-picker.js"></script>
+<script type="text/javascript">
+	$(document).ready(function() {
+
+		/* 컬러피커 */
+		//$(".colorpicker").customColorPicker();
+
+		$("#labelcodetypeuse").live("click",function(){
+
+			var windowLabelNametitle = "";
+			var windowLabelValuetitle = "";
+			var windowLabelCodetitle = "";
+			if( $(this).attr("checked") ) {
+				labelcodedisplay('color');
+			}else{
+				labelcodedisplay('');
+			}
+		});
+
+		$(".labelcodetypech, .labelcodetypech_s").live("click",function() {
+			if( $(this).attr("checked") ) {
+				labelcodedisplay($(this).val());
+			}else{
+				labelcodedisplay('');
+			}
+		});
+
+		$(".goodscodesettingBtn").click(function(){
+			openDialog('상품 기본코드 자동생성 규칙 설정',"goodscodesettingDiv",{"width":"450","height":"800"});
+		});
+
+		$(".goodscodebatchBtn").click(function(){
+			if(confirm("상품 기본코드 자동생성규칙에 의해 상품의 기본코드를 일괄 업데이트 합니다.\n상품이 많을 경우 시간이 오래 소요됩니다. 일괄 업데이트를 실행하시겠습니까?")){
+				openDialog("일괄 업데이트 실행 <span class='desc'>규칙에 따라 상품코드를 일괄 업데이트 합니다.</span>", "goodscodebatchlay", {"width":400,"height":200});
+				goodscode_update('1');
+			}
+		});
+
+		$(".labelList_goodsaddinfo").sortable();
+		$(".labelList_goodsoption").sortable();
+		$(".labelList_goodssuboption").sortable();
+		$(".goods-color-modify-tbody").sortable();
+		//$(".labelList_goodscode").disableSelection();
+
+		/* 크롬 브라우저 팝업창 띄운 후 sortable 드래그 오류로 추가 leewh 2014-10-01 */
+		if (navigator.userAgent.match(/Chrome/)) {
+			$('html, body').css('overflowY', 'auto');
+		}
+	});
+
+
+	//옵션코드 기간, 날짜, 지역(주소), 색상표 추가작업
+	function labelcodedisplay(codetype) {
+		var codesplit = codetype;
+		var codetitle = "";
+		var labelplushide = '';
+		$(".labelcodetypech").removeAttr("readonly");
+		$(".labelcodetypech").removeAttr("disabled");
+		$(".labelcodetypech").removeAttr("checked");
+		$(".labelcodetypehelp").removeClass("red");
+		$(".windowlabelnew").hide();
+		$(".labelAddbtn").show();
+
+		switch(codetype) {
+			case 'date':
+				codetitle = "날짜";
+			break;
+			case 'address':
+				codetitle = "지역";
+				windowLabelNametitle = "예시) 제조사";
+				windowLabelValuetitle = "예시) 프랑스";
+				windowLabelCodetitle = "예시) french";
+			break;
+			case 'color':
+				codetitle = "색상표";
+				windowLabelNametitle = "예시) 색상";
+				windowLabelValuetitle = "예시) dark blue";
+				windowLabelCodetitle = "예시) dblue";
+			break;
+			case 'dayauto':
+				labelplushide = 'hide';
+				codetitle = "기간 자동 결정";
+				$(".labelAddbtn").hide();
+			break;
+			case 'dayinput':
+				labelplushide = 'hide';
+				codetitle = "기간 수동 결정";
+			break;
+		}
+		if( $("input[name=windowLabelSeq]").val() ) {//수정시 특수정보 설정불가
+			$("#labelcodetypeuse").attr("readonly","readonly");
+			$("#labelcodetypeuse").attr("disabled","disabled");
+			if(codetype){
+				$("#labelcodetype_"+codesplit).removeAttr("readonly");
+				$("#labelcodetype_"+codesplit).removeAttr("disabled");
+				$("#labelcodetype_"+codesplit).attr("checked",'checked');
+				$("#labelcodetype_"+codesplit).parent().find(".labelcodetypehelp").addClass("red");
+				$("#windowlabelnewtitle").text(codetitle);
+				$(".windowlabelnew"+codesplit).show();
+				if(labelplushide == 'hide') $(".labelAddbtn").hide();
+
+				$(".labelcodetypech").attr("readonly","readonly");
+				$(".labelcodetypech").attr("disabled","disabled");
+				$(".labelcodetypech_s").attr("readonly","readonly");
+				$(".labelcodetypech_s").attr("disabled","disabled");
+			}else{
+				$("#windowlabelnewtitle").text("없음");
+				$(".labelcodetypech").attr("readonly","readonly");
+				$(".labelcodetypech").attr("disabled","disabled");
+				$(".labelcodetypech").removeAttr("checked");
+				$(".labelcodetypech_s").attr("readonly","readonly");
+				$(".labelcodetypech_s").attr("disabled","disabled");
+				$(".labelcodetypech_s").removeAttr("checked");
+			}
+		}else{
+			$("#labelcodetypeuse").removeAttr("readonly");
+			$("#labelcodetypeuse").removeAttr("disabled");
+			if(codetype){
+				$("#labelcodetype_"+codesplit).removeAttr("readonly");
+				$("#labelcodetype_"+codesplit).removeAttr("disabled");
+				$("#labelcodetype_"+codesplit).attr("checked",'checked');
+				$("#labelcodetype_"+codesplit).parent().find(".labelcodetypehelp").addClass("red");
+				$("#windowlabelnewtitle").text(codetitle);
+				$(".windowlabelnew"+codesplit).show();
+				if(labelplushide == 'hide') $(".labelAddbtn").hide();
+			}else{
+				$("#windowlabelnewtitle").text("없음");
+				$(".labelcodetypech").attr("readonly","readonly");
+				$(".labelcodetypech").attr("disabled","disabled");
+				$(".labelcodetypech").removeAttr("checked");
+				$(".labelcodetypech_s").attr("readonly","readonly");
+				$(".labelcodetypech_s").attr("disabled","disabled");
+				$(".labelcodetypech_s").removeAttr("checked");
+			}
+		}
+
+	}
+
+	function img_view(str){
+
+		if(str != ""){
+			$("#imgView").html("<img src='"+str+"'>");
+			$("#imgView").show();
+		}
+
+	}
+
+	function colorpickerlay(){
+		/* 컬러피커 */
+		$(".colorpicker").customColorPicker();
+	}
+
+	var remainsec = 3;
+	function refresh()
+	{
+		remainsec--;
+		if (remainsec == 0)
+		{
+			var nextpage		= $('#nextpage').val();
+
+			if(parseInt(nextpage) > 0) {
+				getAjaxOfflineList(nextpage);
+				remainsec= 3;
+				refresh();
+			}else{
+				clearTimeout(timerid);
+				$("#totalpagelayer").hide();
+				$("#offlinelayfinish").show();
+				//$("#totalcountlay").html(" 총 "+ setComma(data.totalcount) +" 건 ");
+			}
+			return false;
+		}
+		$('#sec_layer').html(remainsec);
+		timerid = setTimeout("refresh()" , 1000);
+	}
+
+	// 상품코드 일괄 업데이트
+	function goodscode_update(page){
+		$.ajax({
+			url : '../goods_process/batch_goodscode_all',
+		   'data' : {'page':page},
+			'type' : 'get',
+			'dataType': 'json',
+			'success' : function(data){
+				if(data.status == 'FINISH'){
+					openDialogAlert("일괄 업데이트가 완료되었습니다.",'400','140',function(){$(".totalpagelayer").hide();
+					$(".goodscodefinish").show();
+					document.location.reload();});
+				}else if(data.status == 'NEXT'){
+					setTimeout("goodscode_update("+data.nextpage+")" , 1000);
+				}
+				$("#nowpage").text(page);
+			}
+		});
+	}
+
+	//기본코드 자동생성 원리 팝업 2016.04.22 pjw
+	function popupBarcodeInfo(){
+		openDialog('기본코드 자동생성 원리', 'code_auto_popup', {'width':900, 'height':300})
+	}
+</script>
+<style>
+	/*레이어팝업*/
+	.layer_pop {border:3px solid #618298; background:#fff;}
+	.layer_pop .tit {height:45px; font:14px Dotum; letter-spacing:-1px; font-weight:bold; color:#003775; background:#ebf4f2; border-bottom:1px solid #d8dee3; padding:0 10px; border-right:0;}
+	.layer_pop .search_input {border:1px solid #cecece; height:17px;}
+	.layer_pop .left {text-align:left;}
+
+	div.color-item-lay {display:inline-block;margin:0 5px;line-height:27px;}
+	div.color-item-lay li.color-name {display:inline-block;vertical-align:top;padding-top:1px;}
+	div.color-item-lay li.color-code {display:inline-block;vertical-align:top;padding-top:1px;}
+	.color-box {display:inline-block;border:1px solid #ccc; width:18px; height:18px; }
+</style>
+
+<div id="goodscodebatchlay" class="hide">
+<ul class="left-btns clearbox">
+	<li class="left"><div style="margin-top:rpx;">
+	총 <span id="totalcount" style="color:#000000; font-size:11px; font-weight: bold">{totalcount}</span>개(현재 <span id="nowpage" >1</span>/총 <span id="totalpage" >{totalpage}</span>페이지)</div></li>
+</ul>
+<div id="totalpagelayer" class="hidea" >
+<table  style="width:100%">
+<tr height=23><td>&nbsp;&nbsp;&nbsp;<font color=blue><u>창을 닫으면 상품코드 일괄 업데이트가 중단됩니다..</u></font></td></tr>
+<tr height=5><td></td></tr></table>
+</div>
+<div id="goodscodefinish"  class="hide" ><font size=2 color=red><b> 상품코드 일괄 업데이트가 <span id='totalcountlay'></span>완료되었습니다.</b></font>
+</div>
+
+<!-- 서브 레이아웃 영역 : 끝 -->
+</form>
+</div>
+<form name="settingForm" method="post" enctype="multipart/form-data" action="../setting_process/goods" target="actionFrame">
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar" class="gray-bar">
+		{#require_info}
+
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2><span class="darkgray">설정 →</span> 상품 코드</h2>
+		</div>
+
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right">
+			<li><span class="btn large gray"><button onclick="popupBarcodeInfo();" type="button">기본코드 자동생성 원리<span class="arrowright"></span></button></span></li>
+			<li><span class="btn large black"><button type="submit">저장하기<span class="arrowright"></span></button></span></li>
+		</ul>
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+<!-- 서브 레이아웃 영역 : 시작 -->
+<div class="sub-layout-container body-height-resizing">
+
+	<!-- 서브메뉴 탭 : 시작 -->
+	{ #setting_menu }
+	<!-- 서브메뉴 탭 : 끝 -->
+
+	<!-- 서브메뉴 바디 : 시작-->
+	<div class='slc-body-wrap'>
+		<div class="slc-body">
+			<div class="item-title">
+				상품 기본코드 자동생성규칙<span class="desc"  style="font-weight:normal;">&nbsp;&nbsp;상품기본코드 정보를 상품별로 직접 입력할 수도 있지만 미리 등록된 생성규칙에 의해 자동으로 상품 기본코드를 생성할 수 있습니다.</span>
+			</div>
+			<table width="100%" class="joinform-user-table info-table-style">
+				<col width="200" /><col />
+				<tr>
+					<th class="its-th">기본코드 자동생성규칙</th>
+					<td class="its-td red">
+						<!--{ ? goodscodesettingview }-->
+							{goodscodesettingview}
+						<!--{ : }-->
+							<span class="goodscodesettinglay desc" style="font-weight:normal;" >상품코드 자동생성 규칙이 세팅되지 않았습니다. 세팅해 주십시오.</span>
+						<!--{ / }-->
+						<!--{ ? !isplusfreenot }-->
+							<img src="../images/common/btn_upgrade.gif" class="hand" onclick="serviceUpgrade();" align="absmiddle" />
+						<!--{ : }-->
+							<span style="float:right;padding-right:8px;"><span class="btn small black"><button type="button" class="goodscodesettingBtn" code="goodscodesetting" title="기본코드 자동생성규칙 설정" >기본코드 자동생성규칙 설정</button></span></span>
+						<!--{ / }-->
+					</td>
+				</tr>
+				<tr>
+					<th class="its-th">기본코드 일괄 업데이트</th>
+					<td class="its-td">
+						↑위에서 정의된 자동생성규칙에 의해 기본코드를 일괄 업데이트 합니다.
+						{? !isplusfreenot }
+							<img src="../images/common/btn_upgrade.gif" class="hand" onclick="serviceUpgrade();" align="absmiddle" />
+						{:}
+							<span style="float:right;padding-right:8px;"><span class="btn small red"><button type="button" class="goodscodebatchBtn" code="goodscodebatch" title="기본코드 일괄 업데이트 실행" >기본코드 일괄 업데이트 실행</button></span></span>
+						{/}
+					</td>
+				</tr>
+			</table>
+			<br style="line-height:10px;" />
+
+			<input type="hidden"  id="optcoloraddruse" value="{optcoloraddruse}">
+			<input type="hidden" name="windowLabelmaxSeq"  id="windowLabelmaxSeq" value="{? maxseq }{maxseq}{:}0{/}">
+			<input type="hidden" name="windowLabelSeq"  id="windowLabelSeq" value="">
+			<input type="hidden" name="windowLabelId"  id="windowLabelId" value="">
+			<input type="hidden" name="windowLabelnewtype"  id="windowLabelnewtype" value="">
+			<input type="hidden" name="windowLabelNewtypeuse"  id="windowLabelNewtypeuse" value="">
+
+			<table width="100%" border="0">
+				<tr>
+					<td>
+						<div class="item-title">
+							자주 쓰는 추가정보&nbsp;<span  class="desc" style="font-weight:normal;">상품의 추가정보(제조사, 수입자, 원산지 등)를 미리 등록하세요.  체계적으로 추가정보를 관리할 수 있습니다.</span>
+						</div>
+					</td>
+					<td class="top right" width="130">
+					<!--{? !isplusfreenot }-->
+						<img src="../images/common/btn_upgrade.gif" class="hand" onclick="serviceUpgrade();" align="absmiddle" />
+					<!--{ : }-->
+						<span class="btn small black"><button type="button" class="goodscodeBtn" code="goodsaddinfo" title="자주 쓰는 추가정보 생성" windowlabeltitle="추가" >자주 쓰는 추가정보 생성</button></span>
+					<!--{ / }-->
+					<td>
+				</tr>
+			</table>
+			<table width="100%" class="joinform-user-table info-table-style" >
+				<col width="200" /><col width="" /><col width="80" />
+				<tr>
+					<th class="its-th">추가정보</th>
+					<th class="its-th">정보값[코드값]</th>
+					<th class="its-th">&nbsp;</th>
+				</tr>
+				<tbody class="labelList_goodsaddinfo">
+				<!--{? goodsaddinfoloop }-->
+					<!--{@ goodsaddinfoloop }-->
+						<tr class="layer{.codeform_seq} hand {? .base_type == '1' }hide{/}">
+							<td class="its-td  {? .codesetting == 1 } red {/}">{.label_title}<!-- ({.label_id}) --> </td>
+							<td class="its-td"><img src="../images/common/icon_move.gif" style="cursor:pointer"> {.label_view}</td>
+							<td class="its-td">
+								<!--{?  .base_type == '0'  }-->
+									<span class="btn small "><button type="button" class="listJoinBtn"    typeid="goodsaddinfo" value="{.codeform_seq}"  title="추가정보 정보값 및 코드값 수정하기" windowlabeltitle="추가" >수정</button></span>
+								<!--{/}-->
+								<input type="hidden" name="labelItem[goodsaddinfo][{.codeform_seq}][codeform_seq]" value="{.codeform_seq}">
+								<input type="hidden" name="labelItem[goodsaddinfo][{.codeform_seq}][base_type]" value="{.base_type}">
+								<input type="hidden" name="labelItem[goodsaddinfo][{.codeform_seq}][type]" value="{.label_type}">
+								<input type="hidden" name="labelItem[goodsaddinfo][{.codeform_seq}][id]" value="{.label_id}">
+								<input type="hidden" name="labelItem[goodsaddinfo][{.codeform_seq}][name]" value="{.label_title}">
+								<input type="hidden" name="labelItem[goodsaddinfo][{.codeform_seq}][value]" value="{.label_value}">
+								<input type="hidden" name="labelItem[goodsaddinfo][{.codeform_seq}][code]" value="{.label_code}">
+								<input type="hidden" name="labelItem[goodsaddinfo][{.codeform_seq}][default]" value="{.label_default}">
+								<input type="hidden" name="labelItem[goodsaddinfo][{.codeform_seq}][codesetting]" value="{.codesetting}">
+
+								<input type="hidden" name="labelItem[goodsaddinfo][{.codeform_seq}][newtypeuse]" value="{.label_newtypeuse}">
+								<input type="hidden" name="labelItem[goodsaddinfo][{.codeform_seq}][newtype]" value="{.label_newtype}">
+
+								<input type="hidden" name="labelItem[goodsaddinfo][{.codeform_seq}][color]" value="{.label_color}">
+								<input type="hidden" name="labelItem[goodsaddinfo][{.codeform_seq}][zipcode]" value="{.label_zipcode}">
+								<input type="hidden" name="labelItem[goodsaddinfo][{.codeform_seq}][address_type]" value="{.label_address_type}">
+								<input type="hidden" name="labelItem[goodsaddinfo][{.codeform_seq}][address]" value="{.label_address}">
+								<input type="hidden" name="labelItem[goodsaddinfo][{.codeform_seq}][address_street]" value="{.label_address_street}">
+								<input type="hidden" name="labelItem[goodsaddinfo][{.codeform_seq}][addressdetail]" value="{.label_addressdetail}">
+								<input type="hidden" name="labelItem[goodsaddinfo][{.codeform_seq}][biztel]" value="{.label_biztel}">
+								<!--{? .base_type == '0' }-->
+									<span class="btn-minus" onclick="if(confirm('정말로 삭제하시겠습니까?') ) {deleteRow(this);}"><button type="button" title="삭제" ></button></span>
+								<!--{/}-->
+							</td>
+						</tr>
+					<!--{/}-->
+				<!--{/}-->
+				</tbody>
+			</table>
+			<br style="line-height:10px;" />
+
+			<table width="100%" border="0">
+				<tr>
+					<td>
+						<div class="item-title">
+							자주 쓰는 필수옵션&nbsp;<span class="desc" style="font-weight:normal;">상품의 필수옵션(색상, 사이즈 등)를 미리 등록하세요.  체계적으로 필수옵션을 관리할 수 있습니다.</span>
+						</div>
+					</td>
+					<td class="top right" width="130">
+					<!--{? !isplusfreenot }-->
+						<img src="../images/common/btn_upgrade.gif" class="hand" onclick="serviceUpgrade();" align="absmiddle" />
+					<!--{ : }-->
+						<span class="btn small black"><button type="button"  class="goodscodeBtn" code="goodsoption" title="자주 쓰는 필수옵션 생성" windowlabeltitle="필수옵션" >자주 쓰는 필수옵션 생성</button></span>
+					<!--{ / }-->
+					<td>
+				</tr>
+			</table>
+			<table width="100%" class="joinform-user-table info-table-style">
+				<col width="200" /><col width="" /><col width="80" />
+				<tr>
+					<th class="its-th">필수옵션</th>
+					<th class="its-th">정보값[코드값]</th>
+					<th class="its-th">&nbsp;</th>
+				</tr>
+				<tbody class="labelList_goodsoption">
+				<!--{? goodsoptionloop}-->
+					<!--{@ goodsoptionloop}-->
+					<tr class="layer{.codeform_seq} hand">
+						<td class="its-td  {? .codesetting == 1 } red {/}">{.label_title}<!-- ({.label_id}) --> </td>
+						<td class="its-td"><img src="../images/common/icon_move.gif" style="cursor:pointer">{.label_view} </td>
+						<td class="its-td">
+							<span class="btn small "><button type="button" class="listJoinBtn"  typeid="goodsoption"  value="{.codeform_seq}"   title="필수옵션 정보값 및 코드값 수정하기" windowlabeltitle="필수옵션" >수정</button></span>
+							<input type="hidden" name="labelItem[goodsoption][{.codeform_seq}][codeform_seq]" value="{.codeform_seq}">
+							<input type="hidden" name="labelItem[goodsoption][{.codeform_seq}][type]" value="{.label_type}">
+							<input type="hidden" name="labelItem[goodsoption][{.codeform_seq}][id]" value="{.label_id}">
+							<input type="hidden" name="labelItem[goodsoption][{.codeform_seq}][name]" value="{.label_title}">
+							<input type="hidden" name="labelItem[goodsoption][{.codeform_seq}][value]" value="{.label_value}">
+							<input type="hidden" name="labelItem[goodsoption][{.codeform_seq}][code]" value="{.label_code}">
+							<input type="hidden" name="labelItem[goodsoption][{.codeform_seq}][default]" value="{.label_default}">
+
+							<input type="hidden" name="labelItem[goodsoption][{.codeform_seq}][newtypeuse]" value="{.label_newtypeuse}">
+							<input type="hidden" name="labelItem[goodsoption][{.codeform_seq}][newtype]" value="{.label_newtype}">
+							<input type="hidden" name="labelItem[goodsoption][{.codeform_seq}][color]" value="{.label_color}">
+							<input type="hidden" name="labelItem[goodsoption][{.codeform_seq}][zipcode]" value="{.label_zipcode}">
+							<input type="hidden" name="labelItem[goodsoption][{.codeform_seq}][address_type]" value="{.label_address_type}">
+							<input type="hidden" name="labelItem[goodsoption][{.codeform_seq}][address]" value="{.label_address}">
+							<input type="hidden" name="labelItem[goodsoption][{.codeform_seq}][address_street]" value="{.label_address_street}">
+							<input type="hidden" name="labelItem[goodsoption][{.codeform_seq}][addressdetail]" value="{.label_addressdetail}">
+							<input type="hidden" name="labelItem[goodsoption][{.codeform_seq}][biztel]" value="{.label_biztel}">
+							<input type="hidden" name="labelItem[goodsoption][{.codeform_seq}][address_commission]" value="{.label_address_commission}">
+							<input type="hidden" name="labelItem[goodsoption][{.codeform_seq}][date]" value="{.label_date}">
+							<input type="hidden" name="labelItem[goodsoption][{.codeform_seq}][sdayinput]" value="{.label_sdayinput}">
+							<input type="hidden" name="labelItem[goodsoption][{.codeform_seq}][fdayinput]" value="{.label_fdayinput}">
+							<input type="hidden" name="labelItem[goodsoption][{.codeform_seq}][dayauto_type]" value="{.label_dayauto_type}">
+							<input type="hidden" name="labelItem[goodsoption][{.codeform_seq}][sdayauto]" value="{.label_sdayauto}">
+							<input type="hidden" name="labelItem[goodsoption][{.codeform_seq}][fdayauto]" value="{.label_fdayauto}">
+							<input type="hidden" name="labelItem[goodsoption][{.codeform_seq}][dayauto_day]" value="{.label_dayauto_day}">
+
+
+							<input type="hidden" name="labelItem[goodsoption][{.codeform_seq}][codesetting]" value="{.codesetting}">
+							<span class="btn-minus" onclick="if(confirm('정말로 삭제하시겠습니까?') ) {deleteRow(this);}"><button type="button" title="삭제" ></button></span>
+								</td>
+							</tr>
+					<!--{/}-->
+				<!--{/}-->
+				</tbody>
+			</table>
+			<br style="line-height:10px;" />
+
+			<table width="100%" border="0">
+				<tr>
+					<td>
+						<div class="item-title">
+							자주 쓰는 추가구성옵션&nbsp;<span class="desc" style="font-weight:normal;">상품의 추가구성옵션(함께 구매 가능한 상품)를 미리 등록하세요.  체계적으로 추가구성옵션을 관리할 수 있습니다.</span>
+						</div>
+					</td>
+					<td class="top right" width="130">
+					<!--{? !isplusfreenot }-->
+						<img src="../images/common/btn_upgrade.gif" class="hand" onclick="serviceUpgrade();" align="absmiddle" />
+					<!--{ : }-->
+						<span class="btn small black"><button type="button" class="goodscodeBtn" code="goodssuboption" title="자주 쓰는 추가구성옵션 생성" windowlabeltitle="추가구성옵션" >자주 쓰는 추가구성옵션 생성</button></span>
+					<!--{ / }-->
+					<td>
+				</tr>
+			</table>
+			<table width="100%" class="joinform-user-table info-table-style">
+				<col width="200" /><col width="" /><col width="80" />
+				<tr>
+					<th class="its-th">추가구성옵션</th>
+					<th class="its-th">정보값[코드값]</th>
+					<th class="its-th">&nbsp;</th>
+				</tr>
+				<tbody class="labelList_goodssuboption">
+				<!--{? goodssuboptionloop}-->
+					<!--{@ goodssuboptionloop}-->
+					<tr class="layer{.codeform_seq} hand">
+						<td class="its-td  {? .codesetting == 1 } red {/}">{.label_title}<!-- ({.label_id})  --></td>
+						<td class="its-td"><img src="../images/common/icon_move.gif" style="cursor:pointer">{.label_view}</td>
+						<td class="its-td">
+							 <span class="btn small "><button type="button" class="listJoinBtn"  typeid="goodssuboption"  value="{.codeform_seq}"  title="추가구성옵션 정보값 및 코드값 수정하기" windowlabeltitle="필수옵션" >수정</button></span>
+							<input type="hidden" name="labelItem[goodssuboption][{.codeform_seq}][codeform_seq]" value="{.codeform_seq}">
+							<input type="hidden" name="labelItem[goodssuboption][{.codeform_seq}][type]" value="{.label_type}">
+							<input type="hidden" name="labelItem[goodssuboption][{.codeform_seq}][id]" value="{.label_id}">
+							<input type="hidden" name="labelItem[goodssuboption][{.codeform_seq}][name]" value="{.label_title}">
+							<input type="hidden" name="labelItem[goodssuboption][{.codeform_seq}][value]" value="{.label_value}">
+							<input type="hidden" name="labelItem[goodssuboption][{.codeform_seq}][code]" value="{.label_code}">
+							<input type="hidden" name="labelItem[goodssuboption][{.codeform_seq}][default]" value="{.label_default}">
+							<input type="hidden" name="labelItem[goodssuboption][{.codeform_seq}][codesetting]" value="{.codesetting}">
+
+							<input type="hidden" name="labelItem[goodssuboption][{.codeform_seq}][newtypeuse]" value="{.label_newtypeuse}">
+							<input type="hidden" name="labelItem[goodssuboption][{.codeform_seq}][newtype]" value="{.label_newtype}">
+							<input type="hidden" name="labelItem[goodssuboption][{.codeform_seq}][color]" value="{.label_color}">
+							<input type="hidden" name="labelItem[goodssuboption][{.codeform_seq}][zipcode]" value="{.label_zipcode}">
+							<input type="hidden" name="labelItem[goodssuboption][{.codeform_seq}][address_type]" value="{.label_address_type}">
+							<input type="hidden" name="labelItem[goodssuboption][{.codeform_seq}][address]" value="{.label_address}">
+							<input type="hidden" name="labelItem[goodssuboption][{.codeform_seq}][address_street]" value="{.label_address_street}">
+							<input type="hidden" name="labelItem[goodssuboption][{.codeform_seq}][addressdetail]" value="{.label_addressdetail}">
+							<input type="hidden" name="labelItem[goodssuboption][{.codeform_seq}][biztel]" value="{.label_biztel}">
+							<input type="hidden" name="labelItem[goodssuboption][{.codeform_seq}][date]" value="{.label_date}">
+							<input type="hidden" name="labelItem[goodssuboption][{.codeform_seq}][sdayinput]" value="{.label_sdayinput}">
+							<input type="hidden" name="labelItem[goodssuboption][{.codeform_seq}][fdayinput]" value="{.label_fdayinput}">
+							<input type="hidden" name="labelItem[goodssuboption][{.codeform_seq}][dayauto_type]" value="{.label_dayauto_type}">
+							<input type="hidden" name="labelItem[goodssuboption][{.codeform_seq}][sdayauto]" value="{.label_sdayauto}">
+							<input type="hidden" name="labelItem[goodssuboption][{.codeform_seq}][fdayauto]" value="{.label_fdayauto}">
+							<input type="hidden" name="labelItem[goodssuboption][{.codeform_seq}][dayauto_day]" value="{.label_dayauto_day}">
+
+							<span class="btn-minus" onclick="if(confirm('정말로 삭제하시겠습니까?') ) {deleteRow(this);}"><button type="button" title="삭제" ></button></span>
+					</td>
+				</tr>
+					<!--{/}-->
+				<!--{/}-->
+				</tbody>
+			</table>
+			<br style="line-height:10px;" />
+
+			<table width="100%" border="0">
+				<tr>
+					<td>
+						<div class="item-title">
+							상품 검색용 색상&nbsp;<span class="desc" style="font-weight:normal;">정의된 검색용 색상으로 상품을 검색할 수 있습니다. 설정 시 검색페이지에 자동 반영되며, 미설정 시 보이지 않습니다.</span>
+						</div>
+					</td>
+				</tr>
+			</table>
+			<table width="100%" class="joinform-user-table info-table-style">
+				<col width="" /><col width="80" />
+				<tr>
+					<th class="its-th-align center">색상명-색상값-색상코드값</th>
+					<th class="its-th">&nbsp;</th>
+				</tr>
+				<tbody>
+				<tr>
+					<td class="its-td color-list-lay">
+					<!--{ @ goodscolorloop }-->
+						<div class="color-item-lay">
+						<ul>
+							<li class="color-name">{.label_value}</li>
+							<li style="background-color:#{.label_color}" class="color-box"></li>
+							<li class="color-code">#{.label_color}</li>
+
+							<input type="hidden" name="labelItem[goodscolor][{.codeform_seq}][codeform_seq]" value="{.codeform_seq}" class="color_seq" />
+							<input type="hidden" name="labelItem[goodscolor][{.codeform_seq}][value]" value="{.label_value}" class="color_name" />
+							<input type="hidden" name="labelItem[goodscolor][{.codeform_seq}][color]" value="{.label_color}" class="color_value" />
+
+							<input type="hidden" name="labelItem[goodscolor][{.codeform_seq}][type]" value="goodscolor">
+							<input type="hidden" name="labelItem[goodscolor][{.codeform_seq}][name]" value="검색용 색상">
+							<input type="hidden" name="labelItem[goodscolor][{.codeform_seq}][default]" value="">
+							<input type="hidden" name="labelItem[goodscolor][{.codeform_seq}][code]" value="">
+						</ul>
+						</div>
+					<!--{ / }-->
+					</td>
+					<td class="its-td-align center">
+						<span class="btn small"><button type="button" onclick="openModifyGoodsColor(this);">수정</button></span>
+					</td>
+				</tr>
+				</tbody>
+			</table>
+
+			<br style="line-height:10px;" />
+		</div>
+		<div id="html_error"></div>
+	</div>
+	<!-- 서브메뉴 바디 : 끝 -->
+</div>
+<!-- 서브 레이아웃 영역 : 끝 -->
+</form>
+
+<div id="goodscolorDiv" class="hide" >
+	<table class="info-table-style" width="100%">
+	<colgroup>
+		<col width="80" />
+		<col width="80" />
+		<col />
+		<col width="100" />
+		<col width="150" />
+	</colgroup>
+	<thead>
+	<tr>
+		<th class="its-th-align center">순서</th>
+		<th class="its-th-align center"><span class="btn small black"><button type="button" onclick="addGoodsColor();">+</button></span></th>
+		<th class="its-th-align center">색상명</th>
+		<th class="its-th-align center">색상값</th>
+		<th class="its-th-align center">코드값</th>
+	</tr>
+	</thead>
+	<tbody class="goods-color-modify-tbody">
+	</tbody>
+	</table>
+
+	<div style="margin:20px 0 auto;text-align:center;">
+		<div style="width:90%; padding:10px 0 0 33px;"><img src="../images/common/btn_confirm.gif" alt="확인" style="border:0;cursor:pointer;" onclick="applyGoodsColor();" /></div>
+	</div>
+</div>
+
+<div id="goodscodeDiv" class="layer_pop hide" >
+	<!--입력폼 -->
+	<table width="100%" border="0" cellspacing="0" cellpadding="0" >
+	<tr>
+		<td  valign="top">
+			<table  width="100%" class="joinform-user-table info-table-style" border="0" cellspacing="3" cellpadding="0" align="center" border="0" >
+			<col  width="150" /><col   />
+			<tr>
+				<th  class="its-th-align center" > <span class="windowlabeltitle"></span> 정보명
+				<td  class="its-td left">
+				<input type="text" name="windowLabelName" value="" title="예시) 제조사" size="30" style="height:18px;" class="windowLabelName line">
+				<div class="goodscodeoptionnew" >
+					<label><input type="checkbox" name="labelcodetypeuse"  id="labelcodetypeuse" value="1" > 특수 정보 사용 : 상기 필수옵션은 기간, 날짜, 지역(주소), 색상표로 구매자에게 표현되어야 합니다.</label>
+					<div class="desc"  style="margin-left:15px;">
+
+					<label class="labelcodetypechlay" ><input type="radio" name="labelcodetype"  id="labelcodetype_dayinput" class="labelcodetypech"  value="dayinput"  readonly="readonly" disabled="disabled" > <span class="labelcodetypehelp">수동기간 – 쿠폰 상품의 유효기간(사용기간)을 수동 결정 <!-- (또는 실물 상품의 기간 정보가 필요할 때) --></span></label><br/>
+
+					<label class="labelcodetypechlay" ><input type="radio" name="labelcodetype"  id="labelcodetype_dayauto"  class="labelcodetypech"  value="dayauto"  readonly="readonly" disabled="disabled" > <span class="labelcodetypehelp">자동기간 – 쿠폰 상품의 유효기간(사용기간)을 자동 결정 <!-- (또는 실물 상품의 기간 정보가 필요할 때) --></span></label><br/>
+
+					<label class="labelcodetypechlay" ><input type="radio" name="labelcodetype"  id="labelcodetype_date"  class="labelcodetypech"  value="date"  readonly="readonly" disabled="disabled" > <span class="labelcodetypehelp">날짜 – 쿠폰 상품의 유효일(ex.공연일)을 결정 <!-- (또는 실물 상품의 날짜 정보가 필요할 때) --></span></label><br/>
+
+					<label class="labelcodetypechlay" ><input type="radio" name="labelcodetype"  id="labelcodetype_address"  class="labelcodetypech"  value="address"   readonly="readonly" disabled="disabled" > <span class="labelcodetypehelp">지역 – 쿠폰 상품의 사용위치(주소)를 결정 <!-- (또는 실물 상품의 지역 정보가 필요할 때) --></span></label><br/>
+
+					<label><input type="radio" name="labelcodetype" id="labelcodetype_color"  class="labelcodetypech_s"  value="color"  readonly="readonly" disabled="disabled" > <span class="labelcodetypehelp">색상 – 상품의 색상을 색상표로 표현하고자 할 때</span> </label>
+					</div>
+				</div>
+				</td>
+			</tr>
+			</table>
+	</td>
+	</tr>
+			<tr>
+		<td  valign="top" class="center">
+		<!--버튼 -->
+		<div style="width:90%; padding:10px 0 0 33px;"><img src="../images/common/btn_confirm.gif" alt="확인" class="labelWriteBtn" style="border:0;cursor:pointer;" /></div>
+		<!--//버튼 --></td>
+			</tr>
+			<tr>
+		<td  valign="top" class="center">
+			<br/>
+			<table  width="100%" class="joinform-user-table info-table-style" border="0" cellspacing="3" cellpadding="0" align="center" border="0"  id="labelTable">
+			<col width="75" /><col width="75" /><col width="20%" /><col   width="35%" /><col   width="25%" />
+			<thead>
+			<tr>
+				<th  class="its-th-align center" id="labelTh" align="center"  rowspan="2" >순서</th>
+				<th  class="its-th-align center" id="labelTh" align="center"  rowspan="2" >기본값</th>
+				<th  class="its-th-align center" id="labelTh" align="center" {? optcoloraddruse } colspan="2" {/} ><span class="windowlabeltitle"></span> 정보값</th>
+				<th  class="its-th-align center" id="labelTh" align="center" rowspan="2" ><span class="windowlabeltitle"></span> 정보값의 코드값</th>
+			</tr>
+			<tr>
+				<th  class="its-th-align center" id="labelTh" align="center">텍스트</th>
+				 {? optcoloraddruse==1 }<th  class="its-th-align center" id="labelTh" align="center" > 특수 정보 : <span id="windowlabelnewtitle" class="red">없음</span> </th> {/}
+			</tr>
+			</thead>
+			<tbody class="labelList_goodscode" >
+			<tr id="labelTr"  class=" layer hand ">
+				<td id="labelTd1"  class="its-td left"></td>
+				<td id="labelTd2"  class="its-td left"></td>
+				<td id="labelTd3"  class="its-td-align center"></td>
+				{? optcoloraddruse==1 }<td id="labelTd5"  class="its-td-align center" nowrap></td> {/}
+				<td id="labelTd4"  class="its-td-align center"></td>
+			</tr>
+			</tbody>
+			</table>
+				</td>
+	</tr>
+	<tr>
+		<td  valign="top" class="center">
+		<!--버튼 -->
+		<div style="width:90%; padding:10px 0 0 33px;"><img src="../images/common/btn_confirm.gif" alt="확인" class="labelWriteBtn" style="border:0;cursor:pointer;" /></div>
+		<!--//버튼 --></td>
+	</tr>
+	</table>
+	<!--//입력폼 -->
+</div>
+
+<div id="goodscodesettingDiv" class="hide" >
+<form name="GoodscodesettingForm" method="post" enctype="multipart/form-data" action="../setting_process/goodssetting" target="actionFrame">
+	<div class="desc pdb5">자동생성 규칙에 조합할 항목을 체크하거나 조합순서를 변경하세요.</div>
+	<table width="100%" border="0" cellspacing="0" cellpadding="0" >
+	<tr>
+	<td  valign="top" class="center">
+
+		<table width="100%" class="info-table-style" >
+		<col width="50" /><col width="50" /><col  />
+		<tr>
+			<th class="its-th-align center " >조합</th>
+			<th class="its-th-align center">순서</th>
+			<th class="its-th-align center">기본정보</th>
+		</tr>
+		<tbody class="labelList_goodsaddinfo">
+		<!--{? goodsaddinfoloop }-->
+			<!--{@ goodsaddinfoloop }-->
+			<!--{? .base_type == 1 }-->
+			<tr class="settinglayer{.codeform_seq} hand">
+				<td class="its-td-align">
+				<input type="hidden" name="SettingItem[goodsaddinfo][{.codeform_seq}][codeform_seq]" value="{.codeform_seq}">
+				<input type="hidden" name="SettingItem[goodsaddinfo][{.codeform_seq}][base_type]" value="{.base_type}">
+				<input type="hidden" name="SettingItem[goodsaddinfo][{.codeform_seq}][type]" value="{.label_type}">
+				<input type="hidden" name="SettingItem[goodsaddinfo][{.codeform_seq}][id]" value="{.label_id}">
+				<input type="hidden" name="SettingItem[goodsaddinfo][{.codeform_seq}][name]" value="{.label_title}">
+				<input type="hidden" name="SettingItem[goodsaddinfo][{.codeform_seq}][value]" value="{.label_value}">
+				<input type="hidden" name="SettingItem[goodsaddinfo][{.codeform_seq}][code]" value="{.label_code}">
+				<input type="hidden" name="SettingItem[goodsaddinfo][{.codeform_seq}][default]" value="{.label_default}">
+
+				<input type="hidden" name="SettingItem[goodsaddinfo][{.codeform_seq}][newtypeuse]" value="{.label_newtypeuse}">
+				<input type="hidden" name="SettingItem[goodsaddinfo][{.codeform_seq}][newtype]" value="{.label_newtype}">
+				<input type="hidden" name="SettingItem[goodsaddinfo][{.codeform_seq}][color]" value="{.label_color}">
+				<input type="hidden" name="SettingItem[goodsaddinfo][{.codeform_seq}][zipcode]" value="{.label_zipcode}">
+				<input type="hidden" name="SettingItem[goodsaddinfo][{.codeform_seq}][address_type]" value="{.label_address_type}">
+				<input type="hidden" name="SettingItem[goodsaddinfo][{.codeform_seq}][address]" value="{.label_address}">
+				<input type="hidden" name="SettingItem[goodsaddinfo][{.codeform_seq}][address_street]" value="{.label_address_street}">
+				<input type="hidden" name="SettingItem[goodsaddinfo][{.codeform_seq}][addressdetail]" value="{.label_addressdetail}">
+				<input type="hidden" name="SettingItem[goodsaddinfo][{.codeform_seq}][biztel]" value="{.label_biztel}">
+
+				<input type="checkbox" name="SettingItem[goodsaddinfo][{.codeform_seq}][codesetting]" value="1" {.label_codesetting}/>
+				</td>
+				<td class="its-td-align"><img src="../images/common/icon_move.gif" style="cursor:pointer"></td>
+				<td class="its-td left">{.label_title}</td>
+			</tr>
+			<!--{/}-->
+			<!--{/}-->
+		<!--{:}-->
+			<tr><td colspan="3"  class="its-td"><span class="desc">먼저 코드값을 생성하세요.</span></td></tr>
+		<!--{/}-->
+		</tbody>
+		</table>
+
+		<br style="line-height:10px;" />
+
+		<table width="100%" class="info-table-style" >
+		<col width="50" /><col width="50" /><col  />
+		<tr>
+			<th class="its-th-align center " >조합</th>
+			<th class="its-th-align center">순서</th>
+			<th class="its-th-align center">추가정보</th>
+		</tr>
+		<tbody class="labelList_goodsaddinfo">
+		<!--{? goodsaddinfoloop }-->
+			<!--{@ goodsaddinfoloop }-->
+			<!--{? .base_type != 1 }-->
+			<tr class="settinglayer{.codeform_seq} hand">
+				<td class="its-td-align">
+				<input type="hidden" name="SettingItem[goodsaddinfo][{.codeform_seq}][codeform_seq]" value="{.codeform_seq}">
+				<input type="hidden" name="SettingItem[goodsaddinfo][{.codeform_seq}][base_type]" value="{.base_type}">
+				<input type="hidden" name="SettingItem[goodsaddinfo][{.codeform_seq}][type]" value="{.label_type}">
+				<input type="hidden" name="SettingItem[goodsaddinfo][{.codeform_seq}][id]" value="{.label_id}">
+				<input type="hidden" name="SettingItem[goodsaddinfo][{.codeform_seq}][name]" value="{.label_title}">
+				<input type="hidden" name="SettingItem[goodsaddinfo][{.codeform_seq}][value]" value="{.label_value}">
+				<input type="hidden" name="SettingItem[goodsaddinfo][{.codeform_seq}][code]" value="{.label_code}">
+				<input type="hidden" name="SettingItem[goodsaddinfo][{.codeform_seq}][default]" value="{.label_default}">
+
+				<input type="hidden" name="SettingItem[goodsaddinfo][{.codeform_seq}][newtypeuse]" value="{.label_newtypeuse}">
+				<input type="hidden" name="SettingItem[goodsaddinfo][{.codeform_seq}][newtype]" value="{.label_newtype}">
+				<input type="hidden" name="SettingItem[goodsaddinfo][{.codeform_seq}][color]" value="{.label_color}">
+				<input type="hidden" name="SettingItem[goodsaddinfo][{.codeform_seq}][zipcode]" value="{.label_zipcode}">
+				<input type="hidden" name="SettingItem[goodsaddinfo][{.codeform_seq}][address_type]" value="{.label_address_type}">
+				<input type="hidden" name="SettingItem[goodsaddinfo][{.codeform_seq}][address]" value="{.label_address}">
+				<input type="hidden" name="SettingItem[goodsaddinfo][{.codeform_seq}][address_street]" value="{.label_address_street}">
+				<input type="hidden" name="SettingItem[goodsaddinfo][{.codeform_seq}][addressdetail]" value="{.label_addressdetail}">
+				<input type="hidden" name="SettingItem[goodsaddinfo][{.codeform_seq}][biztel]" value="{.label_biztel}">
+
+				<input type="checkbox" name="SettingItem[goodsaddinfo][{.codeform_seq}][codesetting]" value="1" {.label_codesetting}/>
+				</td>
+				<td class="its-td-align"><img src="../images/common/icon_move.gif" style="cursor:pointer"></td>
+				<td class="its-td left">{.label_title}</td>
+			</tr>
+			<!--{/}-->
+			<!--{/}-->
+		<!--{:}-->
+			<tr><td colspan="3"  class="its-td"><span class="desc">먼저 코드값을 생성하세요.</span></td></tr>
+		<!--{/}-->
+		</tbody>
+		</table>
+
+
+		<br style="line-height:10px;" />
+
+		<div class="hide">
+			<table width="100%" class="joinform-user-table info-table-style">
+			<col width="50" /><col width="50" /><col  />
+			<tr>
+				<th class="its-th-align center " >조합</th>
+				<th class="its-th-align center">순서</th>
+				<th class="its-th-align center">필수옵션</th>
+			</tr>
+			<tbody class="labelList_goodsoption">
+			<!--{? goodsoptionloop}-->
+				<!--{@ goodsoptionloop}-->
+				<tr class="settinglayer{.codeform_seq} hand">
+					<td class="its-td-align">
+					<input type="hidden" name="SettingItem[goodsoption][{.codeform_seq}][codeform_seq]" value="{.codeform_seq}">
+					<input type="hidden" name="SettingItem[goodsoption][{.codeform_seq}][type]" value="{.label_type}">
+					<input type="hidden" name="SettingItem[goodsoption][{.codeform_seq}][id]" value="{.label_id}">
+					<input type="hidden" name="SettingItem[goodsoption][{.codeform_seq}][name]" value="{.label_title}">
+					<input type="hidden" name="SettingItem[goodsoption][{.codeform_seq}][value]" value="{.label_value}">
+					<input type="hidden" name="SettingItem[goodsoption][{.codeform_seq}][code]" value="{.label_code}">
+					<input type="hidden" name="SettingItem[goodsoption][{.codeform_seq}][default]" value="{.label_default}">
+
+					<input type="hidden" name="SettingItem[goodsoption][{.codeform_seq}][newtypeuse]" value="{.label_newtypeuse}">
+					<input type="hidden" name="SettingItem[goodsoption][{.codeform_seq}][newtype]" value="{.label_newtype}">
+					<input type="hidden" name="SettingItem[goodsoption][{.codeform_seq}][color]" value="{.label_color}">
+					<input type="hidden" name="SettingItem[goodsoption][{.codeform_seq}][zipcode]" value="{.label_zipcode}">
+					<input type="hidden" name="SettingItem[goodsoption][{.codeform_seq}][address_type]" value="{.label_address_type}">
+					<input type="hidden" name="SettingItem[goodsoption][{.codeform_seq}][address]" value="{.label_address}">
+					<input type="hidden" name="SettingItem[goodsoption][{.codeform_seq}][address_street]" value="{.label_address_street}">
+					<input type="hidden" name="SettingItem[goodsoption][{.codeform_seq}][addressdetail]" value="{.label_addressdetail}">
+					<input type="hidden" name="SettingItem[goodsoption][{.codeform_seq}][biztel]" value="{.label_biztel}">
+
+					<input type="hidden" name="SettingItem[goodsoption][{.codeform_seq}][codesetting]" value="0">
+					<input type="checkbox"  checked="checked"  readonly="readonly" disabled="disabled" />
+					</td>
+					<td class="its-td-align"><img src="../images/common/icon_move.gif" style="cursor:pointer"></td>
+					<td class="its-td left">{.label_title}</td>
+				</tr>
+				<!--{/}-->
+			<!--{:}-->
+				<tr><td colspan="3"  class="its-td"><span class="desc">먼저 필수옵션용 코드값을 생성하세요.</span></td></tr>
+			<!--{/}-->
+			</tbody>
+			</table>
+
+			<br style="line-height:10px;" />
+
+			<table width="100%" class="info-table-style">
+			<col width="50" /><col width="50" /><col  />
+			<tr>
+				<th class="its-th-align center " >조합</th>
+				<th class="its-th-align center">순서</th>
+				<th class="its-th-align center">추가구성옵션</th>
+			</tr>
+			<tbody class="labelList_goodssuboption">
+			<!--{? goodssuboptionloop}-->
+				<!--{@ goodssuboptionloop}-->
+				<tr class="settinglayer{.codeform_seq} hand">
+					<td class="its-td-align">
+					<input type="hidden" name="SettingItem[goodssuboption][{.codeform_seq}][codeform_seq]" value="{.codeform_seq}">
+					<input type="hidden" name="SettingItem[goodssuboption][{.codeform_seq}][type]" value="{.label_type}">
+					<input type="hidden" name="SettingItem[goodssuboption][{.codeform_seq}][id]" value="{.label_id}">
+					<input type="hidden" name="SettingItem[goodssuboption][{.codeform_seq}][name]" value="{.label_title}">
+					<input type="hidden" name="SettingItem[goodssuboption][{.codeform_seq}][value]" value="{.label_value}">
+					<input type="hidden" name="SettingItem[goodssuboption][{.codeform_seq}][code]" value="{.label_code}">
+					<input type="hidden" name="SettingItem[goodssuboption][{.codeform_seq}][default]" value="{.label_default}">
+					<input type="hidden" name="SettingItem[goodssuboption][{.codeform_seq}][codesetting]" value="0">
+					<input type="checkbox"  checked="checked"  readonly="readonly" disabled="disabled" />
+
+					<input type="hidden" name="SettingItem[goodssuboption][{.codeform_seq}][newtypeuse]" value="{.label_newtypeuse}">
+					<input type="hidden" name="SettingItem[goodssuboption][{.codeform_seq}][newtype]" value="{.label_newtype}">
+					<input type="hidden" name="SettingItem[goodssuboption][{.codeform_seq}][color]" value="{.label_color}">
+					<input type="hidden" name="SettingItem[goodssuboption][{.codeform_seq}][zipcode]" value="{.label_zipcode}">
+					<input type="hidden" name="SettingItem[goodssuboption][{.codeform_seq}][address_type]" value="{.label_address_type}">
+					<input type="hidden" name="SettingItem[goodssuboption][{.codeform_seq}][address]" value="{.label_address}">
+					<input type="hidden" name="SettingItem[goodssuboption][{.codeform_seq}][address_street]" value="{.label_address_street}">
+					<input type="hidden" name="SettingItem[goodssuboption][{.codeform_seq}][addressdetail]" value="{.label_addressdetail}">
+					<input type="hidden" name="SettingItem[goodssuboption][{.codeform_seq}][biztel]" value="{.label_biztel}">
+					</td>
+					<td class="its-td-align"><img src="../images/common/icon_move.gif" style="cursor:pointer"></td>
+					<td class="its-td left">{.label_title}</td>
+				</tr>
+				<!--{/}-->
+			<!--{:}-->
+				<tr><td colspan="3"  class="its-td"><span class="desc">먼저 추가구성옵션용 코드값을 생성하세요.</span></td></tr>
+			<!--{/}-->
+			</tbody>
+			</table>
+		</div>
+	</td>
+	</tr>
+	<tr>
+		<td  valign="top" class="center">
+		<!--버튼 -->
+		<div style="width:90%; padding:10px 0 0 33px;"><input type="image" src="../images/common/btn_confirm.gif" alt="확인" class="SettingWriteBtn" style="border:0;cursor:pointer;" /></div>
+		<!--//버튼 --></td>
+	</tr>
+	</table>
+</form>
+</div>
+<div id="imgView" style="position:absolute; top:50%; left:30%; display:none; cursor:pointer" onclick="this.style.display = 'none'"></div>
+<div id="code_auto_popup" class="hide"><img src="../images/common/img_goods_code.gif" style="width: 100%"/></div>
+{ #layout_footer }

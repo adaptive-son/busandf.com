@@ -1,0 +1,1196 @@
+<link rel="stylesheet" type="text/css" href="../css/goods_admin.css" />
+<script type="text/javascript" src="/app/javascript/plugin/jquery.colorpicker.min.js"></script>
+<script type="text/javascript">
+	$(document).ready(function() {
+		$(".color-check label input").on("click", function(){
+			if ($(this).is(':checked'))
+				$(this).parents().addClass("active");
+			else
+				$(this).parents().removeClass("active");
+		});
+
+		{? socialcpuse  || preg_match('/goods\/batch_modify/',_SERVER.REQUEST_URI) }
+			/* 티켓상품그룹 찾기버튼 */
+			$("button.coupon_group_search").click(function() {
+				var group_seq = ($("#social_goods_group").val())?$("#social_goods_group").val():'0';
+				addFormDialog('./social_goods_group?type=list&sel_group_seq='+group_seq, '700', '450', '티켓상품그룹 찾기 ','false');
+			});
+
+			$("button.coupon_group_search_all").click(function(){
+				$("#social_goods_group").val('');
+				$(".social_goods_group_name").val('');
+			});
+
+			//티켓상품그룹 선택시
+			$(".social_goods_group_sel").live("click",function(){
+				var social_goods_group_seq = $(this).attr("social_goods_group_seq");
+				var social_goods_group_name = $(this).attr("social_goods_group_name");
+				$("#social_goods_group").val(social_goods_group_seq);
+				$(".social_goods_group_name").val(social_goods_group_name);
+				$('#dlg').dialog('close');
+			});
+		{/}
+
+		/* 카테고리 불러오기 */
+		category_admin_select_load('','category1','',function(){
+			<!--{?sc.category1}-->
+			$("select[name='category1']").val('{_GET.category1}').change();
+			<!--{/}-->
+		});
+		$("select[name='category1']").bind("change",function(){
+			category_admin_select_load('category1','category2',$(this).val(),function(){
+				<!--{?sc.category2}-->
+				$("select[name='category2']").val('{_GET.category2}').change();
+				<!--{/}-->
+			});
+			category_admin_select_load('category2','category3',"");
+			category_admin_select_load('category3','category4',"");
+		});
+		$("select[name='category2']").bind("change",function(){
+			category_admin_select_load('category2','category3',$(this).val(),function(){
+				<!--{?sc.category3}-->
+				$("select[name='category3']").val('{_GET.category3}').change();
+				<!--{/}-->
+			});
+			category_admin_select_load('category3','category4',"");
+		});
+		$("select[name='category3']").bind("change",function(){
+			category_admin_select_load('category3','category4',$(this).val(),function(){
+				<!--{?sc.category4}-->
+				$("select[name='category4']").val('{_GET.category4}').change();
+				<!--{/}-->
+			});
+		});
+
+		$("select[name='s_category1']").bind("change",function(){
+			category_admin_select_load('s_category1','s_category2',$(this).val(),function(){
+				<!--{?sc.category2}-->
+				$("select[name='s_category2']").val('{_GET.category2}').change();
+				<!--{/}-->
+			});
+			category_admin_select_load('category2','category3',"");
+			category_admin_select_load('category3','category4',"");
+		});
+		$("select[name='s_category2']").bind("change",function(){
+			category_admin_select_load('s_category2','s_category3',$(this).val(),function(){
+				<!--{?sc.category3}-->
+				$("select[name='s_category3']").val('{_GET.category3}').change();
+				<!--{/}-->
+			});
+			category_admin_select_load('s_category3','s_category4',"");
+		});
+		$("select[name='s_category3']").bind("change",function(){
+			category_admin_select_load('s_category3','s_category4',$(this).val(),function(){
+				<!--{?sc.category4}-->
+				$("select[name='s_category4']").val('{_GET.category4}').change();
+				<!--{/}-->
+			});
+		});
+		////////////////////////////
+
+		/* 브랜드 불러오기 */
+		brand_admin_select_load('','brands1','',function(){
+			<!--{?sc.brands1}-->
+			$("select[name='brands1']").val('{_GET.brands1}').change();
+			<!--{/}-->
+		});
+		$("select[name='brands1']").bind("change",function(){
+			brand_admin_select_load('brands1','brands2',$(this).val(),function(){
+				<!--{?sc.brands2}-->
+				$("select[name='brands2']").val('{_GET.brands2}').change();
+				<!--{/}-->
+			});
+			brand_admin_select_load('brands2','brands3',"");
+			brand_admin_select_load('brands3','brands4',"");
+		});
+		$("select[name='brands2']").bind("change",function(){
+			brand_admin_select_load('brands2','brands3',$(this).val(),function(){
+				<!--{?sc.brands3}-->
+				$("select[name='brands3']").val('{_GET.brands3}').change();
+				<!--{/}-->
+			});
+			brand_admin_select_load('brands3','brands4',"");
+		});
+		$("select[name='brands3']").bind("change",function(){
+			brand_admin_select_load('brands3','brands4',$(this).val(),function(){
+				<!--{?sc.brands4}-->
+				$("select[name='brands4']").val('{_GET.brands4}').change();
+				<!--{/}-->
+			});
+		});
+		$("select[name='s_brands1']").bind("change",function(){
+			brand_admin_select_load('s_brands1','s_brands2',$(this).val(),function(){
+				<!--{?sc.brands2}-->
+				$("select[name='s_brands2']").val('{_GET.brands2}').change();
+				<!--{/}-->
+			});
+			brand_admin_select_load('s_brands2','s_brands3',"");
+			brand_admin_select_load('s_brands3','s_brands4',"");
+		});
+		$("select[name='s_brands2']").bind("change",function(){
+			brand_admin_select_load('s_brands2','s_brands3',$(this).val(),function(){
+				<!--{?sc.brands3}-->
+				$("select[name='s_brands3']").val('{_GET.brands3}').change();
+				<!--{/}-->
+			});
+			brand_admin_select_load('s_brands3','s_brands4',"");
+		});
+		$("select[name='s_brands3']").bind("change",function(){
+			brand_admin_select_load('s_brands3','s_brands4',$(this).val(),function(){
+				<!--{?sc.brands4}-->
+				$("select[name='s_brands4']").val('{_GET.brands4}').change();
+				<!--{/}-->
+			});
+		});
+
+		/* 지역 불러오기 */
+		location_admin_select_load('','location1','',function(){
+			<!--{?sc.location1}-->
+			$("select[name='location1']").val('{_GET.location1}').change();
+			<!--{/}-->
+		});
+		$("select[name='location1']").bind("change",function(){
+			location_admin_select_load('location1','location2',$(this).val(),function(){
+				<!--{?sc.location2}-->
+				$("select[name='location2']").val('{_GET.location2}').change();
+				<!--{/}-->
+			});
+			location_admin_select_load('location2','location3',"");
+			location_admin_select_load('location3','location4',"");
+		});
+		$("select[name='location2']").bind("change",function(){
+			location_admin_select_load('location2','location3',$(this).val(),function(){
+				<!--{?sc.location3}-->
+				$("select[name='location3']").val('{_GET.location3}').change();
+				<!--{/}-->
+			});
+			location_admin_select_load('location3','location4',"");
+		});
+		$("select[name='location3']").bind("change",function(){
+			location_admin_select_load('location3','location4',$(this).val(),function(){
+				<!--{?sc.location4}-->
+				$("select[name='location4']").val('{_GET.location4}').change();
+				<!--{/}-->
+			});
+		});
+		$("select[name='s_location1']").bind("change",function(){
+			location_admin_select_load('s_location1','s_location2',$(this).val(),function(){
+				<!--{?sc.location2}-->
+				$("select[name='s_location2']").val('{_GET.location2}').change();
+				<!--{/}-->
+			});
+			location_admin_select_load('s_location2','s_location3',"");
+			location_admin_select_load('s_location3','s_location4',"");
+		});
+		$("select[name='s_location2']").bind("change",function(){
+			location_admin_select_load('s_location2','s_location3',$(this).val(),function(){
+				<!--{?sc.location3}-->
+				$("select[name='s_location3']").val('{_GET.location3}').change();
+				<!--{/}-->
+			});
+			location_admin_select_load('s_location3','s_location4',"");
+		});
+		$("select[name='s_location3']").bind("change",function(){
+			location_admin_select_load('s_location3','s_location4',$(this).val(),function(){
+				<!--{?sc.location4}-->
+				$("select[name='s_location4']").val('{_GET.location4}').change();
+				<!--{/}-->
+			});
+		});
+
+		$("[name='select_date']").click(function() {
+			switch($(this).attr("id")) {
+				case 'today' :
+					$("input[name='sdate']").val(getDate(0));
+					$("input[name='edate']").val(getDate(0));
+					break;
+				case '3day' :
+					$("input[name='sdate']").val(getDate(3));
+					$("input[name='edate']").val(getDate(0));
+					break;
+				case '1week' :
+					$("input[name='sdate']").val(getDate(7));
+					$("input[name='edate']").val(getDate(0));
+					break;
+				case '1month' :
+					$("input[name='sdate']").val(getDate(30));
+					$("input[name='edate']").val(getDate(0));
+					break;
+				case '3month' :
+					$("input[name='sdate']").val(getDate(90));
+					$("input[name='edate']").val(getDate(0));
+					break;
+				default :
+					$("input[name='sdate']").val('');
+					$("input[name='edate']").val('');
+					break;
+			}
+		});
+
+		$("#search_set").click(function(){
+			category_admin_select_load('','s_category1','',function(){
+				<!--{?gdsearchdefault.category1}-->
+				$("select[name='s_category1']").val('{gdsearchdefault.category1}').change();
+				<!--{:sc.category1}-->
+				$("select[name='s_category1']").val('{_GET.category1}').change();
+				<!--{/}-->
+			});
+
+			brand_admin_select_load('','s_brands1','',function(){
+				<!--{?gdsearchdefault.brands1}-->
+				$("select[name='s_brands1']").val('{gdsearchdefault.brands1}').change();
+				<!--{:sc.brands1}-->
+				$("select[name='s_brands1']").val('{_GET.brands1}').change();
+				<!--{/}-->
+			});
+
+			location_admin_select_load('','s_location1','',function(){
+				<!--{?gdsearchdefault.location1}-->
+				$("select[name='s_location1']").val('{gdsearchdefault.location1}').change();
+				<!--{:sc.location1}-->
+				$("select[name='s_location1']").val('{_GET.location1}').change();
+				<!--{/}-->
+			});
+
+			var title = '기본검색 설정<span class="desc"> - 아래서 원하는 검색조건을 설정하여 편하게 쇼핑몰을 운영하세요</span>';
+			openDialog(title, "search_detail_dialog", {"width":"1220","height":"650"});
+
+		});
+
+		$("#get_default_button").click(function(){
+			$.getJSON('get_search_default?search_page={search_page}', function(result) {
+				$("div.search-form-container input[type='checkbox']").removeAttr("checked");
+				$("div.search-form-container input[type='text']").val('');
+				$("div.search-form-container select").val('').change();
+				$("div.search-form-container select[name='provider_seq_selector']").next(".ui-combobox").children("input").val('');
+
+				for(var i=0;i<result.length;i++){
+					//alert(result[i][0]+" : "+result[i][1]);
+					if( strstr(result[i][0],'goodsStatus') ) {
+						$("input[name='goodsStatus[]'][value='"+result[i][1]+"']").attr("checked",true);
+					}else if( strstr(result[i][0],'goodsView') ) {
+						$("input[name='goodsView[]'][value='"+result[i][1]+"']").attr("checked",true);
+					}else if( strstr(result[i][0],'taxView') ){
+						$("input[name='taxView[]'][value='"+result[i][1]+"']").attr("checked",true);
+					}else if(result[i][0]=='regist_date') {
+						if(result[i][1] == 'today'){
+							set_date('{=date('Y-m-d')}','{=date('Y-m-d')}');
+						}else if(result[i][1] == '3day'){
+							set_date('{=date('Y-m-d',strtotime("-3 day"))}','{=date('Y-m-d')}');
+						}else if(result[i][1] == '7day'){
+							set_date('{=date('Y-m-d',strtotime("-7 day"))}','{=date('Y-m-d')}');
+						}else if(result[i][1] == '1mon'){
+							set_date('{=date('Y-m-d',strtotime("-1 month"))}','{=date('Y-m-d')}');
+						}else if(result[i][1] == '3mon'){
+							set_date('{=date('Y-m-d',strtotime("-3 month"))}','{=date('Y-m-d')}');
+						}else if(result[i][1] == 'all'){
+							set_date('','');
+						}
+					}else if( strstr(result[i][0],'provider_status_reason_type') ) {
+						$("input[name='provider_status_reason_type[]'][value='"+result[i][1]+"']").attr("checked",true);
+					}else if( strstr(result[i][0],'openmarket') ) {
+						$("input[name='openmarket[]'][value='"+result[i][1]+"']").attr("checked",true);
+					} else {
+						$("select[name='"+result[i][0]+"']").val(result[i][1]);
+						$("input[name='"+result[i][0]+"'][value='"+result[i][1]+"']").attr("checked",true);
+						$("[name='"+result[i][0]+"']").val(result[i][1]);
+					}
+					//$("*[name='"+result[i][0]+"']",document.goodsForm).val(result[i][1]);
+				}
+			});
+		});
+
+		$(".star_select").click(function(){
+			var status = "";
+			if($(this).hasClass("checked")){
+				$(this).removeClass("checked");
+				status = "none";
+			}else{
+				$(this).addClass("checked");
+				status = "checked";
+			}
+
+			$.ajax({
+				type: "get",
+				url: "../goods/set_favorite",
+				data: "status="+status+"&goods_seq="+$(this).attr("goods_seq"),
+				success: function(result){
+					//alert(result);
+				}
+			});
+		});
+
+		//가격대체문구 사용 체크
+		$("input[name='string_price_use[1]']").click(function(){
+			if($(this).is(":checked")){
+				$(".string_price_checkbox").each(function(idx) {
+					$(".string_price_checkbox").eq(idx).attr("disabled", false);
+				});
+			}else{
+				$(".string_price_checkbox").each(function(idx) {
+					$(".string_price_checkbox").eq(idx).attr("checked", false);
+					$(".string_price_checkbox").eq(idx).attr("disabled", true);
+				});
+			}
+		});
+
+
+		// 매입처/입점사 검색선택
+		$("input[name='provider_base']").bind('change',function(){
+			if($(this).is(":checked")){
+				$("select[name='provider_seq']").attr('disabled',true);
+			}else{
+				$("select[name='provider_seq']").removeAttr('disabled');
+			}
+		}).change();
+
+		// 아이콘 검색
+		$(".s_btn_search_icon").click(function(){
+			$("#chk_icon").val('detail');
+		});
+
+		$(".btn_search_icon").click(function(){
+			$("#chk_icon").val('list');
+		});
+
+		$(".btn_search_icon, .s_btn_search_icon").bind("click", function(){
+			var height = $("div#goodsIconPopup").height()+100;
+			var icon_obj;
+
+			if ($("input[name='select_search_icon']")) {
+				icon_obj = $("input[name='select_search_icon']");
+			} else {
+				icon_obj = $("#set_search_detail");
+			}
+
+			$('[name="goodsIconCode[]"]:checked').removeAttr('checked');
+			var splitCode = icon_obj.val().split(",");
+			for (var idx_=0, idxCnt = splitCode.length; idx_ < idxCnt; idx_++)
+			{
+				$("input[name='goodsIconCode[]'][value='" + splitCode[idx_] + "']").attr("checked", true);
+			}
+
+			openDialog("아이콘 검색", "goodsIconPopup", {'width':500,'height':height,'show':'fade','hide' : 'fade'});
+		});
+
+		$("#btn_select_icon").bind("click", function(){
+			var str = [], str_val = "", str_msg = "";
+			var count=0;
+			$(".goodsIconCode").each(function (idx) {
+				if($(this).is(":checked")){
+					str[count] = $(this).val() ;
+					count++;
+				}
+			});
+			str_val = str.join();
+
+			if(count > 0){
+				str_msg += count+"개 선택";
+			}
+
+			if ($("#chk_icon").val()=='detail') {
+				$("#set_search_detail input[name=select_search_icon]").val(str_val);
+				$("#set_search_detail .msg_select_icon").text(str_msg);
+			} else {
+				$("#goodsForm input[name=select_search_icon]").val(str_val);
+				$("#goodsForm .msg_select_icon").text(str_msg);
+
+				// 일괄업데이트 페이지
+				$("#search_goods_form input[name=select_search_icon]").val(str_val);
+				$("#search_goods_form .msg_select_icon").text(str_msg);
+			}
+			closeDialog('goodsIconPopup');
+		});
+
+		$("#btn-reset").on("click", function(event){
+			event.preventDefault();
+			var obj = $(this).closest('form .search-form-container');
+
+			obj.find('select, textarea, input[type=text]').val('');
+			obj.find('input:radio, input:checkbox').removeAttr('checked').removeAttr('selected');
+
+			// 아이콘 검색
+			obj.find(".msg_select_icon").text('');
+
+			var chk_except = false;
+			obj.find('input:text, input:hidden').each(function() {
+				chk_except = false;
+				if (this.name == 'malllist[]') chk_except = true;
+				if (this.name == 'show_search_form') chk_except = true;
+
+				if (this.name != '') {
+					if (!chk_except) $(this).val('');
+				} else {
+					// - 입점사 검색 - 셀렉트박스 제외
+					$(this).val('');
+					$(this).val($("select[name='provider_seq_selector'] option:first-child").text());
+				}
+			});
+			$('.search_type_text').hide();
+
+			$('select[name="shipping_group_seq"]').trigger('change');
+			$('input[name="color_pick[]"]').attr('checked', false);
+			$('#goodsForm input[name="color_pick[]"]').parent().removeClass('active');
+		});
+
+		{? sc.goods_addinfo}
+			$("#goodsForm select[name='goods_addinfo']").val('{sc.goods_addinfo}');
+			{? sc.goods_addinfo != 'direct'}
+				$('#{sc.goods_addinfo}_sel > select > option[value="{sc.goods_addinfo_title}"]').attr('selected', true);
+			{/}
+		{/}
+
+		{? sc.goodsaddinfo}
+			$('#{sc.goods_addinfo}_sel > select > option').attr('selected', false);
+			$('#{sc.goods_addinfo}_sel > select > option[value="{sc.goods_addinfo_title}"]').attr('selected', true);
+		{/}
+
+		$(".msg_select_icon").text("");
+
+		{? sc.select_search_icon}
+			var splitCode = $("input[name=select_search_icon]").val().split(",");
+			$(".msg_select_icon").text(splitCode.length+"개 선택");
+
+			for (i = 0, cnt = splitCode.length; i < cnt; i++) {
+				$("input[name='goodsIconCode[]'][value='" + splitCode[i] + "']").attr("checked", true);
+			}
+
+		{/}
+
+		// 검색어 레이어 박스 : start
+		$("#search_keyword").keyup(function () {
+			if ($(this).val()) {
+				$('.txt_keyword').text($(this).val());
+				searchLayerOpen();
+			}else{
+				$('.searchLayer').hide();
+			}
+		});
+
+		$("#search_keyword").focus(function () {
+			if ($(this).val() && $(this).val()!=$(this).attr('title')) {
+				$('.txt_keyword').text($(this).val());
+				searchLayerOpen();
+			}
+		});
+
+		$("a.link_keyword").click(function () {
+			var sType = $(this).attr('s_type');
+			$('#search_type').val(sType);
+			$('.searchLayer').hide();
+			{? preg_match('/goods\/batch_modify/',_SERVER.REQUEST_URI)}
+				$("form[name='search_goods_form']").submit();
+			{:}
+				$("form[name='goodsForm']").submit();
+			{/}
+		});
+
+		$("#search_keyword").blur(function(){
+			if("{_GET.keyword}" == $("#search_keyword").val()){
+				$(".search_type_text").show();
+			}
+			setTimeout(function(){
+				$('.searchLayer').hide()}, 500
+			);
+		});
+
+		var offset = $("#search_keyword").offset();
+		$('.search_type_text').css({
+			'position' : 'absolute',
+			'z-index' : 1,
+			'left' : 0,
+			'top' : 0,
+			'width':$("#search_keyword").width()-1,
+			'height':$("#search_keyword").height()-5
+		});
+
+		{? _GET.search_type}
+			$('.search_type_text').show();
+		{/}
+
+		$(".search_type_text").click(function () {
+			$(".search_type_text").hide();
+			$("#search_keyword").focus();
+		});
+
+		$(".searchLayer ul li").hover(function() {
+			$(".searchLayer ul li").removeClass('hoverli');
+			$(this).addClass('hoverli');
+		});
+
+		$("#search_keyword").keydown(function (e) {
+			var searchbox = $(this);
+
+			switch (e.keyCode) {
+				case 40:
+					if($('.searchUl').find('li.hoverli').length == 0){
+						$('.searchUl').find('li:first-child').addClass('hoverli');
+					}else{
+						if($('.searchUl').find('li:last-child').hasClass("hoverli") ){
+							$('.searchUl').find('li::last-child.hoverli').removeClass('hoverli');
+							$('.searchUl').find('li:first-child').addClass('hoverli');
+						}else{
+							$('.searchUl').find('li:not(:last-child).hoverli').removeClass('hoverli').next().addClass('hoverli');
+						}
+					}
+					break;
+				case 38:
+					if($('.searchUl').find('li.hoverli').length == 0){
+						$('.searchUl').find('li:last-child').addClass('hoverli');
+					}else{
+						if($('.searchUl').find('li:first-child').hasClass("hoverli")){
+							$('.searchUl').find('li::first-child.hoverli').removeClass('hoverli');
+							$('.searchUl').find('li:last-child').addClass('hoverli');
+						}else{
+							 $('.searchUl').find('li:not(:first-child).hoverli').removeClass('hoverli').prev().addClass('hoverli');
+						}
+					}
+					break;
+				case 13 :
+					var index=0;
+					 $('.searchUl').find('li').each(function(){
+						if($(this).hasClass("hoverli")){
+							index=$(this).index();
+						}
+					});
+
+					$('.searchUl').find('li>a').eq(index).click();
+					e.keyCode = null;
+					//return false;
+					break;
+			}
+		});
+		// 검색어 레이어 박스 : end
+
+		$("#btn_search_detail").click(function () {
+			if ($(this).attr('class')=='close') {
+				setSearchDetail('close');
+			} else if ($(this).attr('class')=='open') {
+				setSearchDetail('open');
+			}
+		});
+
+		{? _GET.show_search_form}
+			setSearchDetail('{_GET.show_search_form}');
+		{: gdsearchdefault.search_form_view}
+			setSearchDetail('{gdsearchdefault.search_form_view}');
+		{:}
+			setSearchDetail('open');
+		{/}
+
+		$("#goodsForm select[name='goods_addinfo']").change(function(){goods_addinfo_ctrl();});
+
+		$("#goodsForm select[name='commission_type_sel']").change(function(){
+			if(this.value == 'SUPR')	$('.commission_unit').hide();
+			else						$('.commission_unit').show();
+		});
+
+		$("#goodsForm select[name='provider_seq_selector']").css({'width': 125}).combobox()
+				.change(function(){
+
+					var selectedProviderSeq	= $(this).val();
+
+					if( selectedProviderSeq > 0 ){
+						$("#goodsForm input[name='provider_seq']").val(selectedProviderSeq);
+						$("#goodsForm input[name='provider_name']").val($("option:selected",this).text());
+					}else{
+						$("#goodsForm input[name='provider_seq']").val('');
+						$("#goodsForm input[name='provider_name']").val('');
+					}
+
+					$('#goodsForm select[name="shipping_group_seq"]').val('');
+					if (selectedProviderSeq > 0) {
+						$('#goodsForm select[name="shipping_group_seq"] > option:gt(0)').addClass('hide');
+						$('#goodsForm select[name="shipping_group_seq"] > option[shipping_provider_seq= ' + selectedProviderSeq + ']').removeClass('hide');
+					} else {
+						$('#goodsForm select[name="shipping_group_seq"] > option').removeClass('hide');
+					}
+
+					// 입점사 검색일 경우
+					if(selectedProviderSeq > 1){
+						$('#goodsForm select[name="shipping_group_seq"] option:last').removeClass('hide');
+					}else{
+						$('#goodsForm select[name="shipping_group_seq"] option:last').addClass('hide');
+					}
+
+
+				}).next(".ui-combobox").children("input").css({'width': 125})
+				.bind('focus',function(){
+					if($(this).val()==$( "#goodsForm select[name='provider_seq_selector'] option:first-child" ).text()){
+						$(this).val('');
+					}
+				})
+				.bind('mouseup',function(){
+					if($(this).val()==''){
+						$( "#goodsForm select[name='provider_seq_selector']").next(".ui-combobox").children("a.ui-combobox-toggle").click();
+					}
+				})
+
+
+		$('#goodsForm select[name="shipping_group_seq"]').change(function(){
+
+			$('#domesticShippingList').hide();
+			$('#internationalShippingList').hide();
+			$('#domesticShippingInfo').hide();
+			$('#internationalShippingInfo').hide();
+
+
+			if (this.value == ''){
+				$('#domesticShippingList').show();
+				$('#internationalShippingList').show();
+			} else {
+				var $selectedGroupSeq	= $('#goodsForm select[name="shipping_group_seq"] > option:selected');
+				$('#domesticShippingInfo').html($selectedGroupSeq.attr('koreaMethodDesc'));
+				$('#internationalShippingInfo').html($selectedGroupSeq.attr('globalMethodDesc'));
+				$('#domesticShippingInfo').show();
+				$('#internationalShippingInfo').show();
+
+			}
+
+
+		});
+
+		$('#goodsForm .colorMultiCheck').on('click', function(){
+			var data_field = $(this).attr("data_field");
+			if(typeof(data_field) == "undefined") data_field = "";
+
+			if ($('#goodsForm input[name="'+data_field+'color_pick[]"]:not(:checked)').length < 1) {
+				$('#goodsForm input[name="'+data_field+'color_pick[]"]').attr('checked', false);
+				$('#goodsForm input[name="'+data_field+'color_pick[]"]').parent().removeClass('active');
+			} else {
+				$('#goodsForm input[name="'+data_field+'color_pick[]"]').attr('checked', true);
+				$('#goodsForm input[name="'+data_field+'color_pick[]"]').parent().addClass('active');
+			}
+		});
+
+		$('#goodsForm select[name="shipping_group_seq"]').trigger('change');
+		$('#goodsForm select[name="stock_compare"]').trigger('change');
+	});
+
+	function goods_addinfo_ctrl(){
+		var nowSelected	= $("select[name='goods_addinfo'] > option:selected");
+		var addtype		= $(nowSelected).attr('addtype');
+
+		$('.goodsaddinfo_select').hide();
+		$('.goodsaddinfo_direct').hide();
+		$('.goodsaddinfo_select > select').attr('disabled', true);
+		$('.goodsaddinfo_direct > input').attr('disabled', true);
+
+		if(addtype == 'select'){
+			$('#' + nowSelected.val() + '_sel').show();
+			$('#' + nowSelected.val() + '_sel > select').attr('disabled', false);
+			$('#' + nowSelected.val() + '_sel > select').width(97);
+		}else if(addtype == 'direct'){
+			$('.goodsaddinfo_direct > input').attr('disabled', false);
+			$('.goodsaddinfo_direct').show();
+		}
+	}
+
+	function setSearchDetail(type) {
+		if (type=='close') {
+			$("#show_search_form").val('close');
+			$("#btn_search_detail").removeClass("close").addClass("open");
+			$(".search_detail_form").hide();
+		} else if (type=='open') {
+			$("#show_search_form").val('open');
+			$("#btn_search_detail").removeClass("open").addClass("close");
+			$(".search_detail_form").show();
+		}
+	}
+
+	function searchLayerOpen(){
+		var offset = $("#search_keyword").offset();
+		if( offset) {
+			$('.searchLayer').css({
+				'position' : 'absolute',
+				'z-index' : 999,
+				'left' : -1,
+				'top' : '100%',
+				'width':$("#search_keyword").width()
+			}).show();
+		}
+	}
+
+	function set_date(start,end){
+		$("input[name='sdate']").val(start);
+		$("input[name='edate']").val(end);
+	}
+
+	// 미승인 사유 상세 설명
+	function openProviderStatusReasonDetail(reasonNum){
+		if	(!reasonNum)	reasonNum	= 3;
+		$("#provider_status_reason_detail_lay").find(".reason-list").hide();
+		$("#provider_status_reason_detail_lay").find(".reason-"+reasonNum).show();
+		openDialog("상품 수정 시 자동 미승인 처리 기준", 'provider_status_reason_detail_lay', {'width':600,'height':260});
+	}
+
+	// 재고
+	function select_stock_compare(mode)
+	{
+		var sobj = $("select#stock_compare");
+		if( mode == 'default' ){
+			sobj = $("select#stock_default_compare");
+		}
+		sobj.parent().find("span").eq(0).addClass("hide");
+		sobj.parent().find("span").eq(1).addClass("hide");
+
+		if(sobj.val() == 'greater'){
+			sobj.parent().find("span").eq(0).removeClass("hide");
+			sobj.parent().find("span").eq(1).addClass("hide");
+		}
+		if(sobj.val() == 'stock'){
+			sobj.parent().find("span").eq(0).removeClass("hide");
+			sobj.parent().find("span").eq(1).removeClass("hide");
+		}
+		if(sobj.val() == 'safe'){
+			sobj.parent().find("span").eq(0).removeClass("hide");
+			sobj.parent().find("span").eq(1).removeClass("hide");
+		}
+	}
+</script>
+<style type="text/css">
+	div.search-form-container table label {margin-right:0px;}
+</style>
+
+<div class="search-form-container">
+	<table class="search-form-table search-form-keyword-table mb15">
+		<tr>
+			<td width="855">
+				<table class="sf-keyword-table">
+					<tr>
+						<td class="sfk-td-txt">
+							<div class="relative">
+								<input type="text" name="keyword" id="search_keyword" value="{_GET.keyword}" title="상품명, 상품번호 , 상품코드, 태그, 간략설명, 수출입상품코드" />
+								<!-- 검색어 입력시 레이어 박스 : start -->
+								<div class="search_type_text hide">{_GET.search_type_text}</div>
+								<div class="searchLayer hide">
+									<input type="hidden" name="search_type" id="search_type" value="" />
+									<ul class="searchUl">
+										<li><a class="link_keyword" s_type="all" href="#"><span class="txt_keyword"></span> <span class="txt_title">-전체검색</span></a></li>
+										<li><a class="link_keyword" s_type="goods_name" href="#">상품명: <span class="txt_keyword"></span> <span class="txt_title">-상품명 찾기</span></a></li>
+										<li><a class="link_keyword" s_type="goods_seq" href="#">상품번호: <span class="txt_keyword"></span> <span class="txt_title">-상품번호 찾기</span></a></li>
+										<li><a class="link_keyword" s_type="goods_code" href="#">상품코드: <span class="txt_keyword"></span> <span class="txt_title">-상품코드 찾기</span></a></li>
+										<li><a class="link_keyword" s_type="keyword" href="#">태그: <span class="txt_keyword"></span> <span class="txt_title">-태그 찾기</span></a></li>
+										<li><a class="link_keyword" s_type="summary" href="#">간략설명: <span class="txt_keyword"></span> <span class="txt_title">-간략설명 찾기</span></a></li>
+										<li><a class="link_keyword" s_type="hscode" href="#">수출입상품코드: <span class="txt_keyword"></span> <span class="txt_title">-HSCODE 찾기</span></a></li>
+									</ul>
+								</div>
+								<!-- 검색어 입력시 레이어 박스 : end -->
+							</div>
+						</td>
+						<td class="sfk-td-btn"><button type="submit"><span>검색</span></button></td>
+					</tr>
+				</table>
+			</td>
+			<td width="20">&nbsp;</td>
+			<td>
+				<button type="button" id="search_set" value="기본검색설정" name="search_set"></button>
+				<button type="button" id="get_default_button" value="기본검색적용" name="get_default_button"></button>
+				<button type="reset" id="btn-reset" value="초기화" name="btn_reset"></button>
+				<input type="hidden" name="show_search_form" id="show_search_form" value="" />
+				<button type="button" id="btn_search_detail" class="close" value="상세검색닫기" name="btn_search_detail"></button>
+			</td>
+		</tr>
+	</table>
+	<table class="search-form-table search_detail_form {? _GET.show_search_form=='close'}hide{:gdsearchdefault.search_form_view=='close'}hide{/}" id="serch_tab">
+		<tr id="goods_search_form" style="display:none;"><td></td></tr>
+		<tr>
+			<td>
+				<table class="sf-option-table">
+					<colgroup>
+						<col width="70" /><col width="350" />
+						<col width="70" /><col width="410" />
+						<col width="70" /><col />
+					</colgroup>
+					<!--{ ? serviceLimit('H_AD') }-->
+					<tr>
+						<th>입점사</th>
+						<td>
+							<div class="ui-widget">
+								<select name="provider_seq_selector" style="width:125px;">
+									<option value="0">- 입점사 검색 -</option>
+									<option value="1">본사매입</option>
+									{ @ provider }<option value="{.provider_seq}">{.provider_name}({.provider_id})</option>{ / }
+								</select>
+								<span style="margin-left:20px;">&nbsp;</span>
+								<input type="hidden" class="provider_seq" name="provider_seq" value="{_GET.provider_seq}" />
+								<input type="text" name="provider_name" value="{_GET.provider_name}" style="width:140px;" readonly />
+							</div>
+							<span class="ptc-charges hide"></span>
+						</td>
+						<th>승인</th>
+						<td>
+							<label><input type="radio" name="search_provider_status" class="search_provider_status" value="" { ? sc.search_provider_status == '' }checked{ / } /> 전체</label>
+							<label><input type="radio" name="search_provider_status" class="search_provider_status" value="1" { ? sc.search_provider_status == '1' }checked{ / } /> 승인</label>
+							<label><input type="radio" name="search_provider_status" class="search_provider_status" value="0" { ? sc.search_provider_status == '0' }checked{ / } /> 미승인</label>
+							(<label class="ft_11"><input type="checkbox" name="provider_status_reason_type[]" value="1" { ?in_array('1', _GET['provider_status_reason_type']) }checked{ / }/> 최초등록</label>
+							<label class="ft_11"><input type="checkbox" name="provider_status_reason_type[]" value="3" { ?in_array('3', _GET['provider_status_reason_type']) }checked{ / }/> 정보수정</label>
+							<label class="ft_11"><input type="checkbox" name="provider_status_reason_type[]" value="2" { ?in_array('2', _GET['provider_status_reason_type']) }checked{ / }/> 관리자</label>
+							<label class="ft_11"><input type="checkbox" name="provider_status_reason_type[]" value="e" { ?in_array('e', _GET['provider_status_reason_type']) }checked{ / }/> 기타)</label>
+							<script type="text/javascript">
+								<!--
+								// unbind
+								$('input.search_provider_status').unbind('click');
+								$('input[name="provider_status_reason_type[]"]').unbind('click');
+
+								// bind
+								$('input.search_provider_status').bind('click', function(){
+									var v = $(this).val();
+
+									if(Number(v) > 0) {
+										$('input[name="provider_status_reason_type[]"]').attr('checked', false);
+									}
+								});
+
+								$('input[name="provider_status_reason_type[]"]').bind('click', function(){
+									$('input.search_provider_status').attr('checked', false);
+									$('input.search_provider_status:eq(2)').attr('checked', true);
+								});
+								//-->
+							</script>
+						</td>
+						<th>정산</th>
+						<td>
+							<select name="commission_type_sel" style="width:100px">
+								<option value="">전체</option>
+								<option value="SACO" {? _GET.commission_type_sel == 'SACO'}selected{/}>수수료율(%)</option>
+								<option value="SUCO" {? _GET.commission_type_sel == 'SUCO'}selected{/}>공급율(%)</option>
+								<option value="SUPR" {? _GET.commission_type_sel == 'SUPR'}selected{/}>공급가</option>
+							</select>
+							<input type="text" name="s_commission_rate" value="{_GET.s_commission_rate}" size="3" class="line" style="width:40px;" /><span class="commission_unit {? _GET.commission_type_sel == 'SUPR'}hide{/}"></span> -
+							<input type="text" name="e_commission_rate" value="{_GET.e_commission_rate}" size="3" class="line" style="width:40px;" /><span class="commission_unit {? _GET.commission_type_sel == 'SUPR'}hide{/}"></span>
+						</td>
+					</tr>
+					<!--{ / }-->
+					<tr>
+						<th>카테고리</th>
+						<td colspan="3">
+							<select class="line" name="category1" size="1" style="width:100px;"><option value="">1차 분류</option></select>
+							<select class="line" name="category2" size="1" style="width:100px;"><option value="">2차 분류</option></select>
+							<select class="line" name="category3" size="1" style="width:100px;"><option value="">3차 분류</option></select>
+							<select class="line" name="category4" size="1" style="width:100px;"><option value="">4차 분류</option></select>&nbsp;
+							<label><input type="checkbox" name="goods_category" value="1" {? sc.goods_category }checked{/} /> 대표 <span class="helpicon" title="체크 시 대표 카테고리를 기준으로 검색됩니다." options="{alignX: 'right'}"></span></label>&nbsp;
+							<label><input type="checkbox" name="goods_category_no" value="1" {? sc.goods_category_no }checked{/} /> 미연결 <span class="helpicon" title="체크 시 카테고리가 없는 상품을 검색합니다." options="{alignX: 'right'}"></span></label>
+						</td>
+						<th>과세</th>
+						<td>
+							<label><input type="checkbox" name="taxView[]" value="tax" {?sc.taxView && in_array('tax',sc.taxView)}checked{/}/> 과세</label>&nbsp;
+							<label><input type="checkbox" name="taxView[]" value="exempt" {?sc.taxView && in_array('exempt',sc.taxView)}checked{/}/> 비과세</label>
+						</td>
+					</tr>
+					<tr>
+						<th>브랜드</th>
+						<td colspan="3">
+							<select class="line" name="brands1" size="1" style="width:100px;"><option value="">1차 분류</option></select>
+							<select class="line" name="brands2" size="1" style="width:100px;"><option value="">2차 분류</option></select>
+							<select class="line" name="brands3" size="1" style="width:100px;"><option value="">3차 분류</option></select>
+							<select class="line" name="brands4" size="1" style="width:100px;"><option value="">4차 분류</option></select>&nbsp;
+							 <label><input type="checkbox" name="goods_brand" value="1" {? sc.goods_brand }checked{/} /> 대표 <span class="helpicon" title="체크 시 대표 브랜드를 기준으로 검색됩니다." options="{alignX: 'right'}"></span></label>&nbsp;
+							 <label><input type="checkbox" name="goods_brand_no" value="1" {? sc.goods_brand_no }checked{/} /> 미연결 <span class="helpicon" title="체크 시 브랜드가 없는 상품을 검색합니다." options="{alignX: 'right'}"></span></label>
+						</td>
+						<th>상태</th>
+						<td>
+							<label><input type="checkbox" name="goodsStatus[]" value="normal" {?sc.goodsStatus && in_array('normal',sc.goodsStatus)}checked{/}/> 정상</label>&nbsp;
+							<label><input type="checkbox" name="goodsStatus[]" value="runout" {?sc.goodsStatus && in_array('runout',sc.goodsStatus)}checked{/}/> 품절</label>&nbsp;
+							<label><input type="checkbox" name="goodsStatus[]" value="purchasing" {?sc.goodsStatus && in_array('purchasing',sc.goodsStatus)}checked{/}/> 재고확보중</label>
+							<label><input type="checkbox" name="goodsStatus[]" value="unsold" {?sc.goodsStatus && in_array('unsold',sc.goodsStatus)}checked{/}/> 판매중지</label>
+						</td>
+					</tr>
+					<tr>
+						<th>지역</th>
+						<td colspan="3">
+							<select class="line" name="location1" size="1" style="width:100px;"><option value="">1차 분류</option></select>
+							<select class="line" name="location2" size="1" style="width:100px;"><option value="">2차 분류</option></select>
+							<select class="line" name="location3" size="1" style="width:100px;"><option value="">3차 분류</option></select>
+							<select class="line" name="location4" size="1" style="width:100px;"><option value="">4차 분류</option></select>&nbsp;
+							 <label><input type="checkbox" name="goods_location" value="1" {? sc.goods_location }checked{/} /> 대표 <span class="helpicon" title="체크 시 대표 지역을 기준으로 검색됩니다." options="{alignX: 'right'}"></span></label>&nbsp;
+							 <label><input type="checkbox" name="goods_location_no" value="1" {? sc.goods_location_no }checked{/} /> 미연결 <span class="helpicon" title="체크 시 지역이 없는 상품을 검색합니다." options="{alignX: 'right'}"></span></label>
+						</td>
+						<th>노출</th>
+						<td>
+							<label><input type="checkbox" name="goodsView[]" value="look" {?sc.goodsView && in_array('look',sc.goodsView)}checked{/}/> 노출</label>&nbsp;
+							<label><input type="checkbox" name="goodsView[]" value="auto" {?sc.goodsView && in_array('auto',sc.goodsView)}checked{/}/> 자동노출</label>&nbsp;
+							<label><input type="checkbox" name="goodsView[]" value="notLook" {?sc.goodsView && in_array('notLook',sc.goodsView)}checked{/}/> 미노출</label>
+						</td>
+					</tr>
+					<tr>
+						<th>날짜</th>
+						<td colspan="3">
+							<select class="line" name="date_gb" style="width:100px;">
+								<option value="regist_date" {?sc.date_gb=='regist_date'}selected{/}>등록일</option>
+								<option value="update_date" {?sc.date_gb=='update_date'}selected{/}>수정일</option>
+							</select>
+							<input type="text" name="sdate" value="{_GET.sdate}" class="datepicker line" maxlength="10" style="width:90px;" />
+							<span class="gray">-</span>
+							<input type="text" name="edate" value="{_GET.edate}" class="datepicker line" maxlength="10" style="width:90px;" />
+							<span style="padding-left:7px;"></span>
+							<span class="btn small"><button type="button" id="today" class=""  value="오늘" name="select_date">오늘</button></span>
+							<span class="btn small"><button type="button" id="3day" class="" value="3일간" name="select_date">3일간</button></span>
+							<span class="btn small"><button type="button" id="1week" class="" value="일주일" name="select_date">일주일</button></span>
+							<span class="btn small"><button type="button" id="1month" class="" value="1개월" name="select_date">1개월</button></span>
+							<span class="btn small"><button type="button" id="3month" class="" value="3개월" name="select_date">3개월</button></span>
+							<span class="btn small"><button type="button" id="all" class="" value="전체" name="select_date">전체</button></span>
+						</td>
+						<th>재고판매</th>
+						<td>
+							<label><input type="checkbox" name="sale_for_stock" value="stock" { ? sc.sale_for_stock == 'stock' }checked{ / }/> 재고판매</label>&nbsp;
+							<label><input type="checkbox" name="sale_for_ableStock" value="ableStock" { ? sc.sale_for_ableStock == 'ableStock' }checked{ / }/> 가용판매</label>&nbsp;
+							<label><input type="checkbox" name="sale_for_unlimited" value="unlimited" { ? sc.sale_for_unlimited == 'unlimited' }checked{ / }/> 재고무관</label>
+						</td>
+					</tr>
+					<tr>
+						<th>가격</th>
+						<td>
+							<select class="line" name="price_gb" style="width:100px;">
+								<option value="consumer_price" {?sc.price_gb=='consumer_price'}selected{/}>정상가</option>
+								<option value="price" {?sc.price_gb=='price'}selected{/}>판매가</option>
+							</select>
+							<input type="text" name="sprice" value="{_GET.sprice}" class="line" style="width:90px;" />
+							<span class="gray">-</span>
+							<input type="text" name="eprice" value="{_GET.eprice}" class="line" style="width:90px;" />
+						</td>
+						<th>{? socialcpuse }티켓그룹{:}배송정책{/}</th>
+						<td>
+							{? socialcpuse }
+							<input type="hidden" name="social_goods_group" id="social_goods_group" value="{_GET.social_goods_group}">
+							<input type="text" name="social_goods_group_name"  class="social_goods_group_name" value="{_GET.social_goods_group_name}"> <span class="btn small"><button type="button" onclick="coupon_grp_find();" >찾기</button></span>
+							<span class="btn small"><button type="button" onclick='$("#social_goods_group").val("");$(".social_goods_group_name").val("");' >전체</button></span>
+							{ : }
+							<select class="line" name="shipping_group_seq" style="width:205px;">
+								<option value="">판매자의 배송정책 선택</option>
+							<!--{ @ shippingGroupList }-->
+								<option value="{.shipping_group_seq}"
+									{ ? sc.shipping_group_seq == .shipping_group_seq}selected{ / }
+									{ ? .shipping_provider_seq > 0 && sc.provider_seq > 0 && sc.provider_seq != .shipping_provider_seq}class="hide"{ / }
+									shipping_provider_seq = "{.shipping_provider_seq}"
+									koreaMethodDesc="{.method_korea_text}" globalMethodDesc="{.method_global_text}"
+								>{.provider_name}{.shipping_group_name} ({.shipping_group_seq})</option>
+							<!--{ / }-->
+								<option value="-1" {?_GET.provider_seq_selector<=1}class="hide"{/} { ? sc.shipping_group_seq == -1}selected{ / }>본사 위탁배송</option>
+							</select>
+							{ / }
+						</td>
+						<th>재고 <span class="helpicon2 detailDescriptionLayerBtn" title="재고 검색"></span></span>
+							<div class="detailDescriptionLayer hide" style="width:700px;right:0px;margin-right:250px;font-weight: normal !important;">
+								<div>■ 쇼핑몰의 재고 검색</div>
+								<div>
+									<select style="width:160px;" disabled>
+										<option >안전재고보다 재고 부족</option>
+									</select>
+									: 해당 쇼핑몰에서 재고(옵션기준)가 안전재고보다 부족한 상품을 검색</div>
+								<div>
+									<select style="width:160px;" disabled>
+										<option >안전재고보다 몇 개 많은</option>
+									</select>
+									<input type="text" class="line" style="width:25px; background-color:#fff;" value='5' disabled>
+									 : 해당 쇼핑몰에서 재고(옵션기준)가 안전재고보다 '5'이상 많은 상품을 검색</div>
+								<div>
+									<select style="width:160px;" disabled>
+										<option >입력범위의 재고 검색</option>
+									</select>
+									<input type="text" class="line" style="width:25px; background-color:#fff;" value='1' disabled>
+									- <input type="text" class="line" style="width:25px; background-color:#fff;"  value='5' disabled>
+									 : 해당 쇼핑몰에서 재고(옵션기준)가 '1'이상~'5'이하인 상품을 검색
+								</div>
+								<div>
+									<select style="width:160px;" disabled>
+										<option >입력범위의 안전재고 검색</option>
+									</select>
+									<input type="text" class="line" style="width:25px; background-color:#fff;"  value='1' disabled>
+									- <input type="text" class="line" style="width:25px; background-color:#fff;"  value='5' disabled>
+									: 해당 쇼핑몰에서 안전재고(옵션기준)가 '1'이상~'5'이하인 상품을 검색
+								</div>
+							</div>
+						</th>
+						<td>
+							<select name="stock_compare" id="stock_compare" style="width:160px;" onchange="select_stock_compare('search');">
+								<option value="">선택하세요</option>
+								<option value="less" {?_GET.stock_compare=='less'}selected{/}>안전재고보다 재고 부족</option>
+								<option value="greater" {?_GET.stock_compare=='greater'}selected{/}>안전재고보다 몇 개 많은</option>
+								<option value="stock" {?_GET.stock_compare=='stock'}selected{/}>입력범위의 재고 검색</option>
+								<option value="safe" {?_GET.stock_compare=='safe'}selected{/}>입력범위의 안전재고 검색</option>
+							</select>
+							<span class="hide"><input type="text" name="sstock" value="{_GET.sstock}" class="line" style="width:25px;" /></span>
+							<span class="hide">- <input type="text" name="estock" value="{_GET.estock}" class="line" style="width:25px;" /></span>
+						</td>
+					</tr>
+					<tr>
+						<th>구매제한</th>
+						<td>
+							<label><input type="checkbox" class="string_price_checkbox" name="string_price[0]" value="1" { ? sc.string_price[0] }checked{/} /> 비회원</label>&nbsp;
+							<label><input type="checkbox" class="string_price_checkbox" name="string_price[1]" value="1" { ? sc.string_price[1] }checked{/} /> 회원 + 일반등급</label>
+						</td>
+						<th>{? !socialcpuse }대한민국{ / }</th>
+						<td>
+							{? !socialcpuse }
+							<div id="domesticShippingList" class="{ ? sc.shipping_group_seq }hide{ / }">{sc.shipping_provider_seq}
+								<!--{ @ ship_set_code }-->
+								<label><input type="checkbox" name="shipping_set_code[domestic][]" value="{.key_}" {? in_array(.key_,sc.shipping_set_code.domestic)}checked{/} /> {.value_}</label>
+								<!--{ / }-->
+							</div>
+							<div id="domesticShippingInfo" class="{ ? !sc.shipping_group_seq }hide{ / }"></div>
+							{ / }
+						</td>
+						<th>무게(kg)</th>
+						<td>
+							<input type="text" name="sweight" value="{sc.sweight}" class="line" style="width:40px;" /> - <input type="text" name="eweight" value="{sc.eweight}" class="line" style="width:40px;" />
+						</td>
+					</tr>
+					<tr>
+						<th>등급</th>
+						<td>
+							<select name="sale_seq" class="line" style="width:100px;">
+								<option value="">선택</option>
+								{ @ sale_list }<option value="{.sale_seq}" {?sc.sale_seq==.sale_seq}selected{/}>{.sale_title}</option>{ / }
+							</select>
+						</td>
+						<th>{? !socialcpuse }해외국가{ / }</th>
+						<td>
+							{? !socialcpuse }
+							<div id="internationalShippingList" class="{ ? sc.shipping_group_seq }hide{ / }">
+								<!--{ @ ship_set_code }-->
+								<label><input type="checkbox" name="shipping_set_code[international][]" value="{.key_}"  {? in_array(.key_,sc.shipping_set_code.international)}checked{/} /> {.value_}</label>
+								<!--{ / }-->
+							</div>
+							<div id="internationalShippingInfo" class="{ ? !sc.shipping_group_seq }hide{ / }"></div>
+							{ / }
+						</td>
+						<th>페이지뷰</th>
+						<td>
+							<input type="text" name="spage_view" value="{_GET.spage_view}" class="line" size="4" style="width:40px;" /> - <input type="text" name="epage_view" value="{_GET.epage_view}" class="line" size="4" style="width:40px;" />
+						</td>
+					</tr>
+					<tr>
+						<th>할인</th>
+						<td>
+							<select name="event_seq" class="line" style="width:320px;">
+								<option value="">이벤트 선택</option>
+								{ @ event_list }<option value="{.event_seq}" {?sc.event_seq==.event_seq}selected{/}>{.event_title}</option>{ / }
+							</select>
+						</td>
+						<th>입점마켓</th>
+						<td>
+							<label><input type="checkbox" name="feed_status" value="Y" {?_GET.feed_status=='Y'}checked{/} /> 전달</label>
+							<label><input type="checkbox" name="feed_status" value="N" {?_GET.feed_status=='N'}checked{/} /> 미전달</label>
+						</td>
+						<th>청약철회</th>
+						<td>
+							<label><input type="checkbox" name="cancel_type[0]" value="0" {? sc.cancel_type[0] == '0'}checked{/} /> 가능</label>&nbsp;
+							<label><input type="checkbox" name="cancel_type[1]" value="1" {? sc.cancel_type[1]}checked{/} /> 불가능</label>
+						</td>
+					</tr>
+					<tr>
+						<th>사은품</th>
+						<td>
+							<select name="gift_seq" class="line" style="width:320px;">
+								<option value="">사은품 이벤트 선택</option>
+								{ @ gift_list }<option value="{.gift_seq}" {?sc.gift_seq==.gift_seq}selected{/}>{.gift_title}</option>{ / }
+							</select>
+						</td>
+						<th>중요상품</th>
+						<td>
+							<label><input type="checkbox" name="favorite_chk[0]" value="1" {?sc.favorite_chk[0]}checked{/}/> <span class="icon-star-gray hand checked list-important"></span></label> &nbsp;
+							<label><input type="checkbox" name="favorite_chk[1]" value="1" {?sc.favorite_chk[1]}checked{/}/> <span class="icon-star-gray hand list-important "></span></label>
+						</td>
+						<th>예약판매</th>
+						<td>
+							<label><input type="checkbox" name="layaway_product" value="Y" {?sc.layaway_product == 'Y'}checked="checked"{/} /> 현재 예약판매중인 상품</label>
+						</td>
+					</tr>
+					<tr>
+						<th>유입경로</th>
+						<td>
+							<select name="referersale_seq" class="line" style="width:320px;">
+								<option value="">유입경로 이벤트 선택</option>
+								{ @ referersale_list }<option value="{.referersale_seq}" { ? sc.referersale_seq == .referersale_seq }selected{ / }>{.referersale_name}</option>{ / }
+							</select>
+						</td>
+						<th>아이콘</th>
+						<td>
+							<span class="msg_select_icon"></span>
+							<input type="hidden" name="select_search_icon" value="{sc.select_search_icon}"/>
+							<span class='btn small'><button type="button" class="btn_search_icon">검색</button></span>
+						</td>
+						<th>성인전용</th>
+						<td>
+							<label><input type="checkbox" name="adult_goods[1]" value="Y" {?_GET.adult_goods[1]=='Y'}checked="checked"{/} /> 성인</label>&nbsp;
+							<label><input type="checkbox" name="adult_goods[0]" value="N" {?_GET.adult_goods[0]=='N'}checked="checked"{/} /> 일반</label>
+						</td>
+					</tr>
+					<tr>
+						<th>대량구매</th>
+						<td>
+							<label><input type="checkbox" name="multi_discount" value="Y" {?sc.multi_discount == 'Y'}checked="checked"{/} /> 구매수량별 차등 할인</label>
+						</td>
+						<th>{ ? !socialcpuse }색상{ / }</th>
+						<td>
+							<!--{ ? !socialcpuse }-->
+							<div class="color-check">
+								<!--{ @ arr_common['colorPickList'] }-->
+								<label style="background-color:#{.code}" class="{ ? .select }active{ / }" alt="{.name}" title="{.name}"><input type="checkbox" name="color_pick[]" value="{.code}" { ? .select }checked{ / } /></label>
+								<!--{ / }-->
+								<span class="btn small"><button type="button" class="colorMultiCheck">전체선택</button></span>
+							</div>
+							<!--{ / }-->
+						</td>
+						<th>구매대행</th>
+						<td>
+							<label><input type="checkbox" name="search_option_international_shipping" value="n" {?_GET.search_option_international_shipping=='n'}checked{/} /> 일반</label>&nbsp;
+							<label><input type="checkbox" name="search_option_international_shipping" value="y" {?_GET.search_option_international_shipping=='y'}checked{/} /> 해외구매대행</label>
+						</td>
+					</tr>
+				</table>
+			</td>
+		</tr>
+	</table>
+</div>
+
+<div id="provider_status_reason_detail_lay" class="hide">
+	<div class="reason-list reason-3 hide">
+		<table width="100%" cellpadding="0" cellspacing="0" border="0" class="info-table-style">
+		<colgroup>
+			<col width="20%" />
+			<col />
+		</colgroup>
+		<tbody>
+		<tr>
+			<th class="its-th-align center">1. 행위자</th>
+			<td class="its-td">입점사 관리자</td>
+		</tr>
+		<tr>
+			<th class="its-th-align center">2. 행위</th>
+			<td class="its-td">
+				<div>아래 항목 수정</div>
+				<div>- 실물배송상품 : 상품명, 정가, 할인가, 구매자별 판매가격 디스플레이</div>
+				<div>- 티켓발송상품 : 상품명, 정가, 할인가, 구매자별 판매가격 디스플레이</div>
+				<div style="margin-left:10px;">유효기간 전 후 취소(환불) 또는 미사용 티켓환불 설정</div>
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th-align center">3. 자동처리</th>
+			<td class="its-td">미승인 + 판매중지 + 미노출</td>
+		</tr>
+		</tbody>
+		</table>
+	</div>
+</div>
+
+<!-- 아이콘 검색 -->
+<div id="goodsIconPopup" class="hide">
+	<table align="center"><tr>
+	<!--{ @ r_goods_icon }-->
+	<!--{ ? .index_ && .index_ % 4 == 0 }--></tr><tr><!--{ / }-->
+	<td style="width:100px;height:30px;text-align:left;">
+		<label>
+			<input type="checkbox" class="goodsIconCode" name="goodsIconCode[]" value="{.codecd}" />
+			<img src="/data/icon/goods/{.codecd}.gif" border="0">
+		</label>
+	</td>
+	<!--{ / }-->
+	</tr></table>
+	<div class="clearbox"></div>
+	<div style="padding-top:10px;width:100%;text-align:center;">
+		<span class="btn large cyanblue"><input type="hidden" name="chk_icon" id="chk_icon" value="list" /><button type="button" id="btn_select_icon">선택</button></span>
+		<span class="btn large gray" onclick="closeDialog('goodsIconPopup');"><input type="button" name="btn-cancel" value="취소"></span>
+	</div>
+</div>

@@ -1,0 +1,59 @@
+<form name="accountSettingListForm" id="accountSettingListForm">
+<input type="hidden" name="orderby" value="{sc.orderby}"/>
+<input type="hidden" name="sort" value="{sc.sort}"/>
+<input type="hidden" name="totalcount" value="{sc.totalcount}"/>
+<input type="hidden" name="perpage"  id="perpage" value="{sc.perpage}" />
+
+<!-- 주문리스트 테이블 : 시작 -->
+<table class="list-table-style" cellspacing="0">
+	<!-- 테이블 헤더 : 시작 -->
+	<colgroup>
+		<col width="10%" /><!-- 번호 -->
+		<col width="35%" /><!-- 변경일시 -->
+		<col width="20%" /><!-- 변경자 -->
+		<col width="35%" /><!-- 적용월 -->
+	</colgroup>
+	<thead class="lth">
+	<tr>
+		<th>번호</th>
+		<th>변경 일시</th>
+		<th>변경자</th>
+		<th>적용 월</th>
+	</tr>
+	</thead>
+	<!-- 테이블 헤더 : 끝 -->
+
+	<!-- 리스트 : 시작 -->
+	<tbody class="ltb otb" >
+{? loop }
+	{@ loop }
+		<!-- 리스트데이터 : 시작 -->
+		<tr class="list-row">
+			<td class="ctd">{.number}</td>
+			<td class="ctd">{.regist_date}</td>
+			<td class="ltd">{.manager_name}</td>
+			<td class="ltd">{.accountall_cofirm_text}</td>
+		</tr>
+		<!-- 리스트데이터 : 끝 -->
+	{ / }
+{ : } 
+		<!-- 리스트데이터 : 시작 -->
+		<tr class="list-row">
+			<td align="center" colspan="4">
+					등록된 이력이 없습니다.
+			</td>
+		</tr>
+		<!-- 리스트데이터 : 끝 -->
+{ / }
+	</tbody>
+	<!-- 리스트 : 끝 -->
+
+</table>
+<!-- 변경이력 테이블 : 끝 -->
+
+<br style="line-height:10px;" />
+
+</form>
+
+<!-- 페이징 -->
+<div class="paging_navigation" style="margin:auto;">{pagin}</div>

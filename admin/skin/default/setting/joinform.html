@@ -1,0 +1,1118 @@
+<script type="text/javascript" src="/app/javascript/js/admin-addlayer.js"></script>
+<!-- 회원설정 : 가입 -->
+<script type="text/javascript">
+	var user_arr = new Array('userid', 'password', 'user_name', 'email', 'phone', 'cellphone', 'address', 'recommend', 'birthday', 'anniversary', 'nickname', 'sex');
+	var buss_arr = new Array('bname', 'bceo', 'bno', 'bitem', 'badress', 'bperson', 'bpart','bemail', 'bphone', 'bcellphone');
+
+	function typeCheck(){
+		/**/
+		if($("input:radio[name='join_type']:checked").val()=='member_only'){
+			$("table.joinform-order-table input[type='checkbox']").attr("disabled","disabled");
+		}else{
+			for(var i=0;i<buss_arr.length;i++){
+				var tmp_nm = buss_arr[i]+"_use";
+				$("input:checkbox[name='"+tmp_nm+"']").attr("disabled",false);
+			}
+
+			$(".order_chUse").attr("disabled",false);
+
+		}
+
+		/**/
+		for(var i=0;i<user_arr.length;i++){
+			var tmp_nm = user_arr[i]+"_use";
+			var obj = $("input:checkbox[name='"+tmp_nm+"']");
+			if(!$("input:checkbox[name='"+tmp_nm+"']").attr("checked")){
+				var tmp_nm2 = user_arr[i]+"_required";
+				$("input:checkbox[name='"+tmp_nm2+"']").attr("disabled","disabled");
+				obj.parent().parent().css("background-color","#ffffff");
+				///추천인 동시 적용
+				if(tmp_nm == 'recommend_use'){$("input:checkbox[name='recommend_buse']").parent().parent().css("background-color","#ffffff");}
+			}else{
+				obj.parent().parent().css("background-color","#fcfce5");
+				///추천인 동시적용
+				if(tmp_nm == 'recommend_use'){$("input:checkbox[name='recommend_buse']").parent().parent().css("background-color","#fcfce5");}
+			}
+		}
+
+		$(".user_chUse").each( function(){
+			var user_ch = $(this).attr("user_ch");
+			var tmps_nm = "labelItem[user]["+user_ch+"][use]";
+			var obj = $("input:checkbox[name='"+tmps_nm+"']");
+			if(!$("input:checkbox[name='"+tmps_nm+"']").attr("checked")){
+				var tmps_nm2 = "labelItem[user]["+user_ch+"][required]";
+				$("input:checkbox[name='"+tmps_nm2+"']").attr("disabled","disabled");
+				obj.parent().parent().css("background-color","#ffffff");
+			}else{
+				obj.parent().parent().css("background-color","#fcfce5");
+			}
+
+		});
+
+		/**/
+		for(var i=0;i<buss_arr.length;i++){
+			var tmp_nm = buss_arr[i]+"_use";
+			var obj = $("input:checkbox[name='"+tmp_nm+"']");
+			var tmp_nm2 = buss_arr[i]+"_required";
+			if(!$("input:checkbox[name='"+tmp_nm+"']").attr("checked")){
+				$("input:checkbox[name='"+tmp_nm2+"']").attr("disabled","disabled");
+				obj.parent().parent().css("background-color","#ffffff");
+			}else{
+				if($("input:radio[name='join_type']:checked").val()!='member_only') $("input:checkbox[name='"+tmp_nm2+"']").attr("disabled",false);
+				obj.parent().parent().css("background-color","#fcfce5");
+			}
+		}
+		$(".order_chUse").each( function(){
+			var order_ch = $(this).attr("order_ch");
+			var tmps_nm = "labelItem[order]["+order_ch+"][use]";
+			var obj = $("input:checkbox[name='"+tmps_nm+"']");
+			if(!$("input:checkbox[name='"+tmps_nm+"']").attr("checked")){
+				var tmps_nm2 = "labelItem[order]["+order_ch+"][required]";
+				$("input:checkbox[name='"+tmps_nm2+"']").attr("disabled","disabled");
+				obj.parent().parent().css("background-color","#ffffff");
+			}else{
+				obj.parent().parent().css("background-color","#fcfce5");
+			}
+		});
+	}
+
+	function check_operating(){
+		var obj = $("input[name='join_type']:checked").parent();
+		obj.parent().parent().parent().children().each(function(){
+			$(this).css("border","1px solid #dadada");
+			$(this).css("background-color","#ffffff");
+		});
+		obj.parent().parent().css("border","2px solid #ab0804");
+		obj.parent().parent().css("background-color","#fde1e4");
+
+		if( $("input[name='join_type']:checked").val() == 'member_only' && $("#join_sns_mbonlyf").attr("checked") != 'checked' ) {
+			$(".join_type_member_only_chose").css("text-decoration","line-through");
+			$("#join_sns_mbbizf").attr("checked",false);
+			$("#join_sns_bizonlyf").attr("checked",false);
+		}else{
+			$(".join_type_member_only_chose").css("text-decoration","");
+		}
+
+		if( $("input[name='join_type']:checked").val() == 'member_business' &&  $("#join_sns_mbbizf").attr("checked") != 'checked' ) {
+			$(".join_type_member_business_chose2").css("text-decoration","line-through");
+			$("#join_sns_mbonlyf").attr("checked",false);
+			$("#join_sns_bizonlyf").attr("checked",false);
+		}else{
+			$(".join_type_member_business_chose2").css("text-decoration","");
+		}
+
+		if( $("input[name='join_type']:checked").val() == 'business_only' &&  $("#join_sns_bizonlyf").attr("checked") != 'checked' ) {
+			$(".join_type_business_only_chose").css("text-decoration","line-through");
+			$("#join_sns_mbbizf").attr("checked",false);
+			$("#join_sns_mbonlyf").attr("checked",false);
+		}else{
+			$(".join_type_business_only_chose").css("text-decoration","");
+		}
+
+		//obj.parent().parent().css("opacity","0.2");
+	}
+
+
+	function use_sns(){
+		if( $("#use_f_lay").attr("checked") == 'checked' ||  $("#use_t_lay").attr("checked") == 'checked' ||  $("#use_d_lay").attr("checked") == 'checked' ||  $("#use_k_lay").attr("checked") == 'checked' || $("#nid_use").val() == 'Y' ) {
+			$(".join_type_sns_chose").css("text-decoration","");
+		}else{
+			$(".join_type_sns_chose").css("text-decoration","line-through");
+		}
+	}
+	$(document).ready(function() {
+		/**/
+		$("input[name='join_type'][value='{join_type}']").attr('checked','checked');
+
+		/**/
+		$("input[name='userid_use'][value='{userid_use}']").attr('checked','checked');
+		$("input[name='userid_required'][value='{userid_required}']").attr('checked','checked');
+		$("input[name='password_use'][value='{password_use}']").attr('checked','checked');
+		$("input[name='password_required'][value='{password_required}']").attr('checked','checked');
+		$("input[name='user_name_use'][value='{user_name_use}']").attr('checked','checked');
+		$("input[name='user_name_required'][value='{user_name_required}']").attr('checked','checked');
+		$("input[name='email_use'][value='{email_use}']").attr('checked','checked');
+		$("input[name='email_required'][value='{email_required}']").attr('checked','checked');
+		$("input[name='phone_use'][value='{phone_use}']").attr('checked','checked');
+		$("input[name='phone_required'][value='{phone_required}']").attr('checked','checked');
+		$("input[name='cellphone_use'][value='{cellphone_use}']").attr('checked','checked');
+		$("input[name='cellphone_required'][value='{cellphone_required}']").attr('checked','checked');
+		$("input[name='address_use'][value='{address_use}']").attr('checked','checked');
+		$("input[name='address_required'][value='{address_required}']").attr('checked','checked');
+		$("input[name='recommend_use'][value='{recommend_use}']").attr('checked','checked');
+		$("input[name='recommend_required'][value='{recommend_required}']").attr('checked','checked');
+		$("input[name='birthday_use'][value='{birthday_use}']").attr('checked','checked');
+		$("input[name='birthday_required'][value='{birthday_required}']").attr('checked','checked');
+		$("input[name='anniversary_use'][value='{anniversary_use}']").attr('checked','checked');
+		$("input[name='anniversary_required'][value='{anniversary_required}']").attr('checked','checked');
+		$("input[name='nickname_use'][value='{nickname_use}']").attr('checked','checked');
+		$("input[name='nickname_required'][value='{nickname_required}']").attr('checked','checked');
+		$("input[name='sex_use'][value='{sex_use}']").attr('checked','checked');
+		$("input[name='sex_required'][value='{sex_required}']").attr('checked','checked');
+		/**/
+		$("input[name='bname_use'][value='{bname_use}']").attr('checked','checked');
+		$("input[name='bname_required'][value='{bname_required}']").attr('checked','checked');
+		$("input[name='bceo_use'][value='{bceo_use}']").attr('checked','checked');
+		$("input[name='bceo_required'][value='{bceo_required}']").attr('checked','checked');
+		$("input[name='bno_use'][value='{bno_use}']").attr('checked','checked');
+		$("input[name='bno_required'][value='{bno_required}']").attr('checked','checked');
+		$("input[name='bitem_use'][value='{bitem_use}']").attr('checked','checked');
+		$("input[name='bitem_required'][value='{bitem_required}']").attr('checked','checked');
+		$("input[name='badress_use'][value='{badress_use}']").attr('checked','checked');
+		$("input[name='badress_required'][value='{badress_required}']").attr('checked','checked');
+		$("input[name='bperson_use'][value='{bperson_use}']").attr('checked','checked');
+		$("input[name='bperson_required'][value='{bperson_required}']").attr('checked','checked');
+		$("input[name='bpart_use'][value='{bpart_use}']").attr('checked','checked');
+		$("input[name='bpart_required'][value='{bpart_required}']").attr('checked','checked');
+		$("input[name='bemail_use'][value='{bemail_use}']").attr('checked','checked');
+		$("input[name='bemail_required'][value='{bemail_required}']").attr('checked','checked');
+		$("input[name='bphone_use'][value='{bphone_use}']").attr('checked','checked');
+		$("input[name='bphone_required'][value='{bphone_required}']").attr('checked','checked');
+		$("input[name='bcellphone_use'][value='{bcellphone_use}']").attr('checked','checked');
+		$("input[name='bcellphone_required'][value='{bcellphone_required}']").attr('checked','checked');
+		$("input[name='recommend_buse'][value='{recommend_use}']").attr('checked','checked');
+		$("input[name='recommend_brequired'][value='{recommend_required}']").attr('checked','checked');
+
+
+		<!--{? service_limit }-->
+		$("input[name='join_type'][value='member_business']").attr("disabled",true);
+		$("input[name='join_type'][value='business_only']").attr("disabled",true);
+		<!--{ / }-->
+
+
+		$("input:checkbox").live('click',function(){
+			var tmp = $(this).attr('name');
+			if(tmp){
+				tmp = tmp.split("_");
+
+				//추천일 체크일경우 개인/기업 둘다 적용
+				if(tmp[0]=='recommend'){
+					if(tmp[1] =='use'){
+						if($(this).attr('checked')){$("input[name='recommend_buse']").attr('checked','checked');}
+						else{$("input[name='recommend_buse']").attr('checked',false);}
+					}else{
+						if($(this).attr('checked')){$("input[name='recommend_brequired']").attr('checked','checked');}
+						else{$("input[name='recommend_brequired']").attr('checked',false);}
+					}
+				}
+
+				if(tmp[tmp.length-1]!='required'){
+					if(tmp[0]=='user') tmp[0] = 'user_name';
+					var tmp_nm = tmp[0]+"_required";
+					if($(this).attr('checked')){
+						$("input:checkbox[name='"+tmp_nm+"']").attr("disabled",false);
+					}else{
+						$("input:checkbox[name='"+tmp_nm+"']").attr("disabled","disabled");
+					}
+				}
+				var tmps = $(this).attr('name').split("[");
+
+				if(tmps[3]=='use]'){
+					var tmps_nm = "labelItem["+tmps[1]+"["+tmps[2]+"[required]";
+					if($(this).attr('checked')){
+						$("input:checkbox[name='"+tmps_nm+"']").attr("disabled",false);
+					}else{
+						$("input:checkbox[name='"+tmps_nm+"']").attr("disabled","disabled");
+					}
+				}
+				typeCheck();
+			}
+		});
+		typeCheck();
+
+		$("input:radio[name='join_type']").click(function(){
+			typeCheck();
+			//check_operating();
+		});
+
+		$(".join_sns").click(function() {
+				{? sns.total_f > 0}
+				if( !$("#use_f").is(':checked') && $(this).attr('name') == 'use_f' ) {
+					if(!confirm("페이스북 SNS계정으로 쇼핑몰을 이용중인 회원이 {=number_format(sns.total_f)}명 있습니다.\n페이스북 SNS계정을 사용하지 않을 경우 {=number_format(sns.total_f)}명의 회원이 \n페이스북 SNS계정으로 로그인을 하지 못하게 됩니다.\n위와 같은 문제가 발생하더라도 계속 진행하시겠습니까?")){
+						$("#use_f").attr("checked",true);
+					}
+				}
+				{/}
+
+				{? sns.total_t > 0 }
+				if( !$("#use_t").is(':checked')  && $(this).attr('name') == 'use_t' ) {
+					if(!confirm("트위터 SNS계정으로 쇼핑몰을 이용중인 회원이 {=number_format(sns.total_t)}명 있습니다.\n트위터 SNS계정을 사용하지 않을 경우 {=number_format(sns.total_t)}명의 회원이 \n트위터 SNS계정으로 로그인을 하지 못하게 됩니다.\n위와 같은 문제가 발생하더라도 계속 진행하시겠습니까?")){
+						$("#use_t").attr("checked",true);
+					}
+				}
+				{/}
+
+			use_sns();
+		});
+
+		$(".me2dayconflay").click(function() {
+			openDialog("<img src=\"../images/sns/sns_m0.gif\" alt=\"me2day\"  align=\"absmiddle\" /> 미투데이 설정하기", "snsdiv_m", {"width":"700","height":"480","show" : "fade","hide" : "fade"});
+		});
+
+		/*
+		$(".yozmconflay").click(function() {
+			openDialog("<img src=\"../images/sns/sns_y0.gif\"  align=\"absmiddle\" /> 요즘 설정하기", "snsdiv_y", {"width":"700","height":"550","show" : "fade","hide" : "fade"});
+		});
+		*/
+
+		$(".facebookconflay").live("click",function(){
+			openDialog("{=sns.facebook_logo} 페이스북 전용앱 설정하기", "snsdiv_f", {"width":"740","height":"330","show" : "fade","hide" : "fade"});
+		});
+
+		$(".twitterconflay").live("click",function(){
+			openDialog("{=sns.twitter_logo} 트위터 설정하기", "snsdiv_t", {"width":"770","height":"300","show" : "fade","hide" : "fade"});
+		});
+
+		$(".cyworldconflay").click(function() {
+			openDialog("{=sns.cyworld_logo} 싸이월드 설정하기", "snsdiv_c", {"width":"700","height":"280","show" : "fade","hide" : "fade"});
+		});
+		$(".naverconflay").click(function() {
+			if($('#snsdiv_n').css("display") == "none"){
+				$.get('/admin/setting/sns_nid_api', function(data) {
+					$('#snsdiv_n').html(data);
+				});
+			}
+			$('#snsdiv_n').removeClass("hide");
+			openDialog("{=sns.nid_logo} 네이버 아이디로 로그인 설정하기", "snsdiv_n", {"width":"620","height":"555","show" : "fade","hide" : "fade"});
+		});
+		$(".kakaoconflay").click(function() {
+			openDialog("{=sns.kakao_logo} 카카오 아이디로 로그인  설정하기", "snsdiv_k", {"width":"700","height":"250","show" : "fade","hide" : "fade"});
+		});
+
+		$(".daumconflay").click(function() {
+			openDialog("{=sns.daum_logo} 다음(Daum) 아이디로 로그인  설정하기", "snsdiv_d", {"width":"700","height":"280","show" : "fade","hide" : "fade"});
+		});
+
+		$(".instagramconflay").click(function() {
+			openDialog("{=sns.instagram_logo} 인스타그램 아이디로 로그인  설정하기", "snsdiv_i", {"width":"700","height":"358","show" : "fade","hide" : "fade"});
+		});
+
+		$("#use_k").click(function(){
+			var key_k = $.trim($("#key_k").val());
+			if(key_k == '' && $(this).attr("checked") == "checked"){
+				alert("설정버튼을 눌러 'Kakao Javascript Key'를 먼저 입력해 주세요.");
+				$(this).attr("checked",false);
+			}
+		});
+
+		//check_operating();
+		use_sns();
+
+		$(".labelList_user").sortable();
+		$(".labelList_user").disableSelection();
+		$(".labelList_order").sortable();
+		$(".labelList_user").disableSelection();
+		{? service_setting_date_ck }
+			snsinterface();
+		{/}
+
+		$('.essential').click(function(){
+			if(!$(this).is(':checked')){
+				$('.essential_ck').removeClass('essential_ck');
+				$(this).prop('checked',true).addClass('essential_ck');
+				openDialog('알림', 'essential', {'width':380,'height':180});
+			}
+		});
+	});
+
+	function snsinterface(){
+		var pannel = $("div.snspannel");
+		$.ajax({
+			'url' : '/admin/common/getGabiaPannel',
+			'data' : {'code':'sns_right_banner'},
+			'global' : false,
+			'success' : function(html){
+				if(html){
+					$(pannel).show().html(html);
+					if(!$(this).attr("noAnimation")){
+						$(pannel).activity(false);
+					}
+				}else{
+					$(pannel).hide();
+				}
+			}
+		});
+	}
+</script>
+<style>
+	.tmp {border:2px #ab0804 solid;background-color:#000000;opacity:20%}
+
+	/*레이어팝업*/
+	.layer_pop {border:3px solid #618298; background:#fff;}
+	.layer_pop .tit {height:45px; font:14px Dotum; letter-spacing:-1px; font-weight:bold; color:#003775; background:#ebf4f2; border-bottom:1px solid #d8dee3; padding:0 10px; border-right:0;}
+	.layer_pop .search_input {border:1px solid #cecece; height:17px;}
+	.layer_pop .left {text-align:left;}
+
+	.layer_pop_input th {font:11px Dotum; font-weight:bold; letter-spacing:-1px; border:0; background:#fff;}
+	.layer_pop_input td {font:11px Dotum; border:0;}
+	.layer_pop_input input {height:18px; line-height:15px; padding:0 3px;}
+
+	table.snsinfo { position:Relative;width:97%;padding:0px; border-top:1px solid #ccc; margin:0px;}
+	table.snsinfo th,table.snsinfo td { border-bottom:1px solid #ccc;border-right:1px solid #ccc;font-size:11px;padding:3px 0px;margin:0px;}
+	table.snsinfo th {background-color:#eee; font-weight:normal; color:#222;}
+	table.snsinfo td {text-align:center;color:#666;}
+	table.snsinfo td.use {background-color:#fcfce5;}
+	table.snsinfo td:first-child {color:#222;background-color:#eee; }
+	table.snsinfo th:first-child,table.snsinfo td:first-child { border-left:1px solid #ccc; }
+</style>
+
+{? service_limit }
+<div class="center" style="width:100%;text-align:center;" >
+	<div style="border:2px #dddddd solid;padding:10px;">
+		<table width="100%">
+			<tr>
+				<td align="left">
+					무료몰+ : 회원 종류는 ‘개인 회원’입니다.<br>
+					사업자 회원의 쇼핑몰을 운영하시려면 프리미엄몰+ 또는 독립몰+로 업그레이드 하시길 바랍니다.
+				</td>
+				<td align="right"><span class="btn large gray"><input type="button" onclick="serviceUpgrade();" value="업그레이드 >"></span></td>
+			</tr>
+		</table>
+	</div>
+	<br style="line-height:20px;" />
+</div>
+{ / }
+
+<div class="center" style="width:100%;text-align:center;">
+	<div style="border:2px #dddddd solid;padding:10px;line-height:20px;">
+		<table width="100%">
+			<tr>
+				<td align="left">
+					아래의 설정에 따라 귀사의 쇼핑몰을 이용하시는 소비자들께 <strong>쇼핑몰ID</strong>와 <strong>다양한 SNS계정</strong>으로 <strong>회원가입</strong>과 <strong>로그인</strong> 서비스가 가능합니다.<br>
+					귀사의 쇼핑몰에 방문한 소비자는 자신이 원하는 방법으로 회원가입하며, <strong>여러 개의 SNS계정을 중복하여 모두 사용</strong>할 수도 있습니다.<br>
+					따라서 소비자는 <strong>귀사의 쇼핑몰에서 다른 쇼핑몰보다 더욱 편리하게 쇼핑</strong>을 하실 수 있으십니다.<br>
+					당연히 <strong>개인정보보호</strong>를 위하여 소중한 회원의 정보는 <strong>암호화</strong>되어 저장됩니다.
+				</td>
+			</tr>
+		</table>
+	</div>
+</div>
+
+<div class="item-title">회원 유형</div>
+<table width="100%" class="info-table-style">
+	<col width="15%" /><col width="" />
+	<tr>
+		<th class="its-th" style="line-height:22px;">개인, 사업자</th>
+		<td class="its-td">
+			<label class="mr10"><input type="radio" name="join_type" value="member_only" checked /> 개인 회원</label>
+			<label class="mr10"><input type="radio" name="join_type" value="business_only"/> 사업자 회원</label>
+			<label class="mr10"><input type="radio" name="join_type" value="member_business"/> 개인+사업자 회원</label>
+		</td>
+	</tr>
+	<tr>
+		<th class="its-th" style="line-height:22px;">회원 가입 및<br />로그인 방법</th>
+		<td class="its-td" >
+			<table width="100%"  border="0" >
+				<tr>
+					<td style="padding-top:10px;">
+						<div style="line-height:18px;">가입 및 로그인 방법을 선택하십시오. </div>
+						<style>
+							ul.sns_list li{height:115px;text-align:center;float:left;list-style:none;padding:3px;margin:12px 20px 7px 0;width:202px;}
+							.sns_list li .chkuse {width:100%;height:30px;text-align:left;line-height:30px;}
+							.sns_list li .useimg {width:100%;height:85px;}
+							.sns_list li .useimg img {margin-top:5px;}
+							.sns_list li .useimg img:first-child {margin:0px;}
+						</style>
+						<div align="center">
+							<ul class="sns_list">
+							<!-- 아이디/패스워드 -->
+								<li>
+									<div class="chkuse">
+										<input type="hidden" name="use_home" id="use_home" value="1" />
+										<label><input type="checkbox" checked="checked" readonly="readonly" disabled="disabled"/> 사용</label>
+									</div>
+									<div class="useimg">
+										<img src="../images/design/sns_bt_idpw_join.gif" class="jointypemember" snstype="none" alt="홈페이지" title="홈페이지" />
+									</div>
+								</li>
+							<!-- 페이스북 -->
+								<li>
+									<div class="chkuse">
+									{? sns.facebook_app == 'new' }
+										<span class="btn small black "><button type="button" class="facebookconflay">설정</button></span>
+										{? use_f}사용하여 운영함{:}사용하지 않음{/}(전용앱)
+									{:}
+										<label><input type="checkbox" value="1"  {? functionLimit } onclick="servicedemoalert('use_f');" {:}   class="use_f join_sns"  {? use_f }checked { / } {/} /> 사용</label>(기본앱)
+									{/}
+									</div>
+									<div class="useimg">
+										<img src="../images/design/sns_bt_facebook_join.gif" class="jointypesns   join_sns" snstype="fb"  alt="페이스북" title="페이스북" />
+										<img src="../images/design/sns_bt_facebook_login.gif" class="jointypesns   join_sns" snstype="fb"  alt="페이스북" title="페이스북" />
+									</div>
+								</li>
+							<!-- 트위터 -->
+								<li>
+									<div class="chkuse">
+										{? sns.twitter_app == 'new' }
+											<span class="btn small black "><button type="button" class="twitterconflay">설정</button></span>
+											{? use_t}사용하여 운영함{:}사용하지 않음{/}(전용앱)
+										{:}
+											<label><input type="checkbox"  value="1"  {? functionLimit }  onclick="servicedemoalert('use_f');"  {:} {? use_t } checked  { / } class="use_t join_sns"{/} /> 사용</label>(기본앱)
+										{/} 
+									</div>
+									<div class="useimg">
+										<img src="../images/design/sns_bt_twitter_join.gif"  class="jointypesns join_sns" snstype="tw" alt="트위터" title="트위터" />
+										<img src="../images/design/sns_bt_twitter_login.gif"  class="jointypesns join_sns" snstype="tw" alt="트위터" title="트위터" />
+									</div>
+								</li>
+							<!-- 네이버 -->
+								<li>
+									<div class="chkuse">
+										<span class="btn small black">
+											<!--{? functionLimit}-->
+											<button type="button" onclick="servicedemoalert('use_f');" >설정</button>
+											<!--{ : }-->
+											<button type="button" class="naverconflay" >설정</button>
+											<!--{ / }-->
+										</span> {? use_n}사용하여 운영함{:}사용하지 않음{/}
+										<input type="hidden" name="nid_use" id="nid_use" value="{? use_n }Y{:}N{/}">
+									</div>
+									<div class="useimg">
+										<img src="../images/design/sns_bt_naver_join.gif"  class="jointypesns  join_sns" snstype="nv"  alt="네이버" title="네이버" />
+										<img src="../images/design/sns_bt_naver_login.gif"  class="jointypesns  join_sns" snstype="nv"  alt="네이버" title="네이버" />
+									</div>
+								</li>
+							<!-- 카카오 -->
+								<li>
+									<div class="chkuse">
+										<span class="btn small black">
+											<!--{? functionLimit}-->
+											<button type="button" onclick="servicedemoalert('use_f');" >설정</button>
+											<!--{ : }-->
+											<button type="button" class="kakaoconflay" >설정</button>
+											<!--{ / }-->
+										</span> {? use_k}사용하여 운영함{:}사용하지 않음{/}
+									</div>
+									<div class="useimg">
+										<img src="../images/design/sns_bt_kakao_join.gif" class="jointypesns join_sns" snstype="kk"  alt="카카오" title="카카오" />
+										<img src="../images/design/sns_bt_kakao_login.gif" class="jointypesns join_sns" snstype="kk"  alt="카카오" title="카카오" />
+									</div>
+								</li>
+							<!--다음 -->
+								<li>
+									<div class="chkuse">
+										<span class="btn small black">
+											<!--{? functionLimit}-->
+											<button type="button" onclick="servicedemoalert('use_f');" >설정</button>
+											<!--{ : }-->
+											<button type="button" class="daumconflay" >설정</button>
+											<!--{ / }-->
+										</span> {? use_d}사용하여 운영함{:}사용하지 않음{/}
+									</div>
+									<div class="useimg">
+										<img src="../images/design/sns_bt_daum_join.gif" class="jointypesns join_sns" snstype="dm"  alt="다음" title="다음" />
+										<img src="../images/design/sns_bt_daum_login.gif" class="jointypesns join_sns" snstype="dm"  alt="다음" title="다음" />
+									</div>
+								</li>
+							<!--인스타그램 -->
+								<li>
+									<div class="chkuse">
+										<span class="btn small black">
+											<!--{? functionLimit}-->
+											<button type="button" onclick="servicedemoalert('use_f');" >설정</button>
+											<!--{ : }-->
+											<button type="button" class="instagramconflay" >설정</button>
+											<!--{ / }-->
+										</span> {? use_i}사용하여 운영함{:}사용하지 않음{/}
+									</div>
+									<div class="useimg">
+										<img src="../images/design/sns_bt_instagram_join.gif" class="jointypesns join_sns" snstype="it"  alt="인스타그램" title="인스타그램" />
+										<img src="../images/design/sns_bt_instagram_login.gif" class="jointypesns join_sns" snstype="it"  alt="인스타그램" title="인스타그램" />
+									</div>
+								</li>
+							</ul>
+						</div>
+
+						<!--- include : joinform_sns_setting.html -->
+						<input type="hidden" name="pagemode" id="pagemode" value="joinform">
+						{# sns_setting}
+
+						<!-- <br/>
+						<div style="padding:5px;margin-top:15px;"><br/>
+								<table width="100%">
+									<tr>
+										<td align="left"><br/>
+											 <h2> 미2데이/싸이월드 사용방법</h2>
+											미2데이/싸이월드를 이용하려면 페이스북이나 트위터와 달리 별도의 앱등록이 필요합니다. <br/>
+
+											미2데이개발자 센터에  방문하여  키를 발급 받을 수 있으며, 발급 받은 키를 <span class="btn small black"><button type="button"  >설정</button></span> 클릭해서 넣으면 됩니다.<br/>
+											(발급 신청시 넣는 항목에 대해 <a href="http://manual.firstmall.kr/html/manual.php?category=010012/" target="_blank" class="bold blue">매뉴얼</a> 에 설명되어 있으니 확인 후 신청하세요)<br/>
+											<div align="center" style="margin-top:5px;margin-bottom:10px;">
+												<span class="btn large cyanblue"><button type="button" onclick="window.open('http://me2day.net/me2/app/get_appkey/', 'me2day')" >미2데이 가기</button></span>
+											</div>
+
+											네이트 개발자센터에서 개발자등록을 하고 Consumer key 발급받을 수 있으며, 발급 받은 키를 <span class="btn small black"><button type="button"  >설정</button></span> 클릭해서 넣으면 됩니다.<br/>
+											<div align="center" style="margin-top:5px;margin-bottom:10px;">
+												<span class="btn large cyanblue"><button type="button" onclick="window.open('http://devsquare.nate.com/openApi/registerConsumerKey', 'cyworld')" >싸이월드 가기</button></span>
+											</div>
+										</td>
+									</tr>
+								</table>
+						</div> -->
+					</td>
+					<td valign="top" style="width:270px;;text-align:left;padding:5px;"></td>
+					<!-- SNS pannel 영역 : 시작 -->
+					<!--td valign="top" style="border:1px solid #dadada;width:270px;;text-align:left;padding:5px;"><div style="padding:0px 10px 0px 10px;" /><div class="snspannel  {? !service_setting_date_ck }hide{/}" style="border:0px solid #dadada;width:270px;;text-align:left;padding:5px;" ></div></div></td-->
+					<!-- SNS pannel 영역 : 끝 -->
+				</tr>
+			</table>
+		</td>
+	</tr>
+	<tr>
+		<th class="its-th" style="line-height:22px;">회원 가입<br />방법 안내</th>
+		<td class="its-td  left">
+			<table width="100%" >
+				<tr>
+					<td rowspan="2" width="130" >①  회원가입 방법 선택 </td>
+					<td class="join_type_memberid_td"> → [쇼핑몰ID 선택 시] ② 약관동의 → ③ 실명인증 → ④  회원 정보 입력 → ⑤ 회원가입 완료</td>
+				</tr>
+				<tr>
+					<td class="join_type_sns_chose" > → [SNS 또는 외부 계정 선택 시] ② 약관동의 → ③  앱 동의(최초 1회) → ④ 회원가입 완료</td>
+				</tr>
+			</table>
+		</td>
+	</tr>
+	<tr>
+		<th class="its-th" style="line-height:25px;">회원 로그인<br />방법 안내</th>
+		<td class="its-td  left">
+			<span class="join_type_memberid_td"  >[쇼핑몰ID로 로그인 시]	① 아이디와 비밀번호 입력</span><br/>
+			<span class="join_type_sns_chose"  >[SNS 또는 외부 계정으로 로그인 시] ① SNS 또는 외부 계정버튼 클릭</span>
+		</td>
+	</tr>
+	<tr>
+		<th class="its-th" style="line-height:22px;">다른 SNS 또는<br />외부 계정도<br>사용하고 싶을 때</th>
+		<td class="its-td left">
+			<ul style="list-style-type:none;line-height:18px;margin-top:5px;margin-bottom:5px;">
+				<li style="line-height:25px;"><strong>위치 : 로그인 > MY페이지 > 회원정보수정</strong></li>
+				<li>① 쇼핑몰에서 사용하고 싶은 여러 개의 SNS 또는 외부 계정 추가 선택 가능</li>
+				<li>② 쇼핑몰에서 사용 중인 SNS 또는 외부 계정의 사용 해제도 가능</li>
+				<li>③ 회원이 어떠한 계정(ID, SNS, 외부)으로 로그인해도 1명의 회원으로 인식</li>
+				<li>④ 마일리지, 쿠폰, 주문, 상품리뷰, 위시리스트 등의 모든 회원정보 통합 관리</li>
+			</ul>
+			<div class="mt20">
+				<img src="../images/design/img_member_snsuse_pc.gif">
+			</div>
+			<div class="mt20 mb10">
+				<img src="../images/design/img_member_snsuse_mobile.gif">
+			</div>
+		</td>
+	</tr>
+</table>
+<div style="padding-top:20px;"></div>
+
+<table width="100%">
+	<col width="50%"><col width="50%">
+	<tr valign="top">
+		<td class="pdr5">
+			<div class="item-title">쇼핑몰ID(개인)로 회원가입 시 입력항목 <span class="desc" style="font-weight:normal">우측상단의 '가입항목 만들기'로 가입형식을 추가할 수 있습니다.</span></div>
+			<table width="100%" class="joinform-user-table info-table-style">
+				<col width="150" /><col width="" /><col width="80" /><col width="80" /><col width="10" />
+				<tr>
+					<th class="its-th-align">입력항목</th>
+					<th class="its-th-align">항목설명</th>
+					<th class="its-th-align">사용</th>
+					<th class="its-th-align">필수</th>
+					<th class="its-th-align">&nbsp;</th>
+				</tr>
+				<tr>
+					<td class="its-td">아이디</td>
+					<td class="its-td small-td-text">6자~20자 / 영문 및 숫자</td>
+					<td class="its-td"><input type="checkbox" name="userid_use" value="Y" checked disabled/> 사용</td>
+					<td class="its-td"><input type="checkbox" name="userid_required" value="Y" checked disabled/> 필수</td>
+					<td class="its-td">&nbsp;</td>
+				</tr>
+				<tr style="background-color:#fcfce5;">
+					<td class="its-td">가입불가아이디</td>
+					<td class="its-td" colspan="3"><input type="text" name="disabled_userid" value="{disabled_userid}" size="60" class="line" /></td>
+					<td class="its-td">&nbsp;</td>
+				</tr>
+				<tr>
+					<td class="its-td">비밀번호</td>
+					<td class="its-td small-td-text">6자~20자 / 영문, 숫자, 특수문자 2개이상 조합 / 아이디와 중복 불가</td>
+					<td class="its-td"><input type="checkbox" name="password_use" value="Y" checked disabled/> 사용</td>
+					<td class="its-td"><input type="checkbox" name="password_required" value="Y" checked disabled/> 필수</td>
+					<td class="its-td">&nbsp;</td>
+				</tr>
+				<tr>
+					<td class="its-td" style="height:54px">
+						이름
+						<br/><label  ><input type="checkbox" name="user_icon" value="Y" {? user_icon }checked{ / }/> 아이콘 사용</label> 
+					</td>
+					<td class="its-td small-td-text">※ 아이핀/안심체크 사용 시 자동 입력</td>
+					<td class="its-td"><input type="checkbox" name="user_name_use" value="Y" /> 사용</td>
+					<td class="its-td"><input type="checkbox" name="user_name_required" class="essential" value="Y" /> 필수</td>
+					<td class="its-td">&nbsp;</td>
+				</tr>
+				<tr>
+					<td class="its-td">닉네임</td>
+					<td class="its-td small-td-text">10자 이내 닉네임 입력</td>
+					<td class="its-td"><input type="checkbox" name="nickname_use" value="Y" /> 사용</td>
+					<td class="its-td"><input type="checkbox" name="nickname_required" value="Y" /> 필수</td>
+					<td class="its-td">&nbsp;</td>
+				</tr>
+				<tr>
+					<td class="its-td">
+						이메일 (수신 여부)
+						<!-- <br/><label  ><input type="checkbox" name="email_userid" value="Y" {? email_userid }checked{ / }/> 아이디로 대체</label> -->
+					</td>
+					<td class="its-td small-td-text">이메일 입력, 수신동의 체크</td>
+					<td class="its-td"><input type="checkbox" name="email_use" value="Y" /> 사용</td>
+					<td class="its-td"><input type="checkbox" name="email_required" class="essential" value="Y" /> 필수</td>
+					<td class="its-td">&nbsp;</td>
+				</tr>
+				<tr>
+					<td class="its-td">전화번호</td>
+					<td class="its-td small-td-text">전화번호 입력</td>
+					<td class="its-td"><input type="checkbox" name="phone_use" value="Y" /> 사용</td>
+					<td class="its-td"><input type="checkbox" name="phone_required" value="Y" /> 필수</td>
+					<td class="its-td">&nbsp;</td>
+				</tr>
+				<tr>
+					<td class="its-td">핸드폰 (수신 여부)</td>
+					<td class="its-td small-td-text">핸드폰 입력, 수신동의 체크</td>
+					<td class="its-td"><input type="checkbox" name="cellphone_use" value="Y" /> 사용</td>
+					<td class="its-td"><input type="checkbox" name="cellphone_required" class="essential" value="Y" /> 필수</td>
+					<td class="its-td">&nbsp;</td>
+				</tr>
+				<tr>
+					<td class="its-td">주소</td>
+					<td class="its-td">우편번호, 주소 입력</td>
+					<td class="its-td"><input type="checkbox" name="address_use" value="Y" /> 사용</td>
+					<td class="its-td"><input type="checkbox" name="address_required" value="Y" /> 필수</td>
+					<td class="its-td">&nbsp;</td>
+				</tr>
+				<tr>
+					<td class="its-td">추천인</td>
+					<td class="its-td small-td-text">추천인 아이디 입력</td>
+					<td class="its-td"><input type="checkbox" name="recommend_use" value="Y" /> 사용</td>
+					<td class="its-td"><input type="checkbox" name="recommend_required" value="Y" /> 필수</td>
+					<td class="its-td">&nbsp;</td>
+				</tr>
+				<tr>
+					<td class="its-td">생일</td>
+					<td class="its-td small-td-text">생년월일 입력</td>
+					<td class="its-td"><input type="checkbox" name="birthday_use" value="Y" /> 사용</td>
+					<td class="its-td"><input type="checkbox" name="birthday_required" value="Y" /> 필수</td>
+					<td class="its-td">&nbsp;</td>
+				</tr>
+				<tr>
+					<td class="its-td">기념일</td>
+					<td class="its-td small-td-text">월일 입력</td>
+					<td class="its-td"><input type="checkbox" name="anniversary_use" value="Y" /> 사용</td>
+					<td class="its-td"><input type="checkbox" name="anniversary_required" value="Y" /> 필수</td>
+					<td class="its-td">&nbsp;</td>
+				</tr>
+				<tr>
+					<td class="its-td">성별</td>
+					<td class="its-td small-td-text">남/여 구분 체크</td>
+					<td class="its-td"><input type="checkbox" name="sex_use" value="Y" /> 사용</td>
+					<td class="its-td"><input type="checkbox" name="sex_required" value="Y" /> 필수</td>
+					<td class="its-td">&nbsp;</td>
+				</tr>
+				<tbody class="labelList_user">
+					{? user_sub}
+					{@ user_sub}
+					<tr class="layer{.joinform_seq} ">
+						<td class="its-td">{.label_title}</td>
+						<td class="its-td"><img src="../images/common/icon_move.gif" style="cursor:pointer"> [{.label_ctype}] {.label_desc} <span class="btn small gray"><button type="button" class="listJoinBtn" id="listJoinBtn" value="{.joinform_seq}" join_type="user" >수정</button></span></td>
+						<td class="its-td"><input type="checkbox" name="labelItem[user][{.joinform_seq}][use]" class="user_chUse" user_ch="{.joinform_seq}" value="Y" {?.used == 'Y'} checked {/}/> 사용</td>
+						<td class="its-td"><input type="checkbox" name="labelItem[user][{.joinform_seq}][required]" class="user_chRequired" value="Y" {? .required == 'Y'} checked {/} /> 필수</td>
+						<td class="its-td">
+							<input type="hidden" name="labelItem[user][{.joinform_seq}][joinform_seq]" value="{.joinform_seq}">
+							<input type="hidden" name="labelItem[user][{.joinform_seq}][name]" value="{.label_title}">
+							<input type="hidden" name="labelItem[user][{.joinform_seq}][type]" value="{.label_type}">
+							<input type="hidden" name="labelItem[user][{.joinform_seq}][exp]" value="{.label_desc}">
+							<input type="hidden" name="labelItem[user][{.joinform_seq}][value]" value="{.label_value}">
+							<span class="btn-minus" onclick="deleteRow(this)"><button type="button"></button></span>
+						</td>
+					</tr>
+					{/}
+					{/}
+				</tbody>
+			</table>
+		</td>
+		<td class="pdl5">
+			<div class="item-title" style="letter-spacing:-1px;">쇼핑몰ID(사업자)로 회원가입 시 입력항목 <span class="desc" style="font-weight:normal">우측상단의 '가입항목 만들기'로 가입형식을 추가할 수 있습니다.</span></div>
+			<table width="100%" class="joinform-order-table info-table-style">
+				<col width="150" /><col width="" /><col width="80" /><col width="80" /><col width="10" />
+				<tr>
+					<th class="its-th-align">입력항목</th>
+					<th class="its-th-align">항목 설명</th>
+					<th class="its-th-align">사용</th>
+					<th class="its-th-align">필수</th>
+					<th class="its-th-align">&nbsp;</th>
+				</tr>
+				<tr>
+					<td class="its-td">아이디</td>
+					<td class="its-td small-td-text">6자~20자 / 영문 및 숫자</td>
+					<td class="its-td"><input type="checkbox" name="userid_use" value="Y" checked disabled/> 사용</td>
+					<td class="its-td"><input type="checkbox" name="userid_required" value="Y" checked disabled/> 필수</td>
+					<td class="its-td">&nbsp;</td>
+				</tr>
+				<tr style="background-color:#fcfce5;">
+					<td class="its-td" style="height:26px;">가입불가아이디</td>
+					<td class="its-td" colspan="3">[개인회원] 과 동일함</td>
+					<td class="its-td">&nbsp;</td>
+				</tr>
+				<tr>
+					<td class="its-td">비밀번호</td>
+					<td class="its-td small-td-text">6자~20자 / 영문, 숫자, 특수문자 2개이상 조합 / 아이디와 중복 불가</td>
+					<td class="its-td"><input type="checkbox" name="password_use" value="Y" checked disabled/> 사용</td>
+					<td class="its-td"><input type="checkbox" name="password_required" value="Y" checked disabled/> 필수</td>
+					<td class="its-td">&nbsp;</td>
+				</tr>
+				<tr>
+					<td class="its-td">추천인</td>
+					<td class="its-td small-td-text">추천인 아이디 입력</td>
+					<td class="its-td"><input type="checkbox" name="recommend_buse" value="Y" disabled/> 사용</td>
+					<td class="its-td"><input type="checkbox" name="recommend_brequired" value="Y" disabled/> 필수</td>
+					<td class="its-td">&nbsp;</td>
+				</tr>
+				<tr>
+					<td class="its-td">업체명</td>
+					<td class="its-td small-td-text">업체명 입력</td>
+					<td class="its-td"><input type="checkbox" name="bname_use" value="Y" /> 사용</td>
+					<td class="its-td"><input type="checkbox" name="bname_required" value="Y" /> 필수</td>
+					<td class="its-td">&nbsp;</td>
+				</tr>
+				<tr>
+					<td class="its-td">대표자명</td>
+					<td class="its-td small-td-text">대표자명 입력</td>
+					<td class="its-td"><input type="checkbox" name="bceo_use" value="Y" /> 사용</td>
+					<td class="its-td"><input type="checkbox" name="bceo_required" class="essential" value="Y" /> 필수</td>
+					<td class="its-td">&nbsp;</td>
+				</tr>
+				<tr>
+					<td class="its-td">사업자 등록번호</td>
+					<td class="its-td small-td-text">사업자 등록번호 입력</td>
+					<td class="its-td"><input type="checkbox" name="bno_use" value="Y" /> 사용</td>
+					<td class="its-td"><input type="checkbox" name="bno_required" value="Y" /> 필수</td>
+					<td class="its-td">&nbsp;</td>
+				</tr>
+				<tr>
+					<td class="its-td">업태/종목</td>
+					<td class="its-td small-td-text">업태/종목 입력</td>
+					<td class="its-td"><input type="checkbox" name="bitem_use" value="Y" /> 사용</td>
+					<td class="its-td"><input type="checkbox" name="bitem_required" value="Y" /> 필수</td>
+					<td class="its-td">&nbsp;</td>
+				</tr>
+				<tr>
+					<td class="its-td">사업장 주소</td>
+					<td class="its-td small-td-text">우편번호, 주소 입력</td>
+					<td class="its-td"><input type="checkbox" name="badress_use" value="Y" /> 사용</td>
+					<td class="its-td"><input type="checkbox" name="badress_required" value="Y" /> 필수</td>
+					<td class="its-td">&nbsp;</td>
+				</tr>
+				<tr>
+					<td class="its-td">담당자명</td>
+					<td class="its-td small-td-text">담당자명 입력</td>
+					<td class="its-td"><input type="checkbox" name="bperson_use" value="Y" /> 사용</td>
+					<td class="its-td"><input type="checkbox" name="bperson_required" value="Y" /> 필수</td>
+					<td class="its-td">&nbsp;</td>
+				</tr>
+				<tr>
+					<td class="its-td">담당자 부서명</td>
+					<td class="its-td small-td-text">부서명 입력</td>
+					<td class="its-td"><input type="checkbox" name="bpart_use" value="Y" /> 사용</td>
+					<td class="its-td"><input type="checkbox" name="bpart_required" value="Y" /> 필수</td>
+					<td class="its-td">&nbsp;</td>
+				</tr>
+
+				<tr>
+					<td class="its-td">이메일 (수신 여부)</td>
+					<td class="its-td small-td-text">이메일 입력, 수신동의 체크</td>
+					<td class="its-td"><input type="checkbox" name="bemail_use" value="Y" /> 사용</td>
+					<td class="its-td"><input type="checkbox" name="bemail_required" class="essential" value="Y" /> 필수</td>
+					<td class="its-td">&nbsp;</td>
+				</tr>
+
+				<tr>
+					<td class="its-td">담당자 전화번호</td>
+					<td class="its-td small-td-text">전화번호 입력</td>
+					<td class="its-td"><input type="checkbox" name="bphone_use" value="Y" /> 사용</td>
+					<td class="its-td"><input type="checkbox" name="bphone_required" value="Y" /> 필수</td>
+					<td class="its-td">&nbsp;</td>
+				</tr>
+				<tr>
+					<td class="its-td">핸드폰 (수신 여부)</td>
+					<td class="its-td small-td-text">핸드폰 입력, 수신동의 체크</td>
+					<td class="its-td"><input type="checkbox" name="bcellphone_use" value="Y" /> 사용</td>
+					<td class="its-td"><input type="checkbox" name="bcellphone_required" class="essential" value="Y" /> 필수</td>
+					<td class="its-td">&nbsp;</td>
+				</tr>
+				<tbody class="labelList_order">
+					{? order_sub}
+					{@ order_sub}
+					<tr class="layer{.joinform_seq}">
+						<td class="its-td">{.label_title}</td>
+						<td class="its-td"><img src="../images/common/icon_move.gif"  style="cursor:pointer"> [{.label_ctype}] {.label_desc} <span class="btn small gray"><button type="button" class="listJoinBtn" id="listJoinBtn" value="{.joinform_seq}" join_type="order" style="cursor:pointer;">수정</button></span></td>
+						<td class="its-td"><input type="checkbox" name="labelItem[order][{.joinform_seq}][use]" class="order_chUse" order_ch="{.joinform_seq}" value="Y" {?.used == 'Y'} checked {/} /> 사용</td>
+						<td class="its-td"><input type="checkbox" name="labelItem[order][{.joinform_seq}][required]" class="order_chRequired"  value="Y" {?.required == 'Y'} checked {/} /> 필수</td>
+						<td class="its-td">
+							<input type="hidden" name="labelItem[order][{.joinform_seq}][joinform_seq]" value="{.joinform_seq}">
+							<input type="hidden" name="labelItem[order][{.joinform_seq}][name]" value="{.label_title}">
+							<input type="hidden" name="labelItem[order][{.joinform_seq}][type]" value="{.label_type}">
+							<input type="hidden" name="labelItem[order][{.joinform_seq}][exp]" value="{.label_desc}">
+							<input type="hidden" name="labelItem[order][{.joinform_seq}][value]" value="{.label_value}">
+							<span class="btn-minus" onclick="deleteRow(this)"><button type="button"></button></span>
+						</td>
+					</tr>
+					{/}
+					{/}
+				</tbody>
+			</table>
+		</td>
+	</tr>
+	<tr valign="top">
+		<td class="pdr5">			
+			<div class="item-title mt20">SNS계정(개인)으로 회원가입 시 입력항목</div>
+			<table width="100%" class="joinform-order-table info-table-style">
+				<col width="150" /><col width="" />
+				<tr>
+					<th class="its-th-align">입력항목</th>
+					<th class="its-th-align">항목 설명</th>
+				</tr>
+				<tr>
+					<td class="its-td" style="padding-left:30px;">없음</td>
+					<td class="its-td small-td-text">
+						<div style="line-height:22px;">SNS별 자동으로 아래의 정보를 가져옵니다.</div>
+						<table class="snsinfo" cellspacing=0 cellpadding=0>
+							<col><col width="16%"><col width="16%"><col width="16%"><col width="16%"><col width="16%">
+							<tr>
+								<th>구분</th>
+								<th>이메일</th>
+								<th>이름</th>
+								<th>성별</th>
+								<th>생일</th>
+								<th>닉네임</th>
+							</tr>
+							{@ snsinfo }
+							<tr>
+								<td>{=.key_}</td>
+								<td {? .email }class="use"{/}>{? .email == "2"}△{: .email == "1"}○{:}×{/}</td>
+								<td {? .name }class="use"{/}>{? .name == "2"}△{: .name == "1"}○{:}×{/}</td>
+								<td {? .sex }class="use"{/}>{? .sex == "2"}△{: .sex == "1"}○{:}×{/}</td>
+								<td {? .birthday }class="use"{/}>{? .birthday == "2"}△{: .birthday == "1"}○{:}×{/}</td>
+								<td {? .nickname }class="use"{/}>{? .nickname == "2"}△{: .nickname == "1"}○{:}×{/}</td>
+							</tr>
+							{ / }
+						</table>
+						<div class="desc" style="margin-top:10px;font-weight:normal">
+							○ : 수집   X : 미수집   △ : 사용자 허용여부에 따라 수집 또는 미수집<br/>
+							※ MY페이지에서 아이디 방식 및 외부 계정을 추가할 수 있습니다.
+						</div>
+					</td>
+				</tr>
+			</table>			
+		</td>
+		<td class="pdl5">
+			<div class="item-title mt20">SNS계정(사업자)으로 회원가입 시 입력항목</div>
+			<table width="100%" class="joinform-order-table info-table-style">
+				<col width="150" /><col width="" />
+				<tr>
+					<th class="its-th-align">입력항목</th>
+					<th class="its-th-align">항목 설명</th>
+				</tr>
+				<tr>
+					<td class="its-td" style="padding-left:30px;">없음</td>
+					<td class="its-td small-td-text">
+						<div style="line-height:22px;">SNS별 자동으로 아래의 정보를 가져옵니다.</div>
+						<table class="snsinfo" cellspacing=0 cellpadding=0>
+							<col><col width="16%"><col width="16%"><col width="16%"><col width="16%"><col width="16%">
+							<tr>
+								<th>구분</th>
+								<th>이메일</th>
+								<th>이름</th>
+								<th>성별</th>
+								<th>생일</th>
+								<th>닉네임</th>
+							</tr>
+							{@ snsinfo }
+							<tr>
+								<td>{=.key_}</td>
+								<td {? .email }class="use"{/}>{? .email == "2"}△{: .email == "1"}○{:}×{/}</td>
+								<td {? .name }class="use"{/}>{? .name == "2"}△{: .name == "1"}○{:}×{/}</td>
+								<td {? .sex }class="use"{/}>{? .sex == "2"}△{: .sex == "1"}○{:}×{/}</td>
+								<td {? .birthday }class="use"{/}>{? .birthday == "2"}△{: .birthday == "1"}○{:}×{/}</td>
+								<td {? .nickname }class="use"{/}>{? .nickname == "2"}△{: .nickname == "1"}○{:}×{/}</td>
+							</tr>
+							{ / }
+						</table>
+						<div class="desc" style="margin-top:10px;font-weight:normal">
+							○ : 수집   X : 미수집   △ : 사용자 허용여부에 따라 수집 또는 미수집<br/>
+							※ MY페이지에서 아이디 방식 및 외부 계정을 추가할 수 있습니다.
+						</div>
+					</td>
+				</tr>
+			</table>
+		</td>
+	</tr>
+	<tr>
+		<td colspan="2">
+			<div class="item-title mt20">ID/PW 찾기</div>
+			<table width="100%" class="joinform-order-table info-table-style">
+				<col width="150" /><col width="150" /><col width="150" /><col width="150" />
+				<tr>
+					<th class="its-th"></th>
+					<th class="its-th center">찾는 정보</th>
+					<th class="its-th center">정보 확인 방법</th>
+					<th class="its-th center">알림 방법</th>
+					<th class="its-th center">조건</th>
+				</tr>
+				<tr>
+					<td class="its-td" rowspan="8">ID/PW</td>
+					<td class="its-td" rowspan="4">아이디</td>
+					<td class="its-td">이름, 이메일</td>
+					<td class="its-td">이메일 전송</td>
+					<td class="its-td">
+						<p>단, 회원 > <a href="/admin/member/email" target="_blank"><span class="highlight-link hand">이메일발송관리</span></a>에서 아이디찾기에서 고객에게 발송 항목이 체크되어야 함</p>
+					</td>
+				</tr>
+				<tr>
+					<td class="its-td">이름, 휴대폰</td>
+					<td class="its-td">휴대폰 전송</td>
+					<td class="its-td">
+						<p>단, 회원 > <a href="/admin/member/sms" target="_blank"><span class="highlight-link hand">SMS발송관리</span></a>에서 아이디찾기에서 고객에게 발송 항목이 체크되어야 함</p>
+					</td>
+				</tr>
+				<tr>
+					<td class="its-td">본인인증</td>
+					<td class="its-td">화면 노출</td>
+					<td class="its-td">
+						<p>단, 설정 > <a href="/admin/setting/member"><span class="highlight-link hand">회원</span></a>:본인확인에서 설정 시</p>
+					</td>
+				</tr>
+				<tr>
+					<td class="its-td">보안 문자 입력</td>
+					<td class="its-td">화면 노출</td>
+					<td class="its-td">
+						<p>
+							<label><input type="radio" name="find_id_use_captcha" value="y" {?find_id_use_captcha=='y'}checked{/}> 사용함</label>
+							<label><input type="radio" name="find_id_use_captcha" value="n" {?!find_id_use_captcha || find_id_use_captcha=='n'}checked{/}> 사용안함</label>
+						</p>
+					</td>
+				</tr>
+				<tr>
+					<td class="its-td" rowspan="4">비밀번호</td>
+					<td class="its-td">아이디, 이름, 이메일</td>
+					<td class="its-td">이메일 전송</td>
+					<td class="its-td">
+						<p>단, 회원 > <a href="/admin/member/email" target="_blank"><span class="highlight-link hand">이메일발송관리</span></a>에서 비밀번호찾기에서 고객에게 발송 항목이 체크되어야 함</p>
+					</td>
+				</tr>
+				<tr>
+					<td class="its-td">아이디, 이름, 휴대폰</td>
+					<td class="its-td">휴대폰 전송</td>
+					<td class="its-td">
+						<p>단, 회원 > <a href="/admin/member/sms" target="_blank"><span class="highlight-link hand">SMS발송관리</span></a>에서 비밀번호찾기에서 고객에게 발송 항목이 체크되어야 함</p>
+					</td>
+				</tr>
+				<tr>
+					<td class="its-td">아이디, 본인인증</td>
+					<td class="its-td">화면 노출</td>
+					<td class="its-td">
+						<p>단, 설정 > <a href="/admin/setting/member"><span class="highlight-link hand">회원</span></a>:본인확인에서 설정 시</p>
+					</td>
+				</tr>
+				<tr>
+					<td class="its-td">보안 문자 입력</td>
+					<td class="its-td">화면 노출</td>
+					<td class="its-td">
+						<p>
+							<label><input type="radio" name="find_pass_use_captcha" value="y" {?find_pass_use_captcha=='y'}checked{/}> 사용함</label>
+							<label><input type="radio" name="find_pass_use_captcha" value="n" {?!find_pass_use_captcha || find_pass_use_captcha=='n'}checked{/}> 사용안함</label>
+						</p>
+					</td>
+				</tr>
+				<tr>
+					<td class="its-td">SNS 계정</td>
+					<td class="its-td">로그인 정보</td>
+					<td class="its-td" colspan="3">
+						<p>회원가입시(혹은 SNS 연결시) 별도의 정보를 받지 않았으므로 이용중인 SNS 업체에 문의해 주세요</p>
+					</td>
+				</tr>
+			</table>
+
+			<div class="item-title mt20">필독</div>
+			<ul style="border:1px solid #c0c0c0; padding:20px; line-height:1.4;">
+				<li>1. 비밀번호는 정보 찾기시 임시비밀번호가 전송 혹은 노출이 됩니다.</li>
+				<li>2. 회원가입시 <span class="red">가입항목에 이름과 이메일,휴대폰을 받지 않으면 아이디와 비밀번호를  찾지 못합니다.</span></li>
+				<li>3. ‘SMS 발송관리’ 혹은 ‘이메일발송관리’에서 <strong>‘아이디 찾기’와 ‘비밀번호 찾기’발송을 해제하면 이메일이나 SMS 가 고객에게 발송되지 않으니 주의하시길 바랍니다.</strong></li>
+			</ul>
+		</td>
+	</tr>
+</table>
+
+<input type="hidden" name="windowLabelComment" value="N">
+<input type="hidden" name="windowLabelSeq" value="">
+<input type="hidden" name="windowLabelType" value="">
+<input type="hidden" name="Label_cnt" value="{sub_cnt.cnt}">
+<input type="hidden" name="Label_maxid" value="{sub_cnt.maxid}">
+<input type="hidden" name="windowJoinType" value="">
+<style>
+	.btn-add-plus button {display:inline-block;width:22px;height:18px;overflow:visible;position:relative;margin:0;padding:0;border:0;background:url('../images/design/icon_design_plus.gif') no-repeat; cursor:pointer;}
+	.btn-add-minus button {display:inline-block;width:22px;height:18px;overflow:visible;position:relative;margin:0;padding:0;border:0;background:url('../images/design/icon_design_minus.gif') no-repeat;cursor:pointer;}
+	.btn-sub-plus button {display:inline-block;width:22px;height:18px;overflow:visible;position:relative;margin:0;padding:0;border:0;background:url('../images/common/icon_plus.gif') no-repeat;cursor:pointer;}
+	.btn-sub-minus button {display:inline-block;width:22px;height:18px;overflow:visible;position:relative;margin:0;padding:0;border:0;background:url('../images/common/icon_minus.gif') no-repeat;cursor:pointer;}
+</style>
+
+<div id="joinDiv" class="layer_pop" style="display:none">
+	<!--팝업타이틀 -->
+	<!--입력폼 -->
+	<table width="100%" border="0" cellspacing="0" cellpadding="0">
+		<tr>
+			<td width="45%" valign="top">
+				<table width="100%" border="0" cellspacing="3" cellpadding="0" align="center" id="labelTable">
+					<tr>
+						<th align="left">항목명</th>
+						<td><input type="text" name="windowLabelName" value="" size="30" style="height:18px;" class="line"></td>
+					</tr>
+					<tr>
+						<th align="left">항목설명</th>
+						<td><input type="text" name="windowLabelExp" value="" size="30" style="height:18px;" class="line"></td>
+					</tr>
+					<tr id="labelTr">
+						<th id="labelTh" align="left">항목값</th>
+						<td id="labelTd" ></td>
+					</tr>
+				</table>
+				<table width="100%" border="0" cellspacing="0" cellpadding="2">
+					<tr>
+						<td width="75"></td>
+						<td><!-- input type="checkbox" name="windowLabelCheck" value="" size="30" class="null"> 항목값 필수--></td>
+					</tr>
+				</table>
+			<!--버튼 -->
+			<div style="width:90%; padding:10px 0 0 130px;"><img src="../images/common/btn_confirm.gif" alt="확인" id="labelWriteBtn" style="border:0;cursor:pointer;"/></div>
+			<!--//버튼 -->
+			</td>
+			<td width="55%" valign="top">
+				<table width="100%" border="0" cellspacing="0" cellpadding="0">
+					<tr>
+						<td colspan="2" height="20"></td>
+					</tr>
+					<tr>
+						<td width="30" align="right" valign="top"><img src="../images/common/campaign_i_arrow.gif" style="margin-top:40px;" /></td>
+						<td align="left">
+							<div style=" width:88%; height:250px; border:3px solid #dddddd; padding:15px;">
+								{#surveyForm}
+							</div>
+						</td>
+					</tr>
+				</table>
+			</td>
+		</tr>
+	</table>
+	<!--//입력폼 -->
+</div>
+
+<div id="essential" class="hide">
+	<ul>
+		<li>아이디/비밀번호 찾기의 필수요소이며, 정보 분실시 아</li>
+		<li>이디/비밀번호를 찾을 수 없습니다. '해제'하시겠습니까?</li>
+	</ul>
+	<div class="center mt20">
+		<span class="btn large cyanblue"><input type="button" onclick="$('.essential_ck').prop('checked',false);$('#essential').dialog('close')" value="해제"></span>
+		<span class="btn large gray"><input type="button" onclick="$('#essential').dialog('close')" value="취소"></span>
+	</div>
+</div>

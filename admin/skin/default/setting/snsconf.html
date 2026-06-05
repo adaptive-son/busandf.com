@@ -1,0 +1,1857 @@
+{ #layout_header }
+<script type="text/javascript" src="/app/javascript/plugin/zeroclipboard/ZeroClipboard.js"></script>
+<script type="text/javascript" src="/app/javascript/plugin/jquploadify/swfobject.js"></script>
+<style>
+	.snsconftitle {color:#000;font-weight:bold;letter-spacing:-1px !important;font-size:14px;font-family:'돋움',Dotum,AppleGothic,sans-serif;margin-left:3px}
+	.dialogDiv { font-size:12px;display:none; }
+	.dialogDiv .cont1 {margin:0px auto;width:940px;text-align:center;}
+	.dialogDiv .cont1 p {text-align:left; line-height:20px;}
+	.dialogDiv .cont1 p.tx1 {color:#696969;margin-top:15px;}
+	.dialogDiv .cont1 p.tx2 {font-size:14px;font-weight:bold;line-height:22px;}
+	.dialogDiv .cont1 .popimg {margin-top:49px;}
+	.dialogDiv .cont1 .psbox1 {margin-top:29px;background-color:#f4f4f4;line-height:12px;font-size:11px;width:100%;text-align:left;}
+	.dialogDiv .cont1 .psbox1 ul { padding:10px;list-style-type:disc;margin-left:24px; }
+	.dialogDiv .cont1 .psbox1 li {padding:3px;}
+	.dialogDiv .cont1 .psbox2 {margin-top:29px;background-color:#fff;line-height:12px;font-size:11px;width:100%;text-align:left;}
+	.info-table-style th{height:20px;}
+	button.copy_snstag_btn {font-size:11px;line-height:14px;}
+	.dialogDiv .cont1 .sns_icon {margin:4px 1px 4px 1px;}
+	.none { color:#a1a1a1; }
+	ul.facebookdesc {list-style: disc; padding-left:20px;}
+	ul.facebookdesc li {color:#747474 !important; font-size:11px; letter-spacing: -1px;}
+	.red { color:#c4060b;}
+	.joinform-user-table.info-table-style th.its-th {padding-left:15px;}
+	dl {clear:both;width:100%;}
+	dt,dd {float:left;}
+	dt{ width:70px;background-color:yellow;}
+	dd{ background-color:green;}
+	.likeDiv{margin-top:5px;border-top:1px dashed #ccc; padding-top:8px;}
+	div#instagramConfThum_popup input.numbering {width:40px}
+	div#instagramConfThum_popup input.gab {width:60px}
+	input.copyToClipboard {border:0px;width:109px;}
+</style>
+<!--{ ? APP_USE == 'f' }-->
+<div id="fb-root"></div>
+<script type="text/javascript">
+	window.fbAsyncInit = function() {
+		FB.init({
+			appId: '{APP_ID}', //App ID
+			status: true, // check login status
+			cookie:true, // enable cookies to allow the server to access the session
+			xfbml: true,  // parse XFBML,
+			oauth: true,
+			version: 'v{APP_VER}'
+		});
+		// Additional initialization code here
+	};
+	// Load the SDK Asynchronously
+	(function(d){
+		var js, id = 'facebook-jssdk', ref = d.getElementsByTagName('script')[0];
+		if (d.getElementById(id)) {return;}
+		js = d.createElement('script'); js.id = id; js.async = true;
+		js.src = "//connect.facebook.net/ko_KR/sdk.js";
+		ref.parentNode.insertBefore(js, ref);
+	}(document));
+	$(document).ready(function() {
+		$(".fb-login-button").click(function(){});
+	});
+	function pagetab(){
+		FB.ui({
+			method: 'pagetab',
+			redirect_uri: '{redirect_uri_new}'
+		}, function(response){
+			if (response != null && response.tabs_added != null) {
+				$.each(response.tabs_added, function(pageid) {
+					if(pageid) {
+						openDialogAlert("성공적으로 설정되었습니다. <br> 이제부터 쇼핑몰의 상품을 facebook에서도 판매할 수 있게 되었습니다.",'480','150');
+					}else{
+						openDialogAlert('설정하지 못하였습니다. <br> 다시한번 확인해 주세요.','550','140',function(){});
+					}
+					/**
+					//사용불가 
+					FB.api(pageid, function(response) {
+						var pagename = response.name;
+						var pageurl		= response.link;
+						var pageapplink		= response.link+"/app_{APP_ID}";
+						$.ajax({
+							'url' : '../sns_process/config_facebook_page',
+							'type' : 'post',
+							'data': {"method":"connect", "pageid":pageid, "pagename":pagename, "pageurl":pageurl, "pageapplink":pageapplink},
+							'dataType': 'json',
+							'success': function(res) {
+								if(res.result == true) {
+									openDialogAlert("성공적으로 설정되었습니다. <br> 이제부터 쇼핑몰의 상품을 facebook에서도 판매할 수 있게 되었습니다.",'480','150',function(){{? APP_DOMAIN == _SERVER.HTTP_HOST }document.location.reload();{/}});
+								}else{
+									openDialogAlert(res.msg,'550','140',function(){});
+								}
+							}
+						});
+					});
+					**/
+				});
+			}
+		});
+	}	
+</script>
+<!--{ / }-->
+<script type="text/javascript">
+	function fbliketdcss(disabledlay, disablednolay){
+		//숨김
+		$("."+disabledlay).each(function(){
+			$(this).css("background-color","#eeeeee");
+			$(this).attr("disabled",true);
+			$(this).find("input:radio").attr("disabled",true);
+			$(this).find(".desc").hide();
+			{? sns.facebook_app == 'new' && sns.facebook_ob_like == 'Y' //기본앱 }
+				$("input[name='fb_like_box_type'][value='OP']").attr("checked",true);
+			{:}
+				$("input[name='new_fb_like_box_type'][value='NO']").attr("checked",true);
+			{/}
+		});
+		//노출
+		$("."+disablednolay).each(function(){
+			$(this).css("background-color","#ffffff");
+			$(this).attr("disabled",false);
+			$(this).find("input:radio").attr("disabled",false);
+			$(this).find(".desc").show();
+		});
+		fblikeSalePrice();
+	}
+
+	function fblikeSalePrice(){
+		{? sns.facebook_app == 'basic' && sns.facebook_ob_like == 'Y' //기본앱 }
+		var fblikeObj = $("input[name='fb_like_box_type'][value='NO']");
+		{ : }
+		var fblikeObj = $("input[name='new_fb_like_box_type'][value='NO']");
+		{ / }
+		// 좋아요 사용안할시 혜택 부분 disable
+		if(fblikeObj.is(":checked") == true){
+
+			$("#system_fblike_tbl").addClass("desc");
+			//$("#system_fblike_tbl span").addClass("desc");
+			$(".btn-plus").css("display","none");
+			$(".btn-minus").css("display","none");
+
+			$("input[name='fblike_ordertype']").attr("disabled",true);
+			$("input[name='fblike_price1[]']").each(function(i){ $(this).attr("disabled",true); });
+			$("input[name='fblike_price2[]']").each(function(i){ $(this).attr("disabled",true); });
+			$("input[name='fblike_sale_price[]']").each(function(i){ $(this).attr("disabled",true); });
+			$("input[name='fblike_sale_emoney[]']").each(function(i){ $(this).attr("disabled",true); });
+			$("input[name='fblike_sale_point[]']").each(function(i){ $(this).attr("disabled",true); });
+		}else{
+			$("#system_fblike_tbl").removeClass("desc");
+			$("#system_fblike_tbl span").removeClass("desc");
+			$(".btn-plus").css("display","block");
+			$(".btn-minus").css("display","block");
+			$("input[name='fblike_ordertype']").attr("disabled",false);
+			$("input[name='fblike_price1[]']").each(function(i){
+				$(this).attr("disabled",false);
+			});
+			$("input[name='fblike_price2[]']").each(function(i){
+				$(this).attr("disabled",false);
+			});
+			$("input[name='fblike_sale_price[]']").each(function(i){
+				$(this).attr("disabled",false);
+			});
+			$("input[name='fblike_sale_emoney[]']").each(function(i){
+				$(this).attr("disabled",false);
+			});
+			$("input[name='fblike_sale_point[]']").each(function(i){
+				$(this).attr("disabled",false);
+			});
+		}
+	}
+
+	function fblikeiconFileUpload(str){
+		if(str > 0) {
+			alert('아이콘을 선택해 주세요.');
+			return false;
+		}
+		var frm = $('#fblikeiconRegist');
+		frm.attr("action","../setting_process/fblikeiconUpload");
+		frm.submit();
+	}
+
+	function fblikeiconDisplay(filenm){
+		$(".fb-og-like-imglike").attr("src",filenm);
+			$('#fblikeiconRegist')[0].reset();
+		$("#fblikeiconPopup").dialog("close");
+	}
+
+	function fbunlikeiconFileUpload(str){
+		if(str > 0) {
+			alert('아이콘을 선택해 주세요.');
+			return false;
+		}
+		var frm = $('#fbunlikeiconRegist');
+		frm.attr("action","../setting_process/fbunlikeiconUpload");
+		frm.submit();
+	}
+	
+	function snslogoFileUpload(str){
+		if(str > 0) {
+			alert('로고를 선택해 주세요.');
+			return false;
+		}
+		var frm = $('#snslogoRegist');
+		frm.attr("action","../setting_process/snsconf_snslogo");
+		frm.submit();
+	}
+
+	function snslogoDisplay(filenm){
+		$(".snslogo_img").attr("src",filenm);
+		$(".snslogo_img").css("display","block");
+		$(".snslogo_img").css("width","100");
+		$("#snslogomsg").css("display","none");
+		$("#snslogoDelete").css("display","block");
+		$("#snslogo_div").show();
+		$("#snslogo_msg").hide();
+		$('#snslogoRegist')[0].reset();
+		$("#snslogoUpdatePopup").dialog("close");
+	}
+
+	function fbunlikeiconDisplay(filenm){
+		$(".fb-og-like-imgunlike").attr("src",filenm);
+			$('#fbunlikeiconRegist')[0].reset();
+		$("#fbunlikeiconPopup").dialog("close");
+	}
+
+	function snsjoinDisplay(sns){
+		$(".snslogo_img").attr("src",filenm);
+		$(".snslogo_img").css("display","block");
+		$(".snslogo_img").css("width","100");
+		$("#snslogomsg").css("display","none");
+		$("#snslogoDelete").css("display","block");
+		$('#snslogoRegist')[0].reset();
+		$("#snslogoUpdatePopup").dialog("close");
+	}
+
+	function info_facebook_service_end()
+	{
+		openDialog("페이스북 API 1.0 종료 공지", "facebookapi_popup", {"width":"889","height":"860"});
+	}
+	
+	function instagramConfThum()
+	{
+		openDialog("인스타그램 섬네일 설정하기", "instagramConfThum_popup", {"width":"600","height":"300"});
+	}
+	
+	function copyToClipboard(obj) {		
+		$(obj).parent().parent().find("input.copyToClipboard").select();
+		var result	= document.execCommand("Copy");		
+		if( result == true ){
+			alert("복사되었습니다.");
+		}
+	}
+	
+	$(document).ready(function() {
+		{? sns.facebook_app == 'new' && sns.facebook_ob_like == 'Y' //기본앱 }
+			fbliketdcss('fb_like_basic','fb_like_new');
+		{:}
+			fbliketdcss('fb_like_new','fb_like_basic');
+		{/}
+	
+		$(".btn_facebook_pagetab_guide").click(function(){
+ 			openDialog("안내)페이스북 페이지탭 추가 방법 안내", "facebook_pagetab_guide", {"width":"900","height":"550","show" : "fade","hide" : "fade","modal":false}); 
+		});
+
+		$("#snsfbliketypebtn").click(function(){
+			openDialog("연결방식의 차이점", "snsfbliketypelay", {"width":"805","height":"260"});
+		});
+
+		$("button#fblikeiconBtn").live("click",function(){
+			$('#fblikeiconRegist')[0].reset();
+			openDialog("좋아요 했을때 아이콘 <span class='desc'>등록 이미지 사이즈 60X20 를 등록해 주세요.</span>", "fblikeiconPopup", {"width":"460","height":"130","show" : "fade","hide" : "fade"});
+		});
+
+		$("button#fbunlikeiconBtn").live("click",function(){
+			$('#fbunlikeiconRegist')[0].reset();
+			openDialog("좋아요 안했을때 아이콘 <span class='desc'>등록 이미지 사이즈 60X20를 등록해 주세요.</span>", "fbunlikeiconPopup", {"width":"480","height":"130","show" : "fade","hide" : "fade"});
+		});
+
+		$("button#snslogoUpdate").live("click",function(){
+			$('#fbunlikeiconRegist')[0].reset();
+			openDialog("쇼핑몰 로고", "snslogoUpdatePopup", {"width":"380","height":"150","show" : "fade","hide" : "fade"});
+		});
+
+		$("button#snsmetaTagUpdate").live("click",function(){
+			$('#fbunlikeiconRegist')[0].reset();
+			openDialog("쇼핑몰 소개", "snsmetaTagUpdatePopup", {"width":"400","height":"335","show" : "fade","hide" : "fade"});
+		});
+
+		$("#snslogoDelete").live("click",function(){
+			var url = '../setting_process/snslogo_delete';//favicon_delete
+			var obj = $(this);
+			$.getJSON(url, function(data) {
+				if(data['result'] == 'ok'){
+					obj.css("display","none");
+					$(".snslogo_img").css("display","none");
+					$("#snslogomsg").css("display","block");
+				}
+			});
+		});
+
+		$("#snsy").click(function(){
+			$("#usesnstypelay").attr("disabled",false);
+		});
+
+		$("#snsn").click(function(){
+			$("#usesnstypelay").attr("disabled",false);
+		});
+		
+		//짧은주소 관련
+		$("input[name='shorturl_use']").click(function(){
+			if( $("input[name='shorturl_use']:checked").val() == "Y" ) {
+				$(".btnshorturl").show();
+			}else{
+				$(".btnshorturl").hide();
+			}
+		});
+
+		//카카오톡 관련
+		$("input[name='kakaotalk_use']").click(function(){
+			if( $("input[name='kakaotalk_use']:checked").val() == "Y" ) {
+				$("#kakaotalk_help_lay").show();
+			}else{
+				$("#kakaotalk_help_lay").hide();
+			}
+		});
+
+		//좋아요박스 방식
+		$("input[name='fb_like_box_type']").click(function(){
+			$("#fb_like_opengrapy_lay").hide();
+			if( $("input[name='fb_like_box_type']:checked").val() == "OP" ) {//간접
+				openDialogAlert("'간접 연결방식'은 종료될 예정이라 선택하실 수 없습니다.<br/>사용하시려면 '페이스북 직접 연결방식으로 사용'을 체크해 주세요.",'450','155');
+				$("input[name='fb_like_box_type']").eq(0).attr('checked', true);
+			}else{
+				fblikeSalePrice();
+			}
+		});
+
+		//좋아요박스 방식
+		$("input[name='new_fb_like_box_type']").click(function(){
+			$("#new_fb_like_opengrapy_lay").hide();
+			if( $("input[name='new_fb_like_box_type']:checked").val() == "OP" ) {
+				openDialogAlert("'간접 연결방식'은 종료될 예정이라 선택하실 수 없습니다.<br/>사용하시려면 '페이스북 직접 연결방식으로 사용'을 체크해 주세요.",'450','155');
+				$("input[name='new_fb_like_box_type']").eq(0).attr('checked', true);
+			}else{
+				fblikeSalePrice();
+			}
+		});
+
+		//좋아요아이콘삭제
+		$("#fblikeboxiconDelete, #fbunlikeboxiconDelete,#new_fblikeboxiconDelete, #new_fbunlikeboxiconDelete").live("click",function(){
+			var url = '../setting_process/fblike_delete?fblikemode='+$(this).attr("fblikemode");
+			var obj = $(this);
+			$.getJSON(url, function(data) {
+				if(data['result'] == 'ok'){
+					obj.parent().remove();
+				}
+			});
+		});
+
+		$("button#configfacebookpagebtn").bind("click",function(){
+			openDialog("보안 안내란?", "configfacebookpagepopup", {"top":"100","width":"680","height":"800"});
+		});
+
+
+		$("button#snsconfigshare").bind("click",function(){
+			var data = $("#snsconfigfacebookurllay").html();
+			$('#popup').html(data);
+			openDialog("쇼핑몰 정보 푸시 활용방법", "popup", {"width":"370","height":"250"});
+		});
+
+		var tagCopyClips = [];
+		$("button#snsconfigurl").bind("click",function(){
+			openDialog("쇼핑몰 정보 공유 활용방법", "snsconfigsharelinklay", {"width":"1024","height":"400"});
+
+			$(".copy_snstag_btn").each(function(i){
+				if($("#copy_snstag_btn_"+i).length) return;
+
+				$(this).attr("id","copy_snstag_btn_"+i);
+				tagCopyClips[i] = new ZeroClipboard.Client();
+				tagCopyClips[i].setHandCursor( true );
+				tagCopyClips[i].setCSSEffects( true );
+				tagCopyClips[i].setText($(this).attr('code'));
+				tagCopyClips[i].addEventListener( 'complete', function(client, text) {
+					alert("클립보드에 저장되었습니다.");
+				} );
+				tagCopyClips[i].glue("copy_snstag_btn_"+i);
+
+				$("#ZeroClipboardMovie_"+(i+1)).parent().css({
+						'left' : $("#copy_snstag_btn_"+i).position().left,
+						'top' : $("#copy_snstag_btn_"+i).position().top,
+						'z-index':10100
+				});
+
+				$("#copy_snstag_btn_"+i).after($("#ZeroClipboardMovie_"+(i+1)).parent());
+			});
+		});
+
+		$(".story_ad_banner").bind("click",function(){
+			var storynumber = $(this).attr("story");
+			popup('http://firstmall.kr/ec_hosting/shop/story_ad_popup.php?no='+storynumber,'760','470');
+		});
+
+		<!--{ ? sns.facebook_review == 'Y' }-->
+		$("input[name='facebook_review']").attr('checked',true);
+		<!--{ / }-->
+		<!--{ ? sns.facebook_interest == 'Y' }-->
+		$("input[name='facebook_interest']").attr('checked',true);
+		<!--{ / }-->
+		<!--{ ? sns.facebook_buy == 'Y' }-->
+		$("input[name='facebook_buy']").attr('checked',true);
+		<!--{ / }-->		
+
+		//페이스북 전용앱 사용 선택시
+		$("select[name='app_gubun']").bind("change",function(){
+			 var app_gubun = $(this).val();
+			 if(app_gubun == "new"){
+				 $("#facebook_api_v1").hide();
+				 $("#facebook_api_v2").show();				 
+			 }else{
+				 $("#facebook_api_v1").hide();
+				 $("#facebook_api_v2").show();
+			 }
+		 });
+
+		//트위터 전용앱 사용 선택시
+		$("select[name='app_gubun_t']").bind("change",function(){
+			 var app_gubun_t = $(this).val();
+			 if(app_gubun_t == "new"){
+				 $("#twitter_api_v1").hide();
+				 $("#twitter_api_v2").show();
+			 }else{
+				 $("#twitter_api_v1").show();
+				 $("#twitter_api_v2").hide();
+			 }
+		 });
+		// 트위터 기본앱 사용 불가 처리 #19795 2018-06-27 hed
+		$("input[name='use_t']").bind("click",function(){
+			denyTwiiterBasicApp();
+		});
+		$("select[name='app_gubun_t']").bind("change",function(){
+			denyTwiiterBasicApp();
+		});
+		function denyTwiiterBasicApp(){
+			if(typeof $("input[name='use_t']").attr("checked") !== "undefined" && $("select[name='app_gubun_t']").val()=="basic"){
+				openDialogAlert("기본 앱 서비스가 종료되었습니다.<br/>전용 앱으로 설정 후 체크하여 주세요.",400,160,'parent','');
+				$("input[name='use_t']").attr("checked",false);
+			}
+		}
+
+		/* facebook like sale 추가 */
+		<!--{? !systemfblike }-->
+		$("#system_fblike_tbl tbody tr").eq(1).remove();
+		<!--{ / }-->
+		$("#system_fblike_tbl button#etcAdd").live("click",function(){
+			var tblObj		= $("#system_fblike_tbl tbody");
+			var trObj		= $("#system_fblike_tbl tbody tr");
+			var rowspannum	= parseInt(trObj.length+1);
+
+			//좋아요 사용안할시 혜택 추가하더라도 disabled 시키기
+			{? sns.facebook_app == 'basic' && sns.facebook_ob_like == 'Y' //기본앱 }
+			var fblikeObj = $("input[name='fb_like_box_type'][value='NO']");
+			{ : }
+			var fblikeObj = $("input[name='new_fb_like_box_type'][value='NO']");
+			{ / }
+			var disabled = "";
+			if(fblikeObj.is(":checked") == true){
+				disabled = "disabled";
+			}
+
+			$("#system_fblike_tbl tbody tr th").eq(0).attr("rowspan",rowspannum);
+			var addtr = "<tr>";
+			addtr += "<td class='its-td'><span class='btn-minus'><button type='button' class='etcDel'>-</button></span></td>";
+			addtr += "<td class='its-td fx11'> Like(좋아요)한 상품 구매 시 Like(좋아요)한 상품의 <br /><span style='color:red;'>&#123;상품 할인가(판매가) x 수량&#125;</span>이 <input type='text' name='fblike_price1[]' value='0' size='8' class='line onlyfloat input-box-default-text' "+disabled+" style='text-align:right;' /> ~ <input type='text' name='fblike_price2[]' value='0' size='8' class='line onlyfloat input-box-default-text' "+disabled+" style='text-align:right;' />이면 <br/> ";
+			addtr += "상품별로 ① 상품 할인가(판매가) x 수량의 <input type='text' name='fblike_sale_price[]' value='0' size='3' class='line onlynumber input-box-default-text' "+disabled+" style='text-align:right;' />% 추가할인, <br>";
+			addtr += "<span style='padding-left:10px;'></span>② 마일리지은 실 결제금액의 <input type='text' name='fblike_sale_emoney[]' value='0' size='3' class='line onlynumber input-box-default-text' "+disabled+" style='text-align:right;' />% 추가 지급, 지급 마일리지의 유효기간은 {reservetitle}<br>";
+			{? !isplusfreenot || !isplusfreenot.ispoint } addtr += "<span readonly='readonly'  class='gray readonly' >";{/}
+			addtr += "<span style='padding-left:10px;'></span>③ 포인트는 실 결제금액의 <input type='text' name='fblike_sale_point[]' value='0' size='3' class='line onlynumber input-box-default-text' "+disabled+" style='text-align:right;' />% 추가 지급, 지급 포인트의 유효기간은 {pointtitle}";
+			{? !isplusfreenot || !isplusfreenot.ispoint } addtr += "</span>";{/}
+			addtr += "</td>";
+			addtr += "</tr>";
+			tblObj.append(addtr);
+		});
+
+		/* facebook like  sale  삭제 */
+		$("#system_fblike_tbl button.etcDel").live("click",function(){
+			var trObj = $("#system_fblike_tbl tbody tr");
+			var rowspannum = parseInt(trObj.length-1);
+			$("#system_fblike_tbl tbody tr th").eq(0).attr("rowspan",rowspannum);
+			if($("#system_fblike_tbl tbody tr").length > 1) $(this).parent().parent().parent().remove();
+		});
+
+		$(".detailview").on("click",function(){
+			var mode	= $(this).attr("gb");
+			var title	= "";
+			var w		= 980;
+			var h		= 600;
+			switch(mode){
+				case "facebook":	title = "페이스북 쇼핑몰"; h = 480;break;
+				case "login":		title = "가입 및 로그인"; w = 1000; break;
+				case "goodpoint":	title = "좋아요"; break;
+				case "share":		title = "정보 공유 (퍼가기)"; w = "1050"; break;
+				case "push":		title = "상품 미리보기"; break;
+				case "ntalk":		title = "실시간 채팅"; break;
+			}
+
+			var openObj = "snsconf_detail";
+			if($("#snsconf_detail").attr("mode") == mode && $("#snsconf_detail").html() !=''){
+				openDialog(title,openObj, {"width":w,"height":h,"show" : "fade","hide" : "fade"});
+			}else{
+				$.get('../setting/snsconf_detail?mode='+mode, function(data) {
+					$("#snsconf_detail").html(data);
+					$("#snsconf_detail").attr("mode",mode);
+					openDialog(title,openObj, {"width":w,"height":h,"show" : "fade","hide" : "fade"});
+				});
+			}
+		});
+
+		/* 메타태그(sns 소개) 저장 */
+		$("#btnmetatag").on("click",function(){
+			var descript = $("#metaTagDescription").val();
+			var keyword  = $("#metaTagKeyword").val();
+
+			var data = {"metaTagDescription":descript,"metaTagKeyword":keyword}
+			$.ajax({
+				'url' : '../setting_process/snsconf_snsmetatag',
+				'type' : 'post',
+				'data': data,
+				'dataType': 'json',
+				'success': function(res) {
+					openDialogAlert("저장 되었습니다.",400,140,'parent','');
+					$("#vmetaTagDescription").html(descript);
+					$("#vmetaTagKeyword").html(keyword);
+					$("#snsmetaTagUpdatePopup").dialog("close");
+				}
+				,'error': function(e){
+				}
+			});
+		});		
+
+		$(".facebookconflay").live("click",function(){
+			openDialog("{=sns.facebook_logo} 페이스북 전용앱 설정하기", "snsdiv_f", {"width":"740","height":"330","show" : "fade","hide" : "fade"});
+		});
+
+		$(".twitterconflay").live("click",function(){
+			openDialog("{=sns.twitter_logo} 트위터 설정하기", "snsdiv_t", {"width":"770","height":"300","show" : "fade","hide" : "fade"});
+		});
+
+		$(".naverconflay").click(function() {
+			$.get('/admin/setting/sns_nid_api', function(data) {
+				$('#snsdiv_n').html(data);
+			});
+			openDialog("{=sns.nid_logo} 네이버 아이디로 로그인 설정하기", "snsdiv_n", {"width":"620","height":"540","show" : "fade","hide" : "fade"});
+		});
+
+		$(".kakaoconflay").click(function() {
+			openDialog("{=sns.kakao_logo} 카카오 설정하기", "snsdiv_k", {"width":"700","height":"270","show" : "fade","hide" : "fade"});
+		});
+
+		$(".daumconflay").click(function() {
+			openDialog("{=sns.daum_logo} 다음(Daum) 설정하기", "snsdiv_d", {"width":"700","height":"270","show" : "fade","hide" : "fade"});
+		});
+
+		$(".instagramconflay").click(function() {
+			openDialog("{=sns.instagram_logo} 인스타그램 설정하기", "snsdiv_i", {"width":"750","height":"558","show" : "fade","hide" : "fade"});
+		});
+
+		// 네이버 톡톡 연결 하기
+		$(".ntalkconflay").click(function() {
+			window.open("/sns/ntalk", "_NTALK", "width=360, height=480");
+		});
+		
+		// 네이버 톡톡 활성화
+		$(".ntalkenable").click(function(){
+			if(confirm('쇼핑몰의 톡톡 노출을 시작합니다.')){
+				$.ajax({
+					'type':"POST",
+					'url': '/sns/ntalk_enable',
+					'dataType': 'json',
+					'data':'use_talk=Y',
+					'success': function (data){
+						if(data.success){
+							alert('활성화 처리 되었습니다.');
+						}else{
+							alert(data.message);
+						}
+						location.reload();
+					}
+				});
+			}
+		});
+
+		// 네이버 톡톡 비활성화
+		$(".ntalkdisable").click(function(){
+			if(confirm('쇼핑몰의 톡톡 노출을 중지합니다.')){
+				$.ajax({
+					'type':"POST",
+					'url': '/sns/ntalk_disable',
+					'dataType': 'json',
+					'data':'use_talk=N',
+					'success': function (data){
+						if(data.success){
+							alert('비활성화 처리 되었습니다.');
+						}else{
+							alert(data.message);
+						}
+						location.reload();
+					}
+				});
+			}
+		});
+		
+		// 네이버 톡톡 연결 해제
+		$(".ntalkdelete").click(function(){
+			if(confirm('쇼핑몰의 톡톡 연결을 삭제하시겠습니까?')){
+				$.ajax({
+					'type':"POST",
+					'url': '/sns/ntalk_disconnect',
+					'dataType': 'json',
+					'success': function (data){
+						if(data.success){
+							alert('연결 해제 되었습니다.');
+						}else{
+							alert(data.message);
+						}
+						location.reload();
+					}
+				});
+			}			
+		});
+
+		// shorturl url 설정
+		$(".shorturlConfig").click(function() {
+			openDialog("짧은 URL 설정", "shorturl_help_lay", {"width":"500","height":"260","show" : "fade","hide" : "fade"});
+		});
+		
+		//전용앱중에서 오픈그라피제공앱은 제외@2015-07-14
+		<!--{? sns.fb_like_box_type == 'OP' && ( !(sns.key_f != '455616624457601' && sns.facebook_publish_actions) || (sns.key_f == '455616624457601') )}-->
+		if($("input[name='fb_like_box_type'][value='OP']").is(":checked")){
+			openDialogAlert("현재 페이스북 ‘좋아요’ 설정을 페이스북 간접 연결방식으로 사용중이십니다.<br />간접 연결방식은 종료 예정으로 페이스북 ‘좋아요’ 버튼 클릭 시<br />정상적으로 동작되지 않을 수 있습니다.<br />페이스북 ‘좋아요’ 설정을 페이스북 직접 연결방식으로 변경해 주십시오.",600,190,function(){
+				$("input[name='fb_like_box_type'][value='API']").focus();
+			});
+		}
+		<!--{ / }-->
+	});
+
+	function getshorturl() {
+		$.ajax({
+		'url' : '../setting_process/shorturl',
+		'type' : 'get',
+		'data': { "shorturl_test":"{shorturl_test}"},
+		'dataType': 'json',
+		'success': function(res) {
+			var  shorturllaytag = '예) <a href="'+res.resulturl+'" target="blank">'+res.resulturl+'</a>';
+			$(".shorturllay").html(shorturllaytag);
+		}
+	   });
+	}
+	$(document).ready(function() {	
+		$("#facebookpagepopuplay").bind("click",function(){
+		<!--{ ? sns.key_f && sns.secret_f  && sns.name_f }-->
+			<!--{ ? APP_DOMAIN == _SERVER.HTTP_HOST }-->
+			pagetab();
+			<!--{ : APP_DOMAIN != config_system.subDomain }-->
+			window.open('http://{APP_DOMAIN}/admin/sns/config_facebook?popup=1&snsreferer={_SERVER.HTTP_HOST}&pagetab=1', 'config_facebook', 'width=850px,height=480px,toolbar=no,location=no,resizable=yes, scrollbars=no');
+			<!--{ : }-->
+			window.open('http://{config_system.subDomain}/admin/sns/config_facebook?popup=1&snsreferer={_SERVER.HTTP_HOST}', 'config_facebook', 'width=850px,height=480px,toolbar=no,location=no,resizable=yes, scrollbars=no');
+			<!--{ / }-->
+		<!--{ : }-->
+			openDialogAlert("전용앱 정보를 다시 확인해 주세요.<br/>(설정 -> SNS/외부연동)",'400','140',function(){});
+		<!--{ / }-->
+		});
+	});
+</script>
+
+<div id="popup" class="hide"></div>
+<form name="settingForm" method="post" enctype="multipart/form-data" action="../setting_process/snsconf" target="actionFrame">
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar" class="gray-bar">
+		{#require_info}
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2><span class="darkgray">설정 →</span> SNS/외부연동</h2>
+		</div>
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right">
+			<li><span class="btn large black"><button type="submit">저장하기<span class="arrowright"></span></button></span></li>
+		</ul>
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+<!-- 서브 레이아웃 영역 : 시작 -->
+<div class="sub-layout-container body-height-resizing">
+	<!-- 서브메뉴 탭 : 시작 -->
+	{ #setting_menu }
+	<!-- 서브메뉴 탭 : 끝 -->
+
+	<!-- 서브메뉴 바디 : 시작-->
+	<div class='slc-body-wrap'>
+		<div class="slc-body">
+			<div style="text-align:center;margin:20px 0;"><img src="../images/sns/sns_img.gif" /></div>
+			<table align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0px auto;width:100%;">
+				<tr>
+					<td><div class="item-title">SNS 및 외부 연동 기능 안내</div></td>
+					<td align="right" style="letter-spacing:-1px;font-size:11px;">
+						<div style="margin-top:10px;"><img src="../images/sns/sns_icon_star.gif"  align="absmiddle"> : 앱 방식으로 동작하는 기능</div>
+					</td>
+				</tr>
+				<tr>
+					<td  align="center" colspan="2" style="text-align:center;">
+						<!-- SNS 및 외부 연동 기능 안내 시작 -->
+						<table width="100%"  border="0" cellpadding="0" cellspacing="0" class="info-table-style">
+							<col width="15%" /><col width="14.3%" /><col width="14.3%" />
+							<col width="14.3%" /><col width="14.3%" /><col width="14.3%" />
+							<col width="14.3%" />
+							<tr>
+								<th class="its-th-align-dashed" rowspan="2">구분</th>
+								<th class="its-th-align-dashed" >페이스북 쇼핑몰</th>
+								<th class="its-th-align-dashed" >가입 및 로그인</th>
+								<th class="its-th-align-dashed" >좋아요</th>
+								<th class="its-th-align-dashed" >정보공유<br />(퍼가기)</th>
+								<th class="its-th-align-dashed" >상품 미리보기</th>
+								<th class="its-th-align-dashed" >실시간 채팅</th>
+							</tr>
+							<tr>
+								<th class="its-th-sub-align fx11 gray" style="line-height:16px">
+									페이스북 안에서<br />상품판매<br />
+									<span class="btn small"><button type="button" class="detailview" gb="facebook">자세히</button></span>
+								</th>
+								<th class="its-th-sub-align fx11 gray" style="line-height:16px">
+									간편한 클릭만으로<br />회원가입과 로그인<br />
+									<span class="btn small"><button type="button" class="detailview" gb="login">자세히</button></span>
+								</th>
+								<th class="its-th-sub-align fx11 gray" style="line-height:16px">
+									상품마다 좋아요 가능<br />좋아요 혜택 지급<br />
+									<span class="btn small"><button type="button" class="detailview" gb="goodpoint">자세히</button></span>
+								</th>
+								<th class="its-th-sub-align fx11 gray" style="line-height:16px">
+									상품, 게시글, 이벤트<br />정보 퍼가기<br />
+									<span class="btn small"><button type="button" class="detailview" gb="share">자세히</button></span>
+								</th>
+								<th class="its-th-sub-align fx11 gray" style="line-height:16px">
+									쇼핑몰 도메인, 상품,<br />게시글, 이벤트 URL 푸시<br />
+									<span class="btn small"><button type="button" class="detailview" gb="push">자세히</button></span>
+								</th>
+								<th class="its-th-sub-align fx11 gray" style="line-height:16px">
+									친구추가 없이도 바로<br />고객과 대화가 가능<br />
+									<span class="btn small"><button type="button" class="detailview" gb="ntalk">자세히</button></span>
+								</th>
+							</tr>
+							<tr>
+								<th class="its-th-align left pdl20"><img src="../images/sns/icon_sns_facebook.gif" align="absmiddle"> 페이스북</th>
+								<td class="its-td-align center"><img src="../images/sns/sns_icon_star.gif"></td>
+								<td class="its-td-align center"><img src="../images/sns/sns_icon_star.gif"></td>
+								<td class="its-td-align center"><img src="../images/sns/sns_icon_star.gif"></td>
+								<td class="its-td-align center"><img src="../images/sns/sns_icon_check.gif"></td>
+								<td class="its-td-align center"><img src="../images/sns/sns_icon_check.gif"></td>
+								<td class="its-td-align center none">-</td>
+							</tr>
+							<tr>
+								<th class="its-th-align left pdl20"><img src="../images/sns/icon_sns_tweeter.gif" align="absmiddle"> 트위터</th>
+								<td class="its-td-align center none">-</td>
+								<td class="its-td-align center"><img src="../images/sns/sns_icon_star.gif"></td>
+								<td class="its-td-align center none">-</td>
+								<td class="its-td-align center"><img src="../images/sns/sns_icon_check.gif"></td>
+								<td class="its-td-align center none">-</td>
+								<td class="its-td-align center none">-</td>
+							</tr>					
+							<tr>
+								<th class="its-th-align left pdl20"><img src="../images/sns/sns_n0.gif" align="absmiddle"> 네이버</th>
+								<td class="its-td-align center none">-</td>
+								<td class="its-td-align center"><img src="../images/sns/sns_icon_star.gif"></td>
+								<td class="its-td-align center none">-</td>
+								<td class="its-td-align center none">-</td>
+								<td class="its-td-align center none">-</td>
+								<td class="its-td-align center none">-</td>
+							</tr>
+							<tr>
+								<th class="its-th-align left pdl20"><img src="../images/sns/sns_k.gif" align="absmiddle"> 카카오</th>
+								<td class="its-td-align center none">-</td>
+								<td class="its-td-align center"><img src="../images/sns/sns_icon_star.gif"></td>
+								<td class="its-td-align center none">-</td>
+								<td class="its-td-align center"><img src="../images/sns/sns_icon_star.gif" align="absmiddle"><br />(모바일)</td>
+								<td class="its-td-align center none">-</td>
+								<td class="its-td-align center none">-</td>
+							</tr>
+							<tr>
+								<th class="its-th-align left pdl20"><img src="../images/sns/sns_daum.gif" align="absmiddle"> 다음</th>
+								<td class="its-td-align center none">-</td>
+								<td class="its-td-align center"><img src="../images/sns/sns_icon_star.gif"></td>
+								<td class="its-td-align center none">-</td>
+								<td class="its-td-align center none">-</td>
+								<td class="its-td-align center none">-</td>
+								<td class="its-td-align center none">-</td>
+							</tr>
+							<tr>
+								<th class="its-th-align left pdl20"><img src="../images/sns/sns_kakaostory.gif" align="absmiddle"> 카카오스토리</th>
+								<td class="its-td-align center none">-</td>
+								<td class="its-td-align center none">-</td>
+								<td class="its-td-align center none">-</td>
+								<td class="its-td-align center"><img src="../images/sns/sns_icon_check.gif" align="absmiddle"><br />(모바일)</td>
+								<td class="its-td-align center"><img src="../images/sns/sns_icon_check.gif"></td>
+								<td class="its-td-align center none">-</td>
+							</tr>
+							<tr>
+								<th class="its-th-align left pdl20"><img src="../images/sns/sns_line.gif" align="absmiddle"> 라인</th>
+								<td class="its-td-align center none">-</td>
+								<td class="its-td-align center none">-</td>
+								<td class="its-td-align center none">-</td>
+								<td class="its-td-align center"><img src="../images/sns/sns_icon_check.gif" align="absmiddle"><br />(모바일)</td>
+								<td class="its-td-align center"><img src="../images/sns/sns_icon_check.gif"></td>
+								<td class="its-td-align center none">-</td>
+							</tr>
+							<tr>
+								<th class="its-th-align left pdl20"><img src="../images/sns/icon_sns_goopl.gif" align="absmiddle"> 구글+</th>
+								<td class="its-td-align center none">-</td>
+								<td class="its-td-align center none">-</td>
+								<td class="its-td-align center none">-</td>
+								<td class="its-td-align center"><img src="../images/sns/sns_icon_check.gif"></td>
+								<td class="its-td-align center"><img src="../images/sns/sns_icon_check.gif"></td>
+								<td class="its-td-align center none">-</td>
+							</tr>
+							<tr>
+								<th class="its-th-align left pdl20"><img src="../images/sns/sns_instagram.gif" align="middle"> 인스타그램</th>
+								<td class="its-td-align center none">-</td>
+								<td class="its-td-align center none"><img src="../images/sns/sns_icon_star.gif" align="absmiddle"></td>
+								<td class="its-td-align center none">-</td>
+								<td class="its-td-align center none">-</td>
+								<td class="its-td-align center none">-</td>
+								<td class="its-td-align center none">-</td>
+							</tr>
+							<tr>
+								<th class="its-th-align left pdl20"><img src="../images/common/icon/ico_talk_16x16.png" align="absmiddle"> 네이버 톡톡</th>
+								<td class="its-td-align center none">-</td>
+								<td class="its-td-align center none">-</td>
+								<td class="its-td-align center none">-</td>
+								<td class="its-td-align center none">-</td>
+								<td class="its-td-align center none">-</td>
+								<td class="its-td-align center none"><img src="../images/sns/sns_icon_check.gif"></td>
+							</tr>
+						</table>
+						<div style="margin-top:5px;letter-spacing:-1px;font-size:11px;text-align:right;color:#707070;">
+							상기 모든 기능은 모든 플랫폼(PC, 모바일/태블릿, 페이스북 쇼핑몰)에서 동작됩니다. 단, 카카오/카카오스토리/라인의 정보공유 기능은 모바일에서만 동작됩니다.
+						</div>
+						<!-- SNS 및 외부 연동 기능 안내 끝 -->
+					</td>
+				</tr>
+				<tr>
+					<td colspan="2" style="padding-top:15px;"><div class="item-title">SNS 연동 공통 정보</div></td>
+				</tr>
+				<tr>
+					<td colspan="2"  align="center">
+					<!-- SNS 연동 공통 정보 시작 -->
+						<table width="100%"  border="0" cellpadding="0" cellspacing="0" class="info-table-style" >
+							<col width="15%" /><col width="35%" /><col width="15%" /><col />
+							<tr>
+								<th class="its-th ">로고 <span class="btn small"><button type="button" id="snslogoUpdate">등록</button></span>
+								</th>
+								<td class="its-td" style="text-align:left;">
+									<div style="margin-top:5px;" id="snslogo_div" {?snslogo_exists == 0}class="hide"{/}>
+										<img {? config_system.snslogo}src="{config_system.snslogo}?{=time()}"{/} alt="쇼핑몰 로고" align="absmiddle" class="snslogo_img" {? config_system.snslogo}style="width:100px;display:block;"{:}style="display:none"{/} />
+
+										<span id="snslogomsg" style="display:{?!config_system.snslogo}block{:}none{/};">쇼핑몰 로고를 등록하세요.</span>
+
+										<span class="black underline" style="width:27px;font-size:11px;cursor:pointer;display:{? config_system.snslogo }block{:}none{/};" id="snslogoDelete">삭제</span>
+									</div>
+									<span id="snslogo_msg" {?snslogo_exists == 1}class="hide"{/}>쇼핑몰 로고를 등록하세요.</span>
+								</td>
+								<th class="its-th ">URL</th>
+								<td class="its-td left">
+									SNS에 URL(주소) 정보가 보여질 때<br />
+									<label ><input type="radio" name="shorturl_use" value="N" {? sns.shorturl_use == 'N' || !sns.shorturl_use } checked="checked" {/} /> URL(주소) 정보를 그대로 보여줍니다.</label>
+									&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+									<br /><span class="desc ml15">예) <a href="{shorturl_test}" target="blank">{shorturl_test}</a></span>
+									<br />
+									<label ><input type="radio" name="shorturl_use" id="shorturl_use" value="Y" {? sns.shorturl_use == 'Y' } checked="checked" {/} > URL(주소) 정보를 짧게 변환하여 보여줍니다.</label>
+									<br /><span class="desc shorturllay ml15">예) <a href="{? !set_string}{shorturl}{:}#{/}" target="blank">{shorturl}</a></span>
+									<span class="btnshorturl" {?sns.shorturl_use== 'N'||!sns.shorturl_use}style="display:none;"{/}><span class="btn small "><button type="button" class="shorturlConfig">설정</button></span> {? set_string}{? set_url}<br/><span class="red" style="padding-left:15px;font-size:11px;letter-spacing:-0.5px;">{:}<span class="red">{/}({set_string})</span>{/}</span>
+								</td>
+							</tr>
+							<tr>
+								<th class="its-th ">소개 <span class="btn small"><button type="button" id="snsmetaTagUpdate">등록</button></span>
+								</th>
+								<td class="its-td left" colspan="3">
+									<div style="margin-right:8px;">
+									<div class="desc" style="color:#000;font-weight:normal">메타태그 설명 및 SNS용 쇼핑몰간략설명</div>
+									<span class="desc" id="vmetaTagDescription" style="line-height:14px;">{=nl2br(metaTagDescription)}</span>
+									</div>
+									<div style="margin-top:5px;padding-top:5px;margin-right:8px;border-top:1px dashed #ddd">
+									<div class="desc" style="color:#000;">메타태그 설명 및 SNS용 쇼핑몰키워드</div>
+									<span class="desc" id="vmetaTagKeyword" style="line-height:14px;">{=nl2br(metaTagKeyword)}</span>
+									</div>
+								</td>
+							</tr>
+						</table>
+					<!-- SNS 연동 공통 정보 끝 -->
+					</td>
+				</tr>
+				<tr>
+					<td style="padding-top:15px;"><div class="item-title">페이스북 앱</div></td>
+					<td style="padding:10px 0px 0px 0px;" class="right">
+						<span class="btn small orange" onclick="info_facebook_service_end();">
+							<button type="button" class="hand" >페이스북 API 1.0 종료 공지</button>
+						</span>
+					</td>
+				</tr>
+				<tr>
+					<td colspan="2"  align="center">
+					<!-- 페이스북 앱 및 트위터 앱 시작 -->					
+						<table width="100%"  border="0" cellpadding="0" cellspacing="0" class="info-table-style" >
+							<col width="33%" /><col width="12%" /><col width="55%" />
+							<tr>
+								<th class="its-th-align">앱정보</th>
+								<th class="its-th-align" colspan="2">앱기능</th>
+							</tr>
+							<!-- 페이스북 쇼핑몰 연동 -->
+							<tr>
+								<td class="its-td-align left" rowspan="6" style="vertical-align:top;">
+								<div class="ml15 mr15">
+									<div style="line-height:25px;">
+										<select name="app_gubun" {? sns.facebook_app == 'new'  || (sns.facebook_app == 'basic' && sns.total_f > 0 ) } disabled="disabled" {/} >
+										<option value="basic" {? sns.facebook_app == 'basic' }selected{/} >기본앱</option>
+										<option value="new" {? sns.facebook_app == 'new' }selected{/}>전용앱</option>
+										</select>
+										을 사용합니다.
+									</div>
+									<div id="facebook_api_v1" class="{? sns.facebook_app == 'new' } hide {/}  fb_like_basic">
+										<table width="100%;" class="joinform-user-table info-table-style" >
+										<col width="23%"/><col width="80%"/>
+										<tr>
+											<th class="its-th pdl10">앱명칭 <span class="red">*</span></th>
+											<td class="its-td">
+											<!--{ ? sns.facebook_app != 'new' && sns.facebook_ob_like == 'Y' //기본앱 }-->
+											Fammerce Plus
+											<!--{ : }-->
+											앱 명칭 변경 가능
+											<!--{ / }-->
+											</td>
+										</tr>
+										<tr>
+											<th class="its-th pdl10">앱이미지 <span class="red">*</span></th>
+											<td class="its-td">
+											<!--{ ? sns.facebook_app != 'new' && sns.facebook_ob_like == 'Y' //기본앱 }-->
+											<img src="/admin/skin/default/images/common/icon/thumb_fb_firstmall.gif">
+											<!--{ : }-->
+											앱 이미지 변경 가능
+											<!--{ / }-->
+											</td>
+										</tr>
+										<tr>
+											<th class="its-th pdl10">도메인 <span class="red">*</span></th>
+											<td class="its-td">
+												http://<select name="likeurl" >
+												<!--{ ? config_system.domain && config_system.domain != config_system.subDomain }-->
+													<option value="{config_system.domain}"  {?sns.likeurl == config_system.domain}selected{/}>{config_system.domain}</option>
+												<!--{ / }-->
+												<!--{ ? config_system.subDomain }-->
+													<option value="{config_system.subDomain}" {?!sns.likeurl||sns.likeurl==config_system.subDomain}selected{/}>{config_system.subDomain}</option>
+												<!--{ / }-->
+												</select>										
+										 </td>
+										</tr>
+										</table>
+									</div>
+
+									<div id="facebook_api_v2" class="{? sns.facebook_app != 'new' }hide {/}ml15 mr15 mt10 mb10">
+										<span class="snslogin_use facebookconfig">먼저 전용앱 설정을 하십시오.</span>
+										<span class="btn small"><button type="button" class="facebookconflay">설정</button></span>
+									</div>
+								</div>
+								</td>
+
+								<td class="its-td-align left">
+									<div class="ml10" style="letter-spacing:-1px;line-height:16px;"><img src="../images/board/icon/sns_f0.gif" align="absmiddle" vspace="3"> 페이스북 쇼핑몰</div>
+									{? sns.facebook_app == 'new' }
+									<div style="margin-top:15px;font-size:11px;">
+										[페이스북 쇼핑몰 보안 안내]<br>
+									유료보안서버(SSL) 사용 필수 <span class="btn small orange" style="line-height:14px;"><button type="button"  class="btn_facebook_pagetab_guide" >안내) 페이지탭 추가 방법 안내 </button></span>
+									</div>  
+									{/}
+								</td>
+								<td class="its-td-align left">
+								<div class="ml15 mr15">
+									<!--{ ? APP_USE == 'f' && serviceLimit('H_NFR') }-->
+									<div>
+										<!--{? functionLimit}-->
+										<span class="btn medium"><button type="button" onclick="servicedemoalert('use_f');">페이스북 페이지 연결</button></span>
+										<!--{ : }-->							
+										<span class="btn medium"><button type="button" id="facebookpagepopuplay">페이스북 페이지 연결</button></span>
+										<!--{ / }-->
+										페이스북 페이지에서 쇼핑몰이 보여집니다.																
+									</div>
+									<!--{ : }-->					
+									<div>								
+										<!--{? functionLimit}-->
+										<span class="btn medium gray"><button type="button" onclick="servicedemoalert('use_f');">페이스북 페이지 연결</button></span>
+										<!--{ : }-->
+										<span class="btn medium gray"><button type="button" disabled>페이스북 페이지 연결</button></span>
+										<!--{ / }-->
+										페이스북 페이지에서 쇼핑몰이 보여집니다.
+										<span class="btn small orange"><button type="button" onclick="serviceUpgrade();">업그레이드 안내</button></span>																
+									</div>								
+									<!--{ / }-->							
+									<ul class="facebookdesc">
+										<li>연결된 페이스북 페이지는 facebook.com 에서 확인 가능합니다.</li>
+										<li>페이스북 페이지 연결 해제는 developer.facebook.com 에서 가능합니다.</li>
+									</ul>
+								</div>
+								</td>
+							</tr>
+							<!-- 페이스북 가입 및 로그인 -->
+							<tr>
+								<td class="its-td-align left">
+									<div class="ml10" style="letter-spacing:-1px;"><img src="../images/board/icon/sns_f0.gif" align="absmiddle"> 가입 및 로그인</div>
+								</td>
+								<td class="its-td-align left">
+								<div class="ml15 mr15">
+									<span class="snslogin_use facebookdeafultuse"><label><input type="checkbox" name="use_f" class="use_f" value="1" {? sns.use_f}checked{/}> 사용</label></span>
+									<span class="desc">(설정 &gt; 회원 &gt; <a href="member" target=_blank><span class="highlight-link">로그인 및 회원가입</span></a>에서도 설정 가능)</span>
+								</div>
+								</td>
+							</tr>
+							<!-- 좋아요 -->
+							<tr>
+								<td class="its-td-align left">
+									<div class="ml10" style="letter-spacing:-1px;"><a name="likebox"></a><img src="../images/board/icon/sns_f0.gif" align="absmiddle"> 좋아요</div>
+									<div class="pdl10">
+										<span class="btn small orange addsaleGuideBtn "><button type="button" class="hand" >추가 혜택 적용 범위</button></span>
+									</div>
+								</td>
+								<td class="its-td-align left" style="min-height:450px;">
+								<div class="ml15 mr15">
+									<ul>
+										<!--{? sns.facebook_app != 'new' && sns.facebook_ob_like == 'Y' //기본앱 }-->
+										<li>
+											<label ><input type="radio" name="fb_like_box_type" value="NO" {? sns.fb_like_box_type == 'NO' || !sns.fb_like_box_type } checked="checked" {/} /> 사용 안함</label>
+										</li>
+										<li>
+											<label ><input type="radio" name="fb_like_box_type" value="API" {? sns.fb_like_box_type == 'API' || !sns.fb_like_box_type } checked="checked" {/} /> 페이스북 직접 연결방식으로 사용 </label>
+											<ul class="facebookdesc">
+												<li>좋아요 정보를 페이스북 API로 연결하여 전송. 좋아요 버튼은 페이스북의 디자인으로 고정</li>
+											</ul>
+										</li>
+										<li>
+											<label ><input type="radio" name="fb_like_box_type" value="OP" {? sns.fb_like_box_type == 'OP' } checked="checked" {/} >  페이스북 간접 연결방식으로 사용 </label>
+											<ul class="facebookdesc">
+												<li>좋아요 정보를 페이스북에 전송. 좋아요 버튼의 디자인 변경 가능.</li>
+												<li>좋아요 노출 속도 향상. 표시된 좋아요 수와 페이스북의 실제 좋아요 수가 다를 수 있음.</li>
+											</ul>									
+											<div id="fb_like_opengrapy_lay" class="ml15 {? sns.fb_like_box_type != 'OP' } hide {/} ">
+											<table width="100%" class=" ">
+											<col width="120" /><col width="100" /><col width="" />
+												<tbody>
+													<tr>
+													<td class="desc" > - 좋아요 안했을때 아이콘</td>
+													<td>{=snsLikeButton('1','button_count','opengrapy','unlike')}</td>
+													<td><span class="btn small black"><button type="button" id="fbunlikeiconBtn" >[변경]</button></span></td>
+												</tr>
+												<tr>
+													<td class="desc" > - 좋아요 했을때 아이콘 </td>
+													<td>{=snsLikeButton('1','button_count','opengrapy','like')}</td>
+													<td><span class="btn small black"><button type="button" id="fblikeiconBtn" >[변경]</button></span></td>
+												</tr>
+											</tbody>
+											</table>
+											</div>
+										</li>
+										<!--{ : }-->
+										<!-- 전용앱 -->
+											<li>
+												<label ><input type="radio" name="new_fb_like_box_type" value="NO" {? sns.fb_like_box_type == 'NO' || !sns.fb_like_box_type } checked="checked" {/} /> 사용 안함</label>
+											</li>
+											<li>
+												<label ><input type="radio" name="new_fb_like_box_type" value="API" {? sns.fb_like_box_type == 'API' || !sns.fb_like_box_type } checked="checked" {/} /> 페이스북 직접 연결방식으로 사용 </label>
+												<div class="desc ml15" >좋아요 정보를 페이스북 API로 연결하여 전송. 좋아요 버튼은 페이스북의 디자인으로 고정</div>
+											</li>
+											<li>
+												<label ><input type="radio" name="new_fb_like_box_type" value="OP" {? sns.fb_like_box_type == 'OP' } checked="checked" {/} >  페이스북 간접 연결방식으로 사용 </label>
+												<ul class="facebookdesc">
+													<li>좋아요 정보를 별도로 연결하여 전송.</li>
+													<li>좋아요 버튼의 디자인 변경 가능. 좋아요 노출 속도 향상</li>
+												</ul>
+												<div id="new_fb_like_opengrapy_lay" class="ml15 {? sns.fb_like_box_type != 'OP' } hide {/} ">
+												<table width="100%" class=" ">
+												<col width="120" /><col width="100" /><col width="" />
+													<tbody >
+														<tr >
+														<td class="desc" > - 좋아요 안했을때 아이콘</td>
+														<td>{=snsLikeButton('1','button_count','opengrapy','unlike')}</td>
+														<td>
+															<span class="btn small black"><button type="button" id="fbunlikeiconBtn" >변경</button></span>
+														</td>
+													</tr>
+													<tr >
+														<td class="desc" > - 좋아요 했을때 아이콘 </td>
+														<td>{=snsLikeButton('1','button_count','opengrapy','like')}</td>
+														<td>
+															<span class="btn small black"><button type="button" id="fblikeiconBtn" >변경</button></span>
+														</td>
+													</tr>
+												</tbody>
+												</table>
+												</div>
+											</li>
+										<!--{ / }-->
+										<!-- 전용앱 끝 -->
+									</ul>
+
+									<div class="likeDiv">
+										<label><input type="radio" name="fblike_ordertype" id="fbliketype1" value="1"  {? fblike_ordertype == 1 } checked="checked"  {/} > '좋아요'한 상품을 회원이 구매하면 아래의 혜택을 제공합니다.</label><br />
+										<label><input type="radio" name="fblike_ordertype" id="fbliketype0" value="0" {? fblike_ordertype == 0 || !fblike_ordertype } checked="checked"  {/} > '좋아요'한 상품을 회원 또는 비회원이 구매하면 아래의 혜택을 제공합니다.</label>
+
+										<table width="100%" class="info-table-style"  id="system_fblike_tbl" >
+											<colgroup><col width="40" /><col width="" /></colgroup>
+											<tbody>
+											<tr>
+												<td class="its-td fx11" valign="top"><span class="btn-plus"><button type="button" id="etcAdd">+</button></span></td>
+												<td class="its-td fx11"  valign="top">'+'을 클릭하여 Like(좋아요)한 상품을 주문하는 소비자(구매자)를 위한 추가혜택을 설정할 수 있습니다.<br>
+												<ul class="facebookdesc">
+													<li>마일리지 및 포인트 지급 시점은 관리환경 &gt; 설정 &gt; <a href="/admin/setting/reserve" target="_blank"><span class=" highlight-link hand">마일리지/포인트/예치금</span></a>에 따릅니다.</li>
+													<li>상품 실 결제금액 = &#123;상품 할인가(판매가) x 수량&#125; – 할인(쿠폰,등급,좋아요,모바일,프로모션코드)</li>
+												</ul>
+												</td>										
+											</tr>
+											<!--{? systemfblike }-->
+												<!--{ @ systemfblike }-->
+												<tr>
+													<td class="its-td fx11"><span class="btn-minus"><button type="button" class="etcDel">-</button></span></td>
+													<td class="its-td fx11"> Like(좋아요)한 상품 구매 시 Like(좋아요)한 상품의 <br /><span style="color:red;">&#123;상품 할인가(판매가) x 수량&#125;</span>이 <input type="text" name="fblike_price1[]" value="{.price1}" size="8" class="line onlyfloat input-box-default-text" style="text-align:right;" /> ~ <input type="text" name="fblike_price2[]" value="{.price2}" size="8" class="line onlyfloat input-box-default-text" style="text-align:right;" />이면,
+														<br/>
+														상품별로 ① 상품 할인가(판매가) x 수량의 <input type="text" name="fblike_sale_price[]" value="{.sale_price}" size="3" class="line onlynumber input-box-default-text" style="text-align:right;" />% 추가할인, <br />
+														<span style="padding-left:10px;"></span>② 마일리지은 실 결제금액의 <input type="text" name="fblike_sale_emoney[]" value="{.sale_emoney}" size="3" class="line onlynumber input-box-default-text" style="text-align:right;"/>% 추가 지급, 지급 마일리지의 유효기간은 {reservetitle}<br />
+														<span {? !isplusfreenot || !isplusfreenot.ispoint } readonly='readonly' disabled='disabled'class='gray readonly'  {/}  >
+														<span style="padding-left:10px;"></span>③ 포인트는 실 결제금액의 <input type="text" name="fblike_sale_point[]" value="{.sale_point}" size="3" class="line onlynumber input-box-default-text" style="text-align:right;"/>% 추가 지급, 지급 포인트의 유효기간은 {pointtitle}
+														</span>
+													</td>
+												</tr>
+												<!--{ / }-->
+											<!--{ / }-->
+											</tbody>
+										</table>
+									</div>
+								</div>
+								</td>
+							</tr>
+						</table>
+					<!-- 페이스북 앱 끝 -->
+					</td>
+				</tr>
+				<tr>
+					<td colspan="2" style="padding-top:15px;"><div class="item-title">트위터 앱</div></td>
+				</tr>
+				<tr>
+					<td colspan="2"  align="center">
+					<!-- 트위터 앱 시작 -->
+						<table width="100%"  border="0" cellpadding="0" cellspacing="0" class="info-table-style" >
+							<col width="33%" /><col width="12%" /><col width="55%" />
+							<tr>
+								<th class="its-th-align">앱정보</th>
+								<th class="its-th-align" colspan="2">앱기능</th>
+							</tr>
+							<tr>
+								<td class="its-td-align left">
+									<div class="ml15 mr15">
+										<select name="app_gubun_t"  {? sns.twitter_app == 'new' } disabled="disabled" {/} >
+										<option value="basic" {? sns.twitter_app == 'basic' }selected{/} >기본앱</option>
+										<option value="new" {? sns.twitter_app == 'new' }selected{/}>전용앱</option>
+										</select>
+										을 사용합니다.
+									</div>
+									<div id="twitter_api_v1"  class="{? sns.twitter_app == 'new' } hide {/} ">
+									</div>
+									<div id="twitter_api_v2" class="ml15 mr15 mt10 mb10 {? sns.twitter_app != 'new' } hide {/}">
+										<span class="snslogin_use twitterconfig">먼저 전용앱 설정을 하십시오.</span>
+										<!--{? functionLimit}-->
+										<span class="btn small"><button type="button" onclick="servicedemoalert('use_f');">설정</button></span>
+										<!--{ : }-->
+										<span class="btn small"><button type="button" class="twitterconflay">설정</button></span>
+										<!--{ / }-->
+									</div>
+								</td>
+								<td class="its-td-align left">
+									<div class="ml10" style="letter-spacing:-1px;">
+										<img src="../images/sns/sns_t0.gif" align="absmiddle"> 가입 및 로그인
+									</div>
+								</td>
+								<td class="its-td-align left">
+									<div class="ml15 mr15">
+										<span class="snslogin_use twitterdeafultuse"><label><input type="checkbox" name="use_t" class="use_t" value="1" {? sns.use_t}checked{/}> 사용</label></span>
+										<span class="desc">(설정 &gt; 회원 &gt; <a href="member" target=_blank><span class="highlight-link">로그인 및 회원가입</span></a>에서도 설정 가능)</span>
+									</div>
+								</td>
+							</tr>
+						</table>
+					<!--  트위터 앱 끝 -->
+					</td>
+				</tr>
+				<tr>
+					<td colspan="2" style="padding-top:15px;"><div class="item-title">카카오 앱</div></td>
+				</tr>
+				<tr>
+					<td colspan="2"  align="center">
+						<table width="100%"  border="0" cellpadding="0" cellspacing="0" class="info-table-style" >
+							<col width="33%" /><col width="12%" /><col width="55%" />
+							<tr>
+								<th class="its-th-align">앱정보</th>
+								<th class="its-th-align" colspan="2">앱기능</th>
+							</tr>
+							<!-- 카카오 로그인 연동 -->
+							<tr>
+								<td class="its-td-align left" rowspan="2">
+									<div class="ml15 mr15">
+										<span class="snslogin_use kakaconfig">먼저 전용앱 설정을 하십시오.</span>
+										<!--{? functionLimit}-->
+										<span class="btn small"><button type="button" onclick="servicedemoalert('use_f');">설정</button></span>
+										<!--{ : }-->
+										<span class="btn small"><button type="button" class="kakaoconflay">설정</button></span>
+										<!--{ / }-->
+									</div>
+								</td>
+								<td class="its-td-align left">
+									<div class="ml10" style="letter-spacing:-1px;">
+										<img src="../images/sns/sns_k0.gif" align="absmiddle"> 가입 및 로그인
+									</div>
+								</td>
+								<td class="its-td-align left">
+									<div class="ml15 mr15">
+										<span class="snslogin_use kakaouse">미사용</span>
+										<span class="desc">(설정 &gt; 회원 &gt; <a href="member" target=_blank><span class="highlight-link">로그인 및 회원가입</span></a>에서도 설정 가능)</span>
+									</div>
+								</td>
+							</tr>
+							<tr>
+								<td class="its-td-align left">
+									<div class="ml10" style="letter-spacing:-1px;">
+										<img src="../images/board/icon/sns_k0.gif" align="absmiddle"> 정보 공유
+									</div>
+								</td>
+								<td class="its-td-align left">
+									<div class="ml15 mr15">
+										<span class="snslogin_use kakaotalk0">미사용 <span class="desc">(설정 &gt; 회원 &gt; <a href="member" target=_blank><span class="highlight-link">로그인 및 회원가입</span></a>에서도 설정 가능)</span></span>
+										<span class="snslogin_use kakaotalk1 hide">상품상세 페이지, 게시물보기 페이지, 이벤트 페이지에서 카카오톡으로 정보 공유 가능 <br />단, 정보 공유 기능은 모바일 환경 전용입니다.</span>
+										<span class="desc">(설정 &gt; <a href="seo" target=_blank><span class="highlight-link">SEO </span></a>에서 상품상세, 게시판, 이벤트 페이지의 타이틀을 설정해주셔야 합니다.)</span>
+									</div>
+								</td>
+							</tr>
+						</table>
+					</td>
+				</tr>
+				<!-- 네이버 로그인 연동 -->
+				<tr>
+					<td colspan="2" style="padding-top:15px;"><div class="item-title">네이버 앱</div></td>
+				</tr>
+				<tr>
+					<td colspan="2"  align="center">
+						<table width="100%"  border="0" cellpadding="0" cellspacing="0" class="info-table-style" >
+							<col width="33%" /><col width="12%" /><col width="55%" />
+							<tr>
+								<th class="its-th-align">앱정보</th>
+								<th class="its-th-align" colspan="2">앱기능</th>
+							</tr>
+							<tr>
+								<td class="its-td-align left">
+									<div class="ml15 mr15 mt10 mb10">
+										<span class="snslogin_use naverconfig">먼저 전용앱 설정을 하십시오.</span>
+										<!--{? functionLimit}-->
+										<span class="btn small"><button type="button" onclick="servicedemoalert('use_f');">설정</button></span>
+										<!--{ : }-->
+										<span class="btn small"><button type="button" class="naverconflay">설정</button></span>
+										<!--{ / }-->
+									</div>
+								</td>
+								<td class="its-td-align left">
+									<div class="ml10" style="letter-spacing:-1px;">
+										<img src="../images/sns/sns_n0.gif" align="absmiddle"> 가입 및 로그인
+									</div>
+								</td>
+								<td class="its-td-align left">
+									<div class="ml15 mr15">
+										<span class="snslogin_use naveruse">미사용</span>
+										<span class="desc">(설정 &gt; 회원 &gt; <a href="member" target=_blank><span class="highlight-link">로그인 및 회원가입</span></a>에서도 설정 가능)</span>
+									</div>
+								</td>
+							</tr>
+						</table>
+					</td>
+				</tr>
+				<!-- 다음 로그인 연동 -->
+				<tr>
+					<td colspan="2" style="padding-top:15px;"><div class="item-title">다음 앱</div></td>
+				</tr>
+				<tr>
+					<td colspan="2"  align="center">
+						<table width="100%"  border="0" cellpadding="0" cellspacing="0" class="info-table-style" >
+							<col width="33%" /><col width="12%" /><col width="55%" />
+							<tr>
+								<th class="its-th-align">앱정보</th>
+								<th class="its-th-align" colspan="2">앱기능</th>
+							</tr>
+							<tr>
+								<td class="its-td-align left">
+									<div class="ml15 mr15 mt10 mb10">
+										<span class="snslogin_use daumconfig">먼저 전용앱 설정을 하십시오.</span>
+										<!--{? functionLimit}-->
+										<span class="btn small"><button type="button" onclick="servicedemoalert('use_f');">설정</button></span>
+										<!--{ : }-->
+										<span class="btn small"><button type="button" class="daumconflay">설정</button></span>
+										<!--{ / }-->
+									</div>
+								</td>
+								<td class="its-td-align left">
+									<div class="ml10" style="letter-spacing:-1px;">
+										<img src="../images/sns/sns_d0.gif" align="absmiddle"> 가입 및 로그인
+									</div>
+								</td>
+								<td class="its-td-align left">
+									<div class="ml15 mr15">
+										<span class="snslogin_use daumuse">미사용</span>
+										<span class="desc">(설정 &gt; 회원 &gt; <a href="member" target=_blank><span class="highlight-link">로그인 및 회원가입</span></a>에서도 설정 가능)</span>
+									</div>
+								</td>
+							</tr>
+						</table>
+					</td>
+				</tr>
+				<!-- 인스타그램 로그인 연동 -->
+				<tr>
+					<td colspan="2" style="padding-top:15px;"><div class="item-title">인스타그램 앱</div></td>
+				</tr>
+				<tr>
+					<td colspan="2"  align="center">
+						<table width="100%"  border="0" cellpadding="0" cellspacing="0" class="info-table-style" >
+							<col width="33%" /><col width="12%" /><col width="55%" />
+							<tr>
+								<th class="its-th-align">앱정보</th>
+								<th class="its-th-align" colspan="2">앱기능</th>
+							</tr>
+							<tr>
+								<td class="its-td-align left" rowspan="3">
+									<div class="ml15 mr15 mt10 mb10">
+										<span class="snslogin_use instagramconfig">먼저 전용앱 설정을 하십시오.</span>
+										<!--{? functionLimit}-->
+										<span class="btn small"><button type="button" onclick="servicedemoalert('use_f');">설정</button></span>
+										<!--{ : }-->
+										<span class="btn small"><button type="button" class="instagramconflay">설정</button></span>
+										<!--{ / }-->
+									</div>
+								</td>
+								<td class="its-td-align left">
+									<div class="ml10" style="letter-spacing:-1px;">
+										<img src="../images/sns/sns_i0.gif" align="absmiddle"> 가입 및 로그인
+									</div>
+								</td>
+								<td class="its-td-align left">
+									<div class="ml15 mr15">
+										<span class="snslogin_use instagramuse">미사용</span>
+										<span class="desc">(설정 &gt; 회원 &gt; <a href="member" target=_blank><span class="highlight-link">로그인 및 회원가입</span></a>에서도 설정 가능)</span>
+									</div>
+								</td>
+							</tr>
+							<tr>
+								<td class="its-td-align left">
+									<div class="ml10" style="letter-spacing:-1px;">
+										<img src="../images/sns/sns_i0.gif" align="absmiddle"> 섬네일
+									</div>
+								</td>
+								<td class="its-td-align left">
+									<div class="ml15 mr15">
+										스킨에 노출되는 섬네일 크기 및 간격 설정
+										<!--{? functionLimit}-->
+										<span class="btn small"><button type="button" onclick="servicedemoalert('use_f');">설정</button></span>
+										<!--{ : }-->
+										<span class="btn small"><button type="button" class="instagramConfThum" onclick="instagramConfThum()">설정</button></span>
+										<!--{ / }-->
+									</div>
+								</td>
+							</tr>
+							<tr>
+								<td class="its-td-align left">
+									<div class="ml10" style="letter-spacing:-1px;">
+										<img src="../images/sns/sns_i0.gif" align="absmiddle"> 치환코드
+										<span class='helpicon' title='복사 버튼을 눌러 코드를 복사하여 스킨의<br> 노출할 영역에 해당 코드를 붙여넣어주세요.'></span>
+									</div>
+								</td>
+								<td class="its-td-align left">
+									<div class="ml15 mr15">
+										<input type='text' class='copyToClipboard' name='printcode' value='{=chr(123)}=dataInstargram(){=chr(125)}' readonly />										
+										<span class="btn small"><button type="button" onclick="copyToClipboard(this);">복사</button></span>										
+									</div>									
+								</td>
+							</tr>
+						</table>
+					</td>
+				</tr>
+				<!-- 네이버 톡톡 연동 -->
+				<tr>
+					<td colspan="2" style="padding-top:15px;"><div class="item-title">네이버 톡톡</div></td>
+				</tr>
+				<tr>
+					<td colspan="2"  align="center">
+						<table width="100%"  border="0" cellpadding="0" cellspacing="0" class="info-table-style" >
+							<col width="33%" /><col width="12%" /><col width="55%" />
+							<tr>
+								<th class="its-th-align">앱정보</th>
+								<th class="its-th-align" colspan="2">앱기능</th>
+							</tr>					
+							<tr>
+								<td class="its-td-align left" {? sns.ntalk_use == 'Y'}rowspan="3"{/}>
+									<div class="ml15 mr15 mt10 mb10">
+										<span class="snslogin_use "><img src="../images/common/icon/ico_talk_16x16.png" align="absmiddle"> 네이버 톡톡</span>
+									</div>
+								</td>
+								<td class="its-td-align left">
+									<div class="ml10" style="letter-spacing:-1px;">
+										네이버 톡톡연결
+									</div>
+								</td>
+								<td class="its-td-align left">
+									<div class="ml15 mr15">
+									<!--{? sns.ntalk_connect == 'Y'}-->
+										<span class="btn small {? sns.ntalk_use == '' || sns.ntalk_use == 'Y'}green{/}"><button type="button" {? sns.ntalk_use == 'N'}class="ntalkenable"{/}>ON</button></span>
+										<span class="btn small {? sns.ntalk_use == 'N'}green{/}"><button type="button" {? sns.ntalk_use == 'Y'}class="ntalkdisable"{/}>OFF</button></span>
+										<span class="btn small"><button type="button" class="ntalkdelete">삭제</button></span>
+										<a href="https://partner.talk.naver.com/accounts/" target="_NTALK_SETTING">네이버 톡톡 계정관리 바로가기</a>
+										<!-- {sns.ntalk_connect_id} -->
+									<!--{:}-->			
+										<!--{? functionLimit}-->
+										<span class="btn medium"><button type="button" onclick="servicedemoalert('use_f');">연결하기</button></span>
+										<!--{ : }-->								
+										<span class="btn medium"><button type="button" class="ntalkconflay">연결하기</button></span>
+										<!--{ / }-->
+										톡톡을 연동하시면 회원과 1:1 채팅이 가능합니다.
+									<!--{/}-->
+									</div>
+								</td>
+							</tr>
+							<!--{? sns.ntalk_use == 'Y'}-->
+							<tr>
+								<td class="its-td-align left">
+									<div class="ml10" style="letter-spacing:-1px;">
+										버튼 노출 위치 선택
+									</div>
+								</td>
+								<td class="its-td-align left">
+									<div class="ml15 mr15">
+										<span style="display: inline-block; width: 100px;">PC </span>
+										<label><input type="checkbox" name="ntalk_use_web_product" value="Y" {? sns.ntalk_use_web_product == 'Y'}checked="checked"{/}/> 상품상세</label>
+										<label><input type="checkbox" name="ntalk_use_web_quick" value="Y" {? sns.ntalk_use_web_quick == 'Y'}checked="checked"{/}/> 퀵메뉴</label>
+										<label><input type="checkbox" name="ntalk_use_web_customer" value="Y" {? sns.ntalk_use_web_customer == 'Y'}checked="checked"{/}/> 고객센터</label>
+									</div>
+									<div class="ml15 mr15">
+										<span style="display: inline-block; width: 100px;">Mobile </span>
+										<label><input type="checkbox" name="ntalk_use_mobile_product" value="Y" {? sns.ntalk_use_mobile_product == 'Y'}checked="checked"{/}/> 상품상세</label>
+										<label><input type="checkbox" name="ntalk_use_mobile_main" value="Y" {? sns.ntalk_use_mobile_main == 'Y'}checked="checked"{/}/> 메인</label>
+										<label><input type="checkbox" name="ntalk_use_mobile_customer" value="Y" {? sns.ntalk_use_mobile_customer == 'Y'}checked="checked"{/}/> 고객센터</label>
+									</div>
+								</td>
+							</tr>
+							<tr>
+								<td class="its-td-align left">
+									<div class="ml10" style="letter-spacing:-1px;">
+										부가기능
+									</div>
+								</td>
+								<td class="its-td-align left">
+									<div class="ml15 mr15">
+										스니펫 <span style="margin-right: 47px" class="helpicon" title="상품 상세페이지에서 상품요약정보를 톡톡 대화를 시작할 때, 구매자에게 자동으로 말풍선으로 보낼 수 있는 기능"></span> 									
+										<label><input type="radio" name="ntalk_use_sniffet" value="N" {? !sns.ntalk_use_sniffet || sns.ntalk_use_sniffet == 'N'}checked="checked"{/}/> 미사용</label>
+										<label><input type="radio" name="ntalk_use_sniffet" value="Y" {? sns.ntalk_use_sniffet == 'Y'}checked="checked"{/}/> 사용</label>
+									</div>
+								</td>
+							</tr>
+							<!--{/}-->
+						</table>
+					</td>
+				</tr>			
+			</table>
+		</div>
+	</div>
+	<!-- 서브메뉴 바디 : 끝 -->
+</div>
+<!-- 서브 레이아웃 영역 : 끝 -->
+</form>
+
+<!-- SNS 및 외부연동 기능 안내 -->
+<div id="snsconf_detail" mode="" class="dialogDiv"></div>
+
+<div id="snsconfigkakaotalklay" class="hide">
+	카카오톡 링크 API 버전 업그레이드로 인해 모바일 쇼핑몰에서 카카오톡 링크 공유를 사용하시던 고객님께서는 다음 단계를 진행하시기 바랍니다.
+	<div class="desc" style="line-height:180%;margin-left:5px" >
+	<ol style="padding:1px;">
+		<li style="padding-bottom:3px;">1. <a href="https://developers.kakao.com/api/kakao" target="blank" >https://developers.kakao.com/api/kakao</a> 접속한 후 하단의 <span class="bold">‘앱 개발 시작하기’</span> 버튼 클릭</li>
+		<li style="padding-bottom:3px;">2. 카카오계정으로 로그인</li>
+		<li style="padding-bottom:3px;">3. 앱 이름을 입력 후 ‘만들기’ 버튼 클릭
+		<br/>
+		<img src="../images/sns/kakao_1.JPG" >
+		</li>
+		<li style="padding-bottom:3px;">4. 해당 앱에 대한 키값이 발급되며 3번째 항목의 <span class="red">Javascript 키</span>값을 확인합니다.</li>
+		<li style="padding-bottom:3px;">5. 좌측 메뉴에서 설정 – 일반 클릭 → 페이지 중간의 <img src="../images/sns/kakao_2.JPG" > 버튼 클릭</li>
+		<li style="padding-bottom:3px;">6. ‘웹’ 클릭 → 사이트 <span class="red">모바일 도메인주소</span> 입력 ({? config_system.domain }http://m.{config_system.domain}{:}http://m.{config_system.subDomain}{/}) 추가 버튼 클릭
+		<br/>
+			※ 모바일 주소를 반드시 확인하시고 입력하시기 바랍니다.
+			<br/>
+			<img src="../images/sns/kakao_3.JPG" >
+		</li>
+		<li style="padding-bottom:3px;">7. 화면의 <span class="red">사이트 도메인주소</span>와 <span class="red">Javascript 키</span> 값을 확인 후
+			<br/>
+		퍼스트몰 관리자페이지에 위의 내용을 모바일 도메인주소와 API Javascript Key에 각각 입력하세요.</li>
+	</ol>
+	</div>
+</div>
+
+<!--보안안내-->
+<div id="configfacebookpagepopup" class="hide ">
+	<div  >
+		<div style="padding-bottom:10px;line-height:18px;" class="red left" >
+		페이스북 사용자가 보안 연결(https) 사용 상태에서<br/>
+		페이스북內 쇼핑몰 페이지를 방문하면<br/>
+		↓ 아래의 보안 안내가 자동으로 보여지며, 페이스북 사용자가 안내와 같이<br/>
+		&nbsp;&nbsp;보안 설정을 변경 후 쇼핑몰이 보여지게 됩니다.
+		</div>
+		 <div class="center" style="padding-bottom:5px;">
+			<span class="btn small center"><button type="button" >샘플) 페이스북 쇼핑몰에서 보안 안내</button></span>
+		</div>
+		 <div class="center">
+			<img src="../images/design/facebookpage-ie.jpg" align="absmiddle"  style="padding:5px;"/><br/>
+			<img src="../images/design/facebookpage-chrome.jpg" align="absmiddle" style="padding:5px;" />
+		</div>
+	</div>
+</div>
+
+<div id="snsconfigfacebookurllay" class="hide">
+	홍보하고 싶은 쇼핑몰의 페이지 주소(URL)을 복사하여
+	페이스북에 등록하면 자동으로 푸시정보로 변환됩니다.
+	<div class="desc" style="line-height:180%;margin-left:20px" >
+	<b>쇼핑몰 주요 페이지</b><br />
+	- 메인페이지<br />
+	- 상품상세페이지<br />
+	- 카테고리페이지<br />
+	- 브랜드페이지<br />
+	- 이벤트페이지<br />
+	- 상품후기페이지
+	</div>
+</div>
+
+<div id="snsconfigsharelinklay"  class="hide">
+	아래와 같이 치환코드를 사용하세요. ( 단, 카카오톡/카카오스토리/LINE은 당연히 모바일에서만 동작합니다.)
+	<div class="desc" style="line-height:180%;margin-left:20px" >
+		<b>- 상품정보공유하기</b> : EYE-DESIGN > 상품상세페이지(/goods/view.html)에 치환코드 삽입<br />
+		<b>- 이벤트정보공유하기</b> : 관리환경 > 프로모션/쿠폰 > 이벤트 관리에서 이벤트마다 설정<br />
+		<b>- 게시판정보공유하기</b> : EYE-DESIGN > 게시글상세페이지(view.html)에 치환코드 삽입<br />
+	</div>
+
+	<br class="table-gap" />
+	<table width="100%"  class="info-table-style" >
+		<tr>
+			<th  class="its-th-align">SNS치환코드</th>
+			<th  class="its-th-align center">전체</th>
+			<th  class="its-th-align center">페이스북</th>
+			<th  class="its-th-align center">트위터</th>
+			<th  class="its-th-align center">google+</th>
+			<th  class="its-th-align center">카카오톡</th>
+			<th  class="its-th-align center">카카오스토리</th>
+			<th  class="its-th-align center">LINE</th>
+		</tr>
+		<tr>
+			<th  class="its-th-align center">상품</th>
+			<td  class="its-td-align center">{=snslinkurl('goods', goods.goods_name)//SNS전체}
+				<br />
+				<span class="btn small"><button type="button" class="copy_snstag_btn" code="{=snslinkurl('{snsgoods}', goods.goods_name)//SNS전체}" >치환코드복사</button></span></td>
+			<td  class="its-td-align center">{=snslinkurl('goods', goods.goods_name,'fa')//페이스북}
+				<br />
+				<span class="btn small"><button type="button" class="copy_snstag_btn" code="{=snslinkurl('{snsgoods}', goods.goods_name,'fa')//페이스북}" >치환코드복사</button></span></td>
+			<td  class="its-td-align center">{=snslinkurl('goods', goods.goods_name,'tw')//트위터}
+				<br />
+				<span class="btn small"><button type="button" class="copy_snstag_btn" code="{=snslinkurl('{snsgoods}', goods.goods_name,'tw')//트위터}" >치환코드복사</button></span></td>
+			<td  class="its-td-align center">{=snslinkurl('goods', goods.goods_name,'go')//google+}
+				<br />
+				<span class="btn small"><button type="button" class="copy_snstag_btn" code="{=snslinkurl('{snsgoods}', goods.goods_name,'go')//google+}" >치환코드복사</button></span></td>
+			<td  class="its-td-align center">{=snslinkurl('goods', goods.goods_name,'ka')//카카오톡}
+				<br />
+				<span class="btn small"><button type="button" class="copy_snstag_btn" code="{=snslinkurl('{snsgoods}', goods.goods_name,'ka')//카카오톡}" >치환코드복사</button></span></td>
+			<td  class="its-td-align center">{=snslinkurl('goods', goods.goods_name,'kakaostory')//카카오스토리}
+				<br />
+				<span class="btn small"><button type="button" class="copy_snstag_btn" code="{=snslinkurl('{snsgoods}', goods.goods_name,'kakaostory')//카카오스토리}" >치환코드복사</button></span></td>
+			<td  class="its-td-align center">{=snslinkurl('goods', goods.goods_name,'line')//LINE}
+				<br />
+				<span class="btn small"><button type="button" class="copy_snstag_btn" code="{=snslinkurl('{snsgoods}', goods.goods_name,'line')//LINE}" >치환코드복사</button></span></td>
+		</tr>
+
+		<tr>
+			<th  class="its-th-align center">이벤트</th>
+			<td  class="its-td-align center">{=snslinkurl('event', '이벤트명')//SNS전체}
+				<br />
+				<span class="btn small"><button type="button" class="copy_snstag_btn" code="{=snslinkurl('{snsevent}', '이벤트명')}" >치환코드복사</button></span></td>
+			<td  class="its-td-align center">{=snslinkurl('event', '이벤트명','fa')//페이스북}
+				<br />
+				<span class="btn small"><button type="button" class="copy_snstag_btn" code="{=snslinkurl('{snsevent}', '이벤트명','fa')//페이스북}" >치환코드복사</button></span></td>
+			<td  class="its-td-align center">{=snslinkurl('event', '이벤트명','tw')//트위터}
+				<br />
+				<span class="btn small"><button type="button" class="copy_snstag_btn" code="{=snslinkurl('{snsevent}', '이벤트명','tw')//트위터}" >치환코드복사</button></span></td>
+			<td  class="its-td-align center">{=snslinkurl('event', '이벤트명','go')//google+}
+				<br />
+				<span class="btn small"><button type="button" class="copy_snstag_btn" code="{=snslinkurl('{snsevent}', '이벤트명','go')//google+}" >치환코드복사</button></span></td>
+			<td  class="its-td-align center">{=snslinkurl('event', '이벤트명','ka')//카카오톡}
+				<br />
+				<span class="btn small"><button type="button" class="copy_snstag_btn" code="{=snslinkurl('{snsevent}', '이벤트명','ka')//카카오톡}" >치환코드복사</button></span></td>
+
+			<td  class="its-td-align center">{=snslinkurl('event', '이벤트명','kakaostory')//카카오스토리}
+				<br />
+				<span class="btn small"><button type="button" class="copy_snstag_btn" code="{=snslinkurl('{snsevent}', '이벤트명','kakaostory')//카카오스토리}" >치환코드복사</button></span></td>
+
+			<td  class="its-td-align center">{=snslinkurl('event', '이벤트명','line')//LINE}
+				<br />
+				<span class="btn small"><button type="button" class="copy_snstag_btn" code="{=snslinkurl('{snsevent}', '이벤트명','line')//LINE}" >치환코드복사</button></span></td>
+		</tr>
+
+		<tr>
+			<th  class="its-th-align center">게시글</th>
+			<td  class="its-td-align center">{=snslinkurl('board', subject)//SNS전체}
+				<br />
+				<span class="btn small"><button type="button" class="copy_snstag_btn" code="{=snslinkurl('{snsboard}', subject)//SNS전체}" >치환코드복사</button></span></td>
+			<td  class="its-td-align center">{=snslinkurl('board', subject,'fa')//페이스북}
+				<br />
+				<span class="btn small"><button type="button" class="copy_snstag_btn" code="{=snslinkurl('{snsboard}', subject,'fa')//페이스북}" >치환코드복사</button></span></td>
+			<td  class="its-td-align center">{=snslinkurl('board', subject,'tw')//트위터}
+				<br />
+				<span class="btn small"><button type="button" class="copy_snstag_btn" code="{=snslinkurl('{snsboard}', subject,'tw')//트위터}" >치환코드복사</button></span></td>
+			<td  class="its-td-align center">{=snslinkurl('board', subject,'go')//google+}
+				<br />
+				<span class="btn small"><button type="button" class="copy_snstag_btn" code="{=snslinkurl('{snsboard}', subject,'go')//google+}" >치환코드복사</button></span></td>
+			<td  class="its-td-align center">{=snslinkurl('board', subject,'ka')//카카오톡}
+				<br />
+				<span class="btn small"><button type="button" class="copy_snstag_btn" code="{=snslinkurl('{snsboard}', subject,'ka')//카카오톡}" >치환코드복사</button></span></td>
+			<td  class="its-td-align center">{=snslinkurl('board', subject,'kakaostory')//카카오스토리}
+				<br />
+				<span class="btn small"><button type="button" class="copy_snstag_btn" code="{=snslinkurl('{snsboard}', subject,'kakaostory')//카카오스토리}" >치환코드복사</button></span></td>
+			<td  class="its-td-align center">{=snslinkurl('board', subject,'line')//LINE}
+				<br />
+				<span class="btn small"><button type="button" class="copy_snstag_btn" code="{=snslinkurl('{snsboard}', subject,'line')//LINE}" >치환코드복사</button></span></td>
+		</tr>
+	</table>
+</div>
+
+<div id="snsfbliketypelay"  class="hide">
+	<table width="100%"  class="info-table-style" >
+		<tr>
+			<th  class="its-th-align center" width="50"> 구분 </th>
+			<th  class="its-th-align center">직접연결 방식</th>
+			<th  class="its-th-align center">간접연결 방식</th>
+		</tr>
+		<tr>
+			<th  class="its-th-align center"> 정의 </th>
+			<td  class="its-td left">
+				<ul style="list-style:disc" class="ml5" >
+					<li>상품의 좋아요 정보를 페이스북 API로 연결하여 전송</li>
+					<li>상품의 좋아요 횟수를 실시간으로 가져옴</li>
+				</ul>
+			</td>
+			<td  class="its-td left">
+				<ul style="list-style:disc"  class="ml5" >
+					<li>상품의 좋아요 정보를 페이스북 OpenGraph로 연결하여 전송</li>
+					<li>상품의 좋아요 횟수를 쇼핑몰에 저장하고 있음</li>
+				</ul>
+			</td>
+		</tr>
+		<tr>
+			<th  class="its-th-align center"> 특징 </th>
+			<td  class="its-td left">
+				<ul style="list-style:disc"  class="ml5" >
+					<li>상품의 좋아요 정보 노출 시 속도 저하 문제 발생 가능성 있음</li>
+					<li>좋아요 버튼 이미지 변경 불가능</li>
+					<li>좋아요 클릭 시  페이스북에서 제공하는 창에서 좋아요 처리</li>
+				</ul>
+			</td>
+			<td  class="its-td left">
+				<ul style="list-style:disc" class="ml5"  >
+					<li>상품의 좋아요 정보 노출 시 속도 저하 문제 없음</li>
+					<li>좋아요 버튼 이미지 변경 가능</li>
+					<li>좋아요 클릭 시 별도 개발된 창에서 좋아요 처리</li>
+				</ul>
+			</td>
+		</tr>
+	</table>
+</div>
+
+<div id="fblikeiconPopup" class="hide">
+	<form name="fblikeiconRegist" id="fblikeiconRegist" method="post" action="" enctype="multipart/form-data"  target="actionFrame">
+	<ul>
+		<li style="float:left;width:100px;height:30px;text-align:center" ><input type="file" name="fblikeboxpciconFile" id="fblikeboxpciconFile" onChange="fblikeiconFileUpload();" /></li>
+	</ul>
+	</form>
+</div>
+
+<div id="fbunlikeiconPopup" class="hide">
+	<form name="fbunlikeiconRegist" id="fbunlikeiconRegist" method="post" action="" enctype="multipart/form-data"  target="actionFrame">
+	<ul>
+		<li style="float:left;width:100px;height:30px;text-align:center" ><input type="file" name="fbunlikeboxpciconFile" id="fbunlikeboxpciconFile" onChange="fbunlikeiconFileUpload();" /> </li>
+	</ul>
+	</form>
+</div>
+
+<div id="snslogoUpdatePopup" class="hide">
+	<form name="snslogoRegist" id="snslogoRegist" method="post" action="" enctype="multipart/form-data"  target="actionFrame">
+	<div style="height:20px;padding-left:30px;"><span class='desc'>로고 사이즈는 400px 이상으로 등록해 주세요.</span></div>
+	<div style="height:30px;padding-left:30px;"><input type="file" name="snslogoFile" class="line"  id="snslogoFile" onChange="snslogoFileUpload();" /></div>
+	</form>
+</div>
+
+<div id="snsmetaTagUpdatePopup" class="hide">
+	<form name="snsmetatagRegist" id="snsmetatagRegist" method="post" action="" target="actionFrame">
+	<div style="height:20px;padding-left:10px;">
+		<span class='desc' style="color:#000;">메타태그 설명(Description) 및 SNS용 쇼핑몰간략설명</span>
+	</div>
+	<div style="height:80px;padding-left:10px;">
+		<textarea name="metaTagDescription" id="metaTagDescription" style="width:330px;height:70px;font-size:11px;" rows="4" class="line" title="검색엔진에서 수집할 사이트의 설명을 입력하세요" >{=metaTagDescription}</textarea>
+	</div>
+	<div style="margin-top:20px;height:20px;padding-left:10px;">
+		<span class='desc' style="color:#000;">메타태그 설명(metaTagkeyword) 및 SNS용 쇼핑몰키워드</span>
+	</div>
+	<div style="height:80px;padding-left:10px;">
+		<textarea name="metaTagKeyword" id="metaTagKeyword" style="width:330px;height:70px;font-size:11px;" rows="4" class="line" title="검색엔진에서 수집할 사이트의 키워드(콤마구분)을 입력하세요.{=chr(10)}예) 여성의류, 캐주얼 패션, 청소년 의류">{=metaTagKeyword}</textarea>
+	</div>
+	<div class="center" style="padding:10px;">
+		<span class="btn small black"><button  type="button" id="btnmetatag">등록하기</button></span>
+	</div>
+
+	</form>
+</div>
+
+<form name="snsjoinRegist" id="snsjoinRegist" method="post" action="" target="actionFrame">
+<input type="hidden" name="pagemode" id="pagemode" value="snsconf">
+<!--- include : joinform_sns_setting.html -->
+{# sns_setting }
+</form>
+
+<!--- include : snsconf_shorturl_setting.html -->
+{# shorturl_setting }
+
+<div id="facebookapi_popup" class="hide">{facebookapi_popup}</div>
+<div id="facebook_pagetab_guide" class="hide" style="margin-top:5px;;">
+	<table width="100%" class="joinform-user-table info-table-style"  align="center">
+		<col width="150" /><col width="" />
+		<tbody>
+			<tr>
+				<td class="its-td center">
+				<img src="../images/sns/facebook_api_pagetab.jpg" usemap="#facebook_api_pagetab" />
+				<map id="facebook_api_pagetab" name="facebook_api_pagetab">
+				<area shape="rect" alt="전용앱안내" title="전용앱안내" coords="323,43,402,70" href="../setting/snsconf" target="_blank" />
+				<area shape="rect" alt="페이스북 개발자페이지" title="페이스북 개발자페이지" coords="30,75,221,90" href="https://developers.facebook.com" target="_blank" />
+				</map>
+				</td>
+			</tr>
+		</tbody>
+	</table>
+</div>
+
+<!-- 네이버 아이디로 로그인 API 연동 창 -->
+<div id="snsdiv_n" class="snsdiv_n hide"></div>
+
+<div id="instagramConfThum_popup" class="hide">
+	<form name="instagramConfThumForm" method="post" action="../setting_process/instagramConfThum" target="actionFrame" >
+	<table width="100%"  class="info-table-style" >																																									<table width="100%"  class="info-table-style" >		
+		<tr>
+			<th  class="its-th-align center">섬네일 크기</th>
+			<td  class="its-td left">
+				<select name="thumSize">
+					<option value="150">150px</option>
+					<option value="320">320px</option>
+					<option value="640">640px</option>
+				</select>
+				<!--{ ? aInstargramThumb.thumSize }-->
+				<script>$("select[name='thumSize'] option[value='{aInstargramThumb.thumSize}']").attr('selected',true);</script>
+				<!--{ / }-->
+			</td>			
+		</tr>
+		<tr>
+			<th  class="its-th-align center">섬네일 개수</th>
+			<td  class="its-td left">
+				<input type="text" name="thumNumber" class="numbering" value="{aInstargramThumb.thumNumber}" /> 개
+				<span class="desc">최대 30개의 섬네일을 가져올 수 있습니다.</span>
+			</td>			
+		</tr>
+		<tr>
+			<th  class="its-th-align center">레이아웃</th>
+			<td  class="its-td left">
+				<input type="text" name="thumCell" class="numbering" value="{aInstargramThumb.thumCell}" /> X <input type="text" name="thumRow" class="numbering" value="{aInstargramThumb.thumRow}" />
+				<span class="desc">스킨에 노출되는 행, 열 설정</span>
+			</td>			
+		</tr>
+		<tr>
+			<th  class="its-th-align center">섬네일 간격</th>
+			<td  class="its-td left">
+				<input type="text" name="thumPdl" class="gab" value="{aInstargramThumb.thumPdl}" /> px
+				<span class="desc">섬네일 간격 설정</span>
+			</td>			
+		</tr>
+		<tr>
+			<th  class="its-th-align center">섬네일 행 간격</th>
+			<td  class="its-td left">
+				<input type="text" name="thumPdt" class="gab" value="{aInstargramThumb.thumPdt}" /> px
+				<span class="desc">섬네일 행 간격 설정</span>
+			</td>			
+		</tr>
+	</table>
+	<div class="pdt5 center">
+		<span class="btn large"><button type="submit">적용하기</button></span>
+	</div>
+	</form>
+</div>
+
+<script type="text/javascript">
+	function snsDisplayKakao(mode){
+		if( $("#use_k_lay").is(':checked') ) {
+			$(".kakaouse").html('사용');
+			$(".kakaotalk0").hide();
+			$(".kakaotalk1").show();
+			$(".kakaconfig").html('전용앱이 설정되었습니다.');
+		}else{
+			$(".kakaouse").html('미사용');
+			$(".kakaotalk0").show();
+			$(".kakaotalk1").hide();
+			$(".kakaconfig").html('먼저 전용앱 설정을 하십시오.');
+		}
+		if(mode == 'up') openDialogAlert("설정이 저장 되었습니다.",400,140,'parent','');
+	}
+
+	snsDisplayKakao();
+
+	function snsDisplayfnc(snstype,sns,mode){
+		if( $("#use_"+snstype+"_lay").is(':checked') ) {
+			if( snstype != 'f' &&  snstype != 't' ) $("."+sns+"use").html('사용');
+			$("."+sns+"config").html('전용앱이 설정되었습니다.');
+		}else{
+			if( snstype != 'f' &&  snstype != 't' ) $("."+sns+"use").html('미사용');
+			$("."+sns+"config").html('먼저 전용앱 설정을 하십시오.');
+		}
+		if(mode == 'up') openDialogAlert("설정이 저장 되었습니다.",400,140);
+	}
+
+	snsDisplayfnc('f','facebook');
+	snsDisplayfnc('t','twitter');
+	snsDisplayfnc('d','daum');
+	//snsDisplayfnc('c','cyworld');
+	//snsDisplayfnc('n','naver');
+	
+	{? sns.use_n }
+		$(".naveruse").html('사용');
+		$(".naverconfig").html('전용앱이 설정되었습니다.');
+	{:}
+		$(".naveruse").html('미사용');
+		$(".naverconfig").html('먼저 전용앱 설정을 하십시오.');
+	{/}
+
+	{? sns.use_i }
+		$(".instagramuse").html('사용');
+		$(".instagramconfig").html('전용앱이 설정되었습니다.');
+	{:}
+		$(".instagramuse").html('미사용');
+		$(".instagramconfig").html('먼저 전용앱 설정을 하십시오.');
+	{/}
+</script>
+
+{ #layout_footer }

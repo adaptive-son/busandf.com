@@ -1,0 +1,567 @@
+<script type="text/javascript" src="http://pay.naver.com/customer/js/mobile/naverPayButton.js" charset="UTF-8"></script>
+<script type="text/javascript" src="http://pay.naver.com/customer/js/naverPayButton.js" charset="UTF-8"></script>
+<script type="text/javascript" src="/app/javascript/js/admin-shipping.js?dummy={=date('YmdHis')}"></script>
+<style>
+	.market_image {align:center}
+	.market-partner {text-align:center;border-bottom:1px solid #ddd;}
+	.market-info tr td.market-partner {border-left:1px solid #ddd;}
+	.market-info tr td.market-partner:first-child {border-left:0px;}
+	.market-partner table {padding-top:10px;}
+	.market-partner table tr:last-child td {padding-bottom:10px;}
+	.market-partner div {padding-top:10px;}
+	.engine-url-title {width:50px;}
+	.engine-url {text-align:left;}
+	div.infomation li.title {font-size:12px;font-weight:bold;}
+	div.infomation li {color:#747474;line-height:17px;}
+	.pdt50 { padding-top:50px; }
+</style>
+<script type="text/javascript">
+	function check_naver_mileage_yn(){
+		$(".naver_mileage").find("input[type='text']").each(function(){
+			$(this).css("background-color","#f3f3f3");
+			$(this).css("color","#c6c6c6");
+			if( !$("input[name='naver_mileage_yn'][value='n']").attr("checked") ){
+				$(this).css("background-color","");
+				$(this).css("color","#000000");
+			}
+		});
+
+		{ ? naver_mileage.naver_mileage_api_id }
+		// 네이버 마일리지 조회
+		$.get('/naver_mileage/get_accum_rate', function(data) {
+			var naver_mileage_rate = 0;
+			if(data.baseAccumRate){
+				$("#naver_mileage_baseAccumRate").html(data.baseAccumRate);
+				naver_mileage_rate += data.baseAccumRate;
+			}
+			if(data.addAccumRate){
+				$("#naver_mileage_addAccumRate").html(data.addAccumRate);
+				naver_mileage_rate += data.addAccumRate;
+			}
+			$("#naver_mileage_rate").html(naver_mileage_rate);
+		});
+		{ / }
+	}
+
+	function check_naver_wcs_yn(){
+		$(".naver_wcs").each(function(){
+			$(this).attr("readonly",true);
+			$(this).css("background-color","#f3f3f3");
+			$(this).css("color","#c6c6c6");
+			if( $("input[name='naver_wcs_yn']").attr("checked") ){
+				$(this).attr("readonly",false);
+				$(this).css("background-color","");
+				$(this).css("color","#000000");
+			}
+		});
+	}
+
+	function set_goods_list(displayId,inputGoods){
+		$.ajax({
+			type: "get",
+			url: "../goods/select",
+			data: "page=1&inputGoods="+inputGoods+"&displayId="+displayId,
+			success: function(result){
+				$("div#"+displayId).html(result);
+			}
+		});
+		openDialog("상품 검색", displayId, {"width":"1000","height":"700","show" : "fade","hide" : "fade"});
+	}
+
+	/* 카테고리 가져오기*/
+	function multi_category_load(preSelect,targetSelect,code,callbackFunction)
+	{
+		targetSelect.find("option").each(function(){ if( $(this).val() ) $(this).remove(); });
+		if(preSelect && !code) return;
+		$.ajax({
+			type: "GET",
+			url: "/admin/common/category2json",
+			data: "categoryCode=" + code,
+			dataType: 'json',
+			success: function(result){
+				var options = "";
+				for(var i=0;i<result.length;i++) options += "<option value='"+result[i].category_code+"'>"+result[i].title+"</option>";
+				targetSelect.append(options);
+				if(options){
+					targetSelect.show();
+				}
+				if(preSelect){
+					targetSelect.find("option[value='"+code+"']").attr("selected",true);
+				}
+
+				if(callbackFunction){
+					callbackFunction(result);
+				}
+			}
+		});
+
+	}
+
+	function category_load()
+	{
+		multi_category_load('',$("select[name='category1[]']"),'');
+		$("select[name='category1[]']").bind("change",function(){
+			multi_category_load($("select[name='category1[]']"),$("select[name='category2[]']"),$(this).val());
+			multi_category_load($("select[name='category2[]']"),$("select[name='category3[]']"),"");
+			multi_category_load($("select[name='category3[]']"),$("select[name='category4[]']"),"");
+		});
+		$("select[name='category2[]']").bind("change",function(){
+			multi_category_load($("select[name='category2[]']"),$("select[name='category3[]']"),$(this).val());
+			multi_category_load($("select[name='category3[]']"),$("select[name='category4[]']"),"");
+		});
+		$("select[name='category3[]']").bind("change",function(){
+			multi_category_load($("select[name='category3[]']"),$("select[name='category4[]']"),$(this).val());
+		});
+
+		multi_category_load('',$("select[name='except_category1[]']"),'');
+		$("select[name='except_category1[]']").bind("change",function(){
+			multi_category_load($("select[name='except_category1[]']"),$("select[name='except_category2[]']"),$(this).val());
+			multi_category_load($("select[name='except_category2[]']"),$("select[name='except_category3[]']"),"");
+			multi_category_load($("select[name='except_category3[]']"),$("select[name='except_category4[]']"),"");
+		});
+		$("select[name='except_category2[]']").bind("change",function(){
+			multi_category_load($("select[name='except_category2[]']"),$("select[name='except_category3[]']"),$(this).val());
+			multi_category_load($("select[name='except_category3[]']"),$("select[name='except_category4[]']"),"");
+		});
+		$("select[name='except_category3[]']").bind("change",function(){
+			multi_category_load($("select[name='except_category3[]']"),$("select[name='except_category4[]']"),$(this).val());
+		});
+	}
+
+	var max_cnt		= 0;
+	var pageline	= 1000;
+	var now_page	= 0;
+	var max_page	= 0;
+	var file_mode	= '';
+	var mode		= '';
+
+	function make_market_file(row_cnt,sel_file_mode,sel_mode){
+		max_cnt		= row_cnt;
+		now_page	= 0;
+		max_page	= Math.ceil(max_cnt/pageline);
+		file_mode	= sel_file_mode;
+		mode		= sel_mode
+
+		openDialogAlert('페이지를 이탈하거나 브라우저를 종료하지 마세요. <Br/><span id="process_list_cnt" style="font-size:12px;font-weight: bold;"></span> 파일 생성 중',400,120,function(){},{'hideButton' : true});
+
+		loadingStart();
+		do_make_market_file();
+	}
+
+
+	function do_make_market_file(){
+		if(max_page == now_page){
+			loadingStop();
+			openDialogAlert('파일이 생성되었습니다.',400,120,function(){},{'hideButton' : true});
+			return true;
+		}else{
+			now_page++;
+		}
+
+		$('#process_list_cnt').html(now_page + ' / ' + max_page);
+
+		make_url	= '/partner/file_write?page=' + now_page +'&filemode='+file_mode+'&mode='+mode+'&rows=' + max_cnt + '&pageline=' + pageline;
+		$.ajax({url: make_url,global:false}).always(function(){
+			window.setTimeout(function(){do_make_market_file();}, 10000 );
+		});
+
+		return true;
+	}
+
+	// Firstmall 에서 호출하는 팝업
+	function popup_event(){
+		openDialog("이벤트 안내", "info_event_lay", {"width":"800","height":"700","show" : "fade","hide" : "fade"});
+	}
+
+	function npay_btn_style(mode){
+
+		var title	= '';
+		var w		= 750;
+		var h		= 650;
+		if(mode == "pc_goods"){
+			title = "PC버전 버튼 스타일 선택";
+		}else if (mode == "mobile_goods"){
+			title	= "Mobile버전 버튼 스타일 선택";
+			w		= 800;
+			h		= 610;
+		}
+		$("#npay").attr("src","../marketing/npay_btn_style?mode="+mode);
+		openDialog(title,"lay_npay_btn_style", {"width":w,"height":h,"show" : "fade","hide" : "fade"});
+
+
+	}
+
+	//네이버페이 버튼 노출 설정
+	function lay_npay_close(mode,npay_btn_text,h){
+
+		$("#npay_"+mode+"_text").html(npay_btn_text);
+		$("#npay_"+mode).attr("height",h);
+		$("#npay_"+mode).attr("src","../marketing/npay_btn_style_iframe?mode="+mode);
+
+		$("#lay_npay_btn_style").dialog("close");
+	}
+
+	// 네이버페이 안내창 팝업
+	function openpop_npay(){
+		openDialog("네이버페이 - 추가입력옵션을 이미지 업로드 방식으로 구성한 경우", "npay_imageupload_pop", {"width":"830","height":"230","show" : "fade","hide" : "fade"});
+	}
+
+	$(document).ready(function() {
+		
+		// 안내)네이버페이 이용시
+		$("button#npay_shipping_setting_guide").on("click",function(){
+			openDialog("알림", "npay_shipping_setting_guide_lay", {"width":"1080","height":"750","show" : "fade","hide" : "fade"});
+		});
+
+		$("button.category_button").live("click",function(){
+
+			var obj = $(this).parent().parent();
+			var obj_select = obj.find("select");
+			var category = '';
+			var code = '';
+			var mode = 'apply';
+			var category_tag_name = "category_code[]";
+			if( obj_select.eq(0).attr('name') == 'except_category1[]'){
+				category_tag_name = "except_category_code[]";
+				var mode = 'except';
+			}
+
+			obj_select.each(function(idx){
+				var opt = $(this).find("option:selected");
+				if(obj.val()){
+					category = opt.html();
+					categoryCode = obj.val();
+				}
+				if(opt.val()){
+					if(idx == 0){
+						category = opt.html();
+					}else{
+						category += ' > ' + opt.html();
+					}
+					code = opt.attr('value');
+				}
+			});
+
+			if( code && !$("input[name='"+category_tag_name+"'][value='"+code+"']").val() ){
+				if( mode != 'apply' || !$(".choice_category_list input[value='"+code+"']").val() ){
+					var tag = "<span style='display:inline-block;width:300px'>"+category+"</span>";
+					tag += "<span class='btn-minus'><button type='button' class='del_category'></button></span>";
+					tag += "<input type='hidden' name='" + category_tag_name + "' value='"+code+"' />";
+					obj.next().append("<div style='padding:1px;'>"+tag+"</div>");
+				}
+			}
+		});
+
+		$("button.del_category").live("click",function(){
+			$(this).parent().parent().remove();
+		});
+
+		$("button.except_goods_button").live("click",function(){
+			var displayId = "except_goods_selected";
+			var inputGoods = "except_goods";
+			set_goods_list(displayId,inputGoods);
+		});
+
+		$("#btn_help_price").click(function() {
+			var guide_msg = "<div><p class='pdb5 left'>할인이벤트 가격 기본 적용이란?</p>";
+			guide_msg += "<p class='pdb5 left'>입점마케팅 채널로 전송되는 시점이 할인이벤트 기간이라면 할인이벤트에 속한 해당 상품의 할인가는</p>";
+			guide_msg += "<p class='pdb5 left'>이벤트 할인금액이 적용된 할인가격으로 자동 적용되어 전송됩니다.</p>";
+			guide_msg += "<p class='pdb5 left'>※ 할인이벤트는 프로모션/쿠폰><a href=\"../event/catalog\" target=\"_blank\" style=\"color:#ff6600;font-weight:bold;\" class=\"setlink\" onfocus=\"this.blur();\">할인 이벤트</a>에서 관리됩니다.</p></div>";
+			openDialogAlerttitle("안내 ) 할인이벤트 가격 기본 적용",guide_msg,700,180,function(){},{'hideButton' : true});
+		});
+
+		// 안내 팝업
+		$(".info_goods").bind("click",function(){
+			openDialog("안내) 대상 상품 조건", "info_goods_lay", {"width":"800","height":"700","show" : "fade","hide" : "fade"});
+		});
+		$(".info_domain").bind("click",function(){
+			openDialog("안내) 도메인연결 신청방법", "info_domain_lay", {"width":"800","height":"700","show" : "fade","hide" : "fade"});
+		});
+		// 팝업 여부 확인
+		/*$.ajax({
+			type: "get",
+			url: "http://firstmall.kr/ec_hosting/marketing/marketplace_url_pop.php",
+			data: "mode=chk",
+			dataType : "jsonp",
+			success: function(result){
+				alert(result);
+			}
+		});*/
+
+		{? navercheckout.version != "2.1" && (navercheckout.use == "y" || navercheckout.use == "test") }
+		$(".npay_ver").bind("click",function(){
+			if($(this).val() == "2.1"){
+			openDialog("네이버페이 연동버전 업그레이드 신청","npay_ver2_lay",{"width":650,"height":670,"show" : "fade","hide" : "fade"});
+				$("input[name='navercheckout_ver'][value='1.0']").attr("checked",true);
+			}
+		});
+		{/}
+
+		$("#naverpay_upgrade").bind("click",function(){
+
+			if(!$("input[name='naverpay_mall_id']").val()){
+				openDialogAlert("페이가맹점 ID를 입력하세요.");
+				return false;
+			}
+			if(!$("input[name='naverpay_email[]']").eq(0).val() || !$("input[name='naverpay_email[]']").eq(1).val()){
+				openDialogAlert("이메일 주소를 입력하세요.");
+				return false;
+			}
+			if(!$("input[name='naverpay_user_phone']").val()){
+				openDialogAlert("휴대폰번호를 입력하세요.");
+				return false;
+			}
+
+			var upgrade_form = $("form[name='naverpay_upgrade']");
+
+		openDialogConfirm("<span class='fx12'>업그레이드 신청부터 완료기간까지 네이버페이 버튼이 노출되지<br />않습니다.(테스트모드)<br />업그레이드 하시겠습니까?</span>",450,200,function(){ upgrade_form.attr("action","../marketing_process/naverpay_upgrade");upgrade_form.submit(); } ,function(){}) ;
+		});
+
+		{? navercheckout.use == "y" && navercheckout.version == '' }
+		$(".navercheckout_use").bind("click",function(){
+
+			if($(this).val() == "n" || $(this).val() == "test"){
+				var msg = "추후 사용함으로 설정 시 상품연동 2.0 버전(주문연동 포함)으로만 연동 가능합니다.<br />사용안함(또는 테스트)으로 설정하시겠습니까?";
+				openDialogConfirm(msg,550,170,function(){},function(){$("input[name='navercheckout_use'][value='y']").attr("checked",true);});
+			}
+		});
+		{ / }
+		
+		<!--{ ? naver_use=='Y' }-->
+		$('[name="naver_use"]').bind('click', function(){
+			var v = $(this).val();
+
+			if(v == 'Y') {
+				$('.naver-ep-sec-guide').show();
+			} else {				
+				openDialogConfirm(
+					"[미사용]으로 변경 시 네이버쇼핑 3.0 버전만 사용 가능합니다.<br/>변경하시겠습니까?",
+					550, 170,
+					function(){
+						$('.naver-ep-sec-guide').hide();
+					},
+					function(){
+						$('[name="naver_use"]:eq(0)').attr('checked', true);
+						$('.naver-ep-sec-guide').show();
+					}
+				);	
+			}
+		});
+		<!--{ / }-->
+	});
+</script>
+<!-- ### 네이버 페이 설정 ### -->
+<div class="clearbox naverpayinputPgSetting"">
+	<!-- { ? navercheckout.use == 'test'} -->
+	<span class="desc" style="font-weight:normal;color:red;">네이버페이는 네이버 담당자의 최종 검수완료 후 사용 가능합니다.</span>
+	<!-- { / } -->
+	<table width="100%" class="info-table-style">
+		<col width="15%" /><col width="35%" />
+		<col width="15%" /><col width="35%" />
+		<tr>
+			<th class="its-th">버전</th>
+			<td class="its-td" colspan="3">
+				{? in_array(navercheckout.use,array("y","test")) && in_array(navercheckout.version,array('','1.0')) }
+				<label><input type="radio" name="navercheckout_ver" value="1.0" class="npay_ver" {?navercheckout.version != '2.1'}checked="checked"{/}> 상품 연동 1.0 / 주문연동 안함</label>
+				&nbsp;&nbsp;&nbsp;
+				{ / }
+				<label><input type="radio" name="navercheckout_ver" value="2.1" class="npay_ver" {?navercheckout.version == '2.1'}checked="checked"{/}> 상품 연동 2.0  / 주문연동 5.0</label>
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th">사용여부</th>
+			<td class="its-td">
+				<label><input type="radio" name="navercheckout_use" class="navercheckout_use" value="y" {?navercheckout.use == 'y'}checked="checked"{/} /> 사용</label>
+				<label><input type="radio" name="navercheckout_use" class="navercheckout_use" value="test" {?navercheckout.use == 'test'}checked="checked"{/} /> 테스트 <span class="helpicon" title="- 네이버 페이의 테스트서버와 연동됩니다.<br />- 관리자환경에 로그인된 상태에서만 네이버 페이 버튼이 보입니다."></span></label>
+				<label><input type="radio" name="navercheckout_use" class="navercheckout_use" value="n" {?navercheckout.use == 'n'}checked="checked"{/} /> 사용안함</label>
+			</td>
+			<th class="its-th">상점 ID</th>
+			<td class="its-td">
+				<input type="text" name="navercheckout_shop_id" size="50" class="line" value="{navercheckout.shop_id}" />
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th">상점인증키(가맹점인증키)</th>
+			<td class="its-td">
+				<input type="text" name="navercheckout_certi_key" size="50" class="line" value="{navercheckout.certi_key}" />
+			</td>
+			<th class="its-th">버튼인증키</th>
+			<td class="its-td">
+				<input type="text" name="navercheckout_button_key" size="50" class="line" value="{navercheckout.button_key}" />
+			</td>
+		</tr>
+		<!--{ ? navercheckout.version == "2.1" }-->
+		<tr>
+			<th class="its-th">네이버페이<br />버튼 노출 설정</th>
+			<td class="its-td" colspan="3">
+				<table width="99%" class="info-table-style">
+					<col width="50%"><col width="50%">
+					<tr>
+						<th class="its-th center">PC 노출 버튼 설정</th>
+						<th class="its-th center">Mobile 노출 버튼 설정</th>
+					</tr>
+					<tr>
+						<td class="its-td center" valign="top">
+							<div class="mb5">
+								<span class="btn small cyanblue" onclick="npay_btn_style('pc_goods')"><button type="button">버튼 스타일 선택</button></span>
+								<span id="npay_pc_goods_text" class="ml10">{=sel_npay_btn_text['pc_goods']}</span>
+							</div>							
+							<iframe name="npay_pc_goods" id="npay_pc_goods" src="../marketing/npay_btn_style_iframe?mode=pc_goods" frameborder=0 border=0 width="236" height="{=sel_npay_btn_text['pc_goods_h']}"></iframe>
+						</td>
+						<td class="its-td center" valign="top">
+							<div class="mb5">
+								<span class="btn small cyanblue" onclick="npay_btn_style('mobile_goods')"><button type="button">버튼 스타일 선택</button></span>
+								<span id="npay_mobile_goods_text" class="ml10">{=sel_npay_btn_text['mobile_goods']}</span>
+							</div>
+						
+							<iframe name="npay_mobile_goods" id="npay_mobile_goods" src="../marketing/npay_btn_style_iframe?mode=mobile_goods" frameborder=0 border=0 width="290" height="{=sel_npay_btn_text['mobile_goods_h']}"></iframe>
+						</td>
+					</tr>
+				</table>
+			</td>
+		</tr>
+		<!--{ / }-->
+		<tr>
+			<th class="its-th">상품연동URL</th>
+			<td class="its-td" colspan="3">
+				http://{_SERVER.HTTP_HOST}/partner/navercheckout_item
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th">상품연동 예외</th>
+			<td class="its-td" colspan="3">
+				<div class="desc_txt">
+				네이버페이는 티켓상품 결제를 지원하지 않아 티켓상품은 자동으로 연동되지 않습니다.<br/>
+				또한 실물(패키지 포함) 상품 중 추가입력옵션을 이미지업로드 방식으로 구성한 경우 네이버페이 결제가 되지 않습니다.
+				<span class="highlight-link hand" onclick="openpop_npay();">자세히</span>
+				<br/>
+				추가적인 예외 상품은 아래에서 설정하세요.
+				</div>
+				<div class="except_category" >
+					<div>
+						<select class="line" name="except_category1[]">
+							<option value="">1차 카테고리</option>
+						</select>
+						<select class="line" name="except_category2[]">
+							<option value="">2차 카테고리</option>
+						</select>
+						<select class="line" name="except_category3[]">
+							<option value="">3차 카테고리</option>
+						</select>
+						<select class="line" name="except_category4[]">
+							<option value="">4차 카테고리</option>
+						</select>
+						<span class="btn small gray"><button type="button" class="category_button">예외 카테고리 선택</button></span>
+					</div>
+					<div  class="except_category_list">
+					<!--{ @ navercheckout.except_category_code }-->
+					<div style='padding:1px;'>
+					<span style='display:inline-block;width:300px'>{.category_name }</span>
+					<span class='btn-minus'><button type='button' class='del_category'></button></span>
+					<input type='hidden' name='except_category_code[]' value='{.category_code }' />
+					</div>
+					<!--{ / }-->
+					</div>
+				</div>
+				<div>
+					<div><span class="btn small gray"><button type="button" class="except_goods_button">예외 상품 선택</button></span></div>
+					<div class="clearbox" style="height:5px;"></div>
+					<div id="except_goods_selected">
+					</div>
+					<div id="except_goods">
+					<!--{ @ navercheckout.except_goods }-->
+					<div class='goods' style='float:left;'>
+						<div align='center' class='image'>
+							<img class="goodsThumbView" alt="" src="{.image}" width="50" height="50">
+						</div>
+						<div align='center' class='name' style='width:70px;overflow:hidden;white-space:nowrap;'>{.goods_name}</div>
+						<div align='center' class='price'>{=number_format(.price)}</div>
+						<input type="hidden" name='except_goods[]' value='{.goods_seq}' />
+					</div>
+					<!--{ / }-->
+					</div>
+				</div>
+				<script>category_load();</script>
+				<div style="clear:both"></div>
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th">배송그룹</th>
+			<td class="its-td" colspan="3">
+				<span>네이버페이의 배송비 규정에 의거 현재 등록된 배송그룹 중 시스템에서 분석한 결과 아래의 배송그룹으로 연결된 상품만 네이버페이 결제가 가능합니다.</span>
+
+				<!-- // 네이버페이 가능 배송그룹 안내 :: START -->
+				<table width="99%" class="info-table-style">
+				<tr>
+					<th class="its-th-align">판매자</th>
+					<th class="its-th-align">가능 배송그룹</th>
+					<th class="its-th-align">가능 배송방법</th>
+					<th class="its-th-align" width="170px">연결된상품</th>
+					<th class="its-th-align" width="80px">관리</th>
+				</tr>
+				<!--{ ? npay_shipping }-->
+					<!--{ @ npay_shipping }-->
+						<!--{ @ .value_ }-->
+							<!--{ ? count(..shipping_set) > 0 }-->
+				<tr>
+								<!--{ ? ..index_ == 0 }-->
+					<td class="its-td" rowspan="{=count(.value_)}">{..provider_info}</td>
+								<!--{ / }-->
+					<td class="its-td">{..shipping_group_name}</td>
+					<td class="its-td">{=implode("<br/>",..shipping_set)}</td>
+					<td class="its-td-align center">
+						<span class="btn small valign-middle"><input name="modify_btn" onclick="window.open('/admin/goods/package_catalog?ship_grp_seq={..shipping_group_seq}');" type="button" value="패키지 : {=..rel_goods_cnt['package']}개" style="width:70px;"></span>
+						<span class="btn small valign-middle"><input name="modify_btn" onclick="window.open('/admin/goods/catalog?ship_grp_seq={..shipping_group_seq}');" type="button" value="상품 : {=..rel_goods_cnt['goods']}개" style="width:70px;"></span>
+					</td>
+					<td class="its-td-align center">
+								<!--{ ? ..shipping_provider_seq > 1 }-->
+						<span class="btn small valign-middle"><input name="modify_btn" onclick="window.open('/admin/setting/shipping_group_regist?provider_seq={..shipping_provider_seq}&provider_name={..provider_info}&shipping_group_seq={..shipping_group_seq}');" type="button" value="상세" style="width:50px;"></span>
+								<!--{ : }-->
+						<span class="btn small valign-middle"><input name="modify_btn" onclick="window.open('/admin/setting/shipping_group_regist?shipping_group_seq={..shipping_group_seq}');" type="button" value="상세" style="width:50px;"></span>
+								<!--{ / }-->
+					</td>
+				</tr>
+							<!--{ / }-->
+						<!--{ / }-->
+					<!--{ / }-->
+				<!--{ : }-->
+				<tr>
+					<td class="its-td-align center desc" colspan="5">
+						네이버페이 결제가 가능한 배송그룹이 없습니다.
+					</td>
+				</tr>
+				<!--{ / }-->
+				</table>
+				<!-- // 네이버페이 가능 배송그룹 안내 :: END -->
+				<br/>
+				<span class="btn small orange"><button type="button" id="npay_shipping_setting_guide">안내)네이버페이 이용시</button></span>
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th">과세/비과세 안내</th>
+			<td class="its-td" colspan="3">
+				네이버 페이 주문금액의 과세/비과세 유무는 '사업자 유형'에 따라 결정됩니다.<br/>
+				&nbsp;&nbsp;- 과세 : 개인사업자중 일반과세자, 법인사업자<br/>
+				&nbsp;&nbsp;- 비과세 : 개인사업자중 면세사업자 및 간이과세자<br/>
+				과세/비과세 처리에 대한 자세한 문의는 네이버 페이 고객센터(1588-3819)로 문의해 주세요.
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th">신청 및 관리</th>
+			<td class="its-td center" colspan="3">
+				<a href="https://admin.checkout.naver.com/" target="_blank"><img src="http://firstmall.kr/ec_hosting/images/marketing/btn_navercheckout_admin.gif" hspace="2" /></a>
+				<a href="https://admin.pay.naver.com/join/step1" target="_blank"><img src="http://firstmall.kr/ec_hosting/images/marketing/btn_navercheckout_app.gif" hspace="2" style="cursor:pointer;" />
+			</td>
+		</tr>
+	</table>
+	<!-- 네이버페이 이용시 안내 :: START -->
+	<div id="npay_shipping_setting_guide_lay" class="hide">
+		{#naverpay_desc}
+	</div>
+	<!-- 네이버페이 이용시 안내 :: END -->	
+	<!-- 네이버 페이 설정 :: 끝 -->
+</div>
+
+<div id="lay_npay_btn_style" class="hide">
+	<iframe name="npay" id="npay" frameborder=0 border=0 src="" style="width:100%;height:100%;" scrolling="no"></iframe>
+</div>

@@ -1,0 +1,1680 @@
+{ #layout_header }
+
+<!--[if IE]><script language="javascript" type="text/javascript" src="/app/javascript/plugin/jqplot/excanvas.min.js"></script><![endif]-->
+<script language="javascript" type="text/javascript" src="/app/javascript/plugin/jqplot/jquery.jqplot.min.js"></script>
+<script language="javascript" type="text/javascript" src="/app/javascript/plugin/jqplot/plugins/jqplot.barRenderer.min.js"></script>
+<script language="javascript" type="text/javascript" src="/app/javascript/plugin/jqplot/plugins/jqplot.categoryAxisRenderer.min.js"></script>
+<script language="javascript" type="text/javascript" src="/app/javascript/plugin/jqplot/plugins/jqplot.pointLabels.min.js"></script>
+<script language="javascript" type="text/javascript" src="/app/javascript/plugin/jqplot/plugins/jqplot.pieRenderer.min.js"></script>
+<script language="javascript" type="text/javascript" src="/app/javascript/plugin/jqplot/plugins/jqplot.donutRenderer.min.js"></script>
+<link class="include" rel="stylesheet" type="text/css" href="/app/javascript/plugin/jqplot/jquery.jqplot.min.css" />
+<script type="text/javascript" src="/app/javascript/js/admin-providershipping.js"></script>
+<script type="text/javascript">
+	$(document).ready(function() {
+		{? provider_id }
+		$("form[name='settingForm'] select[name='provider_status'] option[value='{provider_status}']").attr("selected",true);
+
+		$("form[name='settingForm'] select[name='provider_status']").addClass('status-is'+$("form[name='settingForm'] select[name='provider_status'] option:selected").val());
+
+		$("form[name='settingForm'] select[name='provider_gb'] option[value='{provider_gb}']").attr("selected",true);
+
+		$("form[name='settingForm'] select[name='deli_group'] option[value='{deli_group}']").attr("selected",true);
+
+		upload_btn_cont('bank');
+		upload_btn_cont('busi');
+		{ / }
+
+		$("form[name='settingForm'] select[name='provider_status']").change(function(){
+			if	($(this).find("option:selected").val() == 'N'){
+				$(this).removeClass('status-isY');
+				$(this).addClass('status-isN');
+			}else{
+				$(this).removeClass('status-isN');
+				$(this).addClass('status-isY');
+			}
+		});
+
+		$("#infoZipcodeButton").live("click",function(){
+			openDialogZipcode('info_');
+		});
+
+		$("#senderZipcodeButton").live("click",function(){
+			openDialogZipcode('sender');
+		});
+		$("#returnZipcodeButton").live("click",function(){
+			openDialogZipcode('return');
+		});
+
+
+		$("input[name='passwd_chg']").bind("click",function(){
+			if($(this).attr("checked")){
+				$("#r_pass").show();
+				$("#manager_passwd_confirm").show();
+			}else{
+				$("#r_pass").hide();
+				$("#manager_passwd_confirm").hide();
+			}
+		});
+
+
+		$("#calcu_set").bind("click",function(){
+
+			var org_commission_type	= $('#org_commission_type').val();
+			var org_charge			= $('#org_charge').val();
+
+			var sel_commission_type	= (org_commission_type == '' || org_commission_type == "SACO") ? "SACO" : "SUPPLY";
+			var pop_height			= 260;
+
+			if(sel_commission_type == 'SACO'){
+				var hide_desc		= $('.SUPPLY_desc');
+				$('input[name="brand_charge"]').val(org_charge);
+			}else{
+				var hide_desc		= $('.SACO_desc');
+				$('select[name="supply_type"]').val(org_commission_type).trigger('change');;
+				$('input[name="supply_charge"]').val(org_charge);
+			}
+
+			{? _GET.no != '' && _GET.no > 0}
+			var pop_height		= 400;
+			hide_desc.hide();
+			$('#commission_type_comfirm_chk').attr('checked','checked')
+			$('.both_desc').hide();
+			{:}
+			var pop_height		= 530;
+			{/}
+
+
+			$("input[name='sel_commission_type'][value='"+sel_commission_type+"']").click();
+			openDialog("정산기준", "calcuPopup", {"width":"680","height":pop_height,"show" : "fade","hide" : "fade"});
+		});
+
+		$("#etcAdd").bind("click", function(){
+			add_brand();
+		});
+
+		$("#calcu_select").bind("click",function(){	
+
+			var sel_commission_type	= $("input[name='sel_commission_type']:checked").val();
+			var vali_msg			= '수수료율을 입력하세요.';
+			if(sel_commission_type == 'SUPPLY'){
+				var charge_sel		= "supply_charge";
+				var commission_type	= $('select[name="supply_type"]').val();
+				var help_message	= "※ 약속된 정산금액을 입점사에게 지급합니다.<br/>※ 해당 입점사 신규 판매상품은 설정된 기본값이 기본으로 입력되며 통신판매중계자(본사)만이 상품의 옵션별로 정산금액을 조정할 수 있습니다.";
+				vali_msg			= '정산금액을 설정하세요.';
+			}else{
+				var charge_sel		= "brand_charge";
+				var commission_type	= sel_commission_type;
+				var help_message	= "※ 정산대상금액을 기준으로 수수료를 제외한 금액을 입점사에게 지급합니다.<br>※ 정산대상금액이란? 각종 할인금액(쿠폰, 마일리지, 등급할인, 모바일할인, 에누리 등)에 대한 통신판매중계자(본사)의 부담금액이 반영된 금액입니다.<br/>※ 해당 입점사 신규 판매상품은 설정된 기본값이 기본으로 입력되며 통신판매중계자(본사)만이 상품의 옵션별로 수수료율을 조정할 수 있습니다.";
+				vali_msg			= '수수료율을 입력하세요.';
+			}
+
+			var charge				= $('input[name="'+charge_sel+'"]').val();
+			var chk_type			= (commission_type != 'SUPR') ? '%' : '원';
+
+			if(!charge){
+				alert(vali_msg);
+				return;
+			}
+
+			if(chk_type == '%'){
+				if(charge > 100){
+					$('input[name="'+charge_sel+'"]').val(0);
+					alert('수수료는 100%보다 클 수 없습니다.');
+					return false;
+				}
+				var check			= charge.match(/\.[0-9]+/);
+				if(check > 0 && check.toString().length > 3){
+					alert('소숫점 2자리까지 가능합니다.(2자리 초과 절삭)');
+				}
+				var charge	= Math.floor(charge * 100) / 100;
+				$('input[name="'+charge_sel+'"]').val(charge)
+			}
+
+			if($('#commission_type_comfirm_chk').attr('checked') != 'checked'){
+				alert('동의사항에 체크해 주세요.');
+				return false;
+			}
+
+			var desc = "<strong>1. 정산금액 산출</strong><br/>";
+			switch(commission_type){
+				case	'SACO':
+					var def = "<div>수수료방식 : 정산금액 = 정산대상금액 - (정산대상금액 X <span style='color:red'>"+charge+"</span>)%</div>";
+				break;
+				case	'SUCO':
+					var def = "<div>공급가방식 : 정산금액 = 정가 X <span style='color:red'>"+charge+"%</span></div>";
+				break;
+				case	'SUPR':
+					var def = "<div>공급가방식 : 정산금액 = <span style='color:red'>"+comma(charge)+"원</span></div>";
+				break;
+			}
+
+			var msg2 = "<br/><br/><strong>2. 정산대상 기준</strong><br/>배송 : 구매확정된 출고건<br/>환불 : 환불완료된 환불건";
+			def = desc + def + help_message + msg2;
+
+			$("input[name='charge']").val(charge);
+			$("input[name='commission_type']").val(commission_type);
+			$("#org_charge").val(charge);
+			$("#org_commission_type").val(commission_type);
+
+			var brand = document.getElementsByName("brand[]");
+			var brand_charge = document.getElementsByName("brand_charge[]");
+			for(var i=0;i<brand.length;i++){
+				if(brand[i].value && brand_charge[i].value){
+					var temp_arr = brand[i].value.split("|");
+					def += "<div>"+temp_arr[1]+"("+temp_arr[0]+") : "+brand_charge[i].value+"% <input type='hidden' name='brand_ch[]' value='"+brand[i].value+"'/><input type='hidden' name='brand_per[]' value='"+brand_charge[i].value+"'/></div>";
+				}
+			}
+
+			$("#calcu_div").html(def);
+			closeDialog("calcuPopup");
+		});
+
+		$("#calcu_pop_close").click(function(){closeDialog("calcuPopup");});
+		$("#id_chk").click(function(){
+			var id = $("input[name='provider_id']").val();
+			if(!id){
+				alert("입접사ID를 입력해 주세요.");
+				$("input[name='provider_id']").focus();
+				return;
+			}
+			$.post("../provider_process/provider_chk", { provider_id : id }, function(response){
+				//debug(response);
+				//var text = response.return_result;
+				//var manager_id = response.manager_id;
+				alert(response.return_result);
+			},'json');
+		});
+
+		<!--{? charge_loop }-->
+		var temp_cnt = 0;
+		{@ charge_loop }
+			add_brand();
+			$("#sel_"+temp_cnt+" option[value='{.category_code}|{.title}']").attr("selected",true);
+			$("#text_"+temp_cnt).val({.charge});
+			temp_cnt++;
+		{ / }
+		<!--{ / }-->
+
+		// ICON
+		$("button#bankBtn").live("click",function(){
+			openDialog("계좌 사본  <span class='desc'></span>", "bankPopup", {"width":"350","height":"250","show" : "fade","hide" : "fade"});
+		});
+
+		$("button#busiBtn").live("click",function(){
+			openDialog("사업자등록증 사본  <span class='desc'></span>", "busiPopup", {"width":"350","height":"250","show" : "fade","hide" : "fade"});
+		});
+
+		$(".registMshopVisualimage").live("click",function(){
+			$provider_id	= {? provider_id }'{provider_id}'{ : }$("input[name='provider_id']").val(){ / };
+			window.open('../setting/mshop_popup_image?id='+$provider_id+'&target=main_visual','','width=500,height=250');
+		});
+
+		$("#main_visual_name").live('mouseover',	function(){$('#preview_main_visual').show();});
+		$("#main_visual_name").live('mouseout',		function(){$('#preview_main_visual').hide();});
+		{ ? main_visual }
+		$(".deleteVisual").live("click",function(){
+			$("input[name='del_main_visual']").val('y');
+			$("#btn_deletevidual").hide();
+			$("#main_visual_name").html('');
+			$("#preview_main_visual").html('');
+		});
+		{ / }
+
+		$("select[name='provider_statistic']").live('change', function(){
+			var this_css	= $(".head-rbtn").attr('class');
+			if	(this_css.search(/open/) != -1){
+				getProviderStatistic('');
+			}
+		});
+
+		$(".head-rbtn").live("click", function(){
+			var this_css	= $(this).attr('class');
+			if	(this_css.search(/open/) == -1){
+				getProviderStatistic('');
+				$(this).addClass('open');
+				$(this).html('x 닫기');
+			}else{
+				$(".statistics_area").slideUp();
+				$(this).removeClass('open');
+				$(this).html('↓ 열기');
+			}
+		});
+
+
+		/******** 쿠폰사용 확인코드 관련 **********/
+
+		//SMS보내기
+		$(".manager_sms_send").live("click",function(event){
+			if( $(this).parent().parent().find("input[name='certify_code[]']").val() == $(this).parent().parent().find("input[name='certify_code[]']").attr('title') ){
+				openDialogAlert("확인코드를 입력해주세요.", 300, 150, function(){$(parent).find("input[name='certify_code[]']").focus()});
+				return false;
+			}
+			if(  $(this).parent().parent().find("input[name='certify_code_chk[]']").val() != 'ok' ){
+				openDialogAlert("사용가능한 확인코드인지 [인증]해 주세요!", 350, 150, function(){});
+				return false;
+			}
+
+			var certify_code = $(this).parent().parent().find("input[name='certify_code[]']").val();
+			$.get('../member/sms_pop?certify_code='+certify_code, function(data) {
+				$('#sendPopup').html(data);
+				openDialog("SMS 발송 <span class='desc'></span>", "sendPopup", {"width":"600","height":"200"});
+			});
+		});
+
+		// 직원추가
+		$("#addManager").bind("click", function(){
+			var addHTML	= '';
+			addHTML	+= '<div>'+"\n";
+			addHTML	+= '<input type="hidden" name="certify_seq[]" value="" size="10" class="line" />'+"\n";
+			addHTML	+= '<input type="text" name="manager_name[]" value="" size="45" class="line" title="해당 확인코드를 사용하는 매장 정보를 입력하세요." />'+"\n";
+			addHTML	+= '<input type="hidden" name="certify_code_chk[]" value="" /><input type="text" name="certify_code[]" value="" size="50"  class="line" title="확인코드 (6자리 이상. 16자리 이하 영문 또는 숫자)" />'+"\n";
+			addHTML	+= '<span class="btn small black"><button type="button" class="certify_btn">인증</button></span>'+"\n";
+			addHTML	+= '<span class="btn-minus btnplusminus"><button type="button" class="delManager"></button></span>'+"\n";
+			addHTML	+= '<span class="btn small cyanblue"><button type="button" class="manager_sms_send">매장 담당자에게 SMS 보내기</button></span></div>'+"\n";
+
+			$("#cerfify_manager").append(addHTML);
+			setDefaultText();
+		});
+
+		// 직원 삭제
+		$(".delManager").live('click', function(){
+			$(this).parent().parent().remove();
+		});
+
+		// 인증
+		$(".certify_btn").live('click', function(){
+			var parent			= $(this).parent().parent();
+			$(parent).find("input[name='certify_code_chk[]']").val('');//초기화
+			var certify_seq		= $(parent).find("input[name='certify_seq[]']").val();
+			var certify_code	= $(parent).find("input[name='certify_code[]']").val();
+			var titles			= $(parent).find("input[name='certify_code[]']").attr('title');
+			certify_code		= certify_code.replace(titles, '');
+
+			if	(!certify_code){
+				openDialogAlert("확인코드를 입력해주세요.", 300, 150, function(){$(parent).find("input[name='certify_code[]']").focus()});
+				return;
+			}
+			if	(certify_code.length < 6 || certify_code.length > 16){
+				openDialogAlert("확인코드는 6자리 이상 16자리 이하로 입력해주세요.", 400, 150, function(){$(parent).find("input[name='certify_code[]']").focus()});
+				return;
+			}
+			if	(certify_code.search(/[^0-9a-zA-Z]/) != -1){
+				openDialogAlert("확인코드는 영문 또는 숫자로 입력해주세요.", 300, 150, function(){$(parent).find("input[name='certify_code[]']").focus()});
+				return;
+			}
+			var dup = false;
+			var $inp = $("input[name='certify_code[]']");
+			var certify_code_idx = $(".certify_btn").index(this);
+			$inp.each(function() {
+				var selidx = $("input[name='certify_code[]']").index(this);
+				var codenew = $(this).val();
+				var codetitle = $(this).attr('title');
+				codenew = codenew.replace(codetitle, '');
+				if( certify_code == codenew && certify_code_idx != selidx ) {
+					dup = true;
+					return false;
+				}
+			});
+
+			if(dup){
+				openDialogAlert("중복된 확인코드입니다.", 300, 150, function(){$(parent).find("input[name='certify_code[]']").focus()});
+				return false;
+			}
+
+			$.ajax({
+				type: "get",
+				url: "chk_certify_code",
+				data: "certify_code="+certify_code+"&certify_seq="+certify_seq,
+				success: function(result){
+					if	(result == 'ok')
+						openDialogAlert("사용 가능한 확인코드입니다.", 300, 150, function(){$(parent).find("input[name='certify_code_chk[]']").val('ok')});
+					else if	(result == 'duple')
+						openDialogAlert("중복된 확인코드입니다.", 300, 150, function(){$(parent).find("input[name='certify_code[]']").focus()});
+					else if	(result == 'error_1')
+						openDialogAlert("확인코드를 입력해주세요.", 300, 150, function(){$(parent).find("input[name='certify_code[]']").focus()});
+					else if	(result == 'error_2')
+						openDialogAlert("확인코드는 6자리 이상 16자리 이하로 입력해주세요.", 400, 150, function(){$(parent).find("input[name='certify_code[]']").focus()});
+					else if	(result == 'error_3')
+						openDialogAlert("확인코드는 영문 또는 숫자로 입력해주세요.", 300, 150, function(){$(parent).find("input[name='certify_code[]']").focus()});
+					else
+						openDialogAlert("확인코드 인증에 실패하였습니다.", 400, 150, function(){$(parent).find("input[name='certify_code[]']").focus()});
+				}
+			});
+		});
+
+
+		/* 아이피 추가 */
+		$("#ipViewTable button#ipAdd").live("click",function(){
+			var html="";
+			html = '<tr>';
+			html += '	<td>';
+			html += '	<input type="text" name="limit_ip1[]" value="" class="line limit_ip" size=4 maxlength=3 />.';
+			html += '	<input type="text" name="limit_ip2[]" value="" class="line limit_ip" size=4 maxlength=3 />.';
+			html += '	<input type="text" name="limit_ip3[]" value="" class="line limit_ip" size=4 maxlength=3 />.';
+			html += '	<input type="text" name="limit_ip4[]" value="" class="line limit_ip" size=4 maxlength=3 />';
+			html += '	<span class="btn-minus"><button type="button" id="ipDel"></button></span>';
+			html += '	</td>';
+			html += '</tr>';
+
+			$("#ipViewTable").append(html);
+			init_func();
+		});
+
+		/* 아이피 삭제 */
+		$("#ipViewTable button#ipDel").live("click",function(){
+			if($("#ipViewTable tr").length > 1) $(this).parent().parent().parent().remove();
+		});
+
+
+		$("input[name='ip_chk']").click(function(){
+			init_func();
+		});
+
+		$("input[name='hp_chk']").click(function(){
+			init_hp();
+		});
+
+
+		/******** /쿠폰사용 확인코드 관련 **********/
+
+		set_calcu_day();
+		init_func();
+		init_hp();
+
+		//check_account_period_type();
+
+
+		$("input[name='sel_commission_type']").click(function(){
+			$("input[name='sel_commission_type']:checked").siblings().attr('disabled',true);
+
+			if(this.value == 'SACO'){
+				now_val		= 'SACO';
+				prev_val	= 'SUPPLY';
+				$('.commission_type_confirm').text('수수료방식');
+			}else{
+				now_val		= 'SUPPLY';
+				prev_val	= 'SACO';
+				$('.commission_type_confirm').text('공급가방식');
+			}
+			$("input[name='sel_commission_type'][value='"+now_val+"']").siblings().attr('disabled',false);
+			$("input[name='sel_commission_type'][value='"+prev_val+"']").siblings().attr('disabled',true);
+			$("input[name='sel_commission_type'][value='"+now_val+"']").parent().parent().css('color','black');
+			$("input[name='sel_commission_type'][value='"+prev_val+"']").parent().parent().css('color','gray');
+		});
+
+		$('select[name="supply_type"]').change(function(){
+
+			$("input[name='supply_charge']").removeClass('onlyfloat');
+			$("input[name='supply_charge']").removeClass('onlynumber');
+
+			if(this.value == 'SUCO'){
+				var supply_unit	= '%';
+				var supply_mark	= 'X';
+				var add_class	= 'onlyfloat';
+			}else{
+				var supply_unit	= '원';
+				var supply_mark	= '';
+				var add_class	= 'onlynumber';
+			}
+
+			$("input[name='supply_charge']").val('');
+			$("input[name='supply_charge']").addClass(add_class);
+			$('.supply_unit').html(supply_unit);
+			$('.supply_mark').html(supply_mark);
+		});
+	});
+
+	function init_func(){
+
+		if($("input[name='ip_chk']").attr("checked")){
+			$(".limit_ip").attr("disabled",false);
+		}else{
+			$(".limit_ip").val('');
+			$(".limit_ip").attr("disabled",true);
+		}
+	}
+
+
+	function init_hp(){
+		if($("input[name='hp_chk']").attr("checked")){
+			$(".auth_hp").attr("disabled",false);
+		}else{
+			$("input[name='auth_hp']").val('');
+			$(".auth_hp").attr("disabled",true);
+		}
+	}
+
+	function getProviderStatistic(addParams){
+		var pageType = $("select[name='provider_statistic'] option:selected").val();
+
+		$(".statistics_area").html('');
+		$(".statistics_area").show();
+
+		$.ajax({
+			type: "get",
+			url: "provider_statistic",
+			data: "pageType="+pageType+"&provider_seq={ provider_seq }"+addParams,
+			success: function(result){
+				$(".statistics_area").html(result);
+				$(".statistics_area").hide();
+				$(".statistics_area").slideDown();
+			}
+		});
+	}
+
+
+	var select_cnt = 0;
+	function add_brand(){
+		var table = document.getElementById("brand_table");
+		var row = table.insertRow();
+		row.onmouseover=function(){table.clickedRowIndex=this.rowIndex;};
+		var cell1 = row.insertCell();
+
+		var limit = '{brand_cnt}';
+
+		var obj = document.getElementsByName("brand_charge[]");
+		if(obj.length >= parseInt(limit)){
+			alert(limit+"개 이상은 생성하실 수 없습니다.");
+			return;
+		}
+
+		var html = "<span class=\"btn-minus\"><button type=\"button\" onclick=\"del_brand();\"></button></span>";
+		html += "<select name=\"brand[]\" id='sel_"+select_cnt+"' onchange='option_check(this);'>";
+		html += "<option value=''>= 선택해주세요 =</option>";
+		<!--{@ brand }-->
+		html += "<option value=\"{.category_code}|{.title}\">{.title}</option>";
+		<!--{ / }-->
+		html += "</select>";
+		html += "<input type=\"text\" id='text_"+select_cnt+"' name=\"brand_charge[]\" size=\"5\" class=\"line\"/>%";
+
+		cell1.innerHTML = html;
+		select_cnt++;
+	}
+
+
+	function del_brand(){
+		var bum_table = document.getElementById("brand_table");
+		var row_length = bum_table.rows.length;
+		bum_table.deleteRow(bum_table.clickedRowIndex);
+	}
+
+	function option_check(sel){
+		var obj = document.getElementsByName("brand[]");
+		var cnt = 0;
+		for(var i=0;i<obj.length;i++){
+			if(sel.value==obj[i].value){
+				cnt++;
+			}
+		}
+		if(cnt>1){
+			alert("브랜드가 중복되었습니다.");
+			sel.value ='';
+		}
+	}
+
+	function calcuFileUpload(){
+		var frm = $('#iconRegist');
+		frm.attr("action","../provider_process/bankUpload?type=bank");
+		frm.submit();
+	}
+
+	function busiFileUpload(){
+		var frm = $('#iconRegist2');
+		frm.attr("action","../provider_process/bankUpload?type=busi");
+		frm.submit();
+	}
+
+	function bankHidden(str){
+		$("input[name='calcu_file_hidden']").val(str);
+		closeDialog("bankPopup");
+		upload_btn_cont('bank');
+	}
+
+	function busiHidden(str){
+		$("input[name='info_file_hidden']").val(str);
+		closeDialog("busiPopup");
+		upload_btn_cont('busi');
+	}
+
+	function upload_btn_cont(str){
+		if(str=='bank'){
+			if($("input[name='calcu_file_hidden']").val()){
+				$("#b_cont_btn").show();
+				$("#b_reg_btn").hide();
+			}else{
+				$("#b_cont_btn").hide();
+				$("#b_reg_btn").show();
+			}
+		}else{
+			if($("input[name='info_file_hidden']").val()){
+				$("#b_cont_btn2").show();
+				$("#b_reg_btn2").hide();
+			}else{
+				$("#b_cont_btn2").hide();
+				$("#b_reg_btn2").show();
+			}
+		}
+	}
+
+	function deleteFile(str){
+		if(!confirm("정말 삭제하시겠습니까?")) return;
+		if(str=='bank'){
+			$("input[name='calcu_file_hidden']").val('');
+			upload_btn_cont('bank');
+		}else{
+			$("input[name='info_file_hidden']").val('');
+			upload_btn_cont('busi');
+		}
+		alert("삭제되었습니다.");
+	}
+
+	function viewFile(str){
+		var filenm = "";
+		if(str=='bank'){
+			filenm = $("input[name='calcu_file_hidden']").val();
+		}else{
+			filenm = $("input[name='info_file_hidden']").val();
+		}
+		if(!filenm) return;
+		window.open("/data/provider/"+filenm,"","");
+	}
+
+	function selladmin_login(){
+		document.selladminLoginForm.submit();
+	}
+
+	function set_calcu_day(){
+		var select_obj = $("select[name='calcu_count']");
+		var cnt = select_obj.find("option:selected").val();
+		var acountall_confirm = {acountall_confirm};
+		if(cnt != 1){
+			if(acountall_confirm > 1){
+				openDialog("정산주기 변경 안내","accountallConfirmPopup",{"width":"680","height":"260"});
+				select_obj.val(1);
+				return;
+			}
+		}
+		var td_obj = select_obj.closest("td").next();
+		var calcu_day1 = '{calcu_day}';
+		var calcu_day2 = '{calcu_day2}';
+		var calcu_day3 = '{calcu_day3}';
+		var calcu_day4 = '{calcu_day4}';
+		td_obj.html('');
+		if(cnt == 4){
+			for(var i=0;i<cnt;i++){
+				if(i==0){
+					td_obj.append("<div><strong>1일 ~ 7일</strong> 사이의 정산금액을 <input type=\"text\" name=\"calcu_day[]\" value=\""+calcu_day1+"\" class=\"line\" maxlength=\"30\" size=\"30\" title=\"예시) 익월 00일에 지급합니다.\" /></div>");
+				}
+				if(i==1){
+					td_obj.append("<div><strong>8일 ~ 14일</strong> 사이의 정산금액을 <input type=\"text\" name=\"calcu_day[]\" value=\""+calcu_day2+"\" class=\"line\" maxlength=\"30\" size=\"30\" title=\"예시) 익월 00일에 지급합니다.\" /></div>");
+				}
+				if(i==2){
+					td_obj.append("<div><strong>15일 ~ 21일</strong> 사이의 정산금액을 <input type=\"text\" name=\"calcu_day[]\" value=\""+calcu_day3+"\" class=\"line\" maxlength=\"30\" size=\"30\" title=\"예시) 익월 00일에 지급합니다.\" /></div>");
+				}
+				if(i==3){
+					td_obj.append("<div><strong>22일 ~ 말일</strong> 사이의 정산금액을 <input type=\"text\" name=\"calcu_day[]\" value=\""+calcu_day4+"\" class=\"line\" maxlength=\"30\" size=\"30\" title=\"예시) 익월 00일에 지급합니다.\" /></div>");
+				}
+			}
+		}else if(cnt == 2){
+			for(var i=0;i<cnt;i++){
+				if(i==0){
+					td_obj.append("<div><strong>1일 ~ 15일</strong> 사이의 정산금액을 <input type=\"text\" name=\"calcu_day[]\" value=\""+calcu_day1+"\" class=\"line\" maxlength=\"30\" size=\"30\" title=\"예시) 익월 00일에 지급합니다.\" /></div>");
+				}
+				if(i==1){
+					td_obj.append("<div><strong>16일 ~ 말일</strong> 사이의 정산금액을 <input type=\"text\" name=\"calcu_day[]\" value=\""+calcu_day2+"\" class=\"line\" maxlength=\"30\" size=\"30\" title=\"예시) 익월 00일에 지급합니다.\" /></div>");
+				}
+			}
+		}else if(cnt == 7){
+			td_obj.append("<div><strong>월요일~일요일</strong> 사이의 정산금액을 <input type=\"text\" name=\"calcu_day[]\" value=\""+calcu_day1+"\" class=\"line\" maxlength=\"30\" size=\"30\" title=\"예시) 다다음주 수요일에 지급합니다.\" /></div>");
+		}else{
+			td_obj.append("<div><strong>1일 ~ 말일</strong> 사이의 정산금액을 <input type=\"text\" name=\"calcu_day[]\" value=\""+calcu_day1+"\" class=\"line\" maxlength=\"30\" size=\"30\" title=\"예시) 익월 00일에 지급합니다.\" /></div>");
+		}
+
+		apply_input_style();
+		$("select[name='deli_group']").change(function(){
+			get_provider_shipping();
+		});
+		get_provider_shipping();
+
+	}
+
+	function info_policy(){
+		openDialog('안내) 개인정보 보호 법률','admin_policy_info',{'width':800,'height':380});
+	}
+
+	function confirm_first_goods(first_date,currency,hangul,nation,msg,func)
+	{
+		var params = {'yesMsg':'예','noMsg':'아니오'};
+		var ph = 180;
+		if( !first_date ){
+			params = {'yesMsg':'저장','noMsg':'취소'};
+			msg = '<div align="left">';
+			msg	+= '현재 기본통화는 '+currency+'('+nation+', '+hangul+') 입니다.<br><br>';
+			msg	+= '최초 입점사 상태를 ‘정상’ 등록한  이후에는 기본통화 변경이 불가능합니다.<br>';
+			msg	+= '기본통화를 바꾸려면 설정><a href="../setting/multi"><span class="highlight-link">상점정보</span></a> 에서 하실 수 있습니다.<br>';
+			msg	+= '(참고 : 입점사 상태를 ‘정상’ 으로 변경하면 입점사에서 설정된 기본통화로 상품을 등록할 수 있습니다. )<br>';
+			msg	+= '현재 기본통화로 입점사 정보를 저장하려면 “저장’ 을 취소하려면 ‘취소’를 클릭해주세요</div>';
+			ph = 300;
+		}
+
+		if(msg){
+			openDialogConfirm(msg,400,ph,function(){
+				eval( func );
+			},function(){
+			},params);
+		}else{
+				eval( func );
+		}
+	}
+
+	function provider_save()
+	{
+		// reset
+		var hangul = '', nation = '';
+
+		var first_date		= '{config_system.first_goods_date}';
+		var currency	= '{config_system.basic_currency}';
+	<!--{ @code_load('currency', config_system.basic_currency) }-->
+		hangul		= '{.value_.value.hangul}';
+		nation			= '{.value_.value.nation}';
+	<!--{ / }-->
+		var func			= 'provider_submit();';
+
+		var provider_status = $("select[name='provider_status'] option:selected").val();
+		if(provider_status != '{provider_status}' && provider_status == 'Y'){
+			confirm_first_goods(first_date, currency, hangul, nation, '', func);
+		}else{
+			provider_submit();
+		}
+	}
+
+	function provider_submit()
+	{
+		$("form[name='settingForm']")[0].submit();
+	}
+</script>
+<style type="text/css">
+	.status-isY {background-color:#0386d6; color:white;}
+	.status-isN {background-color:#f8272e; color:white;}
+	#main_visual_name		{cursor:pointer;}
+	#preview_main_visual	{position:absolute; border:1px solid #e4e4e4; z-index:1000; background-color:#ffffff; display:none;}
+	table.change_password tr th {font-weight:normal; padding-right:10px; text-align:right;}
+	
+	.info-table-style ul{list-style-type: disc;}
+	#accountallConfirmPopup .info-table-style {text-align:center;}
+	#accountallConfirmPopup .info-table-style .tl {text-align:left;}
+	#accountallConfirmPopup .info-table-style .its-th{text-align:center; padding:8px 0px 8px 0px;}
+	#accountallConfirmPopup .info-table-style .its-td{text-align:left; padding:5px 0 5px 15px;}
+	#accountallConfirmPopup .asd-center{width:100%; text-align:center; padding:5px 0 5px 0;}
+	#accountallConfirmPopup .info-table-style .its-td-nodata{text-align:center; padding:5px 0 5px 0; border-left:1px solid #dadada; border-bottom:1px solid #dadada; line-height:180%; letter-spacing:0px; background-color:#f1f1f1;}
+</style>
+<form name="selladminLoginForm" method="post" action="../../selleradmin/login_process/login" target="_blank">
+	<input type="hidden" name="provider_seq" value="{provider_seq}"/>
+	<input type="hidden" name="superadmin_login" value="1" />
+	<input type="hidden" name="out_login" value="1" />
+	<input type="hidden" name="main_id" value="{provider_id}" />
+	<input type="hidden" name="main_pwd" value="-" />
+</form>
+
+<!-- { ? provider_seq } -->
+<form name="settingForm" method="post" enctype="multipart/form-data" action="../provider_process/provider_modify" target="actionFrame">
+<input type="hidden" name="provider_seq" value="{provider_seq}"/>
+<!-- { : } -->
+<form name="settingForm" method="post" enctype="multipart/form-data" action="../provider_process/provider_reg" target="actionFrame">
+<!-- { / } -->
+
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar" class="gray-bar">
+		<!-- 타이틀 -->
+		<div class="page-title">
+		{? provider_id }
+			<h2>{? provider_gb=='provider'}입점(업체){:}입점(본사){/} – {provider_id}</h2>
+			<select name="provider_status" class="status-isY" style="margin:-7px 0 0 5px">
+				<option value="Y" class="status-isY">정상 (판매활동가능)</option>
+				<option value="N" class="status-isN">종료 (판매활동불가)</option>
+			</select>
+			<input type="hidden" name="provider_status_old" value="{provider_status}">
+		{ : }
+			<h2>입점사 등록</h2>
+			<input type="hidden" name="provider_status" value="N">
+			<span> - 최초 등록 시 입점사 상태는 '종료(판매활동불가)'이며, 입점사 등록 후 '정상(판매활동가능)'상태로 변경 가능합니다.</span>
+		{ / }
+		</div>
+
+		<!-- 좌측 버튼 -->
+		<ul class="page-buttons-left">
+			<li><span class="btn large white"><button type="button" onclick="document.location.href='catalog';">입점사 리스트<span class="arrowright"></span></button></span></li>
+		</ul>
+
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right">
+			{?provider_id}
+			<li><span class="btn large"><button type="button" onclick="selladmin_login()">입점사관리자 로그인</button></span></li>
+			{/}
+			<li><span class="btn large black"><button type="button" onclick="provider_save();">저장하기<span class="arrowright"></span></button></span></li>
+		</ul>
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+<br style="line-height:30px;" />
+
+<!-- { ? provider_seq } -->
+<div class="provider-statistic">
+	<table class="statistic-headbar" cellspacing="0" cellpadding="0">
+	<tr>
+		<td width="10"><img src="/admin/skin/default/images/design/statsbar_bg_f.gif" /></td>
+		<td class="head-title">
+			이 판매자의
+			<select name="provider_statistic"><!--class="statistic-select-title"-->
+				<option value="order">실매출</option>
+				<option value="account">정산금액(예정+확정)</option>
+				<option value="charge">수수료</option>
+				<option value="mshop">단골미니샵</option>
+			</select>
+		</td>
+		<td class="head-rbtn">↓ 열기</td>
+		<td width="10"><img src="/admin/skin/default/images/design/statsbar_bg_b.gif" /></td>
+	</tr>
+	</table>
+	<div class="statistics_area" style="display:none;"></div>
+</div>
+<!-- { / } -->
+
+<div class="slc-body">
+<!-- { ? provider_seq } -->
+	<div class="item-title mt20">미니샵</div>
+	<table width="100%" class="info-table-style">
+		<col width="15%" /><col width="35%" /><col width="15%" /><col />
+		<tr>
+			<th class="its-th">단골 미니샵</th>
+			<td class="its-td">
+				누적 <a href="../member/catalog?provider_seq={provider_seq}&provider_name={provider_name}" target="_blank"><span class="red">{=number_format(mshop_cnt)}</span></a>명
+				{?!minishop_service_limit}
+				<span class="btn small"><button type="button" onclick="window.open('{mshop_url}');">미니샵 바로가기</button></span>
+				{/}
+			</td>
+			<th class="its-th">미니샵 이미지</th>
+			<td class="its-td">
+				<!--{ ? main_visual }-->
+					<input type="hidden" name="del_main_visual" value="n" />
+					<input type="hidden" name="org_main_visual" value="{main_visual}" />
+					<span id="main_visual_name">{main_visual_name}</span>
+					<span id="btn_deletevidual" class="btn small black"><button type="button" class="deleteVisual">삭제하기</button></span>
+					<div id="preview_main_visual"><img src="{main_visual}" /></div>
+				<!--{ : }-->
+					<span id="main_visual_name"></span>
+					<div id="preview_main_visual"></div>
+				<!--{ / }-->
+				<input type="hidden" name="main_visual" value="" />
+				<span class="btn small lightblue"><button type="button" class="registMshopVisualimage">이미지 등록</button></span>
+			</td>
+		</tr>
+	</table>
+	<div class="clearbox"></div>
+<!-- { / } -->
+
+	<div class="item-title">기본 정보</div>
+	<table width="100%" class="info-table-style">
+		<col width="15%" /><col width="35%" />
+		<col width="15%" /><col width="35%" />
+		<tr>
+			<th class="its-th">최초 입점일</th>
+			<td class="its-td">{regdate}</td>
+			<th class="its-th">최근 접속일</th>
+			<td class="its-td">{lastlogin_date}</td>
+		</tr>
+		<tr>
+			<th class="its-th">구분</th>
+			<td class="its-td">
+				<select class="hide" name="provider_gb">
+					<option value="provider" selected>입점(업체)</option>
+				</select>
+				입점
+			</td>
+			<th class="its-th">최근 변경(정상/종료)일</th>
+			<td class="its-td">{update_date}</td>
+		</tr>
+		<tr>
+			<th class="its-th">입점사(업체)명 <span class="goods_required"></span></th>
+			<td class="its-td"><input type="text" name="provider_name" value="{provider_name}" class="line" width="60%" /></td>
+			<th class="its-th">판매등급</th>
+			<td class="its-td">
+				<select name="pgroup_seq">
+				{@ pgroup_list}
+				<option value="{=.pgroup_seq}" {? pgroup_seq == .pgroup_seq || (!pgroup_seq && .pgroup_seq==1)}selected{/}>{=.pgroup_name}</option>
+				{/}
+				</select>
+				{? pgroup_date && pgroup_date != "0000-00-00 00:00:00"} <span style="color:#569a75;font-size:11px;line-height:28px;">(변경일 : {=pgroup_date})</span> {/}
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th">입점사 ID <span class="goods_required"></span></th>
+			<td class="its-td">
+				{? provider_id }
+				{provider_id}
+				{ : }
+				<input type="text" name="provider_id" value="{provider_id}" class="line" />
+				<span class="btn small gray"><button type="button" id="id_chk">중복확인</button></span>
+				{ / }
+			</td>
+			<th class="its-th">입점사 비밀번호 <span class="goods_required"></span>{? provider_id }
+				<label><input type="checkbox" name="passwd_chg" value="Y" /> 변경</label>
+				{ / }
+				<div style="height:3px;"></div>
+				<span class="btn small orange"><button type="button" onclick="info_policy();">안내) 정보보호 법률</button></span>
+				</th>
+			<td class="its-td">
+				{? provider_id }
+				<span id="r_pass" {? provider_id }style="display:none;"{ : }style="display:block;"{ / }>
+				<table class="change_password">
+					<tr>
+						<th class="left">현재 비밀번호</td>
+						<td>
+							<input type="password" name="manager_password" value="" class="line" />
+						</td>
+						<td id="msg_passwd">
+							<span class="desc">해당 입점사의 현재 비밀번호를 대신 현재 로그인된 관리자 비밀번호를 입력하세요.</span>
+						</td>
+					</tr>
+					<tr>
+						<th  class="left">비밀번호 변경</td>
+						<td><input type="password" name="provider_passwd" class="line" /></td>
+						<td id="msg_passwd" rowspan="2">
+							<span class="desc">
+							* 10-20자, 영문 대소문자 또는 숫자, 특수문자 중 2가지 이상 조합<br>
+							* 사용 가능 특수문자 : ! # $ % & ( ) * + - / : < = > ? @ [ ＼ ] ^ _ { | } ~
+							</span>
+						</td>
+					</tr>
+					<tr>
+						<th  class="left">비밀번호 변경 확인</td>
+						<td ><input type="password" name="re_provider_passwd" class="line" /></td>
+					</tr>
+				</table>
+				</span>
+				{ : }
+				<table class="change_password">
+					<tr>
+						<th  class="left">비밀번호</td>
+						<td><input type="password" name="provider_passwd" class="line" /></td>
+						<td id="msg_passwd" rowspan="2">
+							<span class="desc">
+							* 10-20자, 영문 대소문자 또는 숫자, 특수문자 중 2가지 이상 조합<br>
+							* 사용 가능 특수문자 : ! # $ % & ( ) * + - / : < = > ? @ [ ＼ ] ^ _ { | } ~
+							</span>
+						</td>
+					</tr>
+					<tr>
+						<th  class="left">비밀번호 확인</td>
+						<td><input type="password" name="re_provider_passwd" class="line" /></td>
+					</tr>
+				</table>
+				{ / }
+			</td>
+		</tr>
+	</table>
+
+	<div class="clearbox"></div>
+	<div class="item-title">로그인 보안</div>
+	<table width="100%" class="info-table-style">
+		<col width="15%" /><col width="35%" /><col width="15%" /><col width="35%" />
+		<tr>
+			<th class="its-th">비밀번호 변경</th>
+			<td class="its-td">
+				비밀번호 변경 후 90일 경과 시 비밀번호 변경 자동 안내
+			</td>
+			<th class="its-th">자동 로그아웃</th>
+			<td class="its-td">
+				{? autoLogout.auto_logout == "Y" }
+					{? autoLogout.until_time == "0.01"}36초{:}{autoLogout.until_time}시간{/} 동안 액션이 없으면 자동 로그아웃
+				{:}
+					미사용
+				{/}
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th">관리환경 관리페이지<br/>접속허용 IP</th>
+			<td class="its-td">
+			{? managerInfo.manager_yn=='Y' }
+				<label><input type="checkbox" name="ip_chk" value="Y" {? limit_ip }checked{ / }/>해당 관리자는 아래의 IP에서만 관리페이지 접속 허용</label><br>
+				<table id="ipViewTable">
+				{? !limit_ip}
+					<tr>
+						<td>
+						<input type="text" name="limit_ip1[]" value="" class="line limit_ip" size=4 maxlength=3/>.
+						<input type="text" name="limit_ip2[]" value="" class="line limit_ip" size=4 maxlength=3/>.
+						<input type="text" name="limit_ip3[]" value="" class="line limit_ip" size=4 maxlength=3/>.
+						<input type="text" name="limit_ip4[]" value="" class="line limit_ip" size=4 maxlength=3/>
+						<span class="btn-plus"><button type="button" id="ipAdd"></button></span>
+						</td>
+					</tr>
+
+				{:}
+				{@limit_ip}
+					<tr>
+						<td>
+						<input type="text" name="limit_ip1[]" value="{.value_[0]}" class="line limit_ip" size=4 maxlength=3/>.
+						<input type="text" name="limit_ip2[]" value="{.value_[1]}" class="line limit_ip" size=4 maxlength=3/>.
+						<input type="text" name="limit_ip3[]" value="{.value_[2]}" class="line limit_ip" size=4 maxlength=3/>.
+						<input type="text" name="limit_ip4[]" value="{.value_[3]}" class="line limit_ip" size=4 maxlength=3/>
+						{? .index_ == 0}
+						<span class="btn-plus"><button type="button" id="ipAdd"></button></span>
+						{:}
+						<span class="btn-minus"><button type="button" id="ipDel"></button></span>
+						{/}
+						</td>
+					</tr>
+				{/}
+				{/}
+				</table>
+			{:}
+				{? !limit_ip}
+				제한없음
+				{:}
+				{@limit_ip}
+					{.value_[0]}.{.value_[1]}.{.value_[2]}{? .value_[3]}.{.value_[3]}{:}.0~255{/}
+					<br>
+				{/}
+				{/}
+			{/}
+			</td>
+			<th class="its-th">관리환경 관리페이지<br/>접속허용 휴대폰인증</th>
+			<td class="its-td">
+			{? managerInfo.manager_yn=='Y' }
+				<label><input type="checkbox" name="hp_chk" value="Y" {? auth_hp }checked{ / }/> 해당 관리자는 아래의 휴대폰번호로 인증 시 관리페이지 접속 허용</label>
+				<input type="text" name="auth_hp" value="{auth_hp}" class="line auth_hp"/>
+			{:}
+				{? !auth_hp}
+					인증없음
+				{:}
+					{auth_hp}으로 핸드폰 인증 시 관리자 접속
+				{/}
+			{/}
+				<div class="desc">1일 1회 1기기에 한해 인증 필요, 문자 잔여건수가 없을 경우 미동작</div>
+			</td>
+		</tr>
+	</table>
+
+	<div class="clearbox"></div>
+	<div class="item-title">메뉴 상단 처리 건수 표기</div>
+	<table width="100%" class="info-table-style">
+		<col width="15%" /><col width="35%" /><col width="15%" /><col width="35%" />
+		<!--{ ? managerInfo.manager_yn=='Y' }-->
+		<tr>
+			<th class="its-th">주문
+				<span class="helpicon2 detailDescriptionLayerBtn" title="메뉴 상단 처리 건수 표기 - 주문"></span>
+				<div class="detailDescriptionLayer hide">
+					<table class='info-table-style' cellpadding=0 cellspacing=0 width="680">
+					<col width="20%" /><col width="80%" />
+					<tr><th class="its-th">통합 주문리스트</th><td class="its-td">해당 기간 동안의 출고처리해야 하는 주문건수 = '결제확인' 주문건수</td></tr>
+					<tr><th class="its-th">출고리스트</th><td class="its-td">해당 기간 동안의 배송완료해야 하는 출고건수 = '출고준비' + '출고완료' + '배송중' 출고건수</td></tr>
+					<tr><th class="its-th">반품리스트</th><td class="its-td">해당 기간 동안의 반품처리해야 하는 반품건수 = '반품신청' + '반품처리중' 반품건수</td></tr>
+					<tr><th class="its-th">환불리스트</th><td class="its-td">해당 기간 동안의 환불처리해야 하는 주문건수 = '환불신청' + '환불처리중' 환불건수</td></tr>
+					</table>
+				</div>
+			</th>
+			<td class="its-td">
+				최근
+				<select name="noti_count_priod_order">
+					<option value="1주일" {?noti_acount_priod.order=='1주일'}selected{/}>1주일</option>
+					<option value="2주일" {?noti_acount_priod.order=='2주일'}selected{/}>2주일</option>
+					<option value="1개월" {?noti_acount_priod.order=='1개월'}selected{/}>1개월</option>
+					<option value="3개월" {?noti_acount_priod.order=='3개월'}selected{/}>3개월</option>
+					<option value="6개월" {?noti_acount_priod.order=='6개월'}selected{/}>6개월</option>
+				</select>
+				동안 처리해야 할 주문 건수 표시
+			</td>
+			<th class="its-th">프로모션/쿠폰</th>
+			<td class="its-td">
+				현재 진행 중인 할인 이벤트, 사은품 이벤트 표기
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th">게시판</th>
+			<td class="its-td">
+				최근
+				<select name="noti_count_priod_board" {?is_provider_solution}colspan="3"{ / }>
+					<option value="1주일" {?noti_acount_priod.board=='1주일'}selected{/}>1주일</option>
+					<option value="2주일" {?noti_acount_priod.board=='2주일'}selected{/}>2주일</option>
+					<option value="1개월" {?noti_acount_priod.board=='1개월'}selected{/}>1개월</option>
+					<option value="3개월" {?noti_acount_priod.board=='3개월'}selected{/}>3개월</option>
+					<option value="6개월" {?noti_acount_priod.board=='6개월'}selected{/}>6개월</option>
+				</select>
+				동안 처리해야 할 게시물 건수 표시
+				<div>
+					<span class="desc-reference-mark">※</span>
+					<span class="desc"> 상품문의</span>
+				</div>
+			</td>
+			<!--{ ? is_provider_solution }-->
+			<th class="its-th">정산</th>
+			<td class="its-td" colspan="3">
+				최근
+				<select name="noti_count_priod_account">
+					<option value="1주일" {?noti_acount_priod.account=='1주일'}selected{/}>1주일</option>
+					<option value="2주일" {?noti_acount_priod.account=='2주일'}selected{/}>2주일</option>
+					<option value="1개월" {?noti_acount_priod.account=='1개월'}selected{/}>1개월</option>
+					<option value="3개월" {?noti_acount_priod.account=='3개월'}selected{/}>3개월</option>
+					<option value="6개월" {?noti_acount_priod.account=='6개월'}selected{/}>6개월</option>
+				</select>
+				동안 처리해야 할 정산 건수 표시
+			</td>
+			<!--{ / }-->
+		</tr>
+		<!--{ : }-->
+		<tr>
+			<th class="its-th">주문</th>
+			<td class="its-td">
+				최근
+				{noti_acount_priod.order}
+				동안 처리해야 할 주문 건수 표시
+			</td>
+			<th class="its-th">프로모션/쿠폰</th>
+			<td class="its-td">
+				현재 진행 중인 할인 이벤트, 사은품 이벤트 표기
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th">게시판</th>
+			<td class="its-td" { ? !is_provider_solution }colspan="3"{/}>
+				최근
+				{noti_acount_priod.board}
+				동안 처리해야 할 게시물 건수 표시
+				<div>
+					<span class="desc-reference-mark">※</span>
+					<span class="desc">1:1문의, 상품문의</span>
+				</div>
+			</td>
+			<!--{ ? is_provider_solution }-->
+			<th class="its-th">정산</th>
+			<td class="its-td" colspan="{colspan_menu_count}">
+				최근
+				{noti_acount_priod.account}
+				동안 처리해야 할 정산 건수 표시
+			</td>
+			<!--{ / }-->
+		</tr>
+		<!--{ / }-->
+	</table>
+
+	<div class="clearbox"></div>
+	<div class="item-title">판매 처리</div>
+	<table width="100%" class="info-table-style">
+		<colgroup>
+			<col width="15%" />
+			<col />
+			<col width="40%" />
+		</colgroup>
+		<tr>
+			<th class="its-th center" style="padding:0;">
+				배송상품 - 출고완료 처리 조건
+			</th>
+			<td class="its-td" colspan="2">
+				<label>
+					<input type="checkbox" name="check_delivery_code" value="Y" {?check_delivery_code=='Y'}checked{/}>
+					(배송방법이 택배일 때) 운송장번호 입력 없이 출고완료 처리 가능 (사용을 권장하지 않음)
+				</label>
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th center" style="padding:0;">
+				배송상품 - 배송완료 처리 권한
+			</th>
+			<td class="its-td" colspan="2">
+				<div>
+					<label>
+						<input type="checkbox" name="check_delivery_complete" value="Y" {?check_delivery_complete=='Y'}checked{/}>
+						배송완료 처리 가능 (사용을 권장하지 않음)
+					</label>
+				</div>
+				<div>
+					<span class="desc-reference-mark">※</span>
+					<span class="desc">
+						판매자에게 배송완료 처리 권한을 부여하지 않을 경우 : 본사는 구매확정 기능을 사용(또는 배송완료 수동 처리)하여
+						판매자의 출고완료건에 대하여 배송완료 처리가 되도록 하셔야 합니다.
+					</span>
+				</div>
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th center" style="padding:0;">
+				티켓상품 - 사용 확인코드
+			</th>
+			<td class="its-td" colspan="2">
+				<div>
+					<span>매장 직원이 티켓상품을 확인할 때 반드시 입력해야 하는 확인코드입니다. </span>
+					<span class="red">외부에 유출되지 않도록 유의하십시오.</span>
+				</div>
+				<div  id="cerfify_manager" >
+			<!--{ ? certify}-->
+				<!--{ @ certify }-->
+					<div>
+						<input type="hidden" name="certify_seq[]" value="{.seq}" size="10" class="line" />
+						<input type="text" name="manager_name[]" value="{.manager_name}" size="45" class="line" title="해당 확인코드를 사용하는 매장 정보를 입력하세요." />
+						<input type="hidden" name="certify_code_chk[]" value="ok" />
+						<input type="text" name="certify_code[]" value="{.certify_code}" size="50" class="line" title="확인코드 (6자리 이상. 16자리 이하 영문 또는 숫자)" />
+						<span class="btn small black"><button type="button" class="certify_btn">인증</button></span>
+					<!--{ ? .index_ > 0 }-->
+						<span class="btn-minus btnplusminus"><button type="button" class="delManager"></button></span>
+					<!--{ : }-->
+						<span class="btn-plus btnplusminus"><button type="button" id="addManager"></button></span>
+					<!--{ / }-->
+						<span class="btn small cyanblue"><button type="button" class="manager_sms_send">매장 담당자에게 SMS 보내기</button></span>
+					</div>
+				<!--{ / }-->
+			<!--{ : }-->
+					<div>
+						<input type="hidden" name="certify_seq[]" value="" size="10" class="line" />
+						<input type="text" name="manager_name[]" value="" size="45" class="line" title="해당 확인코드를 사용하는 매장 정보를 입력하세요." />
+						<input type="hidden" name="certify_code_chk[]" value="" />
+						<input type="text" name="certify_code[]" value="" size="50" class="line" title="확인코드 (6자리 이상. 16자리 이하 영문 또는 숫자)" />
+						<span class="btn small black"><button type="button" class="certify_btn">인증</button></span>
+						<span class="btn-plus btnplusminus"><button type="button" id="addManager"></button></span>
+						<span class="btn small cyanblue"><button type="button" class="manager_sms_send">매장 담당자에게 SMS 보내기</button></span>
+					</div>
+			<!--{ / }-->
+				</div>
+				<table width="80%"  class="center  desc" >
+					<tr>
+						<td width="150"><img src="/admin/skin/default/images/design/coupon_code_help_buyers.jpg" />
+						<div class="desc"> 스마트폰 or 티켓번호 제시</div>
+						</td>
+						<td   ><img src="/admin/skin/default/images/design/coupon_code_depth.jpg" /></td>
+						<td width="150" ><img src="/admin/skin/default/images/design/coupon_code_help_burial.jpg" />
+						<div class="desc"> 확인코드로 쿠폰 사용 확인</div>
+						</td>
+						<td  ><img src="/admin/skin/default/images/design/coupon_code_depth.jpg" /></td>
+						<td width="100"  valign="bottom"  class="left desc" >
+						<ul style="list-style:disc;" >
+							<li> 확인코드</li>
+							<li> 사용 매장(장소)</li>
+							<li> 사용 횟수(금액)</li>
+							<li> 사용 일시</li>
+							<li> 메모</li>
+						</ul>
+						사용 내역 자동 저장
+						</td>
+						<td ><img src="/admin/skin/default/images/design/coupon_code_depth.jpg" /></td>
+						<td width="150" valign="bottom" class="left  desc" >
+						<div class="info-table-style">
+							판매 상품에 정의된<br/>
+							해당 매장의 수수료를 <br/>
+							차감한 금액을 정산
+						</div><br/>
+						판매자-매장간 정산
+						</td>
+					</tr>
+				</table>
+			</td>
+		</tr>
+	</table>
+
+	<div class="clearbox"></div>
+	<div class="item-title">정산</div>
+	<table width="100%" class="info-table-style">
+		<col width="15%" /><col /><col width="15%" /><col width="25%" />
+		<tr>
+			<th class="its-th">정산기준 <span class="goods_required"></span><br>
+			<span class="btn small cyanblue"><button type="button" id="calcu_set">설정</button></span></th>
+			<td class="its-td">
+				<input type="hidden" name="charge" value="{charge}"/>
+				<input type="hidden" name="commission_type" value="{commission_type}"/>
+				<!--{ ? _GET.no > 0 }-->
+					<div id="calcu_div">
+						<!--{ ? commission_type == 'SUCO' }-->
+							공급가방식 : 정산금액 = 정상가 X <span style="color:red">{charge}%</span>
+						<!--{: commission_type == 'SUPR' }-->
+							공급가방식 : 정산금액 = <span style="color:red">{=number_format(charge)}원</span>
+						<!--{ : }-->
+							수수료방식 : 정산금액 = 정산대상금액 - 정산대상금액 X <span style="color:red">{charge}</span>%
+						<!--{ / }-->
+						<!--{ @ charge_loop }-->
+						<div>{.title}({.category_code}) : {.charge}%</div>
+						<input type="hidden" name="brand_ch[]" value="{.category_code}|{.title}"> <input type="hidden" name="brand_per[]" value="{.charge}">
+						<!--{ / }-->
+					</div>
+					<!--{? commission_type == 'SACO' || commission_type == ''}-->
+					※ 정산대상금액을 기준으로 수수료를 제외한 금액을 입점사에게 지급합니다.<br/>※ 정산대상금액이란? 각종 할인금액(쿠폰, 마일리지, 등급할인, 모바일할인, 에누리 등)에 대한 통신판매중계자(본사)의 부담금액이 반영된 금액입니다.<br/>※ 해당 입점사 신규 판매상품은 설정된 기본값이 기본으로 입력되며 통신판매중계자(본사)만이 상품의 옵션별로 수수료율을 조정할 수 있습니다.<br/>
+					<!--{ : }-->
+					※ 약속된 정산금액을 입점사에게 지급합니다.<br/>※ 해당 입점사 신규 판매상품은 설정된 기본값이 기본으로 입력되며 통신판매중계자(본사)만이 상품의 옵션별로 정산금액을 조정할 수 있습니다.<br/>
+					<!--{ / }-->
+				<!--{ : }-->
+					<div id="calcu_div">버튼을 클릭하여 설정하세요.</div>
+				<!--{ / }-->
+			</td>
+			<th class="its-th">입금계좌 정보</th>
+			<td class="its-td">
+				<table>
+					<tr>
+						<td>
+							은행 / 예금주
+						</td>
+						<td class="pdl5">
+							<input type="text" name="calcu_bank" value="{calcu_bank}" class="line" size="12"/> / <input type="text" name="calcu_name" value="{calcu_name}" class="line" size="10"/>
+						</td>
+					</tr>
+					<tr>
+						<td>
+							계좌번호
+						</td>
+						<td class="pdl5">
+							<input type="text" name="calcu_num" value="{calcu_num}" class="line" />
+						</td>
+					</tr>
+					<tr>
+						<td>
+							계좌사본
+						</td>
+						<td class="pdl5">
+							<input type="hidden" name="calcu_file_hidden" value="{calcu_file}">
+							<span class="btn small black" id="b_reg_btn"><button type="button" id="bankBtn">등록하기</button></span>
+							<span id="b_cont_btn" class="hide"><a href="javascript:viewFile('bank');">보기</a>&nbsp;&nbsp;&nbsp;&nbsp;<a href="javascript:deleteFile('bank');">삭제</a></span>
+						</td>
+					</tr>
+				</table>
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th">정산주기 <span class="goods_required"></span></th>
+			<td class="its-td" colspan="3">
+				<div id="week_account" class="hide pd5">
+					이전 주에 배송완료된 출고,반품 환불 건을 이주에 정산 합니다.
+				</div>
+				<div id="mon_account" class="pd5">
+				<table>
+					<tr>
+						<td>
+						<select name="calcu_count" onchange="set_calcu_day();">
+							{@calcu_count_limit}
+							<option value='{.value_}' {?calcu_count == .value_} selected{/}>월 {.value_}회</option>
+							{/}
+							<!--<option value='7' {?account_period_type=='week_account'} selected{/}>7일</option>-->
+						</select>
+						</td>
+						<td class="pdl10">
+							<div>1일 ~ 말일에 배송이 완료된 매출에 대한 정산금액을 <input type="text" name="calcu_day[]" value="{calcu_day}" class="line" size="30" title="예시) 익월 00일에 지급합니다." /></div>
+						</td>
+					</tr>
+				</table>
+				</div>
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th">배송비 수수료 <span class="goods_required"></span></th>
+			<td class="its-td" colspan="3">
+				<div id="shipping_charge" class="pd5">
+				<table>
+					<tr>
+						<td>
+							<div>배송비 수수료 <input type="text" name="shipping_charge" value="{shipping_charge}" class="line" size="5" title="0~100" />%</div>
+						</td>
+						<td class="pdl10">
+							<div>반품배송비 수수료 <input type="text" name="return_shipping_charge" value="{return_shipping_charge}" class="line" size="5" title="0~100" />%</div>
+						</td>
+					</tr>
+				</table>
+				</div>
+			</td>
+		</tr>
+	</table>
+	<div class="clearbox"></div>
+
+	<div class="item-title">판매자</div>
+	<table width="100%" class="info-table-style">
+		<col width="15%" /><col />
+		<col width="15%" /><col width="16%" />
+		<col width="15%" /><col width="16%" />
+		<tr>
+			<th class="its-th">상호</th>
+			<td class="its-td"><input type="text" name="info_name" value="{info_name}" class="line"/></td>
+			<th class="its-th">사업자등록번호</th>
+			<td class="its-td"><input type="text" name="info_num" value="{info_num}" class="line"/></td>
+			<th class="its-th">대표자</th>
+			<td class="its-td"><input type="text" name="info_ceo" value="{info_ceo}" class="line"/></td>
+		</tr>
+		<tr>
+			<th class="its-th">주민(법인)번호</th>
+			<td class="its-td">
+				<label class="mr10"><input type="radio" name="info_type" value="개인" {? info_type=='개인' || !info_type }checked{ / }> 개인</label>
+				<label class="mr10"><input type="radio" name="info_type" value="법인" {? info_type=='법인' }checked{ / }> 법인</label>
+				<input type="text" name="info_type_num" value="{info_type_num}" class="line"/></td>
+			<th class="its-th">업태/업종</th>
+			<td class="its-td"><input type="text" name="info_item" value="{info_item}" class="line" size="10"/>/<input type="text" name="info_status" value="{info_status}" class="line" size="10"/></td>
+			<th class="its-th">사업자등록증 사본</th>
+			<td class="its-td">
+				<input type="hidden" name="info_file_hidden" value="{info_file}">
+
+				<span class="btn small black" id="b_reg_btn2"><button type="button" id="busiBtn">등록하기</button></span>
+				<span id="b_cont_btn2" class="hide"><a href="javascript:viewFile('busi');">보기</a>&nbsp;&nbsp;&nbsp;&nbsp;<a href="javascript:deleteFile('busi');">삭제</a></span>
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th" rowspan="4">사업장 주소</th>
+			<td class="its-td" rowspan="4" colspan="3">
+				<input type="hidden" name="info_address_type" value="{info_address1_type}" />
+				<table border="0">
+					<col width="100" /><col />
+					<tr>
+						<td colspan="2">
+						<input type="text" name="info_zipcode[]" value="{info_zipcode}" size="5" class="line" />
+						<span class="btn small"><input type="button" id="infoZipcodeButton" value="우편번호" /></span>
+						</td>
+					</tr>
+					<tr>
+						<td>
+						<span {? info_address1_type != "street"}style="font-weight:bold;"{/}>(지번)</span>
+						</td>
+						<td>
+						<input type="text" name="info_address" value="{info_address1}" size="80" class="line" />
+						</td>
+					</tr>
+					<tr>
+						<td>
+						<span {? info_address1_type == "street"}style="font-weight:bold;"{/}>(도로명)</span>
+						</td>
+						<td>
+						<input type="text" name="info_address_street" value="{info_address1_street}" size="80" class="line" />
+						</td>
+					</tr>
+					<tr>
+						<td>
+						(공통상세)
+						</td>
+						<td>
+						<input type="text" name="info_address2" value="{info_address2}" size="80" class="line" />
+						</td>
+					</tr>
+				</table>
+			</td>
+			<th class="its-th">통신판매신고번호</th>
+			<td class="its-td">
+				<input type="text" name="info_selling_license" value="{info_selling_license}" class="line" />
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th">전화</th>
+			<td class="its-td">
+				<input type="text" name="info_phone" value="{info_phone}" class="line" />
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th">메일</th>
+			<td class="its-td">
+				<input type="text" name="info_email" value="{info_email}" class="line" />
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th">팩스</th>
+			<td class="its-td">
+				<input type="text" name="info_fax" value="{info_fax}" class="line" />
+			</td>
+		</tr>
+	</table>
+	<div class="clearbox"></div>
+
+	<div class="item-title">담당자
+		<span class="desc" style="color:red;margin-left:10px;">판매자(입점사)는 자신의 실물상품과 티켓상품이 판매되면 그 사실을 SMS로 알 수 있습니다. 수신 여부는 통신판매중계자와 협의 해 주십시오</span>
+	</div>
+	<table width="100%" class="info-table-style">
+		<colgroup>
+			<col width="15%" /><col width="15%" />
+			<col width="36%" /><col />
+		</colgroup>
+		<thead>
+			<tr>
+				<th class="its-th center" style="padding-left:0;">입점사 담당자<br/>SMS/이메일 수신</th>
+				<th class="its-th center" style="padding-left:0;">담당자</th>
+				<th class="its-th center" style="padding-left:0;">실물상품</th>
+				<th class="its-th center" style="padding-left:0;">쿠폰상품</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>
+				<th class="its-th center" style="padding-left:0;">결제확인</th>
+				<td class="its-td center" style="padding-left:0;">물류</td>
+				<td class="its-td left" style="padding-left:10;">입점사의 실물 상품이 판매되면 → 입점사에게도 SMS 통보</td>
+				<td class="its-td left" style="padding-left:10;">입점사의 쿠폰 상품이 판매되면 → 입점사에게도 SMS 통보</td>
+			</tr>
+			<tr>
+				<th class="its-th center" style="padding-left:0;">배송완료</th>
+				<td class="its-td center" style="padding-left:0;">물류</td>
+				<td class="its-td left" style="padding-left:10;">입점사의 실물 상품이 배송완료 처리되면 → 입점사에게도 SMS 통보</td>
+				<td class="its-td left" style="padding-left:10;">입점사의 쿠폰 상품이 배송완료 처리되면 → 입점사에게도 SMS 통보</td>
+			</tr>
+			<tr>
+				<th class="its-th center" style="padding-left:0;">상품문의 등록</th>
+				<td class="its-td center" style="padding-left:0;">CS</td>
+				<td class="its-td left" style="padding-left:10;" colspan="2">실물상품 OR 쿠폰 상품의 상품문의가 등록되면 → 입점사에게도 SMS 통보</td>
+			</tr>
+		</tbody>
+	</table>
+	<br style="line-height:20px;" />
+	<table width="100%" class="info-table-style">
+		<col width="15%" /><col width="15%" />
+		<col width="15%" /><col width="15%" />
+		<col width="15%" /><col />
+		<tr>
+			<th class="its-th">물류 담당자 (1)</th>
+			<td class="its-td"><input type="text" name="ds1_name" value="{ds1.name}" class="line"/></td>
+			<th class="its-th">물류 담당자 이메일</th>
+			<td class="its-td"><input type="text" name="ds1_email" value="{ds1.email}" class="line"/></td>
+			<th class="its-th">물류 담당자 연락처</th>
+			<td class="its-td">
+				<input type="text" name="ds1_phone" value="{ds1.phone}" class="line" title="전화번호"/>/
+				<input type="text" name="ds1_mobile" value="{ds1.mobile}" class="line" title="핸드폰번호"/>
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th">물류 담당자 (2)</th>
+			<td class="its-td"><input type="text" name="ds2_name" value="{ds2.name}" class="line"/></td>
+			<th class="its-th">물류 담당자 이메일</th>
+			<td class="its-td"><input type="text" name="ds2_email" value="{ds2.email}" class="line"/></td>
+			<th class="its-th">물류 담당자 연락처</th>
+			<td class="its-td">
+				<input type="text" name="ds2_phone" value="{ds2.phone}" class="line" title="전화번호"/>/
+				<input type="text" name="ds2_mobile" value="{ds2.mobile}" class="line" title="핸드폰번호"/>
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th">CS 담당자</th>
+			<td class="its-td"><input type="text" name="cs_name" value="{cs.name}" class="line"/></td>
+			<th class="its-th">CS 담당자 이메일</th>
+			<td class="its-td"><input type="text" name="cs_email" value="{cs.email}" class="line"/></td>
+			<th class="its-th">CS 담당자 연락처</th>
+			<td class="its-td">
+				<input type="text" name="cs_phone" value="{cs.phone}" class="line" title="전화번호"/>/
+				<input type="text" name="cs_mobile" value="{cs.mobile}" class="line" title="핸드폰번호"/>
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th">담당MD</th>
+			<td class="its-td"><input type="text" name="md_name" value="{md.name}" class="line"/></td>
+			<th class="its-th">담당MD 이메일</th>
+			<td class="its-td"><input type="text" name="md_email" value="{md.email}" class="line"/></td>
+			<th class="its-th">담당MD 연락처</th>
+			<td class="its-td">
+				<input type="text" name="md_phone" value="{md.phone}" class="line" title="전화번호"/>/
+				<input type="text" name="md_mobile" value="{md.mobile}" class="line" title="핸드폰번호"/>
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th">정산 담당자</th>
+			<td class="its-td"><input type="text" name="calcus_name" value="{calcu.name}" class="line"/></td>
+			<th class="its-th">정산 담당자 이메일</th>
+			<td class="its-td"><input type="text" name="calcus_email" value="{calcu.email}" class="line"/></td>
+			<th class="its-th">정산 담당자 연락처</th>
+			<td class="its-td">
+				<input type="text" name="calcus_phone" value="{calcu.phone}" class="line" title="전화번호"/>/
+				<input type="text" name="calcus_mobile" value="{calcu.mobile}" class="line" title="핸드폰번호"/>
+			</td>
+		</tr>
+	</table>
+	<div class="clearbox"></div>
+	<div style="padding:10px;"></div>
+
+	<table class="info-table-style" style="width:100%">
+		<colgroup>
+			<col width="50%" />
+			<col width="50%" />
+		</colgroup>
+		<thead>
+			<tr>
+				<th class="its-th-align center" >관리 메모 (본사용)</th>
+				<th class="its-th-align center" >처리 내역</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>
+				<td valign="top" align="right" style="border:1px solid #cccccc; background:#f7f7f7">
+					<textarea name="admin_memo" style="width:99%; padding:10px 0px; height:120px; border:0px;background-color:transparent">{admin_memo}</textarea>
+				</td>
+				<td valign="top" align="right" style="border:1px solid #cccccc; background:#f7f7f7">
+					<div style="overflow:auto;height:120px;width:98%;border:1px solid #cccccc;padding: 10px 5px;background:#f7f7f7;text-align:left;">{provider_log}</div>
+				</td>
+			</tr>
+		</tbody>
+	</table>
+	<div style="padding:10px;"></div>
+</div>
+</form>
+
+<!-- 아이콘 선택 -->
+<div id="calcuPopup" style="display:none;">
+	<form name="calcuRegist" id="calcuRegist" method="post" action="" enctype="multipart/form-data"  target="actionFrame">
+	<input type="hidden" id="org_charge" value="{charge}" />
+	<input type="hidden" id="org_commission_type" value="{commission_type}" />
+	<table width="100%" cellpadding="0" id="brand_table">
+	<tr>
+		<td height="40">해당 입점사의 정산기준금액을 설정하세요.</td>
+	</tr>
+	<tr>
+		<td class="pdb20 SACO_desc">
+			<strong>1. 정산금액 산출</strong><br/>
+			<label><input type="radio" name="sel_commission_type" value="SACO"> 수수료 방식 : 정산금액 = 정산대상금액 – 정산대상금액 x <input type="text" class="onlyfloat" name="brand_charge" value="{charge}" size="5" class="line" style="text-align:right"/>%</label><br/>
+			※ 정산대상금액을 기준으로 수수료를 제외한 금액을 입점사에게 지급합니다.<br/>
+			※ 정산대상금액이란? 각종 할인금액(쿠폰, 마일리지, 등급할인, 모바일할인, 에누리 등)에 대한<br/>&nbsp;&nbsp; 통신판매중계자(본사)의 부담금액이 반영된 금액입니다.<br/>
+			※ 해당 입점사 신규 판매상품은 설정된 기본값이 기본으로 입력되며 통신판매중계자(본사)만이<br/>&nbsp;&nbsp; 상품의 옵션별로 수수료율을 조정할 수 있습니다.
+		</td>
+	</tr>
+	<tr>
+		<td class="pdb20 SUPPLY_desc">
+			<label>
+			<input type="radio" name="sel_commission_type" value="SUPPLY"> 공급가 방식 : 정산금액 = 
+			<select name="supply_type">
+				<option value="SUCO">정상가격</option>
+				<option value="SUPR">직접입력</option>
+			</select>
+			<span class="supply_mark">X</span>
+			<input type="text" class="onlyfloat" name="supply_charge" value="{charge}" size="5" class="line" style="text-align:right"/> <span class="supply_unit">%</span>
+			</label><br/>
+			※ 약속된 정산금액을 입점사에게 지급합니다.<br/>
+			※ 해당 입점사 신규 판매상품은 설정된 기본값이 기본으로 입력되며 통신판매중계자(본사)만이<br/>&nbsp;&nbsp; 상품의 옵션별로 정산금액을 조정할 수 있습니다.
+
+		</td>
+	</tr>
+	<tr>
+		<td class="pdb30">
+			<strong>2. 정산대상 기준</strong><br/>
+			배송 : 구매확정된 출고건<br/>
+			환불 : 환불완료된 환불건
+		</td>
+	</tr>
+	<tr>
+		<td class="pdb20 both_desc">
+			<span style="color:red;line-height:25px">해당 입점사가 등록된 후에는 정산금액 계산 방식을 변경(수수료방식 ↔ 공급가 방식)할 수 없습니다.</span><br/>
+			<label><input type="checkbox" id="commission_type_comfirm_chk"/> [동의] 해당 입점사의 정산금액 산출 방식은 <strong class="commission_type_confirm">수수료방식</strong>이며 정산대상 기준은 <strong>구매확정 및 환불완료</strong>입니다.</label>
+		</td>
+	</tr>
+	</table>
+	<ul>
+		<li style="text-align:center;padding-top:10px;">
+			<span class="btn large cyanblue"><input type="button" value="저장하기" id="calcu_select"><span class="arrowright"></span></button></span>
+			<span class="btn large gray"><input type="button" value="취소" id="calcu_pop_close"><span class="arrowright"></span></button></span>
+		</li>
+		</li>
+	</ul>
+	</form>
+</div>
+
+<div id="shippingModifyPopup" style="display:none"></div>
+
+<div id="bankPopup" style="display:none;">
+	<form name="iconRegist" id="iconRegist" method="post" action="" enctype="multipart/form-data"  target="actionFrame">
+	<input type="file" name="calcu_file" id="calcu_file" class="line"/>
+	<div style="padding:10px;" class="center">
+		<span class="btn large black"><input type="button" value="저장하기" onclick="calcuFileUpload();"/></button></span>
+	</div>
+	</form>
+</div>
+
+<div id="busiPopup" style="display:none;">
+	<form name="iconRegist2" id="iconRegist2" method="post" action="" enctype="multipart/form-data"  target="actionFrame">
+	<input type="file" name="busi_file" id="busi_file" class="line"/>
+	<div style="padding:10px;" class="center">
+	<span class="btn large black"><input type="button" value="저장하기" onclick="busiFileUpload();"/></button></span>
+	</div>
+	</form>
+</div>
+
+<div id="sendPopup" class="hide"></div>
+<div id="admin_policy_info" class="hide">
+	개인정보의 기술적, 관리적 보호조치 기준에 의거(「정보통신망 이용촉진 및 정보보호 등에 관한 법률」(이하 “법”이라 한다) <br>
+	제28조제1항 및 같은 법 시행령 제15조제6항)에 따른 방통위 고시 제2012-50호<br>
+	<br>
+	다음 각 목의 문자 종류 중 2종류 이상을 조합하여 최소 10자리 이상 또는 3종류 이상을 조합하여 최소 8자리 이상의 길이로 구성<br>
+	가. 영문 대문자(26개)<br>
+	나. 영문 소문자(26개)<br>
+	다. 숫자(10개)<br>
+	라. 특수문자(32개)<br>
+	<br>
+	<hr>
+	<br>
+	상기 정보통신망 이용촉진 및 정보보호 등에 관한 법률에 따른 방통위 시행령에 따라 <br>
+	개인정보 보호 책임자의 비밀번호는 10자 이상의 영문 대소문자 또는 숫자, 특수문자 중 <br>
+	2가지 이상을 조합해서 만들어야 하며 주기적(90일)으로 변경을 하셔야 합니다.
+	<br><br>
+	<div class="center">
+		<span class="btn large black"><button type="button" onclick="closeDialog('admin_policy_info');">확인</button></span>
+	</div>
+</div>
+
+<div id="accountallConfirmPopup" class="hide">
+	<div class="center">
+	<font color="red">
+	상점의 정산 마감일이 ‘말일’로 설정되어 있지 않아<br>
+	입점사의 정산주기는 ‘월 1회’만 가능합니다.
+	</font><br>
+	아래 표를 참고해 주십시오.
+	</div>
+	<table width="100%" class="info-table-style">
+		<col width="50%" />
+		<col width="50%" />
+		<tr>
+			<td class="its-td-nodata">입점사 정산 주기</th>
+			<td class="its-td-nodata">정산 마감일</th>
+		</tr>
+		<tr>
+			<td class="its-td-nodata">모든 입점사의 정산 주기가 모두 월1회 일 때</td>
+			<td class="its-td">
+				<ul>
+					<li>정산 마감일 : 말일, 익월 7일, 익월 10일 중 선택 가능</li>
+				</ul>
+			</td>
+		</tr>
+		<tr>
+			<td class="its-td-nodata">모든 입점사의 정산 주기가 모두 월1회가 아닐 때</td>
+			<td class="its-td">
+				<ul>
+					<li>정산 마감일 : 말일만 가능</li>
+				</ul>
+			</td>
+		</tr>
+	</table>
+	<br>
+	<div class="center">
+		<span class="btn medium black"><button type="button" onclick="closeDialog('accountallConfirmPopup');">확인</button></span>
+	</div>
+</div>
+
+{ #layout_footer }

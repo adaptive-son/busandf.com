@@ -1,0 +1,32 @@
+<div class="delivery-info-lay">
+	<div class="right pdb5">
+		<span class="btn small orange valign-middle"><input type="button" onclick="auto_info_pop();" value="자동안내 설명" /></span>
+	</div>
+<!--{ ? desc.std || desc.add }-->
+	<table class="info-table-style" cellpadding="0" cellspacing="0" width="100%">
+	<!--{ ? desc.std }-->
+	<tr>
+		<th class="its-th" width="100px">기본 배송비</th>
+		<td class="its-td">{desc.std}</td>
+	</tr>
+	<!--{ / }-->
+	<!--{ ? desc.add }-->
+	<tr>
+		<th class="its-th" width="100px">추가 배송비</th>
+		<td class="its-td">{desc.add}</td>
+	</tr>
+	<!--{ / }-->
+	</table>
+<!--{ : }-->
+	<div class="desc">배송그룹을 다시한번 저장해주세요.</div>
+<!--{ / }-->
+	<div class="desc pdt10">
+		※ 상기 문구는 해당 배송그룹 해당 배송방법에서 자동안내 또는 직접입력 가능합니다.
+	</div>
+</div>
+
+<!-- 자동안내 설명 :: START -->
+<div class="hide" id="autoinfoPopup">
+{ #delivery_desc }
+</div>
+<!-- 자동안내 설명 :: END -->

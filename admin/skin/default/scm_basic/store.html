@@ -1,0 +1,136 @@
+{ #layout_header }
+
+<script type="text/javascript" src="/app/javascript/js/scm.common.js"></script>
+<script type="text/javascript" src="/app/javascript/plugin/jquery.search.keyword.dropdown.js"></script>
+<script type="text/javascript">
+	$(document).ready(function(){
+		$("#src_keyword_lay").fmsrckeyword({
+			'border'		: '1px solid #3385d4', 
+			'defaultStype'	: '{_GET.keyword_sType}'
+		});
+	});
+</script>
+
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar">
+
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2>쇼핑몰 창고 리스트</h2>
+		</div>
+
+		<!-- 좌측 버튼 -->
+		<ul class="page-buttons-left">
+			<li></li>
+		</ul>
+
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right"></ul>
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+<!-- 리스트검색폼 : 시작 -->
+<div class="search-form-container">
+	<form name="listSrcForm" method="get" action="">
+	<table class="search-form-table">
+		<tr>
+			<td>
+				<table>
+					<col width="400" /><col />
+					<tr>
+						<td><div id="src_keyword_lay"><input type="text" name="keyword" class="src-keyword-input" value="{_GET.keyword}" title="{keyword_title}" /></div></td>
+						<td><span class="src-keyword-button"><button type="submit">검색</button></span></td>
+					</tr>
+				</table>
+			</td>
+		</tr>
+		<tr>
+			<td height="10"></td>
+		</tr>
+		<tr>
+			<td>
+				<table class="sf-option-table">
+					<col width="50" /><col />
+					<tr>
+						<th class="left">구분</th>
+						<td>
+							<label><input type="radio" name="sc_store_type" value="" { ? !_GET.sc_store_type }checked{ / } /> 전체</label>
+							<label><input type="radio" name="sc_store_type" value="on" { ? _GET.sc_store_type  == 'on' }checked{ / } /> 온라인매장</label>
+							<label><input type="radio" name="sc_store_type" value="off" { ? _GET.sc_store_type  == 'off' }checked{ / } /> 오프라인매장</label>
+						</td>
+					</tr>
+				</table>
+			</td>
+		</tr>
+	</table>
+	</form>
+</div>
+<br style="line-height:30px;" />
+
+<!-- 리스트 테이블 : 시작 -->
+<table class="info-table-style" width="100%" cellpadding="0" cellspacing="0">
+	<colgroup>
+		<col width="40" />
+		<col width="80" />
+		<col width="150" />
+		<col width="120" />
+		<col width="120" />
+		<col />
+		<col width="120" />
+		<col width="120" />
+		<col width="80" />
+	</colgroup>
+	<thead class="lth">
+		<tr>
+			<th class="its-th-align center" rowspan="2">번호</th>
+			<th class="its-th-align center" rowspan="2">구분</th>
+			<th class="its-th-align center" colspan="3">쇼핑몰</th>
+			<th class="its-th-align center" rowspan="2">사용 창고</th>
+			<th class="its-th-align center" rowspan="2">기본 출고 창고</th>
+			<th class="its-th-align center" rowspan="2">기본 반품 창고</th>
+			<th class="its-th-align center" rowspan="2">관리</th>
+		</tr>
+		<tr>
+			<th class="its-th-align center">쇼핑몰명</th>
+			<th class="its-th-align center">기본통화</th>
+			<th class="its-th-align center">안내언어</th>
+		</tr>
+	</thead>
+	<tbody class="ltb">
+		<!--{ @ stores }-->
+		<tr class="list-row" style="height:25px;">
+			<td class="its-td-align center">{._rno}</td>
+			<td class="its-td-align center">{ ? .store_type == 'off' }오프라인{ : }온라인{ / }</td>
+			<td class="its-td-align left pdl5">{.admin_env_name}</td>
+			<td class="its-td-align left pdl5">
+				{.currency}
+			<!--{ ? currency_codes[.currency] }-->
+				,{currency_codes[.currency].nation},{currency_codes[.currency].hangul}
+			<!--{ / }-->
+			</td>
+			<td class="its-td-align left pdl5">
+				<img src="/data/brand_country/{=strtolower(.language)}.png" border="0">
+				{language_codes[.language].name}
+			</td>
+			<td class="its-td-align left pdl5">{=implode(', ', .wh_list)}</td>
+			<td class="its-td-align left pdl5">{.wh_export}</td>
+			<td class="its-td-align left pdl5">{.wh_return}</td>
+			<td class="its-td-align center">
+				<span class="btn small"><button type="button" onclick="location.href='./store_regist?sno={.admin_env_seq}';">수정</button></span>
+			</td>
+		</tr>
+		<!--{ : }-->
+		<tr class="list-row" style="height:25px;">
+			<td class="its-td-align center" colspan="10">검색된 매장이 없습니다.</td>
+		</tr>
+		<!--{ / }-->
+	</tbody>
+</table>
+<br style="line-height:10px;" />
+
+<!-- 페이징 -->
+<div class="paging_navigation" style="margin:auto;">{page.html}</div>
+
+{ #layout_footer }

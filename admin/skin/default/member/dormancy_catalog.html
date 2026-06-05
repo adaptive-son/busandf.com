@@ -1,0 +1,92 @@
+{ #layout_header }
+
+<script type="text/javascript">
+	$(function(){
+		// SMS
+		$("#sms").click(function(){
+			<!--{? !auth_send }-->
+			alert("권한이 없습니다.");
+			return;
+			<!--{ : }-->
+			var screenWidth;
+			var screenHeight;
+
+			screenWidth = screen.width;
+			screenHeight = screen.height;
+			
+			if(screenWidth > 1250) screenWidth = "1250";
+			if(screenHeight > 1024) screenHeight = "1024";
+			
+			window.open('../member/sms_form_dormancy',"sms_form_dormancy","menubar=no, toolbar=no, location=yes, status=no, resizble=yes, scrollbars=yes,width=" + screenWidth + ", height=" + screenHeight);
+			<!--{ / }-->
+		});
+		// email
+		$("#email").click(function(){
+			<!--{? !auth_send }-->
+			alert("권한이 없습니다.");
+			return;
+			<!--{ : }-->
+			var screenWidth;
+			var screenHeight;
+
+			screenWidth = screen.width;
+			screenHeight = screen.height;
+			
+			if(screenWidth > 1250) screenWidth = "1250";
+			if(screenHeight > 1024) screenHeight = "1024";
+
+			
+			window.open('../member/email_form_dormancy',"email_form_dormancy","menubar=no, toolbar=no, location=yes, status=no, resizble=yes, scrollbars=yes,width=" + screenWidth + ", height=" + screenHeight);
+			<!--{ / }-->
+		});
+	});
+</script>
+
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+     <div id="page-title-bar">
+          <!-- 우측 버튼 -->
+          <ul class="page-buttons-left" style="z-index:1;">
+               <li>
+                    <span class="btn large orange"><button id="sms">휴면처리 고지(SMS)<span class="arrowright"></span></button></span>
+                    <span class="btn large orange"><button id="email">휴면처리 고지(이메일)<span class="arrowright"></span></button></span>
+               </li>
+          </ul>
+          <!-- 타이틀 -->
+          <div class="page-title">
+               <h2>휴면처리리스트</h2>
+          </div>
+     </div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+<form name="memberForm" id="memberForm">
+<input type="hidden" name="member_seq" />
+<input type="hidden" name="orderby" value="{sc.orderby}"/>
+<input type="hidden" name="sort" value="{sc.sort}"/>
+<input type="hidden" name="searchcount" value="{sc.searchcount}"/>
+<input type="hidden" name="type" />
+<input type="hidden" name="perpage"  id="perpage" value="{sc.perpage}" />
+
+<input type="hidden" name="query_string" value="{query_string}"/>
+
+{# dormancy_search }
+
+{# dormancy_list }
+</form>
+
+<!-- 페이징 -->
+<div class="paging_navigation">{pagin}</div>
+
+
+<br style="line-height:16px;" />
+
+<div>
+<iframe name="container" id="container" style="display:none;width:100%;" frameborder="0"></iframe>
+</div>
+
+
+<!-- 기본검색설정 -->
+<script type="text/javascript" src="/app/javascript/js/admin-searchDefaultConfig.js"></script>
+
+{ #layout_footer }

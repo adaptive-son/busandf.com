@@ -1,0 +1,183 @@
+{ #layout_header }
+<script>
+	$(document).ready(function(){
+			
+		//정렬 버튼 클릭
+		$('.btnSort').click(function(){
+			var sort = $("input[name='sort']").val();
+			if($(this).attr("orderby") != "{=orderby}") sort = "";
+
+			if(sort == "asc"){
+				sort = "desc";
+			}else if(sort == "desc" || sort == ""){
+				sort = "asc";
+			}
+			var orderby = sort+"_"+$(this).attr("orderby");
+
+			$("input[name='sort']").val(sort);
+			$("select[name='orderby'] option[value='"+orderby+"']").attr("selected",true);
+			$("input[name='keyword']").focus();
+			$(".chk").attr('checked', false);
+			$("#barcodeFrm").attr('method', 'get');
+			$("#barcodeFrm").submit();
+		});
+		
+		//바코드 업데이트 버튼 클릭
+		$('.barcode_update').click(function(){
+			$('form#barcodeFrm').attr('target', 'actionFrame');
+			$('form#barcodeFrm').attr('method', 'POST');
+			$('form#barcodeFrm').attr('action', '../barcode_process/set_barcode_data');
+			$('form#barcodeFrm').submit();
+			$('form#barcodeFrm').attr('target', '');
+			$('form#barcodeFrm').attr('method', 'GET');
+			$('form#barcodeFrm').attr('action', '');
+		});
+	});
+
+	function searchformchange(){
+		$(".chk").attr('checked', false);
+		$("#barcodeFrm").attr('method', 'get');
+		$('#barcodeFrm').submit();
+	}
+</script>
+<style>
+div.sub-choose-lay div.choose-form-lay {top:27px;right:0;width:200px;}
+div.sub-choose-lay div.choose-down-lay {top:27px;right:20px;width:150px;}
+table.list-table-style tbody.ltb td {border: 1px solid #eaeaea; padding: 3px; }
+table.list-table-style tbody.ltb td input { width: 90% }
+</style>
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar">
+
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2>바코드 일괄 등록</h2>
+		</div>
+
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right">
+			<li><span class="btn large orange"><button type="button" class="barcode_update">바코드 저장</button></span></li>
+		</ul>
+
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+<form name="barcodeFrm" id="barcodeFrm" method="get" action="">
+<input type="hidden" name="page" value="<!--{=page.nowpage}-->"/>
+<input type="hidden" name="sort" value="<!--{=sort}-->"/>
+<input type="hidden" name="mode" value=""/>
+
+<!-- 바코드 검색폼 : 시작 -->
+{ #barcode_search_form }
+<!-- 바코드 검색폼 : 끝 -->
+<div class="clearbox">
+	<ul class="right-btns clearbox">
+		<li><select class="custom-select-box-multi" name="orderby" onchange="searchformchange();">
+			<option value="">정렬선택</option>
+			<option value="asc_goods_seq"	{?sorderby=='asc_goods_seq'}selected{/}     >상품번호↑</option>
+			<option value="desc_goods_seq"	{?sorderby=='desc_goods_seq'}selected{/}    >상품번호↓</option>
+			<option value="asc_goods_name"	{?sorderby=='asc_goods_name'}selected{/} >상품명↑</option>
+			<option value="desc_goods_name"	{?sorderby=='desc_goods_name'}selected{/}>상품명↓</option>
+			<option value="asc_barcode"		{?sorderby=='asc_barcode'}selected{/}    >바코드↑</option>
+			<option value="desc_barcode"	{?sorderby=='desc_barcode'}selected{/}   >바코드↓</option>
+		</select></li>
+		<li><select  class="custom-select-box-multi" name="perpage" onchange="searchformchange();">
+			<option value="10"  {? perpage == 10 }  selected{/} >10개씩</option>
+			<option value="50"  {? perpage == 50 }  selected{/} >50개씩</option>
+			<option value="100" {? perpage == 100 } selected{/} >100개씩</option>
+			<option value="200" {? perpage == 200 } selected{/} >200개씩</option>
+		</select></li>
+	</ul>
+</div>
+<ul class="left-btns clearbox">
+	<li><div style="margin-top:rpx;">
+	<!--{ ? search_yn == 'y' }-->
+	검색 <b>{=number_format(page.totalcount)}</b> 개
+	<!--{ : }-->
+	총 <b>{=number_format(page.totalcount)}</b> 개</div>
+	<!--{ / }-->
+	</li>
+</ul>
+<!-- 주문리스트 테이블 : 시작 -->
+<table class="list-table-style" cellspacing="0" style="border-collapse: collapse;">
+	<!-- 테이블 헤더 : 시작 -->
+	<colgroup>
+		<col width="3%" />
+		<col width="17%" />
+		<col width="17%" />
+		<col width="4%"/>
+		<col width="4%" />
+		<col width="*" />
+		<col width="15%" />
+	</colgroup>
+	<thead class="lth">
+		<tr class="double-row th" >
+			<th rowspan="2">번호</th>
+			<th colspan="2">
+				<span class="btnSort hand" orderby="barcode" title="[바코드]로 정렬">바코드(상품코드){? sorderby=='asc_barcode'}▲{: sorderby=='desc_barcode'}▼{/}</span>
+				<span class="btn small" id="barcode_info"><button type="button">바코드 정보 입력방법</button></span>
+			</th>
+			<th rowspan="2"><span class="btnSort hand" orderby="goods_seq" title="[상품번호]로 정렬">상품번호{? sorderby=='asc_goods_seq'}▲{: sorderby=='desc_goods_seq'}▼{/}</span></th>
+			<th rowspan="2">옵션번호</th>
+			<th rowspan="2"><span class="btnSort hand" orderby="goods_name" title="[상품명]으로 정렬">상품명{? sorderby=='asc_goods_name'}▲{: sorderby=='desc_goods_name'}▼{/}</span></th>
+			<th rowspan="2">옵션명</th>		
+		</tr>
+		<tr class="double-row th">
+			<th>기본코드</th>
+			<th>옵션코드</th>
+		</tr>
+	</thead>
+	<!-- 테이블 헤더 : 끝 -->
+
+	<!-- 리스트 : 시작 -->
+	<tbody class="ltb">
+<!--{? listdata }-->
+	<!--{@ listdata }-->
+		<tr class="list-row">
+			<td align="center">
+				<!--{=._rno}-->
+				<input type='hidden' name='goods_seq[]' value='<!--{=.goods_seq}-->'/>
+				<input type='hidden' name='option_seq[]' value='<!--{=.option_seq}-->'/>
+				<input type='hidden' name='is_goods_seq_duplicate[]' value='<!--{=.is_goods_seq_duplicate}-->'/>
+			</td>
+			<td>
+				<!--{?.is_goods_seq_duplicate}-->
+					<input type='text' name='' value='' disabled="disabled"/>
+					<input type='hidden' name='goods_code[]' value=''/>
+				<!--{:}-->
+					<input type='text' name='goods_code[]' value='<!--{=.goods_code}-->'/>
+				<!--{/}-->
+			</td>
+			<td><input type='text' name='option_code[]' value='<!--{=.option_code_cell}-->'/></td>
+			<td><!--{=.goods_seq}--></td>
+			<td><!--{=.option_seq}--></td>
+			<td><!--{=.goods_name}--></td>
+			<td><!--{=.option_title}--></td>
+		</tr>		
+	<!--{ / }-->
+<!--{ : }-->
+	<tr class="list-row">
+		<td align="center" colspan="7">
+			<!--{ ? keyword }-->
+				'{keyword}' 검색된 바코드가 없습니다.
+			<!--{:}-->
+				등록된 바코드가 없습니다.
+			<!--{/}-->
+		</td>
+	</tr>
+<!--{ / }-->
+	</tbody>
+	<!-- 리스트 : 끝 -->
+
+</table>
+<!-- 주문리스트 테이블 : 끝 -->
+<br style="line-height:10px;" />
+</form>
+
+<!-- 페이징 -->
+<div class="paging_navigation" style="margin:auto;">{page.html}</div>
+
+{ #barcode_info_popup }
+{ #layout_footer }

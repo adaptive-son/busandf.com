@@ -1,0 +1,51 @@
+<div class="warehouse-lay-{option_seq} revision-row-{revision.revision_seq}" rseq="{revision.revision_seq}" style="height:25px;">
+	<input type="hidden" name="revision_seq[{option_seq}][]" class="revision_seq" value="{revision.revision_seq}" />
+	<select name="warehouse[{option_seq}][]" class="simple warehouse" onchange="select_warehouse(this, '');" whSeq="{revision.wh_seq}">
+		<option value="">창고 선택</option>
+	<!--{ @ warehouse }-->
+		<option value="{.wh_seq}" {?.wh_seq==revision.wh_seq}selected{/}>{.wh_name}</option>
+	<!--{ / }-->
+	</select>
+	<select name="location_w[{option_seq}][]" class="simple location_w" onchange="scmLocationSendData(this);" {?revision.wh_seq>0}{:}disabled style="background-color:#efefef;"{/}>
+	<!--{ @ revision.location }-->
+		<option value="{.key_}" {?revision.position_arr[0]==.key_}selected{/}>{.key_}</option>
+	<!--{ / }-->
+	</select>
+	<select name="location_l[{option_seq}][]" class="simple location_l" onchange="scmLocationSendData(this);" {?revision.wh_seq>0}{:}disabled style="background-color:#efefef;"{/}>
+	<!--{ @ revision.location[revision.position_arr[0]] }-->
+		<option value="{.key_}" {?revision.position_arr[1]==.key_}selected{/}>{.key_}</option>
+	<!--{ / }-->
+	</select>
+	<select name="location_l[{option_seq}][]" class="simple location_l" onchange="scmLocationSendData(this);" {?revision.wh_seq>0}{:}disabled style="background-color:#efefef;"{/}>
+	<!--{ @ revision.location[revision.position_arr[0]][revision.position_arr[1]] }-->
+		<option value="{.key_}" {?revision.position_arr[2]==.key_}selected{/}>{.key_}</option>
+	<!--{ / }-->
+	</select>
+	<span class="btn small"><button type="button" onclick="remove_tmp_revision_data(this);">━</button></span>
+</div>
+
+<div class="stock-lay-{option_seq} revision-row-{revision.revision_seq}" rseq="{revision.revision_seq}" style="height:25px;">
+	<input type="text" size="3" name="stock[{option_seq}][]" class="stock" style="width:40%;" value="{revision.stock}" {?revision.wh_seq>0}{:}disabled style="background-color:#efefef;"{/} />
+</div>
+
+<div class="badstock-lay-{option_seq} revision-row-{revision.revision_seq}" rseq="{revision.revision_seq}" style="height:25px;">
+	<input type="text" size="3" name="badstock[{option_seq}][]" class="badstock" style="width:40%;" value="{revision.badstock}" {?revision.wh_seq>0}{:}disabled style="background-color:#efefef;"{/} />
+</div>
+
+<div class="supplyprice-lay-{option_seq} revision-row-{revision.revision_seq}" rseq="{revision.revision_seq}" style="height:25px;">
+	<input type="text" size="3" name="supply_price[{option_seq}][]" class="supply_price" style="width:40%;" value="{revision.supply_price}" {?revision.wh_seq>0}{:}disabled style="background-color:#efefef;"{/} />
+</div>
+
+<script type="text/javascript" src="/app/javascript/jquery/jquery.min.js"></script>
+<script type="text/javascript">
+// 기초조정 데이터 추가 결과
+function add_tmp_revision_data_result(){
+	$('div.warehouse-lay-{option_seq}', parent.document).last().after($('div.warehouse-lay-{option_seq}').clone());
+	$('div.stock-lay-{option_seq}', parent.document).last().after($('div.stock-lay-{option_seq}').clone());
+	$('div.badstock-lay-{option_seq}', parent.document).last().after($('div.badstock-lay-{option_seq}').clone());
+	$('div.supplyprice-lay-{option_seq}', parent.document).last().after($('div.supplyprice-lay-{option_seq}').clone());
+}
+
+add_tmp_revision_data_result();
+parent.loadingStop();
+</script>

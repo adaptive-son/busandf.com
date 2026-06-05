@@ -1,0 +1,24 @@
+<table width="100%" class="simpledata-table-style" style="margin:auto;">
+<thead>
+<tr>
+	<th style="width:30px"></th>
+	<th widht="10%">유입경로별 구입금액</th>
+{ @ table_title }
+	<th width="*">{.value_}</th>
+{ / }
+	<th width="7%">합계</th>
+</tr>
+</thead>
+<tbody>
+{ @ statlist }
+<tr>
+	<td class="ctd"><input type="checkbox" name="priceCode[]" value="{.key_}" titleName="{.key_}" {?.index_==0}checked{/} /></td>
+	<td class="ctd">{.key_}</td>
+	{ @ .list }
+	<td class="rtd">{=number_format(..price)}</td>
+	{ / }
+	<td class="rtd">{=number_format(.total_price)}</td>
+</tr>
+{ / }
+</tbody>
+</table>

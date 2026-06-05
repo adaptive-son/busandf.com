@@ -1,0 +1,164 @@
+{ #layout_header }
+
+<style type="text/css">
+	div.notice-area {padding:5px;}
+	div.notice-area ul li {line-height:24px;}
+</style>
+<script type="text/javascript" src="/app/javascript/js/scm.common.js"></script>
+
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar">
+
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2>기초정보</h2>
+		</div>
+
+		<!-- 좌측 버튼 -->
+		<ul class="page-buttons-left">
+		</ul>
+
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right">
+			<li><span class="btn large black"><button type="button" onclick="configSubmit();">저장하기</button></span></li>
+		</ul>
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+<form name="detailForm" method="post" action="../scm_process/save_config" target="actionFrame">
+	<div class="item-title mt20">거래 통화별 자릿수/환율</div>
+	<table class="info-table-style" style="width:100%">
+		<colgroup>
+			<col width="18%" />
+			<col width="41%"/>
+			<col width="41%" />
+		</colgroup>
+		<thead>
+			<tr>
+				<th class="its-th-align center">거래 통화</th>
+				<th class="its-th-align center relative">
+					자릿수
+					<div style="position:absolute;top:5px;right:10px;">
+						<span class="btn small cyanblue"><button type="button" onclick="set_default_exchange();">기본값</button></span>
+					</div>
+				</th>
+				<th class="its-th-align center relative">
+					환율 <span class="helpicon" title="수입 시 기본 환율이며, 발주/입고/반출 처리 시 개별 변경 가능합니다."></span>
+					<div style="position:absolute;top:5px;right:10px;">
+						<span class="btn small cyanblue"><button type="button" onclick="set_default_exchange();">기본값</button></span>
+					</div>
+				</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!--{ @ currency_list }-->
+			<tr class="currency-tr">
+				<td class="its-td-align left pdl10">
+					<img src="/data/brand_country/{=substr(strtolower(.code), 0, 2)}.png" />
+					{.name} {=strtoupper(.code)} ({.currency_name})
+				</td>
+				<td class="its-td">
+					<input type="hidden" name="current_type[]"  value="{=strtolower(.code)}" />
+					<input type="hidden" name="exchange[{=strtolower(.code)}_use_status]"  value="Y" />
+					<input type="hidden" class="currency_sign"  value="{.currency_sign}" />
+					<select name="exchange[{=strtolower(.code)}_cut_unit]" class="simple">
+						<option value="1" {?exchanges[.code]['cut_unit']=='1'}selected{/}>0.1 (소수첫째자리)</option>
+						<option value="0.1" {?exchanges[.code]['cut_unit']=='0.1'}selected{/}>0.01 (소수둘째자리)</option>
+						<option value="0.01" {?exchanges[.code]['cut_unit']=='0.01'}selected{/}>0.001 (소수셋째자리)</option>
+					</select>
+					<select name="exchange[{=strtolower(.code)}_cut_type]" class="simple">
+						<option value="ceil" {?exchanges[.code]['cut_type']=='ceil'}selected{/}>올림</option>
+						<option value="round" {?exchanges[.code]['cut_type']=='round'}selected{/}>반올림</option>
+						<option value="floor" {?exchanges[.code]['cut_type']=='floor'}selected{/}>버림</option>
+					</select>
+				</td>
+				<td class="its-td">
+					<!--{ ? .code == 'KRW' }-->
+					한국 KRW<input type="hidden" name="exchange[krw_currency_exchange]" value="1" />
+					<!--{ : }-->
+					<table width="100%" cellpadding="0" cellspacing="0" border="0">
+						<tr>
+							<td align="left" width="50px">
+								{.name} {=strtoupper(.code)} { ? .code == 'JPY' }100{ : }1{ / }
+							</td>
+							<td align="left" width="200px">= <input type="text" name="exchange[{=strtolower(.code)}_currency_exchange]" value="{ ? .code == 'JPY' }{exchanges[.code]['currency_exchange'] * 100}{ : }{exchanges[.code]['currency_exchange']}{ / }" class="currency_exchange" /> 원</td>
+						</tr>
+					</table>
+					<!--{ / }-->
+				</td>
+			</tr>
+			<!--{ / }-->
+		</tbody>
+	</table>
+
+	<div class="item-title">기준일자</div>
+	<table class="info-table-style" style="width:100%">
+		<colgroup>
+			<col width="18%" />
+			<col />
+		</colgroup>
+		<tbody>
+			<tr>
+				<th class="its-th-align center">기초재고 기준일자</th>
+				<td class="its-td-align left pdl5">
+					<!--{ ? set_default_date }-->
+					{=date('Y년 m월 d일', strtotime(set_default_date.set_default_date))}
+					(설정일시 : {set_default_date.set_default_date_date})
+					<!--{ : }-->
+					<label><input type="checkbox" name="use_scm_setting_default_date" class="use_default_revision_date" onclick="chk_open_date(this);" value="Y" /></label>
+					<input type="text" name="scm_setting_default_date" value="" class="datepicker line" maxlength="10" size="10" style="width:100px;background-color:#ececec;" disabled options="{beforeShow:function(input, inst){return selectDatePicker(input, inst);} }" />
+					<span class="desc" style="margin-left:15px;">오늘({=date('Y-m-d')}) 이전날짜로 등록 가능</span>
+					<!--{ / }-->
+				</td>
+			</tr>
+		</tbody>
+	</table>
+
+	<div class="notice-area">
+		<ul>
+			<li>※ 기초재고 기준일자</li>
+			<li>재고관리 도입 시 상품별 재고가 있어 입력해야 하는 경우 특정 시점 기준으로 재고를 입력합니다.</li>
+			<li>이렇게 모든 상품의 기초재고를 입력하여 기존의 상품별 재고를 맞출 수 있습니다. 입력할 재고가 없다면, 기초재고 기준일자를 설정할 필요가 없습니다.</li>
+			<li>기초재고 기준일자는 설정하는 해당일 이전날짜로만 등록 가능하며, <span class="red">등록 후 수정 할 수 없습니다.</span></li>
+			<li>기초재고 입력 : 판매상품 > <span class="click-lay" onclick="location.href='../goods/batch_regist';">[실물] 상품 빠른등록</span></li>
+			<li>기초재고 입력 : 판매상품 > <span class="click-lay" onclick="window.open('../goods/catalog');">[실물] 상품</span> ← 엑셀 등록</li>
+		</ul>
+	</div>
+	<br style="line-height:30px;" />
+
+	<table class="info-table-style" style="width:100%">
+		<colgroup>
+			<col width="18%" />
+			<col />
+		</colgroup>
+		<tbody>
+			<tr>
+				<th class="its-th-align center">미지급잔액 기준일자</th>
+				<td class="its-td-align left pdl5">
+					<!--{ ? set_account_date }-->
+					{=date('Y년 m월 d일', strtotime(set_account_date.set_account_date))}
+					(설정일시 : {set_account_date.set_account_date_date})
+					<!--{ : }-->
+					<label><input type="checkbox" name="use_scm_setting_account_date" class="use_default_revision_date" onclick="chk_open_date(this);" value="Y" /></label>
+					<input type="text" name="scm_setting_account_date" value="" class="datepicker line" maxlength="10" size="10" style="width:100px;background-color:#ececec;" disabled options="{beforeShow:function(input, inst){return selectDatePicker(input, inst);} }" />
+					<span class="desc" style="margin-left:15px;">오늘({=date('Y-m-d')}) 이전날짜로 등록 가능</span>
+					<!--{ / }-->
+				</td>
+			</tr>
+		</tbody>
+	</table>
+
+	<div class="notice-area">
+		<ul>
+			<li>※ 미지급잔액 기준일자</li>
+			<li>재고관리 도입 시 거래처별 미지급잔액이 있어 입력해야 하는 경우 특정 시점 기준으로 잔액을 입력합니다.</li>
+			<li>이렇게 모든 거래처의 미지급잔액을 입력하여 기존의 거래처별 정산금액을 맞출 수 있습니다. 입력할 미지급잔액이 없다면, 미지급잔액 기준일자를 설정할 필요가 없습니다.</li>
+			<li>미지급잔액 기준일자는 설정하는 해당일 이전날짜로만 등록 가능하며, <span class="red">등록 후 수정 할 수 없습니다.</span></li>
+			<li>미지급잔액 입력 : 재고기초 > <span class="click-lay" onclick="window.open('../scm_basic/trader');">거래처</span> ← 신규 등록</li>
+		</ul>
+	</div>
+</form>
+
+{ #layout_footer }

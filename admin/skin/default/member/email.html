@@ -1,0 +1,298 @@
+{ #layout_header }
+
+<script type="text/javascript">
+	$(document).ready(function() {
+		//
+		$(".selectMail").live("click",function(){
+			//var id = $(this).parent().parent().find(".title").html();
+			$("input[name='mail_form']").val($(this).val());
+			getMailForm($(this).val());
+		});
+
+		$("input[name='mail']").val(['join']);
+		$("input[name='mail_form']").val(["join"]);
+		getMailForm('join');
+
+		$("#btn_replace").bind("click",function(event){
+			var mode	= $('input[name="mail_form"]').val();
+			$.get('../member/replace_pop?mode=' + mode, function(data) {
+				$('#replace_pop').html(data);
+				openDialog("사용 가능한 치환코드", "replace_pop", {"width":"450","height":"500"});
+			});
+		});
+
+		// EMAIL
+		$("#email_form").click(function(){
+			<!--{? !auth_send }-->
+			alert("권한이 없습니다.");
+			return;
+			<!--{ / }-->
+			var screenWidth;
+			var screenHeight;
+
+			screenWidth = screen.width;
+			screenHeight = screen.height;
+
+			if(screenWidth > 1250) screenWidth = "1250";
+			if(screenHeight > 1024) screenHeight = "1024";
+
+
+			window.open('../batch/email_form',"send_email","menubar=no, toolbar=no, location=yes, status=no, resizble=yes, scrollbars=yes,width=" + screenWidth + ", height=" + screenHeight);
+		});
+
+		// SMS
+		$("#sms_form").click(function(){
+			<!--{? !auth_send }-->
+			alert("권한이 없습니다.");
+			return;
+			<!--{ : }-->
+			var screenWidth;
+			var screenHeight;
+
+			screenWidth = screen.width;
+			screenHeight = screen.height;
+
+			if(screenWidth > 1250) screenWidth = "1250";
+			if(screenHeight > 1024) screenHeight = "1024";
+
+
+			window.open('../batch/sms_form',"sms_form","menubar=no, toolbar=no, location=yes, status=no, resizble=yes, scrollbars=yes,width=" + screenWidth + ", height=" + screenHeight);
+			<!--{ / }-->
+		});
+
+		// EMONEY
+		$("#emoney_form").click(function(){
+			<!--{? !auth_promotion }-->
+			alert("권한이 없습니다.");
+			return;
+			<!--{ : }-->
+			var screenWidth;
+			var screenHeight;
+
+			screenWidth = screen.width;
+			screenHeight = screen.height;
+
+			if(screenWidth > 1250) screenWidth = "1250";
+			if(screenHeight > 1024) screenHeight = "1024";
+
+
+			window.open('../batch/emoney_form',"emoney_form","menubar=no, toolbar=no, location=yes, status=no, resizble=yes, scrollbars=yes,width=" + screenWidth + ", height=" + screenHeight);
+			<!--{ / }-->
+
+		});
+
+		// POINT
+		$("#point_form").click(function(){
+			<!--{? !auth_promotion }-->
+			alert("권한이 없습니다.");
+			return;
+			<!--{ : }-->
+			var screenWidth;
+			var screenHeight;
+
+			screenWidth = screen.width;
+			screenHeight = screen.height;
+
+			if(screenWidth > 1250) screenWidth = "1250";
+			if(screenHeight > 1024) screenHeight = "1024";
+
+
+			window.open('../batch/point_form',"point_form","menubar=no, toolbar=no, location=yes, status=no, resizble=yes, scrollbars=yes,width=" + screenWidth + ", height=" + screenHeight);
+			<!--{ / }-->
+		});
+	});
+	function essential_func(e){
+		if(!$(e).is(':checked')){
+			ess_txt = '비밀번호';
+			if($(e).prop('name') == 'findid_user_yn') ess_txt = '아이디';
+			$('.ess_txt').text(ess_txt);
+			$('.essential_ck').removeClass('essential_ck');
+			$(e).prop('checked',true).addClass('essential_ck');
+			openDialog('알림', 'essential', {'width':430,'height':190});
+		}
+	}
+
+	function getMailForm(id) {
+		$.get('../member_process/getmail?id='+id, function(response) {
+			var data = eval(response)[0];
+			//alert(data);
+			$("#title").val(data.title);
+			Editor.switchEditor($("#contents").data("initializedId"));
+			Editor.modify({"content" : data.contents});
+			$("#email_chk").html(data.html);
+		});
+	}
+
+	function dialog_linkage_sms_mail_info(){
+		openDialog('외부 판매마켓 주문 문자/이메일 발송','linkage_sms_mail_info', {'width':772,'height':185});
+	}
+</script>
+<script type="text/javascript" src="/app/javascript/plugin/editor/js/editor_loader.js"></script>
+<script type="text/javascript" src="/app/javascript/plugin/editor/js/daum_editor_loader.js"></script>
+
+<form name="memberForm" id="memberForm" method="post" target="actionFrame" action="../member_process/email">
+<input type="hidden" name="mail_form" />
+
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar">
+
+		<ul class="page-buttons-left" style="z-index:1;">
+			<li><span class="btn large orange"><button type="button" id="email_form">이메일 수동발송</button></span></li>
+			<li><span class="btn large orange"><button type="button" id="sms_form">SMS 수동발송</button></span></li>
+			<li><span class="btn large orange"><button type="button" id="emoney_form">적립금</button></span></li>
+			<li>
+				<!--{ ? serviceLimit('H_FR') }-->
+				<span class="btn large {=serviceLimit('C1')}
+				"><button type="button" onclick="{=serviceLimit('A1')}">포인트</button></span></li>
+				<!--{ : }-->
+				<span class="btn large orange"><button type="button" id="point_form">포인트</button></span></li>
+				<!--{ / }-->
+		</ul>
+
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2>이메일 발송 관리</h2>
+		</div>
+
+		<!-- 좌측 버튼 -->
+		<ul class="page-buttons-left">
+			<!--
+			<li><span class="btn large icon"><button><span class="arrowleft"></span>이동버튼</button></span></li>
+			<li><span class="btn large icon"><button><span class="arrowleft"></span>이동버튼</button></span></li>
+			-->
+		</ul>
+
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right">
+			<li><span class="btn large black"><button type="submit" onclick="submitEditorForm(document.memberForm)">저장하기<span class="arrowright"></span></button></span></li>
+		</ul>
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+<!-- 상단 단계 링크 : 시작 -->
+<div class="left" id="rn_join">
+	<br style="line-height:20px;" />
+
+	<div style="position:absolute;">
+		<table cellpadding="0" cellspacing="0">
+			<tr>
+				<td class="ctab-on t1"><span class="hand" onclick="location.href='email';">이메일 자동발송</span></td>
+				<td class="ctab t2"><span class="hand" onclick="location.href='email_history';">이메일 발송내역</span></td>
+			</tr>
+		</table>
+	</div>
+	<table height="32" width="100%" cellpadding="0" cellspacing="0" style="border-bottom:1px solid #d6d6d6;">
+		<tr>
+			<td align="center"></td>
+		</tr>
+	</table>
+</div>
+<!-- 상단 단계 링크 : 끝 -->
+
+<br class="table-gap" />
+
+<!-- 서브 레이아웃 영역 : 시작 -->
+
+<table style="margin:auto;">
+	<tbody>
+		<tr>
+			<td><img src="/admin/skin/default/images/common/icon_setting_now.gif" align="absmiddle" hspace="5"></td>
+			<td>
+				<span class="bold fx16">안내 언어 설정 : </span>
+				<span class="bold fx16 blue" id="now_operating">
+					{this_admin_env.lang}
+				</span>&nbsp;
+				<a href="/admin/setting/multi_basic?no={this_admin_env.env_seq}" target="_blank">
+					<span class="btn medium black" style="display:inline-block; margin-top:-5px;" id="goodscontentsbtn"><button type="button"> 설정</button></span>
+				</a>
+			</td>
+		</tr>
+	</tbody>
+</table>
+
+<table cellpadding="0" cellspacing="0" border="0">
+	<tr>
+		<td>
+		<div class="item-title">
+		이메일 자동발송 <span class="helpicon" title="각 상황이 일어나면 설정된 이메일이 자동으로 발송됩니다."></span>
+		</div>
+		</td>
+		<td class="pdl10" style="vertical-align:bottom;"></td>
+	</tr>
+</table>
+
+<div class="clearbox">
+	<table class="info-table-style" style="width:100%">
+		<!-- { @ loop } -->
+		<tr>
+			<!-- { ? .index_ == 0 } -->
+			<th class="its-th-align center" width="10%" rowspan="{=count(group_name)}">이메일 선택</th>
+			<!-- { / } -->
+			<th class="its-th-align center" width="10%">{group_name[.key_]}</th>
+			<!-- { @ .list } -->
+			<td class="its-td-align left pdl5" {?..index_>0}style="border-left:none;"{/} {?..col>0}colspan="{..col}"{/}>
+				<label><input type="radio" name="mail" class="selectMail" value="{..name}"> {..text}</label>
+			</td>
+			<!-- { / } -->
+		</tr>
+		<!-- { / } -->
+	</table>
+</div>
+<br style="line-height:16px;" />
+
+<div class="clearbox">
+	<table class="info-table-style" style="width:100%">
+		<colgroup>
+			<col width="10%" />
+			<col />
+		</colgroup>
+		<tbody>
+		<tr>
+			<th class="its-th-align center">보내는 메일</th>
+			<td class="its-td-align left"  style="padding-left:10px;" style="padding-left:10px;">
+				{email}
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th-align center">발송대상</th>
+			<td class="its-td-align left"  style="padding-left:10px;" style="padding-left:10px;">
+				<span id="email_chk"></span>
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th-align center">제목</th>
+			<td class="its-td-align left"  style="padding-left:10px;" style="padding-left:10px;">
+				<input type="text" name="title" id="title" value="" size="100"/>
+				<span class="btn small cyanblue valign-middle"><input type="button" id="btn_replace" value="사용 가능한 치환코드" /></span>
+			</td>
+		</tr>
+		<tr>
+			<th class="its-th-align center">내용</th>
+			<td class="its-td-align left"  style="padding-left:10px;" style="padding-left:10px;">
+				<textarea name="contents" id="contents" class="daumeditor"></textarea>
+			</td>
+		</tr>
+		</tbody>
+	</table>
+</div>
+</form>
+<div id="replace_pop" class="hide"></div>
+
+<div id="linkage_sms_mail_info" class="hide">
+	{#linkage_sms_mail_info}
+</div>
+
+<div id="essential" class="hide">
+	<ul>
+		<li>해제를 하시면 회원에게 이메일로 <span class="ess_txt">아이디</span>를 전송하지 못합니다.</li>
+		<li>해제하시려면 '확인'을 취소 하시려면 '취소'를 클릭해 주세요</li>
+	</ul>
+	<div class="center mt20">
+		<span class="btn large cyanblue"><input type="button" onclick="$('.essential_ck').prop('checked',false);$('#essential').dialog('close')" value="해제"></span>
+		<span class="btn large gray"><input type="button" onclick="$('#essential').dialog('close')" value="취소"></span>
+	</div>
+</div>
+
+{ #layout_footer }

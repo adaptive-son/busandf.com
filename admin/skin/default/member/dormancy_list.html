@@ -1,0 +1,67 @@
+<div class="clearbox">
+	<ul class="left-btns">
+		<li><div class="left-btns-txt">검색 <b>{=number_format(sc.searchcount)}</b> 개 / 총 <b>{=number_format(sc.totalcount)}</b> 개</div></li>
+	</ul>
+	<ul class="right-btns">
+		<li>
+			<select  class="custom-select-box-multi" name="perpage" id="display_quantity">
+				<option id="dp_qty10" value="10" {? sc.perpage == 10 } selected{/} >10개씩</option>
+				<option id="dp_qty50" value="50" {? sc.perpage == 50 } selected{/} >50개씩</option>
+				<option id="dp_qty100" value="100" {? sc.perpage == 100 } selected{/} >100개씩</option>
+				<option id="dp_qty200" value="200" {? sc.perpage == 200 } selected{/} >200개씩</option>
+			</select>
+		</li>
+	</ul>
+</div>
+
+<!-- 주문리스트 테이블 : 시작 -->
+<table class="list-table-style" cellspacing="0">
+	<!-- 테이블 헤더 : 시작 -->
+	<colgroup>
+		<col width="5%" /><col/><col/><col/>
+	</colgroup>
+	<thead class="lth">
+	<tr>
+		<th>번호</th>
+		<th>날짜</th>
+		<th>구분</th>
+		<th>아이디</th>
+	</tr>
+	</thead>
+	<!-- 테이블 헤더 : 끝 -->
+
+	<!-- 리스트 : 시작 -->
+	<tbody class="ltb otb" >
+{? loop }
+	{@ loop }
+		<!-- 리스트타이틀(주문상태 및 버튼) : 시작 -->
+		<tr class="list-row">
+			<td class="ctd">{.log_seq}</td>
+			<td class="ctd">{.log_date}</td>
+			<td class="ctd">{?.log_type == 'on'}<font color='red'>휴면</font>{:}<font color='green'>해제</font>{/}</td>
+			<td class="ctd">{.userid}</td>
+		</tr>
+		<!-- 리스트데이터 : 끝 -->
+	{ / }
+{ : }
+		<!-- 리스트타이틀(주문상태 및 버튼) : 시작 -->
+		<tr class="list-row">
+			<td align="center" colspan="4">
+				{ ? search_text }
+					'{search_text}' 검색된 회원이 없습니다.
+				{:}
+					등록된 회원이 없습니다.
+				{/}
+			</td>
+		</tr>
+		<!-- 리스트데이터 : 끝 -->
+{ / }
+	</tbody>
+	<!-- 리스트 : 끝 -->
+
+</table>
+<!-- 주문리스트 테이블 : 끝 -->
+
+<div id="sendPopup" class="hide"></div>
+<div id="emoneyPopup" class="hide"></div>
+<div id="download_list_setting" class="hide"></div>

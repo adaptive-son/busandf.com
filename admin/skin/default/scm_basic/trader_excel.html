@@ -1,0 +1,75 @@
+{ #layout_header }
+<script type="text/javascript" src="/app/javascript/js/scm.common.js"></script>
+<style type="text/css">
+.upload-form	{ margin-bottom:30px; }
+.upload-form .notice {color:red;margin-top:5px;margin-left:35px;}
+.input-upload {margin-top:10px;margin-left:35px;}
+.upload-notice {margin-top:20px;width:100%;}
+.excel-upload-table { width:100%;border-top:1px solid #dadada;border-left:1px solid #dadada; }
+.excel-upload-table th {border-bottom:1px solid #dadada;border-right:1px solid #dadada; background-color:#f1f1f1;height:28px;line-height:28px;text-align:center;padding:0 5px;} 
+.excel-upload-table td {border-bottom:1px solid #dadada;border-right:1px solid #dadada;background-color:#ffffff; height:25px;line-height:25px;text-align:left;padding-left:5px;}
+div.depth2 {margin-left:15px;}
+div.depth3 {margin-left:25px;}
+</style>
+
+<form name="" method="post" action="../scm_process/trader_excel_upload" enctype="multipart/form-data" target="actionFrame">
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar">
+
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2>일괄 거래처 등록/수정</h2>
+		</div>
+
+		<!-- 좌측 버튼 -->
+		<ul class="page-buttons-left">
+			<li><span class="btn large"><button type="button" onclick="location.href='trader';">거래처리스트</button></span></li>
+		</ul>
+
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right">
+			<li><span class="btn large black"><button type="submit">업로드</button></span></li>
+		</ul>
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+<div class="upload-form">
+	<div class="item-title">.xls 형식으로 저장된 파일 업로드 → 거래처 일괄 등록/수정</div>
+	<div class="input-upload"><input type="file" name="excel_file[]" id="excel_file" style="height:20px;" /></div>
+	<div class="notice">[주의] <b>'Excel 97 - 2003 통합 문서'</b>로 저장하셔야 합니다.</div>
+</div>
+
+<div class="upload-notice">
+	<div class="item-title red">업로드 주의사항!  반드시 정독하시고 숙지해 주세요.</div>
+	<table class="excel-upload-table" cellpadding="0" cellspacing="0" border="0">
+	<colgroup>
+		<col />
+	</colgroup>
+	<tbody>
+	<tr>
+		<td>
+			<div>1. 다운로드 받은 엑셀 파일의 열 이름을 변경하지 마십시오.</div>
+			<br style="line-height:20px;" />
+
+			<div>2. 거래처 추가</div>
+			<div class="depth2">- 코드가 없으면 거래처가 추가됩니다.</div>
+			<div class="depth2">- 단, 중복된 아이디 또는 비밀번호가 없으면 추가되지 않습니다.</div>
+			<div class="depth2">- 구분은 매입으로 자동 반영됩니다. </div>
+			<div class="depth2">- 통화 및 상태를 미입력 시  통화는 KRW, 상태는 거래중으로 자동 반영됩니다.</div>
+			<div class="depth2">- 미지급잔액 입력을 위한 기준일자는 재고기초 > 기초정보에서 설정하셔야 합니다.</div>
+			<div class="depth2">- 미지급잔액은 기준일자가 있을 경우만 입력된 금액이 반영되며 통화는 거래처의 통화입니다.</div>
+ 			<br style="line-height:20px;" />
+
+			<div>3. 거래처 수정</div>
+			<div class="depth2">- 코드가 있으면 거래처가 수정됩니다.</div>
+			<div class="depth2">- 아이디, 거래/정산 통화, 구분은 수정되지 않습니다.</div>
+			<br style="line-height:20px;" />
+		</td>
+	</tr>
+	</tbody>
+	</table>
+</div>
+</form>
+{ #layout_footer }

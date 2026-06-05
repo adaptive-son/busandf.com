@@ -1,0 +1,106 @@
+{ #common_html_header }
+<style type="text/css">
+.simpledata-table-style .toptitle { text-align:center; font-weight:bold; background-color:#eee; }
+.simpledata-table-style .subtit { text-align:center; font-weight:bold; background-color:#FDEADA; }
+.ledger-main-table { margin-left:5px; }
+#select_trader_lay .page-html-lay {width:100%;text-align:center;margin:10px 0;}
+#select_trader_lay .page-html-lay span {cursor:pointer;margin:0 5px;color:#000;}
+#select_trader_lay .page-html-lay span:hover {text-decoration:underline;color:#0276df;}
+#select_trader_lay .page-html-lay span.current:hover {text-decoration:none;color:#000;}
+.ledger-main-table table td { font-size:11px;word-break:break-all; }
+.ledger-main-table table tbody .sel { background:#FDEADA; }
+.ledger-main-table table tfoot td { }
+div.top_btn {position:fixed;top:0;left:0;width:100%;background-color:#fff;text-align:right;border:1px solid #6c6c6c;padding:5px 0;}
+</style>
+<div class="top_btn unprints">
+	<span class="btn large cyanblue" style="margin-right:20px;"><button type="button" onclick="thisPagePrint();" style="padding:0 40px;">인쇄</button></span>
+</div>
+<br class="unprints" style="line-height:50px;" />
+
+<table class="simpledata-table-style" width="100%" cellspacing="0" border="0">
+<thead class="lth">
+<tr>
+	<td class="toptitle" rowspan="2">상품</td>
+	<td class="toptitle" rowspan="2">옵션</td>
+	<td class="toptitle" colspan="3">전기(월)재고</td>
+	<td class="toptitle" colspan="3">당기(월)입고(반출)</td>
+	<td class="toptitle" colspan="3">당기(월)출고(반입)</td>
+	<td class="toptitle" colspan="3">당기(월)재고</td>
+</tr>
+<tr>
+	<!--전기(월)재고-->
+	<td class="toptitle col_td_ea">수량</td>
+	<td class="toptitle col_td">단가</td>
+	<td class="toptitle col_td_sum">금액</td>
+	<!--당기(월)입고-->
+	<td class="toptitle col_td_ea">수량</td>
+	<td class="toptitle col_td">단가</td>
+	<td class="toptitle col_td_sum">금액</td>
+	<!--당기(월)출고-->
+	<td class="toptitle col_td_ea">수량</td>
+	<td class="toptitle col_td">단가</td>
+	<td class="toptitle col_td_sum">금액</td>
+	<!--당기(월)재고-->
+	<td class="toptitle col_td_ea">수량</td>
+	<td class="toptitle col_td">단가</td>
+	<td class="toptitle col_td_sum">금액</td>
+</tr>
+</thead>
+<tbody class="ltb scm-ajax-list">
+<!--{ @ loop }-->
+<tr class="list-row" style="height:45px;">
+	<td align="left">{.goods_name}</td>
+	<td align="left">{.option_name}</td>
+
+	<td align="right" class="col_td_ea">{=number_format(.pre_ea)}</td>
+	<td align="right" class="col_td">{=number_format(.pre_supply_price, 1)}</td>
+	<td align="right" class="col_td_sum">{=number_format(.pre_price)}</td>
+
+	<td align="right" class="col_td_ea">{=number_format(.in_ea)}</td>
+	<td align="right" class="col_td">{=number_format(.in_supply_price, 1)}</td>
+	<td align="right" class="col_td_sum">{=number_format(.in_price)}</td>
+
+	<td align="right" class="col_td_ea">{=number_format(.out_ea)}</td>
+	<td align="right" class="col_td">{=number_format(.out_supply_price, 1)}</td>
+	<td align="right" class="col_td_sum">{=number_format(.out_price)}</td>
+
+	<td align="right" class="col_td_ea">{=number_format(.cur_ea)}</td>
+	<td align="right" class="col_td">{=number_format(.cur_supply_price, 1)}</td>
+	<td align="right" class="col_td_sum">{=number_format(.cur_price)}</td>
+</tr>
+<!--{ : }-->
+<tr class="list-row" style="height:50px;">
+	<td align="center" colspan="18" id="nodata">
+		검색된 재고수불부가 없습니다.
+	</td>
+</tr>
+<!--{ / }-->
+</tbody>
+</table>
+<script type='text/javascript'>
+//출력
+function thisPagePrint(){
+	if (navigator.userAgent.toLowerCase().indexOf("chrome") != -1) onStartPrint();
+	window.print();
+	if (navigator.userAgent.toLowerCase().indexOf("chrome") != -1) onEndPrint();
+}
+
+function onStartPrint(){
+	$('.unprints').hide();
+}
+
+function onEndPrint(){
+	$('.unprints').show();
+}	
+
+if (navigator.userAgent.toLowerCase().indexOf("chrome") == -1) {
+	//프린트 전후 처리
+	window.onbeforeprint = function(){
+		onStartPrint();
+	};
+	window.onafterprint = function(){
+		onEndPrint();
+	};
+}	
+</script>
+{ #common_html_footer }

@@ -1,0 +1,810 @@
+<script type="text/javascript" src="/app/javascript/js/punycode.min.js"></script>
+<script type="text/javascript">
+$(function(){
+	
+	var pagemode = $("#pagemode").val();
+	
+	//페이스북 설정
+	$(".use_f").click(function(){
+		if( $(this).is(':checked') ) {
+			$(".use_f").attr("checked",true);
+			$("#use_f").val(1);
+		}else{
+			$(".use_f").attr("checked",false);
+			$("#use_f").val('');
+		}
+	});
+	$("#facebookbtn").click(function(){
+		if( $("#use_f_lay").is(':checked') ) {
+			if( !$("#key_f_lay").val() ) {
+				alert('페이스북의 [API Key] 값을 정확히 입력해 주세요.');
+				return false;
+			}
+
+			if( $("#key_f_lay").val() == "455616624457601" ) {
+				alert('페이스북의 [API Key] 값을 정확히 입력해 주세요.(기본앱불가)');
+				return false;
+			}
+
+			if( !$("#secret_f_lay").val() ) {
+				alert('페이스북의 [API Secret] 설정값을 정확히 입력해 주세요.');
+				return false;
+			}
+			if( $("#secret_f_lay").val() == "a6c595c16e08c17802ab4e4d8ac0e70b" ) {
+				alert('페이스북의 [API Secret] 설정값을 정확히 입력해 주세요.(기본앱불가)');
+				return false;
+			}
+
+			if( !$("#name_f_lay").val() ) {
+				alert('페이스북의 [API Name] 설정값을 정확히 입력해 주세요.');
+				return false;
+			}
+
+			if( $("#name_f_lay").val() == "fammerce_plus" ) {
+				alert('페이스북의 [API Name] 설정값을 정확히 입력해 주세요.(기본앱불가)');
+				return false;
+			}
+
+			$(".use_f").attr("checked",true);
+			$("#use_f").val(1);
+		}else{
+			$(".use_f").attr("checked",true);
+			$("#use_f").val('');
+		}
+	
+		var submit_use='y';
+		{? sns.use_f == 1 &&  sns.total_f > 0 }
+		if( !$("#use_f_lay").is(':checked') ) {
+			if(confirm("페이스북 계정으로 쇼핑몰을 이용중인 회원이 {=number_format(sns.total_f)}명 있습니다.\n페이스북 SNS계정을 사용하지 않을 경우 {=number_format(sns.total_f)}명의 회원이 \n페이스북 SNS계정으로 로그인을 하지 못하게 됩니다.\n위와 같은 문제가 발생하더라도 계속 진행하시겠습니까?")){
+				submit_use = 'y';
+				$("#use_f_lay").attr("checked",true);
+			}else{
+				submit_use = 'n';
+			}
+		}
+		{/}
+
+		if(submit_use == 'y'){
+
+			$("#key_f").val($("#key_f_lay").val());
+			$("#secret_f").val($("#secret_f_lay").val());
+			$("#name_f").val($("#name_f_lay").val());
+			{? sns.sns_req_type && sns.sns_req_type != 'FREE' }
+				$("#sns_req_type").val("{sns.sns_req_type}");
+			{:}
+				$("#sns_req_type").val("BIZPLUS");
+			{/}
+			
+
+			if(pagemode == "joinform"){
+				$("#memberForm").submit();
+				$("#snsdiv_f").dialog('close').remove();
+				if($("#facebookguide_cont").css("display") == "block") $("#facebookguide_cont").dialog('close').remove();
+			}else{
+				var data = $("#snsjoinRegist").serialize();
+				$.ajax({
+					'url' : '../member_process/joinform_sns_update',
+					'type' : 'post',
+					'data': data,
+					'dataType': 'json',
+					'success': function(res) {
+						if(res.result == true){
+							snsDisplayfnc('f','facebook','up');
+							$("#snsdiv_f").dialog('close');
+							if($("#facebookguide_cont").css("display") == "block") $("#facebookguide_cont").dialog('close');
+						}
+					}
+					,'error': function(e){
+					}
+				});
+			}
+		}
+	});
+
+	//트위터 설정
+	$(".use_t").click(function(){
+		if( $(this).is(':checked') ) {
+			$(".use_t").attr("checked",true);
+			$("#use_t").val(1);
+		}else{
+			$(".use_t").attr("checked",false);
+			$("#use_t").val('');
+		}
+	});
+
+	$("#twitterbtn").click(function(){
+		if( $("#use_t_lay").is(':checked') ) {
+			if( !$("#key_t_lay").val() ){
+				alert('트위터의 [Consumer Key] 값을 정확히 입력해 주세요.');
+				return false;
+			}
+
+			if( $("#key_t_lay").val() == 'ifHWJYpPA2ZGYDrdc5wQ' ){
+				alert('트위터의 [Consumer Key] 값을 정확히 입력해 주세요.(기본앱불가)');
+				return false;
+			}
+
+			if( !$("#secret_t_lay").val() ){
+				alert('트위터의 [Consumer Secret] 설정값을 정확히 입력해 주세요.');
+				return false;
+			}
+			if( $("#secret_t_lay").val() == 'cH5gWafZTZjY553zTqZ2YEd4pRPCsKjeHkB8TLficwI' ){
+				alert('트위터의 [Consumer Secret] 설정값을 정확히 입력해 주세요.(기본앱불가)');
+				return false;
+			}
+
+			$(".use_t").attr("checked",true);
+			$("#use_t").val(1);
+		}else{
+			$(".use_t").attr("checked",false);
+			$("#use_t").val('');
+		}
+	
+		var submit_use='y';
+		{? sns.use_t == 1 &&  sns.total_t > 0 }
+		if( !$("#use_t_lay").is(':checked') ) {
+			if(confirm("트위터 계정으로 쇼핑몰을 이용중인 회원이 {=number_format(sns.total_t)}명 있습니다.\n트위터 SNS계정을 사용하지 않을 경우 {=number_format(sns.total_t)}명의 회원이 \n트위터 SNS계정으로 로그인을 하지 못하게 됩니다.\n위와 같은 문제가 발생하더라도 계속 진행하시겠습니까?")){
+				submit_use = 'y';
+				$("#use_t_lay").attr("checked",true);
+			}else{
+				submit_use = 'n';
+			}
+		}
+		{/}
+
+		if(submit_use == 'y'){
+
+			$("#key_t").val($("#key_t_lay").val());
+			$("#secret_t").val($("#secret_t_lay").val());
+
+			if(pagemode == "joinform"){
+				$("#memberForm").submit();
+				$("#snsdiv_t").dialog('close').remove();
+				if($("#twitterguide_cont").css("display") == "block") $("#twitterguide_cont").dialog('close').remove();
+			}else{
+				var data = $("#snsjoinRegist").serialize();
+				$.ajax({
+					'url' : '../member_process/joinform_sns_update',
+					'type' : 'post',
+					'data': data,
+					'dataType': 'json',
+					'success': function(res) {
+						if(res.result == true){
+							snsDisplayfnc('t','twitter','up');
+							$("#snsdiv_t").dialog('close');
+							if($("#twitterguide_cont").css("display") == "block") $("#twitterguide_cont").dialog('close');
+						}
+					}
+					,'error': function(e){
+					}
+				});
+			}
+		}
+	});	
+
+	$("#kakaobtn").click(function(){
+
+		if( $("#use_k_lay").is(':checked') == true) {
+			if( !$("#key_k_lay").val() ){
+				alert('카카오의 [Javascript Key] 값을 정확히 입력해 주세요.');
+				return false;
+			}
+			$("#use_k").val(1);
+		}else{
+			$("#use_k").val(0);
+		}
+
+		var submit_use='y';
+		{? sns.use_k == 1 &&  sns.total_k > 0 }
+		if( !$("#use_k_lay").is(':checked') ) {
+			if(confirm("카카오 계정으로 쇼핑몰을 이용중인 회원이 {=number_format(sns.total_k)}명 있습니다.\n카카오 SNS계정을 사용하지 않을 경우 {=number_format(sns.total_k)}명의 회원이 \n카카오 SNS계정으로 로그인을 하지 못하게 됩니다.\n위와 같은 문제가 발생하더라도 계속 진행하시겠습니까?")){
+				submit_use = 'y';
+				$("#use_k_lay").attr("checked",true);
+			}else{
+				submit_use = 'n';
+			}
+		}
+		{/}
+
+		if(submit_use == 'y'){
+
+			$("#key_k").val($("#key_k_lay").val());
+
+			if(pagemode == "joinform"){
+				$("#memberForm").submit();
+				$("#snsdiv_k").dialog('close').remove();
+				if($("#kakaoguide_cont").css("display") == "block") $("#kakaoguide_cont").dialog('close').remove();
+			}else{
+				var data = $("#snsjoinRegist").serialize();
+				$.ajax({
+					'url' : '../member_process/joinform_sns_update',
+					'type' : 'post',
+					'data': data,
+					'dataType': 'json',
+					'success': function(res) {
+						if(res.result == true){
+							$("#snsdiv_k").dialog('close');
+							if($("#kakaoguide_cont").css("display") == "block") $("#kakaoguide_cont").dialog('close');
+							snsDisplayKakao('up');
+						}
+					}
+					,'error': function(e){
+					}
+				});
+			}
+		}
+
+
+
+	});
+
+	$("#daumbtn").click(function(){
+
+		if( $("#use_d_lay").is(':checked') ) {
+			if( !$("#key_d_lay").val() ){
+				alert('다음의 [ClientID] 설정값을 정확히 입력해 주세요.');
+				return false;
+			}
+
+			if( !$("#secret_d_lay").val() ){
+				alert('다음의 [ClientSecret] 설정값을 정확히 입력해 주세요.');
+				return false;
+			}
+			$("#use_d").val(1);
+		}else{
+			$("#use_d").val('');
+		}
+
+
+		var submit_use='y';
+		{? sns.use_d == 1 &&  sns.total_d > 0 }
+		if( !$("#use_d_lay").is(':checked') ) {
+			if(confirm("다음(Daum) 계정으로 쇼핑몰을 이용중인 회원이 {=number_format(sns.total_d)}명 있습니다.\n다음(Daum) 계정을 사용하지 않을 경우 {=number_format(sns.total_d)}명의 회원이 \n다음(Daum) 계정으로 로그인을 하지 못하게 됩니다.\n위와 같은 문제가 발생하더라도 계속 진행하시겠습니까?")){
+				submit_use = 'y';
+				$("#use_d_lay").attr("checked",true);
+			}else{
+				submit_use = 'n';
+			}
+		}
+		{/}
+
+		if(submit_use == 'y'){
+
+			$("#key_d").val($("#key_d_lay").val());
+			$("#secret_d").val($("#secret_d_lay").val());
+
+			if(pagemode == "joinform"){
+				$("#memberForm").submit();
+				$("#snsdiv_d").dialog('close').remove();
+				if($("#daumguide_cont").css("display") == "block") $("#daumguide_cont").dialog('close').remove();
+			}else{
+				var data = $("#snsjoinRegist").serialize();
+				$.ajax({
+					'url' : '../member_process/joinform_sns_update',
+					'type' : 'post',
+					'data': data,
+					'dataType': 'json',
+					'success': function(res) {
+						if(res.result == true){
+							snsDisplayfnc('d','daum','up');//snsDisplayDaum('up');
+							$("#snsdiv_d").dialog('close');
+							if($("#daumguide_cont").css("display") == "block") $("#daumguide_cont").dialog('close');
+						}
+					}
+					,'error': function(e){}
+				});
+			}
+		}
+	});
+
+	$("#instagrambtn").click(function(){
+
+		if( $("#use_i_lay").is(':checked') ) {
+			if( !$("#key_i_lay").val() ){
+				alert('인스타그램의 [CLIENT ID] 설정값을 정확히 입력해 주세요.');
+				return false;
+			}
+
+			if( !$("#secret_i_lay").val() ){
+				alert('인스타그램의 [CLIENT SECRET] 설정값을 정확히 입력해 주세요.');
+				return false;
+			}
+			$("#use_i").val(1);
+		}else{
+			$("#use_i").val('');
+		}
+
+		var submit_use='y';
+		{? sns.use_i == 1 &&  sns.total_i > 0 }
+		if( !$("#use_i_lay").is(':checked') ) {
+			if(confirm("인스타그램 계정으로 쇼핑몰을 이용중인 회원이 {=number_format(sns.total_i)}명 있습니다.\n인스타그램 계정을 사용하지 않을 경우 {=number_format(sns.total_i)}명의 회원이 \n인스타그램 계정으로 로그인을 하지 못하게 됩니다.\n위와 같은 문제가 발생하더라도 계속 진행하시겠습니까?")){
+				submit_use = 'y';
+				$("#use_i_lay").attr("checked",true);
+			}else{
+				submit_use = 'n';
+			}
+		}
+		{/}
+			
+		$("#key_i").val($("#key_i_lay").val());
+		$("#secret_i").val($("#secret_i_lay").val());
+		$("#redirect_i").val($("#redirect_i_lay").val());
+		$("#accesstoken_i").val($("#accesstoken_i_lay").val());
+
+		if(pagemode == "joinform"){				
+			$("#memberForm").submit();
+			$("#snsdiv_i").dialog('close').remove();
+			if($("#daumguide_cont").css("display") == "block") $("#daumguide_cont").dialog('close').remove();
+		}else{
+			var data = $("#snsjoinRegist").serialize();				
+			$.ajax({
+				'url' : '../member_process/joinform_sns_update',
+				'type' : 'post',
+				'data': data,
+				'dataType': 'json',
+				'success': function(res) {
+					if(res.result == true){
+						snsDisplayfnc('d','daum','up');
+					}
+				}
+				,'error': function(e){}
+			});
+		}
+	});
+	$(".btn_sns_guide").click(function(){
+
+		var gubun = $(this).attr("gubun");
+		switch(gubun){
+			case "facebook":
+				get_sns_guide_ajax(gubun,"{=sns.facebook_logo} 페이스북 앱키(App ID) 발급 방법 안내","facebookguide_cont",1000,550);
+			break;
+			case "twitter":
+				openDialog("{=sns.twitter_logo} 트위터 Consumer Key 발급 방법 안내", "twitterguide_cont", {"width":"1000","height":"550","show" : "fade","hide" : "fade","modal":false});
+			break;
+			case "cyworld":
+				openDialog("{=sns.cyworld_logo} 싸이월드 Consumer Key 발급 방법 안내", "cyworldguide_cont", {"width":"730","height":"550","show" : "fade","hide" : "fade","modal":false});
+			break;
+			case "kakao":
+				openDialog("{=sns.kakako_logo} 카카오 앱키(App Key) 발급 방법 안내", "kakaoguide_cont", {"width":"730","height":"550","show" : "fade","hide" : "fade","modal":false});
+			break;
+			case "daum":
+				openDialog("{=sns.daum_logo} 다음 Consumer Key 발급 방법 안내", "daumguide_cont", {"width":"1000","height":"550","show" : "fade","hide" : "fade","modal":false});
+			break;
+			case "instagram":
+				get_sns_guide_ajax(gubun,"{=sns.instagram_logo} 인스타그램 앱키(Client ID) 발급 방법 안내","instagramguide_cont",1000,550);
+			break;
+		}
+
+	});
+
+	$(".punycode_helper").click(function(){
+
+		var gubun = $(this).attr("gubun");
+		switch(gubun){
+			case "facebook":
+				$('.sns_name_set').html('페이스북');
+			break;
+			case "twitter":
+				$('.sns_name_set').html('트위터');
+			break;
+			case "cyworld":
+				$('.sns_name_set').html('싸이월드');
+			break;
+			case "kakao":
+				$('.sns_name_set').html('카카오');
+			break;
+			case "daum":
+				$('.sns_name_set').html('다음');
+			break;
+		}
+
+		openDialog("발급 시 주의사항 - 한글도메인 변환하기", "to_punycode_cont", {"width":"660","height":"270","show" : "fade","hide" : "fade","modal":false});
+
+	});
+
+	$("#punycode_encode").click(function(){
+		var unicode_domain	= $.trim($("#unicode_domain_lay").val());
+		if(unicode_domain.indexOf('http://') > -1){
+			unicode_domain	= unicode_domain.replace('http://', '');
+		}
+
+		$("#unicode_domain_lay").val(unicode_domain);
+
+		if(unicode_domain.length < 4){
+			alert('한글도메인을 정확히 입력해 주세요.');
+			$("#unicode_domain_lay").focus();
+			return;
+		}
+
+		var punycode_domain	= punycode.toASCII(unicode_domain);
+		$(".punycode_domain_lay").html(punycode_domain);
+		$("#puny_domain").val(punycode_domain);
+		$("#uni_domain").val(unicode_domain);
+	});
+
+});
+
+function go_access_token(){	
+	$.getJSON('/admin/setting/instargram_ajax', function(data){
+		if(!data.key_i || !data.secret_i){
+			alert('CLIENT ID, CLIENT SECRET를 먼저 저장해주세요.');
+			return false;
+		}		
+		var sUri	= 'https://api.instagram.com/oauth/authorize/?response_type=code';	
+		sUri		+= '&client_id=' + data.key_i;
+		sUri		+= '&redirect_uri=' + data.redirect_i;
+		var instargramWin = window.open(sUri, "instargramPopup", "toolbar=no,scrollbars=no,resizable=no,top=500,left=500,width=800,height=600"); 
+	});	
+}
+</script>
+<!-- Domain Info -->
+<input type="hidden" name="puny_domain" id="puny_domain" value="{? sns.puny_domain }{sns.puny_domain}{:}{/}" >
+<input type="hidden" name="uni_domain" id="uni_domain" value="{? sns.uni_domain }{sns.uni_domain}{:}{/}" >
+
+{? sns.secret_n  && sns.key_n }
+<input type="hidden" name="secret_n" id="secret_n" value="{? sns.secret_n }{sns.secret_n}{:}{/}">
+<input type="hidden" name="key_n" id="key_n" value="{? sns.key_n }{sns.key_n}{:}{/}">
+{/}
+<input type="hidden" name="use_n" id="use_n"  value="{sns.use_n}" />
+<!-- 카카오 key -->
+<input type="hidden" name="key_k" id="key_k" value="{? sns.key_k }{sns.key_k}{:}{/}">
+<input type="hidden" name="use_k" id="use_k"  value="{sns.use_k}" />
+<!-- 다음 key -->
+<input type="hidden" name="key_d" id="key_d" value="{? sns.key_d }{sns.key_d}{:}{/}">
+<input type="hidden" name="secret_d" id="secret_d" value="{? sns.secret_d }{sns.secret_d}{:}{/}">
+<input type="hidden" name="use_d" id="use_d"  value="{sns.use_d}" />
+
+<!-- facebook key -->
+<input type="hidden" name="callbackurl_f"  id="callbackurl_f"  value="{? sns.callbackurl_f }{sns.callbackurl_f}{:}{config_system.subDomain}{/}" />
+<input type="hidden" name="key_f"  id="key_f"  value="{? sns.key_f }{sns.key_f}{:}{/}" />
+<input type="hidden" name="secret_f"  id="secret_f"  value="{? sns.secret_f }{sns.secret_f}{:}{/}" />
+<input type="hidden" name="name_f"  id="name_f"  value="{? sns.name_f }{sns.name_f}{:}{/}" /> 
+<input type="hidden" name="sns_req_type" id="sns_req_type"  value="{sns.sns_req_type}" />
+<input type="hidden" name="domain_f" id="domain_f"  value="{sns.domain_f}" /> 
+<input type="hidden" name="use_f" id="use_f"  value="{sns.use_f}" />
+
+<!-- twitter key -->
+<input type="hidden" name="key_t" id="key_t"value="{? sns.key_t }{sns.key_t}{:}{/}" />
+<input type="hidden" name="secret_t" id="secret_t" value="{? sns.secret_t }{sns.secret_t}{:}{/}" />
+<input type="hidden" name="use_t" id="use_t"  value="{sns.use_t}" />
+<!-- instagram key -->
+<input type="hidden" name="key_i" id="key_i" value="{? sns.key_i }{sns.key_i}{:}{/}">
+<input type="hidden" name="secret_i" id="secret_i" value="{? sns.secret_i }{sns.secret_i}{:}{/}">
+<input type="hidden" name="redirect_i" id="redirect_i" value="{? sns.redirect_i }{sns.redirect_i}{:}{/}">
+<input type="hidden" name="accesstoken_i" id="accesstoken_i" value="{? sns.accesstoken_i }{sns.accesstoken_i}{:}{/}">
+<input type="hidden" name="use_i" id="use_i"  value="{sns.use_i}" />
+
+<!-- 페이스북 설정 레이어 -->
+<div  id="snsdiv_f" class="hide" >
+	<div style="width:100%;height:50px;">
+		<div style="text-align:right;height:30px">
+			<span class="btn small orange" style="line-height:14px;">
+				<button type="button" mode=""  class="btn_sns_guide" gubun="facebook">발급 방법 안내 </button>
+				<button type="button" mode=""  class="punycode_helper" gubun="facebook">발급 시 주의사항 - 한글도메인 변환</button>
+			</span>
+		</div>
+		<div class="desc">페이스북 전용앱으로 회원가입과 로그인, 좋아요가 되는 쇼핑몰을 운영하고 싶으시면 ↓ 아래의 정보를 설정해 주십시오.</div>
+	</div>
+
+	<div style="padding-top:5px;">
+	<table width="100%" class="joinform-user-table info-table-style">
+		<col width="150" /><col width="" />
+		<tbody >
+			<tr >
+				<th class="its-th">APP ID</th>
+				<td class="its-td"><input type='text'  name="key_f_lay"  id="key_f_lay" value="{? sns.key_f != '455616624457601'  }{sns.key_f}{:}{/}"  style="width:95%"></td>
+			</tr>
+			<tr >
+				<th class="its-th">APP Secret</th>
+				<td class="its-td"><input type='text'  name="secret_f_lay"  id="secret_f_lay" value="{? sns.secret_f != 'a6c595c16e08c17802ab4e4d8ac0e70b'  }{sns.secret_f}{:}{/}" style="width:95%"></td>
+			</tr>
+			<tr >
+				<th class="its-th">APP Namespace</th>
+				<td class="its-td"><input type='text'  name="name_f_lay"  id="name_f_lay" value="{? sns.name_f != 'fammerce_plus' }{sns.name_f}{:}{/}" style="width:95%"></td>
+			</tr>
+			<tr >
+				<td class="its-td" colspan="2" ><label><input type="checkbox" name="use_f_lay"  id="use_f_lay"  value="1"  {? isdemo.isdemo } {isdemo.isdemodisabled} checked {:}{? sns.use_f }checked{ / } {/}   /> 사용하여 운영함</label></td>
+			</tr>
+		</tbody>
+	</table>
+	</div>
+	<div class="center" style="padding:10px;"><span class="btn large black"><button  type="button" {? isdemo.isdemo }  {isdemo.isdemojs1} {:} id="facebookbtn" {/} >적용하기</button></span></div>
+
+</div>
+<!-- 트위터 설정 레이어 -->
+<div  id="snsdiv_t" class="hide" >
+	<div style="width:100%;height:50px;">
+		<div style="text-align:right;height:30px">
+			<span class="btn small orange" style="line-height:14px;">
+				<button type="button" mode=""  class="btn_sns_guide" gubun="twitter">발급 방법 안내 </button>
+				<button type="button" mode=""  class="punycode_helper" gubun="twitter">발급 시 주의사항 - 한글도메인 변환</button>
+			</span>
+		</div>
+		<div class="desc">트위터로 회원가입과 로그인이 되는 쇼핑몰을 운영하고 싶으시면 ↓ 아래의 정보를 설정해 주십시오.</div>
+	</div>
+
+	<div style="padding-top:5px;">
+	<table width="100%" class="joinform-user-table info-table-style">
+		<col width="210" /><col width="" />
+		<tbody >
+			<tr >
+				<th class="its-th">Consumer Key(App ID)</th>
+				<td class="its-td"><input type='text'  name="key_t_lay"  id="key_t_lay" value="{? sns.key_t != 'ifHWJYpPA2ZGYDrdc5wQ' }{sns.key_t}{:}{/}"  style="width:95%"></td>
+			</tr>
+			<tr >
+				<th class="its-th">Consumer  Secret(App Secret)</th>
+				<td class="its-td"><input type='text'  name="secret_t_lay"  id="secret_t_lay" value="{? sns.secret_t != 'cH5gWafZTZjY553zTqZ2YEd4pRPCsKjeHkB8TLficwI' }{sns.secret_t}{:}{/}" style="width:95%"></td>
+			</tr>
+			<tr >
+				<td class="its-td" colspan="2" ><label><input type="checkbox" name="use_t_lay"  id="use_t_lay"  value="1"  {? isdemo.isdemo } {isdemo.isdemodisabled} checked {:}{? sns.use_t }checked{ / } {/}   /> 사용하여 운영함</label></td>
+			</tr>
+		</tbody>
+	</table>
+	</div>
+	<div class="center" style="padding:10px;"><span class="btn large black"><button  type="button" {? isdemo.isdemo }  {isdemo.isdemojs1} {:} id="twitterbtn" {/} >적용하기</button></span></div>
+
+</div>
+
+<!-- 페이스북 설정 가이드 -->
+<div id="facebookguide_cont" class="hide" style="margin-top:5px;;">
+</div>
+
+<!-- 트위터 설정 가이드 -->
+<div id="twitterguide_cont" class="hide" style="margin-top:5px;;">
+	<table width="100%" class="joinform-user-table info-table-style"  align="center">
+		<col width="150" /><col width="" />
+		<tbody>
+			<tr>
+				<th class="its-th">발급 방법 안내(<a href="https://apps.twitter.com/" target="_blank" ><span class="cyanblue"><u>https://apps.twitter.com/</u></span></a>)</th>
+			</tr>
+			<tr>
+				<td class="its-td center">
+				<img src="../images/sns/sns_tw_step.jpg" /> 
+				</td>
+			</tr>
+		</tbody>
+	</table>
+</div>
+
+<!-- 카카오 설정 -->
+<div  id="snsdiv_k" class="snsdiv_k hide" >
+
+	<div style="width:100%;height:50px;">
+		<div style="text-align:right;height:30px">
+			<span class="btn small orange" style="line-height:14px;">
+				<button type="button" mode=""  class="btn_sns_guide" gubun="kakao">발급 방법 안내 </button>
+				<button type="button" mode=""  class="punycode_helper" gubun="kakao">발급 시 주의사항 - 한글도메인 변환</button>
+			</span>
+		</div>
+		<div class="desc">카카오로 회원가입과 로그인이 되는 쇼핑몰을 운영하고 싶으시면 ↓ 아래의 정보를 설정해 주십시오.</div>
+	</div>
+
+	<div style="margin-top:5px;">
+	<table width="100%" class="joinform-user-table info-table-style">
+		<col width="150" /><col width="" />
+		<tbody >
+			<tr >
+				<th class="its-th">Javascript Key</th>
+				<td class="its-td"><input type='text'  name="key_k_lay"  id="key_k_lay" value="{? sns.key_k }{sns.key_k}{:}{/}"  style="width:95%"></td>
+			</tr>
+			<tr >
+				<td class="its-td" colspan="2" ><label><input type="checkbox" name="use_k_lay"  id="use_k_lay"  value="1"  {? isdemo.isdemo } {isdemo.isdemodisabled} checked {:}{? sns.use_k }checked{ / } {/}   /> 사용하여 운영함</label></td>
+			</tr>
+		</tbody>
+	</table>
+	
+	<div class="center" style="padding:10px;"><span class="btn large black"><button  type="button" {? isdemo.isdemo }  {isdemo.isdemojs1} {:} id="kakaobtn" {/} >적용하기</button></span></div>
+
+	</div>
+
+</div>
+
+<!-- 카카오 설정 가이드 -->
+<div id="kakaoguide_cont" style="margin-top:5px;display:none;">
+	<table width="100%" class="joinform-user-table info-table-style"  align="center">
+		<col width="150" /><col width="" />
+		<tbody>
+			<tr>
+				<th class="its-th">Kakao App Key 키 발급 방법 안내</th>
+			</tr>
+			<tr >
+				<td class="its-td"   align="left">
+				<ol style="padding:1px;">
+					<li style="padding-bottom:3px;">1. <a href="https://developers.kakao.com/apps" target="blank" >https://developers.kakao.com/apps</a> 접속한 후 하단의 <span class="bold">‘앱 개발 시작하기’</span> 버튼 클릭</li>
+					<li style="padding-bottom:3px;">2. 카카오계정으로 로그인</li>
+					<li style="padding-bottom:3px;">3. 앱 이름을 입력 후 ‘만들기’ 버튼 클릭
+					<br/>
+					<img src="../images/sns/kakao_1.JPG" >
+					</li>
+					<li style="padding-bottom:3px;">4. 해당 앱에 대한 키값이 발급되며 3번째 항목의 <span class="red">Javascript 키</span>값을 확인합니다.</li>
+					<li style="padding-bottom:3px;">5. 좌측 메뉴에서 설정 – 사용자관리 → 페이지 상단의 사용을 <img src="../images/sns/kakao_4.gif" style="vertical-align:text-bottom;"> 상태로 전환 및 저장</li>
+					<li style="padding-bottom:3px;">6. 좌측 메뉴에서 설정 – 일반 클릭 → 페이지 중간의 <img src="../images/sns/kakao_2.JPG" > 버튼 클릭</li>
+					<li style="padding-bottom:3px;">7. ‘웹’ 클릭 → <span class="red">사이트 도메인주소</span> 입력(사용하려는 모든 도메인 주소 입력)후 추가 클릭<br />
+						<div style="margin-left:15px;">								
+						<span style="color:blue;">※ 필독 : 도메인은 {? config_system.domain }http://{config_system.domain}, http://www.{config_system.domain}{:}http://{config_system.subDomain}, http://www.{config_system.subDomain}{/}
+						{? config_system.domain }, http://m.{config_system.domain}{:}http://m.{config_system.subDomain}{/} 등, 모바일 도메인과 www 포함한 것과 포함하지 않은 것 모두 입력
+						</div>
+						<img src="../images/sns/kakao_3.JPG" >
+					</li>
+					<li style="padding-bottom:3px;">8. 추가 버튼 클릭</li>
+					<li style="padding-bottom:3px;">9. 화면의 <span class="red">사이트 도메인주소</span>와 <span class="red">Javascript 키</span> 값을 확인 후
+						<br/> 
+					퍼스트몰 관리자페이지에 위의  API Javascript Key 를 입력 하세요.</li>
+				</td>
+			</tr>
+		</tbody>
+	</table>
+</div>
+
+<!-- 다음 설정 -->
+<div  id="snsdiv_d" class="snsdiv_d hide" >
+
+	<div style="width:100%;height:50px;">
+		<div style="text-align:right;height:30px">
+			<span class="btn small orange" style="line-height:14px;">
+				<button type="button" mode=""  class="btn_sns_guide" gubun="daum">발급 방법 안내 </button>
+				<button type="button" mode=""  class="punycode_helper" gubun="daum">발급 시 주의사항 - 한글도메인 변환</button>
+			</span>
+		</div>
+		<div class="desc">다음으로 회원가입과 로그인이 되는 쇼핑몰을 운영하고 싶으시면 ↓ 아래의 정보를 설정해 주십시오.</div>
+	</div>
+
+	<div style="margin-top:5px;">
+	<table width="100%" class="joinform-user-table info-table-style">
+		<col width="150" /><col width="" />
+		<tbody >
+			<tr >
+				<th class="its-th">ClientID</th>
+				<td class="its-td"><input type='text'  name="key_d_lay"  id="key_d_lay" value="{? sns.key_d }{sns.key_d}{:}{/}"  style="width:95%"></td>
+			</tr>
+			<tr >
+				<th class="its-th">ClientSecret</th>
+				<td class="its-td"><input type='text'  name="secret_d_lay"  id="secret_d_lay" value="{? sns.secret_d }{sns.secret_d}{:}{/}"style="width:95%"></td>
+			</tr>
+			<tr >
+				<td class="its-td" colspan="2" ><label><input type="checkbox" name="use_d_lay"  id="use_d_lay"  value="1"  {? isdemo.isdemo } {isdemo.isdemodisabled} checked {:}{? sns.use_d }checked{ / } {/}   /> 사용하여 운영함</label></td>
+			</tr>
+		</tbody>
+	</table>
+	
+	<div class="center" style="padding:10px;"><span class="btn large black"><button  type="button" {? isdemo.isdemo }  {isdemo.isdemojs1} {:} id="daumbtn" {/} >적용하기</button></span></div>
+
+	</div>
+
+</div>
+
+<!-- 다음 설정 가이드 -->
+<div id="daumguide_cont" style="margin-top:5px;display:none;">
+	<table width="100%" class="joinform-user-table info-table-style"  align="center">
+		<col width="150" /><col width="" />
+		<tbody>
+			<tr>
+				<th class="its-th">Client Key 키 발급 방법 안내</th>
+			</tr>
+			<tr >
+				<td class="its-td"   align="left">
+				<ol style="padding:10px;">
+					<li>1. <a href="http://developers.daum.net/console" target="_blank" ><u><span class="cyanblue">http://developers.daum.net/console</span></u></a> 방문</li>
+					<li style="margin-top:15px;">2. 좌측 상단의 <img src="../images/common/guide_api_btn_daum1.jpg" align="absmiddle" /> 클릭(다음 로그인 필요)</li>
+					<li style="margin-top:15px;">3. 앱 이름: 내용 입력 > 완료 클릭
+						<br />
+						<img src="../images/common/guide_api_daum2.jpg" />
+					</li>
+					<li style="margin-top:15px;">4. API 키 > Oauth <img src="../images/common/guide_api_btn_daum4.jpg" align="absmiddle" />클릭<br />
+						<img src="../images/common/guide_api_daum3.jpg" width="900px" />
+					</li>
+					<li>5. 내용 입력 > 완료<br />
+						<img src="../images/common/guide_api_daum5.jpg" />
+					</li>
+				</ol>
+				</td>
+			</tr>
+		</tbody>
+	</table>
+</div>
+
+<!-- 인스타그램 설정 가이드 -->
+<div id="instagramguide_cont" class="hide" style="margin-top:5px;;">
+</div>
+
+<!-- 한글 도메인 to punycode 레이아웃 -->
+<div id="to_punycode_cont" style="margin-top:5px;" class="hide">
+
+	<div style="width:100%;height:60px;">
+		<div>
+			<span class='sns_name_set'></span>에서 연동 정보를 발급받을 때 사이트 도메인을 입력하시게 됩니다.<br/>
+			이 때, <span class="red">한글도메인을 입력하시고자하면 한글도메인은 반드시 퓨니코드로 변환하여 입력해 주십시오.</span><br/>
+			만약 그렇지 않을 경우 연동을 통한 회원가입 및 로그인이 정상동작 되지 않습니다.
+		</div>
+	</div>
+
+	<div style="padding-top:5px;">
+	<table width="100%" class="joinform-user-table info-table-style">
+		<col width="150" /><col width="" />
+		<tbody >
+			<tr >
+				<th class="its-th">한글도메인</th>
+				<td class="its-td">
+					<div class="desc">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp;입력시 예시) 퍼스트몰.com 또는 퍼스트몰.한국</div>
+					http:// <input type='text'  name="unicode_domain_lay"  id="unicode_domain_lay" value="{? sns.uni_domain }{sns.uni_domain}{:}{/}" style="width:70%">
+					<span class="btn medium cyanblue"><button id="punycode_encode" type="button">변 환</button></span>
+				</td>
+			</tr>
+			<tr >
+				<th class="its-th">변환 결과</th>
+				<td class="its-td">http://<span class="punycode_domain_lay">{? sns.puny_domain }{sns.puny_domain}{:}{/}</span></td>
+			</tr>
+		</tbody>
+	</table>
+	</div>
+
+</div>
+
+<!-- 인스타그램 설정 -->
+<div id="snsdiv_i" class="snsdiv_i hide" >
+
+	<div style="width:100%;">		
+		<div style="text-align:right;">
+			<span class="btn small orange" style="line-height:14px;">
+				<button type="button" mode=""  class="btn_sns_guide" gubun="instagram">발급 방법 안내 </button>
+				<button type="button" mode=""  class="punycode_helper" gubun="instagram">발급 시 주의사항 - 한글도메인 변환</button>
+			</span>
+		</div>		
+	</div>
+	<div style="padding-top:5px;"><strong>STEP1.</strong> 세팅할 계정으로 인스타그램에 로그인을 해주세요.</div>
+	<div style="padding-top:5px;"><strong>STEP2.</strong> 인스타그램 개발자 페이지에 접속하여 "발급 방법 안내"에 따라 [CLIENT ID], [CLIENT SECRET]를 발급 받아주세요.</div>
+	<div style="padding-top:5px;"><strong>STEP3.</strong> 인스타그램의 [CLIENT ID], [CLIENT SECRET]를 아래에 입력하여 저장하여 주세요.</div>
+	<div style="margin-top:5px;">
+		<table width="100%" class="joinform-user-table info-table-style">
+		<col width="150" /><col width="" />
+		<tbody >
+			<tr >
+				<th class="its-th">CLIENT ID</th>
+				<td class="its-td"><input type='text' name="key_i_lay"  id="key_i_lay" value="{sns.key_i}"  style="width:95%"></td>
+			</tr>
+			<tr >
+				<th class="its-th">CLIENT SECRET</th>
+				<td class="its-td"><input type='text' name="secret_i_lay"  id="secret_i_lay" value="{sns.secret_i}"style="width:95%"></td>
+			</tr>
+			<tr >
+				<th class="its-th">REDIRECT URI</th>
+				<td class="its-td">
+					<input type='text'  name="redirect_i_lay"  id="redirect_i_lay" value="http://{?config_system.domain}{=config_system.domain}{:}{=config_system.subDomain}{/}/sns_process/instagramuserck" style="width:95%;background:#f9f9f9;color:#999;" readonly>
+				</td>
+			</tr>
+			<tr >
+				<td class="its-td" colspan="2" ><label><input type="checkbox" name="use_i_lay"  id="use_i_lay"  value="1"  {? isdemo.isdemo } {isdemo.isdemodisabled} checked {:}{? sns.use_i }checked{ / } {/} /> 사용하여 운영함</label></td>
+			</tr>
+		</tbody>
+	</table>
+	</div>
+	<div style="padding-top:5px;" class="desc">인스타그램으로 회원가입,로그인, 사진 노출이 되는 쇼핑몰을 운영하고 싶으시면 ↑ 위의 정보를 설정해 주십시오.</div>
+	<div class="center" style="padding:10px;"><span class="btn large black"><button  type="button" {? isdemo.isdemo }  {isdemo.isdemojs1} {:} id="instagrambtn" {/} >저장하기</button></span></div>
+	<br/>
+	<div><strong>STEP4.</strong> [ACCESS TOKEN]을 발급받으세요. <span class="desc">(스킨에 인스타그램 섬네일을 display할 경우에만 발급받아주세요.)</span></div>	
+	<div style="margin-top:5px;">	
+	<table width="100%" class="joinform-user-table info-table-style">
+		<col width="150" /><col width="" />
+		<tbody >
+			<tr>
+				<th class="its-th">ACCESS TOKEN</th>
+				<td class="its-td">
+					<input type='text' name="accesstoken_i_lay"  id="accesstoken_i_lay" value="{sns.accesstoken_i}" style="width:95%;background:#f9f9f9;color:#999;" readonly>					
+				</td>
+			</tr>
+		</tbody>
+	</table>	
+	</div>
+	<div class="pdt5">
+		<div><span class="red">※  주의 : ‘ACCESS TOKEN 받기 버튼＇클릭 시 현재 로그인된 인스타그램 계정의 ACCESS TOKEN 발급이 되며 ACCESS TOKEN이 발급된 인스타그램 계정의 섬네일이 쇼핑몰 스킨에 display 됩니다.</span> <a href="https://www.instagram.com/" target="_blank"><span class="highlight-link">(인스타그램 확인)</span></a></div>
+		<div><span class="red">※ 스킨에 치환 코드를 넣어주셔야 정상적으로 인스타그램 섬네일이 display 됩니다.</span></div>
+	</div>
+	<div class="center" style="padding:10px;">
+		<span class="btn large black">
+			<button type="button" {? isdemo.isdemo }  {isdemo.isdemojs1} {:} id="instagramAccessBtn" onclick="go_access_token();" {/} >ACCESS TOKEN 받기</button>					
+		</span>
+	</div>
+</div>
+
+
+

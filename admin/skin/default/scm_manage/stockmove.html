@@ -1,0 +1,218 @@
+{ #layout_header }
+
+<style type="text/css">
+	tr.comp_row { background-color:#d2efff; }
+	/* 기본검색설정 글자 */
+	#search_set, #btn_search_detail {color:#636363;font-size:12px;text-decoration: underline;}
+</style>
+<script type="text/javascript" src="/app/javascript/js/scm.common.js"></script>
+<script type="text/javascript" src="/app/javascript/plugin/jquery.search.keyword.dropdown.js"></script>
+<script type="text/javascript">
+	/* default search */
+	var default_search_pageid	= "stockmove";
+	var default_obj_width		= 970;
+	var default_obj_height		= 350;
+
+	$(document).ready(function(){
+		$("#src_keyword_lay").fmsrckeyword({
+			'border'		: '1px solid #3385d4', 
+			'defaultStype'	: '{_GET.keyword_sType}'
+		});
+
+	});
+</script>
+
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar">
+
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2>재고이동</h2>
+		</div>
+
+		<!-- 좌측 버튼 -->
+		<ul class="page-buttons-left">
+			<li></li>
+		</ul>
+
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right">
+			<li><span class="btn large black"><button type="button" onclick="location.href='stockmove_regist';">재고 이동</button></span></li>
+		</ul>
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+<!-- 리스트검색폼 : 시작 -->
+<form name="listSrcForm" method="get" action="">
+<div class="search-form-container">
+	<table class="search-form-table">
+		<tr>
+			<td>
+				<table>
+					<colgroup>
+						<col width="413"/>
+						<col width="60"/>
+						<col />
+					</colgroup>
+					<tr>
+						<td><div id="src_keyword_lay"><input type="text" name="keyword" class="src-keyword-input" value="{_GET.keyword}" title="{keyword_title}" /></div></td>
+						<td><span class="src-keyword-button"><button type="submit">검색</button></span></td>
+						<td>
+							<span id="set_default_button"><button type="button" id="search_set" class="ml10" title="기본검색설정"></button></span>
+							<button type="button" id="get_default_button" onclick="set_search_form('stockmove', 'scm')" title="기본검색적용"></button>
+						</td>
+					</tr>
+				</table>
+			</td>
+		</tr>
+		<tr>
+			<td height="10"></td>
+		</tr>
+		<tr>
+			<td>
+				<table id="search_detail_table" class="sf-option-table">
+					<colgroup>
+						<col width="70" /><col width="140"/>
+						<col width="70" /><col width="140"/>
+						<col width="50" /><col />
+					</colgroup>
+					<tr>
+						<th>출고창고</th>
+						<td no="0">
+							<select name="sc_out_wh_seq" class="simple line" size="1" style="width:100px;">
+								<option value="">전체</option>
+								<!--{ @ warehouses }-->
+								<option value="{.wh_seq}" { ? _GET.sc_out_wh_seq  == .wh_seq }selected{ / }>{.wh_name}</option>
+								<!--{ / }-->
+							</select>
+						</td>
+						<th>입고창고</th>
+						<td no="1">
+							<select name="sc_in_wh_seq" class="simple line" size="1" style="width:100px;">
+								<option value="">전체</option>
+								<!--{ @ warehouses }-->
+								<option value="{.wh_seq}" { ? _GET.sc_in_wh_seq  == .wh_seq }selected{ / }>{.wh_name}</option>
+								<!--{ / }-->
+							</select>
+						</td>
+						<th>상태</th>
+						<td no="2">
+							<label><input type="checkbox" name="sc_status[]" value="0" { ? _GET.sc_status && in_array('0', _GET.sc_status) }checked{ / } /> 대기</label>
+							<label><input type="checkbox" name="sc_status[]" value="1" { ? _GET.sc_status && in_array('1', _GET.sc_status) }checked{ / } /> 이동 중</label>
+							<label><input type="checkbox" name="sc_status[]" value="2" { ? _GET.sc_status && in_array('2', _GET.sc_status) }checked{ / } /> 이동완료</label>
+						</td>
+					</tr>
+					<tr>
+						<th colspan="6">
+							<select name="sc_date_fld" class="simple" default_none style="width:100px;">
+								<option value="regist" {?_GET.sc_date_fld=='regist'}selected{/}>이동등록일</option>
+								<option value="complete" {?_GET.sc_date_fld=='complete'}selected{/}>이동완료일</option>
+							</select>
+							<input type="hidden" name="date_selected" value="{?_GET.date_selected}{_GET.date_selected}{:}today{/}" default_none/>
+							<input type="text" name="sc_sdate" value="{?_GET.sc_sdate}{_GET.sc_sdate}{:}{=date('Y-m-d')}{/}" class="datepicker line" maxlength="10" style="width:90px" default_none/>
+							&nbsp;<span class="gray">-</span>&nbsp;
+							<input type="text" name="sc_edate" value="{?_GET.sc_edate}{_GET.sc_edate}{:}{=date('Y-m-d')}{/}" class="datepicker line" maxlength="10" style="width:90px" default_none/>
+							&nbsp;&nbsp;
+							<span class="btn-list">
+								<span class="btn small {?!_GET.date_selected || _GET.date_selected == 'today'}lightblue{/}"><input type="button" onclick="set_date(this, 'today');" id="today" class="select_date" value="오늘"/></span>
+								<span class="btn small {?_GET.date_selected == 'yesterday'}lightblue{/}"><input type="button" onclick="set_date(this, 'yesterday');" id="yesterday" class="select_date" value="전일"/></span>
+								<span class="btn small {?_GET.date_selected == 'work_thisweek'}lightblue{/}"><input type="button" onclick="set_date(this, 'work_thisweek');" id="work_thisweek" class="select_date" value="금주"/></span>
+								<span class="btn small {?_GET.date_selected == 'work_lastweek'}lightblue{/}"><input type="button" onclick="set_date(this, 'work_lastweek');" id="work_lastweek" class="select_date" value="전주"/></span>
+								<span class="btn small {?_GET.date_selected == 'thismonth'}lightblue{/}"><input type="button" onclick="set_date(this, 'thismonth');" id="thismonth" class="select_date" value="금월"/></span>
+								<span class="btn small {?_GET.date_selected == 'lastmonth'}lightblue{/}"><input type="button" onclick="set_date(this, 'lastmonth');" id="lastmonth" class="select_date" value="전월"/></span>
+							</span>
+						</td>
+					</tr>
+				</table>
+			</td>
+		</tr>
+	</table>
+</div>
+
+<div class="clearbox">
+	<ul class="left-btns clearbox">
+		<li>
+			<span class="btn small black"><button type="button" onclick="deleteSubmit();">삭제</button></span>
+		</li>
+	</ul>
+</div>
+</form>
+
+<!-- 리스트 테이블 : 시작 -->
+<form name="listFrm" method="post" action="../scm_process/remove_stockmove" target="actionFrame">
+<table class="list-table-style" cellspacing="0">
+<colgroup>
+	<col width="30" />
+	<col width="70" />
+	<col width="150" />
+	<col width="*" />
+	<col width="150" />
+	<col width="80" />
+	<col width="80" />
+	<col width="80" />
+	<col width="120" />
+	<col width="80" />
+</colgroup>
+<thead class="lth">
+<tr>
+	<th><input type="checkbox" id="chkAll" /></th>
+	<th>번호</th>
+	<th>이동번호</th>
+	<th>상품</th>
+	<th>출고창고</th>
+	<th>입고창고</th>
+	<th>입고수량</th>
+	<th>입고가액</th>
+	<th>상태</th>
+	<th>관리</th>
+</tr>
+</thead>
+<tbody class="ltb">
+<!--{ ? stockmove}-->
+	<!--{ @ stockmove }-->
+	<tr class="list-row { ? .move_status > 0 }comp_row{ / }" style="height:25px;">
+		<td align="center"><input type="checkbox" class="chk" name="move_seq_arr[]" value="{.move_seq}" { ? .move_status }disabled{ / } /></td>
+		<td align="center">{._rno}</td>
+		<td align="left"><a href='./stockmove_regist?smno={.move_seq}'>{.move_code}</a></td>
+		<td>{.move_goods_name}</td>
+		<td align="left">{.out_wh_name}</td>
+		<td align="left">{.in_wh_name}</td>
+		<td align="right">{=number_format(.total_ea)}</td>
+		<td align="right">{=number_format(.krw_total_supply_price)}</td>
+		<td align="center">
+			<!--{ ? .move_status > 1 }-->
+			이동완료
+			<!--{ : .move_status > 0 }-->
+			이동 중
+			<!--{ : }-->
+			대기
+			<!--{ / }-->
+			</td>
+		<td align="center"><span class="btn small"><button type="button" onclick="location.href='./stockmove_regist?smno={.move_seq}';">상세</button></span></td>
+	</tr>
+	<!--{ / }-->
+<!--{ : }-->
+	<tr class="list-row" style="height:25px;">
+		<td align="center" colspan="10">검색결과가 없습니다.</td>
+	</tr>
+<!--{ / }-->
+</tbody>
+</table>
+</form>
+
+<br style="line-height:10px;" />
+
+<!-- 페이징 -->
+<div class="paging_navigation" style="margin:auto;">{page.html}</div>
+
+<!-- 기본검색설정 -->
+<script type="text/javascript" src="/app/javascript/js/admin-searchDefaultConfig.js"></script>
+<script type="text/javascript">
+$(document).ready(function(){
+	$('.select_date').unbind('click');
+});
+</script>
+
+{ #layout_footer }

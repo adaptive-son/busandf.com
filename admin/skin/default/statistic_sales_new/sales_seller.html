@@ -1,0 +1,282 @@
+{ #layout_header }
+
+<style>
+	/* 간단 데이터 테이블 스타일 */
+	table.salesgoods-table-style {border-collapse:collapse;}
+	table.salesgoods-table-style th {background-color:#f3f3f3; min-height:24px; line-height:24px; border:1px solid #c8c8c8; color:#666; font-weight:normal;}
+	table.salesgoods-table-style td {padding:5px 5px; border:1px solid #d7d7d7; color:#666}
+	table.salesgoods-table-style th.tdLineRight,
+	table.salesgoods-table-style td.tdLineRight {border-right:2px solid #000;}
+	table.salesgoods-table-style tr.trLineBottom th,
+	table.salesgoods-table-style tr.trLineBottom td {border-bottom:0px solid #000;}
+	table.salesgoods-table-style tr.trLineTop th,
+	table.salesgoods-table-style tr.trLineTop td {border-top:0px solid #000;}
+	.linecolor { background-color:#fff ; }
+</style>
+<script type="text/javascript">
+	$(document).ready(function() {
+		$(".all-check").toggle(function(){
+			$(this).parent().find('input[type=checkbox]').attr('checked',true);
+		},function(){
+			$(this).parent().find('input[type=checkbox]').attr('checked',false);
+		});
+	});
+
+	function reset_search(){
+		$("input[name='provider_seq']").val('');
+		$("input[name='provider_name']").val('');
+	}
+</script>
+
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar" class="gray-bar">
+
+		<!-- 좌측 버튼 -->
+		<ul class="page-buttons-left">
+
+		</ul>
+
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2>판매 통계</h2>
+		</div>
+
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right">
+
+		</ul>
+
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+<!-- 서브 레이아웃 영역 : 시작 -->
+<div class="sub-layout-container body-height-resizing">
+
+	{#sales_menu}
+
+	<!-- 서브메뉴 바디 : 시작-->
+	<div class='slc-body-wrap'>
+		<div class="slc-body">
+			<div class="item-title">판매 통계 - 입점사</div>
+			<br style="line-height:10px" />
+
+			<!--/* 검색 : START */-->
+			<div class="statistic_goods">
+				<div class="search-form-container">
+				<form>
+					<table border="0" class="search-form-table">
+						<tr>
+							<td class="its-td pdb10" colspan="2" align="center">
+								<input type="text" name="sdate" value="{=param.sdate}" size="10" class="line datepicker" /> ~
+								<input type="text" name="edate" value="{=param.edate}" size="10" class="line datepicker" />&nbsp;
+								<span class="btn medium cyanblue"><input type="submit" value="검색" /></span>
+								<span class="helpicon" title="입금완료일 기준입니다"></span>
+							</td>
+						</tr>
+						<tr>
+							<th class="its-th left pdr10" height="30px">입점사</th>
+							<td class="its-td">
+								<div class="ui-widget">
+									<select name="provider_seq_select" class="provider_seq_select" style="vertical-align:bottom;">
+									<option value="" selected="selected" ></option>
+									<option value="1" >본사</option>
+									<!--{ @ provider }-->
+									<option value="{.provider_seq}">{.provider_name}({.provider_id})</option>
+									<!--{ / }-->
+									</select>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+									<input type="hidden" class="provider_seq" name="provider_seq" value="{_GET.provider_seq}" />
+									<input type="text" name="provider_name" value="{_GET.provider_name}" readonly style="vertical-align:bottom;" />
+									<span class="btn small"><input type="button" value="초기화" onclick="reset_search();" /></span>
+								</div>
+								<span class="ptc-charges hide"></span>
+								<script>
+									$( ".provider_seq_select" )
+									.combobox()
+									.change(function(){
+										$("input[name='provider_base']").removeAttr('checked').change();
+										$("input[name='provider_seq']").val($(this).val());
+										$("input[name='provider_name']").val($("option:selected",this).text());
+									});
+								</script>
+							</td>
+						</tr>
+						<tr>
+							<th class="its-th left pdr10">판매환경</th>
+							<td class="its-td">
+							<!--{ @ sitetypeloop }-->
+								<!--{ ? in_array(.key_,sitetype) }-->
+								<label class="search_label"><input type="checkbox" name="sitetype[]" value="{.key_}" checked="checked" /> {.name}</label>
+								<!--{ : }-->
+								<label class="search_label"><input type="checkbox" name="sitetype[]" value="{.key_}" /> {.name}</label>
+								<!--{ / }-->
+							<!--{ / }-->
+								<span class="icon-check hand all-check"><b class="">전체</b></span>
+							</td>
+						</tr>
+					</table>
+				</form>
+				</div>
+			</div>
+			<!--/* 검색 : END */-->
+
+			<table width="100%" border="0" cellpadding="0" cellspacing="0">
+				<tr>
+					<td align="right" valign="bottom" class="pdt5 pdb10">
+						<span class="btn small"><input type="button" value="엑셀출력" onclick="divExcelDownload('입점사구매통계','#seller_goods_table')" /></span>
+					</td>
+				</tr>
+			</table>			
+
+			<!--/* 리스트 : START */-->
+			<div id="seller_goods_table">
+			<!--{ ? _GET.provider_seq }-->
+				<!--/* 입점사 상품 리스트 */-->
+				<table width="100%" class="simpledata-table-style" style="margin:auto;" border="0" cellpadding="0" cellspacing="0">
+				<colgroup>
+					<col width="19%" />
+					<col width="19%" />
+					<col width="19%" />
+					<col width="19%" />
+					<col width="12%" />
+					<col width="12%" />
+				</colgroup>
+				<tr>
+					<th>상품명</th>
+					<th>판매수량</th>
+					<th>판매가합계</th>
+					<th>할인합계</th>
+					<th colspan="2">판매가합계-할인합계</th>
+				</tr>
+				<!--{ ? statList }-->
+				<tbody class="ltb">
+					<!--{ @ statList }-->
+				<tr>
+					<td align="center" {?.index_%2==1}class="linecolor"{/}>
+						{.goods_name}
+					</td>
+					<td align="right" {?.index_%2==1}class="linecolor"{/}>
+						{=number_format(.ea_sum)}
+					</td>
+					<td align="right" {?.index_%2==1}class="linecolor"{/}>
+						{=get_currency_price(.price_sum)}
+					</td>
+					<td align="right" {?.index_%2==1}class="linecolor"{/}>
+						{=get_currency_price(.sale_sum)}
+					</td>
+					<td align="right" {?.index_%2==1}class="linecolor"{/} colspan="2">
+						{=get_currency_price(.sell_price)}
+					</td>
+				</tr>
+					<!--{ / }-->
+				<!--/* 총계 */-->
+				<tr class="trLineTop">
+					<td align="center" height="25"><b>총합</b></td>
+					<td align="right"><b>{=number_format(totalSell.ea)}</b></td>
+					<td align="right"><b>{=get_currency_price(totalSell.price)}</b></td>
+					<td align="right"><b>{=get_currency_price(totalSell.sale)}</b></td>
+					<td align="right" colspan="2"><b>{=get_currency_price(totalSell.sell)}</b></td>
+				</tr>
+				<tr>
+					<td colspan="4" rowspan="4">&nbsp;</td>
+					<td align="right">(+)배송비</td>
+					<td align="right"><b>{=get_currency_price(totalSell.shipping)}</b></td>
+				</tr>
+				<tr>
+					<td align="right">(-)환불액</td>
+					<td align="right"><b>{=get_currency_price(totalSell.refund_price)}</b></td>
+				</tr>
+				<tr>
+					<td align="right">
+						합계
+						<span class="helpicon" title="매출액합계-환불액+배송비"></span>
+					</td>
+					<td align="right"><b>{=get_currency_price(totalSell.total_price)}</b></td>
+				</tr>
+				<tr>
+					<td align="right">반품배송비</td>
+					<td align="right"><b>{=get_currency_price(totalSell.return_shipping_price)}</b></td>
+				</tr>
+				</tbody>
+					<!--{ : }-->
+				<tr>
+					<td colspan="5" align="center" height="50px">데이터가 없습니다.</td>
+				</tr>
+				<!--{ / }-->
+				</table>
+			<!--{ : }-->
+				<!--/* 입점사별 매출 리스트 */-->
+				<table width="100%" class="simpledata-table-style" style="margin:auto;" border="0" cellpadding="0" cellspacing="0">
+				<colgroup>
+					<col width="4%" />
+					<col width="17%" />
+					<col width="13%" />
+					<col width="13%" />
+					<col width="13%" />
+					<col width="13%" />
+					<col width="13%" />
+					<col width="13%" />
+				</colgroup>
+				<tr>
+					<th>번호</th>
+					<th>입점사명</th>
+					<th>상품판매수(종)</th>
+					<th>상품금액합계</th>
+					<th>할인합계</th>
+				</tr>
+				<!--{ ? statList }-->
+				<tbody class="ltb">
+					<!--{ @ statList }-->
+				<tr>
+					<td align="center" {?.index_%2==1}class="linecolor"{/}>
+						{.index_+1}
+					</td>
+					<td align="center" {?.index_%2==1}class="linecolor"{/}>
+						{.provider_name}
+					</td>
+					<td align="right" {?.index_%2==1}class="linecolor"{/}>
+						{=number_format(.total_ea)} ({=number_format(.goods_ea)})
+					</td>
+					<td align="right" {?.index_%2==1}class="linecolor"{/}>
+						{=get_currency_price(.price_sum)}
+					</td>
+					<td align="right" {?.index_%2==1}class="linecolor"{/}>
+						{=get_currency_price(.sale_sum)}
+					</td>
+				</tr>
+					<!--{ / }-->
+				<!--/* 총계 */-->
+				<tr class="trLineTop">
+					<td align="center"></td>
+					<td align="center"><b>총합</b></td>
+					<td align="right">
+						<b>{=number_format(totalSell.total_ea)} ({=number_format(totalSell.goods_ea)})</b>
+					</td>
+					<td align="right"><b>{=get_currency_price(totalSell.price_sum)}</b></td>
+					<td align="right"><b>{=get_currency_price(totalSell.sale_sum)}</b></td>
+				</tr>
+				</tbody>
+					<!--{ : }-->
+				<tr>
+					<td colspan="7" align="center" height="50px">데이터가 없습니다.</td>
+				</tr>
+				<!--{ / }-->
+				</table>
+			<!--{ / }-->
+			</div>
+			<!--/* 리스트 : END */-->
+		</div>
+	</div>
+</div>
+<div id="loadexcel_Popup" style="text-align:center;" class="hide">
+	<div style="margin-top:10px; margin-bottom:15px;">
+		현재 화면에 노출되는 데이터만 엑셀 문서로 제공됩니다.<br/>
+		화면 아래 '더보기' 버튼을 통해 데이터를 모두 확인하신 후<br/>
+		엑셀 파일 다운로드를 권장합니다.
+	</div>
+	<span class="btn large gray"><input type="button" value="엑셀파일 다운로드" onclick="divExcelDownload('판매수단별_매출','#seller_goods_table');" /></span>
+	&nbsp;
+	<span class="btn large gray"><input type="button" value="닫기" onclick="closeDialog('loadexcel_Popup');" /></span>
+</div>
+{ #layout_footer }

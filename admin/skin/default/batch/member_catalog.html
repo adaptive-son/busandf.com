@@ -1,0 +1,64 @@
+<script type="text/javascript">
+$(document).ready(function() {
+
+	$("#batchMemberForm button[name='excel_down']").bind('click',function(){
+		<!--{? !auth_member_down }-->
+		alert("다운로드 권한이 없습니다.\n\n설정 > 관리자에서 설정할 수 있습니다.");
+		return;
+		<!--{ / }-->
+
+		if(!$("#excel_type").val()){
+			alert("양식을 선택 해 주세요.");
+			return;
+		}
+
+		openDialog('회원정보 다운로드','admin_member_download', {'width':550,'height':402});
+
+		$("input[name='member_download_passwd']").val("");
+		$("input[name='member_download_passwd']").focus();
+	});
+
+	$("input[name='member_download_passwd']").keydown(function(e){
+		if(e.keyCode == 13) {
+			return false;
+		}
+	});
+
+
+	$("input[name='keyword']").keydown(function(e){
+		if(e.keyCode == 13) {
+			searchSubmit();
+			return false;
+		}
+	});
+
+	
+
+});
+
+</script>
+
+<form name="batchMemberForm" id="batchMemberForm">
+<input type="hidden" name="member_seq" />
+<input type="hidden" name="orderby" value="{sc.orderby}"/>
+<input type="hidden" name="sort" value="{sc.sort}"/>
+<input type="hidden" name="searchcount" value="{sc.searchcount}"/>
+<input type="hidden" name="type" />
+<input type="hidden" name="perpage"  id="perpage" value="{sc.perpage}" />
+<input type="hidden" name="callPage" id="callPage" value="{_GET.callPage}" />
+<input type="hidden" name="dormancy_count" value="{dormancy_count}">
+<input type="hidden" name="member_grade_seq" value="{=member_grade_seq}">
+<input type="hidden" name="member_grade_name" value="{=member_grade_name}">
+
+
+{# member_search }
+
+{# member_list }
+
+
+<br style="line-height:10px;" />
+
+</form>
+
+<!-- 페이징 -->
+<div class="paging_navigation" style="margin:auto;">{pagin}</div>

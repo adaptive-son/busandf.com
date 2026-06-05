@@ -1,0 +1,261 @@
+{ #layout_header }
+
+<style type="text/css">
+	tr.comp_row { background-color:#d2efff; }
+	tr.canc_row { background-color:#ffd2d2; }
+
+	/* 기본검색설정 글자 */
+	#search_set, #btn_search_detail {color:#636363;font-size:12px;text-decoration: underline;}
+</style>
+<script type="text/javascript" src="/app/javascript/js/scm.common.js"></script>
+<script type="text/javascript" src="/app/javascript/plugin/jquery.search.keyword.dropdown.js"></script>
+<script type="text/javascript">
+	/* default search */
+	var default_search_pageid	= "sorder";
+	var default_obj_width		= 970;
+	var default_obj_height		= 470;
+
+	$(document).ready(function(){
+		$("#src_keyword_lay").fmsrckeyword({
+			'border'		: '1px solid #3385d4', 
+			'defaultStype'	: '{_GET.keyword_sType}'
+		});
+	});
+</script>
+
+<!-- 페이지 타이틀 바 : 시작 -->
+<div id="page-title-bar-area">
+	<div id="page-title-bar">
+
+		<!-- 타이틀 -->
+		<div class="page-title">
+			<h2>발주 리스트</h2>
+		</div>
+
+		<!-- 좌측 버튼 -->
+		<ul class="page-buttons-left">
+			<li></li>
+		</ul>
+
+		<!-- 우측 버튼 -->
+		<ul class="page-buttons-right">
+			<li><span class="btn large black"><button type="button" onclick="location.href='sorder_regist';">비정규 발주</button></span></li>
+		</ul>
+	</div>
+</div>
+<!-- 페이지 타이틀 바 : 끝 -->
+
+<!-- 리스트검색폼 : 시작 -->
+<div class="search-form-container">
+	<form name="listSrcForm" method="get" action="">
+	<table class="search-form-table">
+		<tr>
+			<td>
+				<table>
+					<colgroup>
+						<col width="630"/>
+						<col width="60"/>
+						<col />
+					</colgroup>
+					<tr>
+						<td><div id="src_keyword_lay"><input type="text" name="keyword" class="src-keyword-input" value="{_GET.keyword}" title="{keyword_title}" /></div></td>
+						<td><span class="src-keyword-button"><button type="submit">검색</button></span></td>
+						<td>
+							<span id="set_default_button"><button type="button" id="search_set" class="ml10" title="기본검색설정"></button></span>
+							<button type="button" id="get_default_button" onclick="set_search_form('sorder', 'scm')" title="기본검색적용"></button>
+						</td>
+					</tr>
+				</table>
+			</td>
+		</tr>
+		<tr>
+			<td height="10"></td>
+		</tr>
+		<tr>
+			<td>
+				<table id="search_detail_table" class="sf-option-table">
+					<colgroup>
+						<col width="70" /><col width="240"/>
+						<col width="50" /><col />
+					</colgroup>
+					<tr>
+						<th>구분 <span class="helpicon" title="정규:자동 발주 상품을 기초로 한 발주서<br/>비정규:수동으로 상품을 발주한 비정규 발주서<br/>비정규[임]:발주서 없이 입고된 예외입고 완료처리 시 생성된 임의 발주서"></span></th>
+						<td no="0">
+							<label><input type="checkbox" name="sc_sorder_type[]" value="A" { ? _GET.sc_sorder_type && in_array('A', _GET.sc_sorder_type) }checked{ / } /> 정규</label>
+							<label><input type="checkbox" name="sc_sorder_type[]" value="M" { ? _GET.sc_sorder_type && in_array('M', _GET.sc_sorder_type) }checked{ / } /> 비정규</label>
+							<label><input type="checkbox" name="sc_sorder_type[]" value="T" { ? _GET.sc_sorder_type && in_array('T', _GET.sc_sorder_type) }checked{ / } /> 비정규[임]</label>
+						</td>
+						<th>상태</th>
+						<td no="1">
+							<label><input type="checkbox" name="sc_sorder_status[]" value="0" { ? _GET.sc_sorder_status && in_array('0', _GET.sc_sorder_status) }checked{ / } /> 발주대기</label>
+							<label><input type="checkbox" name="sc_sorder_status[]" value="1" { ? _GET.sc_sorder_status && in_array('1', _GET.sc_sorder_status) }checked{ / } /> 발주완료</label>
+							<label><input type="checkbox" name="sc_modified" value="Y" { ? _GET.sc_modified }checked{ / } /> 수정발주</label>
+							<label><input type="checkbox" name="sc_sorder_status[]" value="2" { ? _GET.sc_sorder_status && in_array('2', _GET.sc_sorder_status) }checked{ / } /> 발주취소</label>
+							<span style="margin-right:15px;">|</span>
+							<label><input type="checkbox" name="remain_whs" value="Y" { ? _GET.remain_whs }checked{ / } /> 미입고 발주서</label>
+						</td>
+					</tr>
+					<tr>
+						<th>거래처</th>
+						<td no="2">
+							<select name="sc_trader_group" class="simple line" size="1" style="width:100px;" onchange="get_trader_to_group(this);" afterfunc="trader_set">
+								<option value="">그룹</option>
+								<!--{ @ tradersGroup }-->
+								<option value="{.value_}" {?_GET.sc_trader_group==.value_}selected{/}>{.value_}</option>
+								<!--{ / }-->
+							</select>
+							<select name="sc_trader" class="simple line" size="1" style="width:100px;">
+								<option value="">전체</option>
+								<!--{ @ traders }-->
+								<option value="{.trader_seq}" { ? _GET.sc_trader  == .trader_seq }selected{ / }>{.trader_name} {.currency_unit}</option>
+								<!--{ / }-->
+							</select>
+						</td>
+					</tr>
+					<tr>
+						<th>날짜</th>
+						<td colspan="3">
+							<select name="sc_date_fld" class="simple" default_none style="width:100px;">
+								<option value="regist" {?_GET.sc_date_fld=='regist'}selected{/}>발주등록일</option>
+								<option value="complete" {?_GET.sc_date_fld=='complete'}selected{/}>발주완료일</option>
+							</select>
+							<input type="hidden" name="date_selected" value="{?_GET.date_selected}{_GET.date_selected}{:}today{/}" default_none/>
+							<input type="text" name="sc_sdate" value="{?_GET.sc_sdate}{_GET.sc_sdate}{:}{=date('Y-m-d')}{/}" class="datepicker line" maxlength="10" style="width:90px;" default_none/>
+							&nbsp;<span class="gray">-</span>&nbsp;
+							<input type="text" name="sc_edate" value="{?_GET.sc_edate}{_GET.sc_edate}{:}{=date('Y-m-d')}{/}" class="datepicker line" maxlength="10" style="width:90px;" default_none/>
+							&nbsp;&nbsp;
+							<span class="btn-list">
+								<span class="btn small {?!_GET.date_selected || _GET.date_selected == 'today'}lightblue{/}"><input type="button" onclick="set_date(this, 'today');" id="today" class="select_date" value="오늘"/></span>
+								<span class="btn small {?_GET.date_selected == 'yesterday'}lightblue{/}"><input type="button" onclick="set_date(this, 'yesterday');" id="yesterday" class="select_date" value="전일"/></span>
+								<span class="btn small {?_GET.date_selected == 'work_thisweek'}lightblue{/}"><input type="button" onclick="set_date(this, 'work_thisweek');" id="work_thisweek" class="select_date" value="금주"/></span>
+								<span class="btn small {?_GET.date_selected == 'work_lastweek'}lightblue{/}"><input type="button" onclick="set_date(this, 'work_lastweek');" id="work_lastweek" class="select_date" value="전주"/></span>
+								<span class="btn small {?_GET.date_selected == 'thismonth'}lightblue{/}"><input type="button" onclick="set_date(this, 'thismonth');" id="thismonth" class="select_date" value="금월"/></span>
+								<span class="btn small {?_GET.date_selected == 'lastmonth'}lightblue{/}"><input type="button" onclick="set_date(this, 'lastmonth');" id="lastmonth" class="select_date" value="전월"/></span>
+							</span>
+						</td>
+					</tr>
+				</table>
+			</td>
+		</tr>
+	</table>
+	</form>
+</div>
+
+<!-- 리스트 테이블 : 시작 -->
+<ul class="left-btns clearbox">
+	<li><span class="btn small black"><button type="button" onclick="sorderRemove(this);">삭제</button></span></li>
+	<li><span class="btn small cyanblue"><button type="button" onclick="sorderPrints(this);">발주서 인쇄</button></span></li>
+</ul>
+<form name="listFrm" method="post" target="actionFrame" >
+<table class="list-table-style" cellspacing="0">
+<colgroup>
+	<col width="30" />
+	<col width="40" />
+	<col width="50" />
+	<col width="140" />
+	<col width="100" />
+	<col />
+	<col width="70" />
+	<col width="70" />
+	<col width="120" />
+	<col width="100" />
+	<col width="100" />
+	<col width="60" />
+	<col width="60" />
+	<col width="100" />
+</colgroup>
+<thead class="lth">
+<tr>
+	<th><input type="checkbox" id="chkAll" /></th>
+	<th>번호</th>
+	<th>구분</th>
+	<th>발주번호</th>
+	<th>거래처</th>
+	<th>상품</th>
+	<th>미입고</th>
+	<th>발주수량</th>
+	<th>발주가액</th>
+	<th>부가세</th>
+	<th>상태</th>
+	<th>발주취소</th>
+	<th>수정발주</th>
+	<th>관리</th>
+</tr>
+</thead>
+<tbody class="ltb">
+<!--{ ? sorder }-->
+	<!--{ @ sorder }-->
+	<tr class="list-row { ? .sorder_status == 1 }comp_row{ : .sorder_status == 2}canc_row{ / }" style="height:25px;">
+		<td class="center">
+			<input type="hidden" name="sorder_status[]" value="{.sorder_status}"/>
+			<input type="checkbox" class="chk" name="sorder_seq[]" value="{.sorder_seq}" /></td>
+		<td class="left">{._rno}</td>
+		<td class="left">
+			{ ? .sorder_type == 'A' }정규{ : .sorder_type == 'S' }정규[시]
+			{ : .sorder_type == 'T' }비정규[임]{ : }비정규{ / }
+		</td>
+		<td class="left pdl5 click-lay" onclick="location.href='./sorder_regist?sono={.sorder_seq}';">{.sorder_code}</td>
+		<td class="left pdl5 click-lay" onclick="window.open('../scm_basic/trader_regist?no={.trader_seq}');">{.trader_name}</td>
+		<td class="left pdl5">{.sorder_goods_name}</td>
+		<td class="right">
+			<!--{ ? .sorder_status > 0 }-->
+				<!--{ ? (.total_ea - .in_total_ea) > 0 }-->
+					<span style="color:red; font-weight: bold;">{=number_format(.total_ea - .in_total_ea)}</span>
+				<!--{ : }-->0<!--{ / }-->
+			<!--{ : }--><center>-</center><!--{ / }-->
+		</td>
+		<td class="right">{=number_format(.total_ea)}</td>
+		<td class="right">{=number_format(.krw_total_supply_price, 2)}</td>
+		<td class="right">{=number_format(.krw_total_supply_tax, 2)}</td>
+		<td class="left pdl5">
+		{ ? .sorder_status == 1 }
+			완료({=date('y-m-d', strtotime(.complete_date))})
+		{ : .sorder_status == 2 }
+			<span style="color:red;">취소({=date('y-m-d', strtotime(.cancel_date))})</span>
+		{ : }
+			대기
+		{ / }
+		</td>
+		<td class="center">
+		{ ? .sorder_status == 1 && !(.in_total_ea > 0) }
+			<span class="btn small cyanblue"><button type="button" onclick="sorder_cancel('{.sorder_seq}');">발주취소</button></span>
+		{ / }
+		</td>
+		<td class="center">
+		{ ? .sorder_status == 1 && (.total_ea - .in_total_ea) > 0 }
+			<span class="btn small cyanblue"><button type="button" onclick="sorder_modify('{.sorder_seq}');">수정발주</button></span>
+		{ / }
+		</td>
+		<td class="center">
+			{ ? .sorder_status == 2 }
+			<span class="btn small gray"><button type="button">복사</button></span>
+			{ : }
+			<span class="btn small black"><button type="button" onclick="copy_sorder('{.sorder_seq}');">복사</button></span>
+			{ / }
+			<span class="btn small black"><button type="button" onclick="location.href='./sorder_regist?sono={.sorder_seq}';">상세</button></span>
+		</td>
+	</tr>
+	<!--{ / }-->
+<!--{ : }-->
+	<tr class="list-row" style="height:25px;">
+		<td colspan="14" align="center">검색결과가 없습니다.</td>
+	</tr>
+<!--{ / }-->
+</tbody>
+</table>
+</form>
+<br style="line-height:10px;" />
+
+<!-- 페이징 -->
+<div class="paging_navigation" style="margin:auto;">{page.html}</div>
+
+<!-- 기본검색설정 -->
+<script type="text/javascript" src="/app/javascript/js/admin-searchDefaultConfig.js"></script>
+<script type="text/javascript">
+$(document).ready(function(){
+	$('.select_date').unbind('click');	
+});
+</script>
+
+
+{ #layout_footer }

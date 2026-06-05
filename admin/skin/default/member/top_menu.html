@@ -1,0 +1,39 @@
+<!-- 상단 단계 링크 : 시작 -->
+<div class="left" id="rn_join">
+	<br style="line-height:40px;" />
+	
+	<div style="position:absolute;">
+		<table cellpadding="0" cellspacing="0">
+			<tr>
+				{? _GET['sc_gb'] == "PERSONAL"}
+				<td class="ctab{tab1} t1"><span class="hand" onclick="location.href='curation';">고객 리마인드 설정</span></td>
+				<td class="ctab{tab2} t2" style="width:180px;"><span class="hand" onclick="location.href='curation_history_sms';">리마인드 SMS 발송내역</span></td>
+				<td class="ctab{tab3} t3" style="width:180px;"><span class="hand" onclick="location.href='curation_history_email';">리마인드 Email 발송내역</span></td>
+				<td class="ctab{tab4} t4"><span class="hand" onclick="location.href='curation_stat?first=1';">리마인드 유입 통계</span></td>
+				<td class="ctab{tab5} t5"><span class="hand" onclick="location.href='sms_charge?sc_gb=PERSONAL';">SMS 충전(통합)</span></td>
+				<td class="ctab{tab6} t6"><span class="hand" onclick="location.href='sms_auth?sc_gb=PERSONAL';">보안키 등록(통합)</span></td>
+				{ : }
+				<td class="ctab{tab1} t1"><span class="hand" onclick="formMoveSub('sms',1);">SMS 자동발송</span></td>
+				<td class="ctab{tab2} t2"><span class="hand" onclick="formMoveSub('sms_charge',2);">SMS 충전(통합)</span></td>
+				<td class="ctab{tab3} t3"><span class="hand" onclick="formMoveSub('sms_history',3);">SMS 발송내역</span></td>
+				<td class="ctab{tab4} t4"><span class="hand" onclick="formMoveSub('sms_auth',4);">보안키 등록(통합)</span></td>
+				{ / }
+			</tr>
+		</table>
+	</div>
+	<table height="32" width="100%" cellpadding="0" cellspacing="0" style="border-bottom:1px solid #d6d6d6;">
+		<tr>
+			<td align="center"></td>
+		</tr>
+	</table>
+</div>
+<!-- 상단 단계 링크 : 끝 -->
+
+<script type="text/javascript">
+function formMoveSub(gb, no){
+	$(".ctab-on").addClass("ctab");
+	$(".ctab-on").removeClass("ctab-on");
+	$(".t"+no).addClass("ctab-on");
+	location.href = gb;
+}
+</script>
