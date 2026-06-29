@@ -145,6 +145,7 @@ class accountAllmodel extends CI_Model {
 		
 		if(!$tb_act_ym_new) $tb_act_ym_new = $this->tb_act_cal_ym_new;
 
+		$query = "CREATE TABLE IF NOT EXISTS `{$tb_act_ym_new}` LIKE `{$this->tb_act_cal_ym}`";
 		$result = $this->db->query($query);//debug_var($query);
 		if($result) {
 			config_save('account_table_use',array($account_id=>'use'));

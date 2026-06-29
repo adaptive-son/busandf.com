@@ -6,23 +6,50 @@ include("../adbank/lib.php");
 
 $con = connect_mysql();
 mysqli_set_charset($con,"utf8");
-$order_seq = $_GET['order_seq'];
-$exchangeNo = $_GET['exchNo'];
+$order_seq  = mysqli_real_escape_string($con, $_GET['order_seq'] ?? '');
+$exchangeNo = mysqli_real_escape_string($con, $_GET['exchNo']    ?? '');
 
-$fm_order = mysqli_fetch_array(mysqli_query($con,"SELECT * FROM fm_order WHERE order_seq='".$order_seq."'"));
+$key = DB_AES_KEY;
 
-$key = "MTExODU2";
+// 템플릿 설정 로드
+$_tr = @mysqli_query($con, "SELECT * FROM fm_doc_template WHERE tmpl_type='exchange' AND is_active=1 LIMIT 1");
+$tmpl = ($_tr && mysqli_num_rows($_tr) > 0) ? mysqli_fetch_assoc($_tr) : [];
+$tmpl += ['company_name'=>'부산면세점', 'doc_title'=>'교환권 / 交換券 / BILL OF EXCHANGE', 'paper_width'=>800, 'show_barcode'=>1, 'footer_text'=>''];
+
+$fm_order = mysqli_fetch_array(mysqli_query($con,"SELECT *,
+	COALESCE(AES_DECRYPT(UNHEX(d_area),   '$key'), d_area)   AS d_area,
+	COALESCE(AES_DECRYPT(UNHEX(d_date),   '$key'), d_date)   AS d_date,
+	COALESCE(AES_DECRYPT(UNHEX(d_time),   '$key'), d_time)   AS d_time,
+	COALESCE(AES_DECRYPT(UNHEX(d_minute), '$key'), d_minute) AS d_minute,
+	COALESCE(AES_DECRYPT(UNHEX(d_ship),   '$key'), d_ship)   AS d_ship
+	FROM fm_order WHERE order_seq='$order_seq'"));
 
 //고객 정보 가져오기
 if($fm_order['gubun']=="dutyful"){
 
-	$member_data = mysqli_fetch_array(mysqli_query($con,"SELECT *,email as emailNew,
-					phone as phoneNew,
-					cellphone as cellphoneNew FROM fm_member WHERE member_seq='$fm_order[member_seq]'"));
+	$member_data = mysqli_fetch_array(mysqli_query($con,"SELECT *,
+					COALESCE(AES_DECRYPT(UNHEX(email),         '$key'), email)         AS emailNew,
+					COALESCE(AES_DECRYPT(UNHEX(phone),         '$key'), phone)         AS phoneNew,
+					COALESCE(AES_DECRYPT(UNHEX(cellphone),     '$key'), cellphone)     AS cellphoneNew,
+					COALESCE(AES_DECRYPT(UNHEX(engName),       '$key'), engName)       AS engName,
+					COALESCE(AES_DECRYPT(UNHEX(birthday),      '$key'), birthday)      AS birthday,
+					COALESCE(AES_DECRYPT(UNHEX(nationality),   '$key'), nationality)   AS nationality,
+					COALESCE(AES_DECRYPT(UNHEX(passportNo),    '$key'), passportNo)    AS passportNo,
+					COALESCE(AES_DECRYPT(UNHEX(sex),           '$key'), sex)           AS sex,
+					COALESCE(AES_DECRYPT(UNHEX(passportExpire),'$key'), passportExpire) AS passportExpire
+					FROM fm_member WHERE member_seq='$fm_order[member_seq]'"));
 }else{
-$member_data = mysqli_fetch_array(mysqli_query($con,"SELECT *,AES_DECRYPT(UNHEX(email), '".$key."') as emailNew,
-					AES_DECRYPT(UNHEX(phone), '$key') as phoneNew,
-					AES_DECRYPT(UNHEX(cellphone), '$key') as cellphoneNew FROM fm_member WHERE member_seq='".$fm_order['member_seq']."'"));
+$member_data = mysqli_fetch_array(mysqli_query($con,"SELECT *,
+				COALESCE(AES_DECRYPT(UNHEX(email),         '$key'), email)         AS emailNew,
+				COALESCE(AES_DECRYPT(UNHEX(phone),         '$key'), phone)         AS phoneNew,
+				COALESCE(AES_DECRYPT(UNHEX(cellphone),     '$key'), cellphone)     AS cellphoneNew,
+				COALESCE(AES_DECRYPT(UNHEX(engName),       '$key'), engName)       AS engName,
+				COALESCE(AES_DECRYPT(UNHEX(birthday),      '$key'), birthday)      AS birthday,
+				COALESCE(AES_DECRYPT(UNHEX(nationality),   '$key'), nationality)   AS nationality,
+				COALESCE(AES_DECRYPT(UNHEX(passportNo),    '$key'), passportNo)    AS passportNo,
+				COALESCE(AES_DECRYPT(UNHEX(sex),           '$key'), sex)           AS sex,
+				COALESCE(AES_DECRYPT(UNHEX(passportExpire),'$key'), passportExpire) AS passportExpire
+				FROM fm_member WHERE member_seq='$fm_order[member_seq]'"));
 }
 $order_dt = str_replace("-","",substr($fm_order['regist_date'],0,10));
 
@@ -59,39 +86,34 @@ if($member_data['sex']=="male"){
   <script type="text/javascript" src="./jquery-barcode.js"></script>
 	<script type="text/javascript">
 	function info_print() {
-		$(function(){
-			$(".print_hide").hide();
-			//인쇄 처리 
-			params = "exchangeNo=<?php echo $exchangeNo?>";
-			$.ajax({
-				type: "GET",
-				url: "/adbank/ajax/ajax_getExchange_status2.php",
-				data:params,
-				success: function(args){
-				},
-				error: function(e){
-				}
-			});
+		$(".print_hide").hide();
+		var _reloader = window.opener || (window.parent && window.parent.opener) || null;
+		var _closer   = window.opener ? window : (window.parent || window);
+		params = "exchangeNo=<?php echo htmlspecialchars($exchangeNo, ENT_QUOTES, 'UTF-8')?>";
+		$.ajax({
+			type: "GET",
+			url: "/adbank/ajax/ajax_getExchange_status2.php",
+			data:params,
+			complete: function(){
+				if (_reloader) _reloader.location.reload();
+				_closer.close();
+			}
 		});
 		var initBody = document.body.innerHTML;
 		window.onbeforeprint = function () {
 			document.body.innerHTML = document.getElementById("wrap").innerHTML;
 		}
-
 		window.onafterprint = function () {
 			document.body.innerHTML = initBody;
 		}
-
 		window.print();
-		opener.location.reload();
-		self.close();
 	}
 	</script>
  </head>
  <body>
 	<button onclick="info_print()" style="border:1px solid #DFDFDF;padding:10px 20px;background:none;cursor:pointer">인쇄</button>
   <div id="wrap">
-		<h2 class="title center">교환권 / 交換券 / BILL OF EXCHANGE</h2>
+		<h2 class="title center"><?php echo htmlspecialchars($tmpl['doc_title'], ENT_QUOTES, 'UTF-8')?></h2>
 		<p>SaleDT : <?php echo substr($fm_order['regist_date'],0,16)?> SysDT: &nbsp;&nbsp<?php echo substr($fm_order['regist_date'],0,10)?></p>
 		<p class="mb5">CASHIER : 온라인[Online]</p>
 		<div class="billno">
@@ -121,6 +143,8 @@ if($member_data['sex']=="male"){
 					<?php
 					if($_GET['exchNo']=="3025112688880002"){
 						echo "1989-10-24";
+					}else if($_GET['exchNo']=="3026061088880003"){
+								echo "1973-10-15";
 					}else{
 						echo $member_data['birthday'];
 					}
@@ -136,7 +160,7 @@ if($member_data['sex']=="male"){
 								echo strtoupper($member_data['passportNo']);
 							}
 							?></td>
-					<td style="text-align:right;padding-left:10px;font-weight:bold"><?php if($_GET['exchNo']=="3025112688880002"){echo "M";}else{echo $genDer;}?></span></td>
+					<td style="text-align:right;padding-left:10px;font-weight:bold"><?php if($_GET['exchNo']=="3025112688880002" || $_GET['exchNo']=="3026061088880003"){echo "M";}else{echo $genDer;}?></span></td>
 				</tr>
 				<tr>
 					<th>Dept.Date</th>
@@ -163,9 +187,12 @@ if($member_data['sex']=="male"){
 							01038784506
 						<?php }else if($_GET['exchNo']=="3025122988880001"){?>
 							01082258525
+						<?php }else if($_GET['exchNo']=="3026061088880003"){?>
+							01038734119
 						<?php }else{ ?>
-							<?php } ?>
+							
 					<?php echo str_replace("-","",$member_data['cellphoneNew'])?>
+						<?php } ?>
 					</td>
 					<th>VIP</th>
 					<td class="bold">
@@ -230,7 +257,7 @@ if($member_data['sex']=="male"){
 				</tr>
 				<tr>
 					<td colspan="4" style="height:50px;" valign="top">
-						<span style="font-size:20px; font-weight:bold;700">SIGNATURE:</span>
+						<span style="font-size:20px; font-weight:bold;">SIGNATURE:</span>
 					</td>
 				</tr>
 				<tr>

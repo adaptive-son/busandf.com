@@ -1,9 +1,13 @@
 <?php
 header('Content-Type: text/html; charset=UTF-8');
 include("./lib.php");
-
-$con = connect_mysql();
-$pg=$_GET['pg'];
+echo "ip===".$_SERVER['REMOTE_ADDR'];
+$con    = connect_mysql();
+mysqli_set_charset($con, 'utf8');
+$pg     = $_GET['pg'] ?? '';
+$is_dev       = ($_SERVER['REMOTE_ADDR'] === '112.217.216.250');
+$search_type  = $_GET['search_type']  ?? 'exch';
+$search_value = trim($_GET['search_value'] ?? '');
 ?>
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="ko" xml:lang="ko">
@@ -49,9 +53,9 @@ $pg=$_GET['pg'];
 	.paging-navigation td.on{
 		background:#DFDFDF;
 	}
-	fieldset, img, abbr,acronym { 
-		border:0 none; 
-	} 
+	fieldset, img, abbr,acronym {
+		border:0 none;
+	}
 	.blind {
 		visibility: hidden;
 		overflow: hidden;
@@ -145,7 +149,7 @@ $pg=$_GET['pg'];
 
 
 	.check-login-box .login-form-box input[type="submit"],
-	.check-login-box .login-form-box input[type="button"] {		
+	.check-login-box .login-form-box input[type="button"] {
 		width: 96px;
 		background: #4f68a2;
 		border: 1px solid #314982;
@@ -179,16 +183,30 @@ $pg=$_GET['pg'];
 		}, 'slow');
 	});
 	<?php } ?>
-	function print_specification(exchNo,page){
-		var left = (screen.width-100)/2;
-		var top = (screen.height-120)/2;
-		window.open("/exchange/print_specification.php?exchNo="+exchNo+"&page="+page,'printS','left='+left+',top='+top+',toolbar=0,scrollbars=0,location=no,status=0,menubar=0,width=420,height=982');
+	function openViewer(url, title, w, h) {
+		var left = Math.round((screen.width  - w) / 2);
+		var top  = Math.round((screen.height - h) / 2);
+		window.open(
+			'/adbank/viewer.php?url=' + encodeURIComponent(url) + '&title=' + encodeURIComponent(title),
+			'docViewer',
+			'left='+left+',top='+top+',width='+w+',height='+h+',toolbar=0,scrollbars=0,location=no,status=0,menubar=0,resizable=1'
+		);
 	}
 
-	function print_exchange(exchNo,order_seq){
-		var left = (screen.width-100)/2;
-		var top = (screen.height-120)/2;
-		window.open("/exchange/print_admin_exchange.php?exchNo="+exchNo+"&order_seq="+order_seq,'printS','left='+left+',top='+top+',toolbar=0,scrollbars=0,location=no,status=0,menubar=0,width=480,height=982');
+	function print_specification(exchNo, page) {
+		openViewer(
+			'/exchange/print_specification.php?exchNo=' + exchNo + '&page=' + page,
+			'명세표 ' + exchNo,
+			480, 900
+		);
+	}
+
+	function print_exchange(exchNo, order_seq) {
+		openViewer(
+			'/exchange/print_admin_exchange.php?exchNo=' + exchNo + '&order_seq=' + order_seq,
+			'교환권 ' + exchNo,
+			520, 900
+		);
 	}
 	function showMemberDetail(order_seq,member_seq,user_name,engName,d_area,d_date,d_time,d_minute,d_ship){
 		$(".check-login-area").css("display","block");
@@ -257,49 +275,76 @@ $pg=$_GET['pg'];
 		</thead>
 		<tbody>
 		<?php
-		$threedaysago = "30".date("ymd",strtotime("-2 day",time()));
-		if($_SERVER['REMOTE_ADDR']=="112.217.216.250"){
-		$sql = "SELECT * FROM fm_order_print WHERE cancel_yn='y' AND exchNo IN (SELECT exchangeNo FROM fm_order_item WHERE LEFT(canExchangeNo,8)>=$threedaysago GROUP BY ExchangeNo) ORDER BY exchNo DESC";
-		}else{
-		$sql = "SELECT * FROM fm_order_print WHERE cancel_yn='y' AND showYN='Y' AND exchNo IN (SELECT exchangeNo FROM fm_order_item WHERE LEFT(canExchangeNo,8)>=$threedaysago GROUP BY ExchangeNo) ORDER BY exchNo DESC";
+		$threedaysago = "30" . date("ymd", strtotime("-2 day", time()));
+
+		// 취소 리스트: fm_order, fm_member JOIN으로 N+1 제거
+		$sql_cancel = "
+			SELECT p.*,
+			       o.d_date, o.d_area, o.d_time, o.d_minute, o.d_ship, o.step, o.member_seq,
+			       m.user_name, m.engName, m.passportNo
+			FROM fm_order_print p
+			JOIN fm_order  o ON o.order_seq  = p.order_seq
+			JOIN fm_member m ON m.member_seq = o.member_seq
+			WHERE p.cancel_yn = 'y'";
+		if (!$is_dev) $sql_cancel .= " AND p.showYN = 'Y'";
+		$sql_cancel .= "
+			  AND p.exchNo IN (
+			      SELECT exchangeNo FROM fm_order_item
+			      WHERE LEFT(canExchangeNo, 8) >= $threedaysago
+			      GROUP BY exchangeNo
+			  )
+			ORDER BY p.exchNo DESC";
+
+		$res_cancel = mysqli_query($con, $sql_cancel);
+		$cancel_rows    = [];
+		$cancel_exchNos = [];
+		while ($r = mysqli_fetch_assoc($res_cancel)) {
+			$cancel_rows[]    = $r;
+			$cancel_exchNos[] = "'" . mysqli_real_escape_string($con, $r['exchNo']) . "'";
 		}
-		$res = mysqli_query($con,$sql);
-		WHILE($row=mysqli_fetch_array($res)){
-			//구매정보 가져오기
-			$order_data = mysqli_fetch_array(mysqli_query($con,"SELECT * FROM fm_order WHERE order_seq='{$row['order_seq']}'"));
 
-			//구매자 정보
-			$orderer = mysqli_fetch_array(mysqli_query($con,"SELECT * FROM fm_member WHERE member_seq='{$order_data['member_seq']}'"));
+		// 취소 상태 및 상품 목록 배치 조회
+		$cancel_status = [];
+		$cancel_items  = [];
+		if ($cancel_exchNos) {
+			$in = implode(',', $cancel_exchNos);
 
-			if($orderer['member_seq']=="1"){
-				$cancelYN = "Y";
+			$res_cs = mysqli_query($con, "
+				SELECT exchangeNo, MAX(canExchangeNo) AS cancelExchangeNo
+				FROM fm_order_item
+				WHERE exchangeNo IN ($in) AND canExchangeNo != ''
+				GROUP BY exchangeNo");
+			while ($cs = mysqli_fetch_assoc($res_cs)) {
+				$cancel_status[$cs['exchangeNo']] = $cs['cancelExchangeNo'];
 			}
 
-			//취소여부
-			$cancelData = mysqli_fetch_array(mysqli_query($con,"SELECT * FROM fm_order_item WHERE exchangeNo='{$row['exchNo']}' AND canExchangeNo !='' GROUP BY exchangeNo"));
-			//echo "SELECT * FROM fm_order_item WHERE exchangeNo='{$row['exchNo']}' AND canExchangeNo !='' GROUP BY exchangeNo";
-			if($cancelData['canExchangeNo']){
-				$cancelYN = "Y";
+			$res_ci = mysqli_query($con, "
+				SELECT A.exchangeNo, A.goods_name, A.goods_code, B.ea, C.ref_no
+				FROM fm_order_item A
+				LEFT JOIN fm_order_item_option B ON A.item_seq = B.item_seq
+				LEFT JOIN fm_goods C ON A.goods_seq = C.goods_seq
+				WHERE A.exchangeNo IN ($in)");
+			while ($ci = mysqli_fetch_assoc($res_ci)) {
+				$cancel_items[$ci['exchangeNo']][] = $ci;
 			}
+		}
+
+		foreach ($cancel_rows as $row):
+			$cancelExNo = $cancel_status[$row['exchNo']] ?? '';
+			$items      = $cancel_items[$row['exchNo']] ?? [];
 		?>
 		<tr>
 			<td><?php echo $row['exchNo']?></td>
-			<td><?php echo iconv("euckr","utf8",$orderer['user_name']);?><br /><?php echo strtoupper($orderer['engName'])?></td>
-			<td><?php echo strtoupper($orderer['passportNo']);?></td>
-			<td><?php echo $order_data['d_date']?></td>
+			<td><?php echo $row['user_name'];?><br /><?php echo strtoupper($row['engName'])?></td>
+			<td><?php echo strtoupper($row['passportNo']);?></td>
+			<td><?php echo $row['d_date']?></td>
 			<td colspan="2">
 				<table style="width:100%">
 					<colgroup>
 						<col width="*" />
 						<col width="40px" />
 					</colgroup>
-				<?php
-					$order_item_sql = "SELECT A.goods_name,A.goods_code,B.ea,C.ref_no FROM fm_order_item A LEFT JOIN fm_order_item_option B ON A.item_seq=B.item_seq LEFT JOIN fm_goods C ON A.goods_seq=C.goods_seq WHERE A.exchangeNo='{$row['exchNo']}'";
-					$order_item_res = mysqli_query($con,$order_item_sql);
-					$item_cnt=0;
-					WHILE($order_item=mysqli_fetch_array($order_item_res)){
-						
-				?>
+				<?php foreach ($items as $order_item): ?>
 					<tr>
 						<td style="text-align:left;padding:5px 3px">
 						<span style="color:red"><?php echo $order_item['goods_code']?> - <?php echo $order_item['ref_no']?></span><br />
@@ -307,14 +352,11 @@ $pg=$_GET['pg'];
 						</td>
 						<td><?php echo $order_item['ea']?></td>
 					</tr>
-				<?php
-						$item_cnt++;
-					}
-				?>
+				<?php endforeach; ?>
 				</table>
 			</td>
 			<td>
-			<?php 
+			<?php
 			if($row['tosanYN']=="Y") echo "토산";
 			else echo "외산";
 
@@ -322,28 +364,39 @@ $pg=$_GET['pg'];
 			?>
 			</td>
 			<td>
-				<?php 
+				<?php
 				if($row['print_yn']=="N") echo "미출력";
 				else echo "출력완료";
 				?>
 			</td>
-			
+
 			<td>
-				<?php 
-				if($row['print1_yn']=="N") echo "미출력";
+				<?php
+				if($row['print2_yn']=="N") echo "미출력";
 				else echo "출력완료";
 				?>
 			</td>
-			
-			<td><?php echo $cancelData['canExchangeNo']?></td>
-		</tr>		
-		<?php
-		}
-		?>
+
+			<td><?php echo $cancelExNo?></td>
+		</tr>
+		<?php endforeach; ?>
 		</tbody>
 	</table>
-	
+
 	<h3 id="posi" style="margin-top:50px;">주문내역</h3>
+	<form method="get" action="" style="margin-bottom:10px;">
+		<select name="search_type" style="height:30px;padding:0 4px;border:1px solid #ccc;font-size:13px;">
+			<option value="exch"  <?php echo $search_type==='exch'  ? 'selected':''?>>교환권</option>
+			<option value="buyer" <?php echo $search_type==='buyer' ? 'selected':''?>>구매자</option>
+		</select>
+		<input type="text" name="search_value"
+		       value="<?php echo htmlspecialchars($search_value, ENT_QUOTES, 'UTF-8')?>"
+		       style="height:28px;padding:0 6px;border:1px solid #ccc;font-size:13px;width:200px;">
+		<button type="submit" style="height:30px;padding:0 14px;background:#4f68a2;color:#fff;border:none;cursor:pointer;font-size:13px;">검색</button>
+		<?php if ($search_value !== ''): ?>
+		<a href="?" style="margin-left:8px;font-size:12px;color:#666;">초기화</a>
+		<?php endif; ?>
+	</form>
 	<div style="text-align:right;posistion:relative;margin-bottom:10px;">
 	<span style="background:#f5c1c7;padding:10px; font-size:11px;">취소</span>&nbsp;&nbsp;
 	<span style="background:#e3e3fb;padding:10px; font-size:11px">인도</span>
@@ -386,59 +439,107 @@ $pg=$_GET['pg'];
 		</thead>
 		<tbody>
 <?php
+$showYN_cond = $is_dev ? '' : "p.showYN = 'Y' AND ";
 
-if($_SERVER['REMOTE_ADDR']=="112.217.216.250"){
-	$sql = "SELECT * FROM fm_order_print WHERE exchNo NOT IN (SELECT canExchangeNo FROM fm_order_item WHERE canExchangeNo !='' GROUP BY canExchangeNo ) ORDER BY print_seq DESC";
-	}else{
-		$sql = "SELECT * FROM fm_order_print WHERE showYN='Y' AND exchNo NOT IN (SELECT canExchangeNo FROM fm_order_item WHERE canExchangeNo !='' GROUP BY canExchangeNo ) ORDER BY print_seq DESC";
+// 검색 조건 생성
+// user_name은 DB에 EUC-KR로 저장 → CONVERT(USING utf8)로 비교
+$search_conds = '';
+if ($search_value !== '') {
+	if ($search_type === 'buyer') {
+		$v = mysqli_real_escape_string($con, $search_value);
+		$search_conds = " AND (m.user_name LIKE '%$v%' OR m.engName LIKE '%$v%')";
+	} else {
+		$v = mysqli_real_escape_string($con, $search_value);
+		$search_conds = " AND p.exchNo LIKE '%$v%'";
 	}
-//echo $sql;
+}
+
+// 전체 건수: NOT IN → LEFT JOIN IS NULL (풀스캔 방지)
+$sql_count = "
+	SELECT COUNT(*)
+	FROM fm_order_print p
+	JOIN fm_order  o ON o.order_seq  = p.order_seq
+	JOIN fm_member m ON m.member_seq = o.member_seq
+	LEFT JOIN fm_order_item oi_can
+	       ON oi_can.canExchangeNo = p.exchNo AND oi_can.canExchangeNo != ''
+	WHERE {$showYN_cond}oi_can.canExchangeNo IS NULL{$search_conds}";
+$count_res   = mysqli_query($con, $sql_count);
+$nTotalCount = (int)mysqli_fetch_row($count_res)[0];
+
 $cm_nCount = 10;
-
-$result = mysqli_query($con,$sql);
-$nTotalCount = mysqli_num_rows($result);
-
-$nPage = ceil($nTotalCount / $cm_nCount);
-
-if ($pg == "") $pg = 1;
+$nPage     = ceil($nTotalCount / $cm_nCount);
+if ($pg === '') $pg = 1;
+$pg    = (int)$pg;
 $nFrom = ($pg - 1) * $cm_nCount;
 
-$sql .= " limit $nFrom, $cm_nCount";
-$res = mysqli_query($con,$sql);
+// 페이지 데이터: fm_order, fm_member JOIN — 행당 쿼리 없음
+$sql_main = "
+	SELECT p.*,
+	       o.d_date, o.d_area, o.d_time, o.d_minute, o.d_ship, o.step, o.member_seq,
+	       m.user_name, m.engName, m.passportNo
+	FROM fm_order_print p
+	JOIN fm_order  o ON o.order_seq  = p.order_seq
+	JOIN fm_member m ON m.member_seq = o.member_seq
+	LEFT JOIN fm_order_item oi_can
+	       ON oi_can.canExchangeNo = p.exchNo AND oi_can.canExchangeNo != ''
+	WHERE {$showYN_cond}oi_can.canExchangeNo IS NULL{$search_conds}
+	ORDER BY p.print_seq DESC
+	LIMIT $nFrom, $cm_nCount";
 
+$res_main  = mysqli_query($con, $sql_main);
+$main_rows    = [];
+$main_exchNos = [];
+while ($r = mysqli_fetch_assoc($res_main)) {
+	$main_rows[]    = $r;
+	$main_exchNos[] = "'" . mysqli_real_escape_string($con, $r['exchNo']) . "'";
+}
 
-WHILE($row=mysqli_fetch_array($res)){
-	//print_R($row);
-	$button = "Y";
-	$tr_style = "";
-	//구매정보 가져오기
-	$order_data = mysqli_fetch_array(mysqli_query($con,"SELECT * FROM fm_order WHERE order_seq='{$row['order_seq']}'"));
+// 취소 상태 및 상품 목록 배치 조회
+$main_status = [];
+$main_items  = [];
+if ($main_exchNos) {
+	$in = implode(',', $main_exchNos);
 
-	//구매자 정보
-	$orderer = mysqli_fetch_array(mysqli_query($con,"SELECT * FROM fm_member WHERE member_seq='{$order_data['member_seq']}'"));
-/*
-	if($orderer['member_seq']=="1"){
-		$tr_style = "can";
-		$button = "N";
+	$res_ms = mysqli_query($con, "
+		SELECT exchangeNo, MAX(canExchangeNo) AS cancelExchangeNo
+		FROM fm_order_item
+		WHERE exchangeNo IN ($in) AND canExchangeNo != ''
+		GROUP BY exchangeNo");
+	while ($ms = mysqli_fetch_assoc($res_ms)) {
+		$main_status[$ms['exchangeNo']] = $ms['cancelExchangeNo'];
 	}
-*/	
-	//취소여부
-	$cancelData = mysqli_fetch_array(mysqli_query($con,"SELECT * FROM fm_order_item WHERE exchangeNo='{$row['exchNo']}' AND canExchangeNo !='' GROUP BY exchangeNo"));
-	if($cancelData['canExchangeNo']){
-		$tr_style = "can";
-		$button = "N";
-	}
 
-	if($order_data['step']==75) {
-		$tr_style = "com";
-		$button = "N";
+	$res_mi = mysqli_query($con, "
+		SELECT A.exchangeNo, A.goods_name, A.goods_code, B.ea, C.ref_no
+		FROM fm_order_item A
+		LEFT JOIN fm_order_item_option B ON A.item_seq = B.item_seq
+		LEFT JOIN fm_goods C ON A.goods_seq = C.goods_seq
+		WHERE A.exchangeNo IN ($in)");
+	while ($mi = mysqli_fetch_assoc($res_mi)) {
+		$main_items[$mi['exchangeNo']][] = $mi;
 	}
-	
+}
+
+foreach ($main_rows as $row):
+	$cancelExNo = $main_status[$row['exchNo']] ?? '';
+	$items      = $main_items[$row['exchNo']] ?? [];
+	$item_cnt   = count($items);
+	$tr_style   = '';
+	$button     = 'Y';
+
+	if ($cancelExNo) {
+		$tr_style = 'can';
+		$button   = 'N';
+	}
+	if ($row['step'] == 75) {
+		$tr_style = 'com';
+		$button   = 'N';
+	}
 ?>
 		<tr class="<?php echo $tr_style?>">
 			<td>
-				<?php echo $row['exchNo']?><br />	
-				<span class="btn small gray"><button type="button" onclick="showMemberDetail('<?php echo $row['order_seq']?>','<?php echo $order_data['member_seq']?>', '<?php echo iconv("euckr","utf8",$orderer['user_name']);?>','<?php echo strtoupper($orderer['engName'])?>','<?php echo $order_data['d_area']?>','<?php echo $order_data['d_date']?>','<?php echo $order_data['d_time']?>','<?php echo $order_data['d_minute']?>','<?php echo $order_data['d_ship']?>')">정보수정</button></span>
+				<?php echo $row['exchNo']?><br />
+				<span class="btn small gray"><button type="button" onclick="showMemberDetail('<?php echo $row['order_seq']?>','<?php echo $row['member_seq']?>', '<?php echo $row['user_name'];?>','<?php echo strtoupper($row['engName'])?>','<?php echo $row['d_area']?>','<?php echo $row['d_date']?>','<?php echo $row['d_time']?>','<?php echo $row['d_minute']?>','<?php echo $row['d_ship']?>')">정보수정</button></span>
 			</td>
 			<td>
 			<?php
@@ -446,40 +547,32 @@ WHILE($row=mysqli_fetch_array($res)){
 			?>
 				유애림<br />YOO AERIM
 			<?php }else{ ?>
-			<?php echo iconv("euckr","utf8",$orderer['user_name']);?>
+			<?php echo $row['user_name'];?>
 			<br />
-			<?php echo strtoupper($orderer['engName'])?>
+			<?php echo strtoupper($row['engName'])?>
 			<?php } ?>
 			</td>
-			<td><?php echo strtoupper($orderer['passportNo']);?></td>
-			<td><?php echo $order_data['d_date']?></td>
+			<td><?php echo strtoupper($row['passportNo']);?></td>
+			<td><?php echo $row['d_date']?></td>
 			<td colspan="2">
 				<table style="width:100%">
 					<colgroup>
 						<col width="*" />
 						<col width="40px" />
 					</colgroup>
-				<?php
-					$order_item_sql = "SELECT A.goods_name,A.goods_code,B.ea,C.ref_no FROM fm_order_item A LEFT JOIN fm_order_item_option B ON A.item_seq=B.item_seq LEFT JOIN fm_goods C ON A.goods_seq=C.goods_seq WHERE A.exchangeNo='{$row['exchNo']}'";
-					$order_item_res = mysqli_query($con,$order_item_sql);
-					$item_cnt=0;
-					WHILE($order_item=mysqli_fetch_array($order_item_res)){
-				?>
+				<?php foreach ($items as $order_item): ?>
 					<tr>
 						<td style="text-align:left;padding:5px 3px">
 						<span style="color:red"><?php echo $order_item['goods_code']?> - <?php echo $order_item['ref_no']?></span><br />
-						<span style="font-weight:bold;"><?php echo iconv("euckr","utf8",$order_item['goods_name'])?></span>
+						<span style="font-weight:bold;"><?php echo $order_item['goods_name']?></span>
 						</td>
 						<td><?php echo $order_item['ea']?></td>
 					</tr>
-				<?php
-						$item_cnt++;
-					}
-				?>
+				<?php endforeach; ?>
 				</table>
 			</td>
 			<td>
-			<?php 
+			<?php
 			if($row['tosanYN']=="Y") echo "토산";
 			else echo "외산";
 
@@ -487,46 +580,39 @@ WHILE($row=mysqli_fetch_array($res)){
 			?>
 			</td>
 			<td>
-				<?php 
+				<?php
 				if($row['print_yn']=="N") echo "미출력";
 				else echo "출력완료";
 				?>
 			</td>
 			<td>
 			<?php
-			//if($button=="Y"){
-			$total = ceil($item_cnt/8);
+			$total = ceil($item_cnt / 8);
 				for($i=1;$i<=$total;$i++){
 			?>
 			<span class="btn small gray"><button type="button" onclick="print_specification('<?php echo $row['exchNo']?>',<?php echo $i?>)">명세표<?php echo $i?></button></span>
-			<?php }
-			//} ?>
+			<?php } ?>
 			</td>
 			<td>
-				<?php 
-				if($row['print1_yn']=="N") echo "미출력";
+				<?php
+				if($row['print2_yn']=="N") echo "미출력";
 				else echo "출력완료";
 				?>
 			</td>
 			<td>
-			<?php
-			//if($button=="Y"){
-			?>
 			<span class="btn small gray"><button type="button" onclick="print_exchange('<?php echo $row['exchNo'];?>','<?php echo $row['order_seq'];?>')">교환권</button></span>
-			<?php
-				//}
-			?>
 			</td>
-			<td><?php echo $cancelData['canExchangeNo']?></td>
+			<td><?php echo $cancelExNo?></td>
 		</tr>
-<?php
-}
-?>
+<?php endforeach; ?>
 		</tbody>
 	</table>
 	<div class="paging-navigation" style="margin: 30px 0px;">
 		<?php
-		echo " ".pageListing($pg, $nPage, $cm_nCount, '?pg=')." ";
+		$pg_base = '?search_type=' . urlencode($search_type)
+		    . ($search_value !== '' ? '&search_value=' . urlencode($search_value) : '')
+		    . '&pg=';
+		echo " ".pageListing($pg, $nPage, $cm_nCount, $pg_base)." ";
 		?>
 	</div>
 </div>

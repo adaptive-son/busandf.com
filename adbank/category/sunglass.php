@@ -1,11 +1,11 @@
-<?php
+ï»¿<?php
 error_reporting(E_ALL);
 
 ini_set("display_errors", 1);
 ini_set('memory_limit','512M');
-//DB¿¬µ¿
+//DBï¿½ï¿½ï¿½ï¿½
 $db_host = "localhost";
-$db_user = "root";
+$db_user = "bsdf";
 $db_password = "1d24D!24hd@D42f";
 $db_name = "bsdf";
 
@@ -18,12 +18,12 @@ while ($row=mysqli_fetch_array($res)) {
 
 		$goods_code = $row['goods_code'];
 
-		//ÇØ´ç »óÇ°ÀÇ ¹øÈ£¸¦ °¡Áö°í ¿Â´Ù.
+		//ï¿½Ø´ï¿½ ï¿½ï¿½Ç°ï¿½ï¿½ ï¿½ï¿½È£ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Â´ï¿½.
 		$goods_seq = $row['goods_seq'];
 		
 		$category='0002';
 
-			//ÇØ´ç Ä«Å×°í¸®¿¡ µî·ÏµÇ¾î ÀÖ´ÂÁö È®ÀÎ ÇÑ´Ù.
+			//ï¿½Ø´ï¿½ Ä«ï¿½×°ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ÏµÇ¾ï¿½ ï¿½Ö´ï¿½ï¿½ï¿½ È®ï¿½ï¿½ ï¿½Ñ´ï¿½.
 			if($goods_seq){
 				//$check1 = mysqli_fetch_array(mysqli_query($con,"SELECT count(*) cnt FROM fm_category_link WHERE goods_seq='".$goods_seq."' AND category_code='0003'"));
 				//$check2 = mysqli_fetch_array(mysqli_query($con,"SELECT count(*) cnt FROM fm_category_link WHERE goods_seq='".$goods_seq."' AND category_code='00040004'"));

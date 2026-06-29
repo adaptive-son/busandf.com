@@ -3,23 +3,19 @@
 ** DB에서 출국 편명 정보를 가지고 온다.
 **/
 
-## DB 연동
-$db_host = "localhost";
-$db_user = "root";
-$db_password = "1d24D!24hd@D42f!";
-$db_name = "bsdf";
-
-$con = mysqli_connect($db_host,$db_user,$db_password,$db_name);
+include(dirname(__DIR__).'/lib.php');
+$con = connect_mysql();
 
 ## 변수 설정
-$d_area = $_GET['d_area'];
-$d_date = $_GET['d_date'];
-$d_time = $_GET['d_time'];
-$d_minute = $_GET['d_minute'];
-$airline = $_GET['airline'];
+$d_area   = mysqli_real_escape_string($con, $_GET['d_area'] ?? '');
+$d_date   = $_GET['d_date']   ?? '';
+$d_time   = $_GET['d_time']   ?? '';
+$d_minute = $_GET['d_minute'] ?? '';
+$airline  = mysqli_real_escape_string($con, $_GET['airline'] ?? '');
 
 //요일확인
 $yoil = date('w', strtotime($d_date));
+$yoilYN = "MONYN='T'";
 
 //출발시간
 $start = $d_time.$d_minute;
@@ -95,7 +91,7 @@ WHILE($row = mysqli_fetch_array($res)){
 	$str .= "<td>".$row['PLANENM']."</td>";
 	$str .= "<td>".iconv('euckr','utf8',$departure['COMM_NAME1'])."</td>";
 	$str .= "<td>".substr($row['STRTIME'],0,2).":".substr($row['STRTIME'],2,2)."</td>";
-	$str .= "<td><span class='btnBc2'><a href='javascript:;' onclick=\"selectflight('{$row[PLANENM]}','{$time}','{$minute}','{$row[VIAYN]}')\">선택</a></span></td>";
+	$str .= "<td><span class='btnBc2'><a href='javascript:;' onclick=\"selectflight('{$row['PLANENM']}','{$time}','{$minute}','{$row['VIAYN']}')\">선택</a></span></td>";
 	$str .= "</tr>";
 	$i++;
 }

@@ -1,4 +1,4 @@
-<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+﻿<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
 require_once(APPPATH ."controllers/base/front_base".EXT);
 
 class mypage_process extends front_base {
@@ -658,8 +658,8 @@ class mypage_process extends front_base {
 */
 			//완료전 Tr 데이터 생성
 			$db_host = "localhost";
-			$db_user = "root";
-			$db_password = "1d24D!24hd@D42f!";
+			$db_user = "bsdf";
+			$db_password = "bsdf!!~";
 			$db_name = "bsdf";
 
 			$con = mysqli_connect($db_host,$db_user,$db_password,$db_name) or die("MYSQL 연결 실패");
@@ -1017,8 +1017,8 @@ class mypage_process extends front_base {
 */
 			//완료전 Tr 데이터 생성
 			$db_host = "localhost";
-			$db_user = "root";
-			$db_password = "1d24D!24hd@D42f!";
+			$db_user = "bsdf";
+			$db_password = "bsdf!!~";
 			$db_name = "bsdf";
 
 			$con = mysqli_connect($db_host,$db_user,$db_password,$db_name) or die("MYSQL 연결 실패");

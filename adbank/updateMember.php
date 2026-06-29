@@ -1,5 +1,6 @@
 <?php
 header('Content-Type: text/html; charset=UTF-8');
+include("./auth_check.php");
 include("./lib.php");
 
 $con = connect_mysql();
@@ -43,24 +44,19 @@ if($d_ship=="") {
 	alert_msg('편명은 필수 항목 입니다.');exit;
 }
 
-//fm_member table 업데이트
-$sql = "update fm_member set 
-	user_name='".iconv("utf8","euckr",$user_name)."'
-	,engName='".$engName."'
-WHERE member_seq = '".$member_seq."'
-";
-//echo $sql;exit;
-$result = mysqli_query($con,$sql);
-//fm_order table 업데이트
-$sql = "update fm_order set
-		d_area = '".$d_area."'
-		, d_date = '".$d_date."'
-		, d_time = '".$d_time."'
-		, d_minute = '".$d_minute."'
-		, d_ship = '".$d_ship."'
-	WHERE order_seq = '".$order_seq."'
-";
-$result = mysqli_query($con,$sql);
+$key = DB_AES_KEY;
 
-$location = "/adbank/admin_exchange.php?pg=".$pg;
-echo "<script>alert('수정되었습니다.');location.href='".$location."'</script>";
+//fm_member table 업데이트
+$stmt = $con->prepare("UPDATE fm_member SET user_name=HEX(AES_ENCRYPT(?, ?)), engName=? WHERE member_seq=?");
+$stmt->bind_param("ssss", $user_name, $key, $engName, $member_seq);
+$stmt->execute();
+$stmt->close();
+
+//fm_order table 업데이트
+$stmt = $con->prepare("UPDATE fm_order SET d_area=HEX(AES_ENCRYPT(?, ?)), d_date=HEX(AES_ENCRYPT(?, ?)), d_time=HEX(AES_ENCRYPT(?, ?)), d_minute=HEX(AES_ENCRYPT(?, ?)), d_ship=HEX(AES_ENCRYPT(?, ?)) WHERE order_seq=?");
+$stmt->bind_param("sssssssssss", $d_area, $key, $d_date, $key, $d_time, $key, $d_minute, $key, $d_ship, $key, $order_seq);
+$stmt->execute();
+$stmt->close();
+
+$location = "/adbank/admin_exchange.php?pg=".(int)$pg;
+echo "<script>alert('수정되었습니다.');location.href='".htmlspecialchars($location, ENT_QUOTES, 'UTF-8')."'</script>";

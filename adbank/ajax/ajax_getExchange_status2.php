@@ -1,11 +1,28 @@
 <?php
-	error_reporting(E_ALL);
-	ini_set("display_errors", 1);
+ob_start();
+if (!defined('DB_HOST')) require_once dirname(__DIR__) . '/../db_config.php';
+include("../lib.php");
+$con = connect_mysql();
 
-	include("../lib.php");
-	$exchangeNo = $_GET['exchangeNo'];
+$exchangeNo = $_GET['exchangeNo'] ?? '';
+$order_seq  = $_GET['order_seq']  ?? '';
 
-	$con = connect_mysql();
-	$sql = "UPDATE fm_order_print SET print1_yn='Y' WHERE exchNo='".$exchangeNo."'";
-	mysqli_query($con,$sql);
+// 교환권 출력 완료 표시
+$stmt = $con->prepare("UPDATE fm_order_print SET print1_yn='Y' WHERE exchNo=?");
+$stmt->bind_param("s", $exchangeNo);
+$stmt->execute();
+$stmt->close();
+
+// 출력 이력 기록 (fm_print_log 테이블이 없을 수 있으므로 오류 무시)
+$ip   = $_SERVER['REMOTE_ADDR'] ?? '';
+$stmt = $con->prepare("INSERT INTO fm_print_log (order_seq, exchNo, print_type, ip_addr) VALUES (?, ?, 'exchange', ?)");
+if ($stmt) {
+    $stmt->bind_param("sss", $order_seq, $exchangeNo, $ip);
+    $stmt->execute();
+    $stmt->close();
+}
+
+ob_end_clean();
+header('Content-Type: text/plain; charset=utf-8');
+echo 'ok';
 ?>

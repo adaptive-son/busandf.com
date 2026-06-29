@@ -6,8 +6,9 @@ include('./lib.php');
 
 $con = connect_mysql();
 mysqli_set_charset($con,"utf8");
+$exchNo = mysqli_real_escape_string($con, $_GET['exchNo'] ?? '');
 //해당 상품의 정보를 가지고 온다.
-$sql = "SELECT * FROM fm_order_item A left join fm_order_item_option B on A.item_seq=B.item_seq WHERE A.exchangeNo = '$_GET[exchNo]' AND goods_type='goods'";
+$sql = "SELECT * FROM fm_order_item A left join fm_order_item_option B on A.item_seq=B.item_seq WHERE A.exchangeNo = '$exchNo' AND goods_type='goods'";
 
 $res = mysqli_query($con,$sql);
 WHILE($itemData = mysqli_fetch_array($res)){
@@ -15,16 +16,27 @@ WHILE($itemData = mysqli_fetch_array($res)){
 	$order_seq = $itemData['order_seq'];
 }
 
-$order_data = mysqli_fetch_array(mysqli_query($con,"SELECT * FROM fm_order WHERE order_seq='".$order_seq."'"));
+$key = DB_AES_KEY;
 
-$key = "MTExODU2";
+$order_data = mysqli_fetch_array(mysqli_query($con,"SELECT *,
+	COALESCE(AES_DECRYPT(UNHEX(d_area),   '$key'), d_area)   AS d_area,
+	COALESCE(AES_DECRYPT(UNHEX(d_date),   '$key'), d_date)   AS d_date,
+	COALESCE(AES_DECRYPT(UNHEX(d_time),   '$key'), d_time)   AS d_time,
+	COALESCE(AES_DECRYPT(UNHEX(d_minute), '$key'), d_minute) AS d_minute,
+	COALESCE(AES_DECRYPT(UNHEX(d_ship),   '$key') , d_ship)  AS d_ship
+	FROM fm_order WHERE order_seq='$order_seq'"));
 
 //회원 정보를 받아온다.
-$member_data = mysqli_fetch_array(mysqli_query($con,"SELECT *,AES_DECRYPT(UNHEX(email), '$key') as emailNew,
-					AES_DECRYPT(UNHEX(phone), '$key') as phoneNew,
-					AES_DECRYPT(UNHEX(cellphone), '$key') as cellphoneNew FROM fm_member WHERE member_seq='$order_data[member_seq]'"));
+$member_data = mysqli_fetch_array(mysqli_query($con,"SELECT *,
+				COALESCE(AES_DECRYPT(UNHEX(email),        '$key'), email)        AS emailNew,
+				COALESCE(AES_DECRYPT(UNHEX(phone),        '$key'), phone)        AS phoneNew,
+				COALESCE(AES_DECRYPT(UNHEX(cellphone),    '$key'), cellphone)    AS cellphoneNew,
+				COALESCE(AES_DECRYPT(UNHEX(passportNo),   '$key'), passportNo)   AS passportNo,
+				COALESCE(AES_DECRYPT(UNHEX(sex),          '$key'), sex)          AS sex,
+				COALESCE(AES_DECRYPT(UNHEX(passportExpire),'$key'), passportExpire) AS passportExpire
+				FROM fm_member WHERE member_seq='$order_data[member_seq]'"));
 
-$order_dt = str_replace("-","",substr($ordr_data['regist_date'],0,10));
+$order_dt = str_replace("-","",substr($order_data['regist_date'],0,10));
 
 $currencyKRW = mysqli_fetch_array(mysqli_query($con,"SELECT WJUMRATE FROM SEXCHNG WHERE EXCH_DT='$order_dt' AND CURCD='USD'"));
 $currencyJPY = mysqli_fetch_array(mysqli_query($con,"SELECT WJUMRATE FROM SEXCHNG WHERE EXCH_DT='$order_dt' AND CURCD='JPY'"));
@@ -59,7 +71,7 @@ $currencyCNY = mysqli_fetch_array(mysqli_query($con,"SELECT WJUMRATE FROM SEXCHN
 		$(function(){
 			$(".print_hide").hide();
 			//인쇄 처리 
-			params = "exchangeNo=<?php echo $_GET['exchNo']?>&order_seq=<?php echo $order_seq?>";
+			params = "exchangeNo=<?php echo htmlspecialchars($exchNo, ENT_QUOTES, 'UTF-8')?>&order_seq=<?php echo htmlspecialchars($order_seq ?? '', ENT_QUOTES, 'UTF-8')?>";
 			$.ajax({
 				type: "GET",
 				url: "./ajax/ajax_getExchange_status.php",
@@ -93,7 +105,7 @@ $currencyCNY = mysqli_fetch_array(mysqli_query($con,"SELECT WJUMRATE FROM SEXCHN
 	<div id="content">
 		<div style="height:113px; line-height:113px;"><span class="print_hide">바코드 영역</span></div>
 		<div id="contents-box">
-			<table style="100%">
+			<table style="width:100%">
 				<colgroup>
 					<col width="20%" /><col width="30%"/><col width="20%"/></col width="30%" />
 				</colgroup>
@@ -103,7 +115,7 @@ $currencyCNY = mysqli_fetch_array(mysqli_query($con,"SELECT WJUMRATE FROM SEXCHN
 					</tr>
 					<tr>
 						<td><span class="print_hide">Bill No.</span></td>
-						<td colspan="3"><?php echo substr($_GET['exchNo'],"0","2")?>-<?php echo substr($_GET['exchNo'],"2","6")?>-<?php echo substr($_GET['exchNo'],"8","4")?>-<?php echo substr($_GET['exchNo'],"12","4")?></td>
+						<td colspan="3"><?php echo htmlspecialchars(substr($exchNo,0,2).'–'.substr($exchNo,2,6).'–'.substr($exchNo,8,4).'–'.substr($exchNo,12,4), ENT_QUOTES, 'UTF-8')?></td>
 					</tr>
 					<tr>
 						<td><span class="print_hide">Name</span></td>
@@ -130,7 +142,7 @@ $currencyCNY = mysqli_fetch_array(mysqli_query($con,"SELECT WJUMRATE FROM SEXCHN
 					</tr>
 					<tr>
 						<td><span class="print_hide">Deparute Date</span></td>
-						<td colspan="3"><?php echo $order_data['d_date']?> <?php echo $order_date['d_timte']?>:<?php echo $order_date['d_minute']?></td>
+						<td colspan="3"><?php echo $order_data['d_date']?> <?php echo $order_data['d_time']?>:<?php echo $order_data['d_minute']?></td>
 					</tr>
 					<tr>
 						<td><span class="print_hide">Tel No.</span></td>
@@ -150,7 +162,7 @@ $currencyCNY = mysqli_fetch_array(mysqli_query($con,"SELECT WJUMRATE FROM SEXCHN
 							</colgroup>
 							<tbody>
 							<?php
-							foreach($itemArr as $item){
+							foreach(($itemArr ?? []) as $item){
 								$item_price = ($item['price']*$item['ea'])-($item['member_sale']*$item['ea']);
 								$total_price= $total_price + $item_price;
 								$totQty = $totQty + $item['ea'];

@@ -358,24 +358,37 @@ class ordermodel extends CI_Model {
 		$insert_params['cash'] 								= get_cutting_price($_POST['cash']);
 		$insert_params['enuri'] 							= get_cutting_price($_POST['enuri']);
 		$insert_params['member_seq']						= $member_seq;
-		$insert_params['order_user_name'] 					= $_POST['order_user_name'];
-		$insert_params['order_phone'] 						= implode('-',$_POST['order_phone']);
-		$insert_params['order_cellphone'] 					= implode('-',$_POST['order_cellphone']);
-		$insert_params['order_email'] 						= $_POST['order_email'];
-		$insert_params['recipient_user_name']				= $_POST['recipient_user_name'];
-		$insert_params['recipient_phone'] 					= implode('-',$_POST['recipient_phone']);
-		$insert_params['recipient_cellphone'] 				= implode('-',$_POST['recipient_cellphone']);
 		$insert_params['tax_rate'] 							= $order_cfg['vat'];
 		$insert_params['pg'] 								= $pgCompany;
 		$insert_params['pg_currency'] 						= $pg_currency;
 		$insert_params['pg_currency_exchange_rate']			= $pg_currency_exchange;				//결제당시 PG환율
 		$insert_params['krw_exchange_rate']					= $params['krw_exchange_rate'];	//통화별 환율정보
 		$insert_params['usd_exchange_rate']					= $params['usd_exchange_rate'];	//통화별 환율정보
-		$insert_params['d_ship']					= $params['d_ship'];	
-		$insert_params['d_area']					= $params['d_area'];	
-		$insert_params['d_date']					= $params['d_date'];
-		$insert_params['d_minute']				= $params['d_minute'];	
-		$insert_params['d_time']					= $params['d_time'];	
+		$_okey     = get_shop_key();
+		$_d_ship   = $this->db->escape_str($params['d_ship']);
+		$_d_area   = $this->db->escape_str($params['d_area']);
+		$_d_date   = $this->db->escape_str($params['d_date']);
+		$_d_minute = $this->db->escape_str($params['d_minute']);
+		$_d_time   = $this->db->escape_str($params['d_time']);
+		$this->db->set('d_ship',   "HEX(AES_ENCRYPT('{$_d_ship}',   '{$_okey}'))", FALSE);
+		$this->db->set('d_area',   "HEX(AES_ENCRYPT('{$_d_area}',   '{$_okey}'))", FALSE);
+		$this->db->set('d_date',   "HEX(AES_ENCRYPT('{$_d_date}',   '{$_okey}'))", FALSE);
+		$this->db->set('d_minute', "HEX(AES_ENCRYPT('{$_d_minute}', '{$_okey}'))", FALSE);
+		$this->db->set('d_time',   "HEX(AES_ENCRYPT('{$_d_time}',   '{$_okey}'))", FALSE);
+		$_order_user_name     = $this->db->escape_str($_POST['order_user_name']);
+		$_order_phone         = $this->db->escape_str(implode('-',$_POST['order_phone']));
+		$_order_cellphone     = $this->db->escape_str(implode('-',$_POST['order_cellphone']));
+		$_order_email         = $this->db->escape_str($_POST['order_email']);
+		$_recipient_user_name = $this->db->escape_str($_POST['recipient_user_name']);
+		$_recipient_phone     = $this->db->escape_str(implode('-',$_POST['recipient_phone']));
+		$_recipient_cellphone = $this->db->escape_str(implode('-',$_POST['recipient_cellphone']));
+		$this->db->set('order_user_name',     "HEX(AES_ENCRYPT('{$_order_user_name}',     '{$_okey}'))", FALSE);
+		$this->db->set('order_phone',         "HEX(AES_ENCRYPT('{$_order_phone}',         '{$_okey}'))", FALSE);
+		$this->db->set('order_cellphone',     "HEX(AES_ENCRYPT('{$_order_cellphone}',     '{$_okey}'))", FALSE);
+		$this->db->set('order_email',         "HEX(AES_ENCRYPT('{$_order_email}',         '{$_okey}'))", FALSE);
+		$this->db->set('recipient_user_name', "HEX(AES_ENCRYPT('{$_recipient_user_name}', '{$_okey}'))", FALSE);
+		$this->db->set('recipient_phone',     "HEX(AES_ENCRYPT('{$_recipient_phone}',     '{$_okey}'))", FALSE);
+		$this->db->set('recipient_cellphone', "HEX(AES_ENCRYPT('{$_recipient_cellphone}', '{$_okey}'))", FALSE);
 		$insert_params['direct']					= $params['direct'];	
 		$insert_params['cardNo']					= $params['cardNo'];	
 		$insert_params['cardType']				= $params['cardType'];
@@ -425,7 +438,8 @@ class ordermodel extends CI_Model {
 			}
 
 			//티켓상품 받는사람이메일추가@2013-10-22
-			$insert_params['recipient_email'] 				= $_POST['recipient_email'];
+			$_recipient_email = $this->db->escape_str($_POST['recipient_email']);
+			$this->db->set('recipient_email', "HEX(AES_ENCRYPT('{$_recipient_email}', '{$_okey}'))", FALSE);
 		}
 
 		// 상품별 메세지 입력 예외처리 추가 :: 2016-09-02 lwh
@@ -545,9 +559,23 @@ class ordermodel extends CI_Model {
 
 	// 주문서 정보 가져오기
 	public function get_order($order_seq, $wheres =array()){
+		$_k = get_shop_key();
 		$sql = "
 		SELECT
 			ord.*,
+			COALESCE(AES_DECRYPT(UNHEX(ord.order_user_name),     '{$_k}'), ord.order_user_name)     AS order_user_name,
+			COALESCE(AES_DECRYPT(UNHEX(ord.order_phone),         '{$_k}'), ord.order_phone)         AS order_phone,
+			COALESCE(AES_DECRYPT(UNHEX(ord.order_cellphone),     '{$_k}'), ord.order_cellphone)     AS order_cellphone,
+			COALESCE(AES_DECRYPT(UNHEX(ord.order_email),         '{$_k}'), ord.order_email)         AS order_email,
+			COALESCE(AES_DECRYPT(UNHEX(ord.recipient_user_name), '{$_k}'), ord.recipient_user_name) AS recipient_user_name,
+			COALESCE(AES_DECRYPT(UNHEX(ord.recipient_phone),     '{$_k}'), ord.recipient_phone)     AS recipient_phone,
+			COALESCE(AES_DECRYPT(UNHEX(ord.recipient_cellphone), '{$_k}'), ord.recipient_cellphone) AS recipient_cellphone,
+			COALESCE(AES_DECRYPT(UNHEX(ord.recipient_email),     '{$_k}'), ord.recipient_email)     AS recipient_email,
+			COALESCE(AES_DECRYPT(UNHEX(ord.d_area),              '{$_k}'), ord.d_area)              AS d_area,
+			COALESCE(AES_DECRYPT(UNHEX(ord.d_date),              '{$_k}'), ord.d_date)              AS d_date,
+			COALESCE(AES_DECRYPT(UNHEX(ord.d_time),              '{$_k}'), ord.d_time)              AS d_time,
+			COALESCE(AES_DECRYPT(UNHEX(ord.d_minute),            '{$_k}'), ord.d_minute)            AS d_minute,
+			COALESCE(AES_DECRYPT(UNHEX(ord.d_ship),              '{$_k}'), ord.d_ship)              AS d_ship,
 			na.nation_name,
 			IF(rg.referer_group_no>0, rg.referer_group_name, IF(LENGTH(ord.referer)>0,'기타','직접입력')) as referer_name
 		FROM
@@ -4306,6 +4334,14 @@ class ordermodel extends CI_Model {
 					$query	= "
 					SELECT
 						sord.*,
+						COALESCE(AES_DECRYPT(UNHEX(sord.order_user_name),     '{$key}'), sord.order_user_name)     AS order_user_name,
+						COALESCE(AES_DECRYPT(UNHEX(sord.order_phone),         '{$key}'), sord.order_phone)         AS order_phone,
+						COALESCE(AES_DECRYPT(UNHEX(sord.order_cellphone),     '{$key}'), sord.order_cellphone)     AS order_cellphone,
+						COALESCE(AES_DECRYPT(UNHEX(sord.order_email),         '{$key}'), sord.order_email)         AS order_email,
+						COALESCE(AES_DECRYPT(UNHEX(sord.recipient_user_name), '{$key}'), sord.recipient_user_name) AS recipient_user_name,
+						COALESCE(AES_DECRYPT(UNHEX(sord.recipient_phone),     '{$key}'), sord.recipient_phone)     AS recipient_phone,
+						COALESCE(AES_DECRYPT(UNHEX(sord.recipient_cellphone), '{$key}'), sord.recipient_cellphone) AS recipient_cellphone,
+						COALESCE(AES_DECRYPT(UNHEX(sord.recipient_email),     '{$key}'), sord.recipient_email)     AS recipient_email,
 						/*(select count(item_seq) from fm_order_item where order_seq = sord.order_seq and goods_type = 'gift') gift_cnt,*/
 						/*(SELECT count(item_seq) FROM fm_order_item WHERE order_seq=sord.order_seq  and provider_seq='".$provider_seq."' ) item_cnt,*/
 						mem.userid,
@@ -4367,6 +4403,14 @@ class ordermodel extends CI_Model {
 					$query	= "
 					SELECT
 						ord.*,
+						COALESCE(AES_DECRYPT(UNHEX(ord.order_user_name),     '{$key}'), ord.order_user_name)     AS order_user_name,
+						COALESCE(AES_DECRYPT(UNHEX(ord.order_phone),         '{$key}'), ord.order_phone)         AS order_phone,
+						COALESCE(AES_DECRYPT(UNHEX(ord.order_cellphone),     '{$key}'), ord.order_cellphone)     AS order_cellphone,
+						COALESCE(AES_DECRYPT(UNHEX(ord.order_email),         '{$key}'), ord.order_email)         AS order_email,
+						COALESCE(AES_DECRYPT(UNHEX(ord.recipient_user_name), '{$key}'), ord.recipient_user_name) AS recipient_user_name,
+						COALESCE(AES_DECRYPT(UNHEX(ord.recipient_phone),     '{$key}'), ord.recipient_phone)     AS recipient_phone,
+						COALESCE(AES_DECRYPT(UNHEX(ord.recipient_cellphone), '{$key}'), ord.recipient_cellphone) AS recipient_cellphone,
+						COALESCE(AES_DECRYPT(UNHEX(ord.recipient_email),     '{$key}'), ord.recipient_email)     AS recipient_email,
 						ord.recipient_user_name shipping_recipient_user_name,
 						".$addSelects."
 						(select count(item_seq) from fm_order_item where order_seq = ord.order_seq and goods_type = 'gift') gift_cnt,
@@ -4440,6 +4484,14 @@ class ordermodel extends CI_Model {
 					$query	= "
 					SELECT
 					ord.*,
+					COALESCE(AES_DECRYPT(UNHEX(ord.order_user_name),     '{$key}'), ord.order_user_name)     AS order_user_name,
+					COALESCE(AES_DECRYPT(UNHEX(ord.order_phone),         '{$key}'), ord.order_phone)         AS order_phone,
+					COALESCE(AES_DECRYPT(UNHEX(ord.order_cellphone),     '{$key}'), ord.order_cellphone)     AS order_cellphone,
+					COALESCE(AES_DECRYPT(UNHEX(ord.order_email),         '{$key}'), ord.order_email)         AS order_email,
+					COALESCE(AES_DECRYPT(UNHEX(ord.recipient_user_name), '{$key}'), ord.recipient_user_name) AS recipient_user_name,
+					COALESCE(AES_DECRYPT(UNHEX(ord.recipient_phone),     '{$key}'), ord.recipient_phone)     AS recipient_phone,
+					COALESCE(AES_DECRYPT(UNHEX(ord.recipient_cellphone), '{$key}'), ord.recipient_cellphone) AS recipient_cellphone,
+					COALESCE(AES_DECRYPT(UNHEX(ord.recipient_email),     '{$key}'), ord.recipient_email)     AS recipient_email,
 					ord.recipient_user_name shipping_recipient_user_name,
 					if(ord.step = 0 , 991, ord.step) as newstep,
 					(select count(item_seq) from fm_order_item where order_seq = ord.order_seq and goods_type = 'gift') gift_cnt,
@@ -4759,6 +4811,14 @@ class ordermodel extends CI_Model {
 					$query	= "
 					SELECT
 						sord.*,
+						COALESCE(AES_DECRYPT(UNHEX(sord.order_user_name),     '{$key}'), sord.order_user_name)     AS order_user_name,
+						COALESCE(AES_DECRYPT(UNHEX(sord.order_phone),         '{$key}'), sord.order_phone)         AS order_phone,
+						COALESCE(AES_DECRYPT(UNHEX(sord.order_cellphone),     '{$key}'), sord.order_cellphone)     AS order_cellphone,
+						COALESCE(AES_DECRYPT(UNHEX(sord.order_email),         '{$key}'), sord.order_email)         AS order_email,
+						COALESCE(AES_DECRYPT(UNHEX(sord.recipient_user_name), '{$key}'), sord.recipient_user_name) AS recipient_user_name,
+						COALESCE(AES_DECRYPT(UNHEX(sord.recipient_phone),     '{$key}'), sord.recipient_phone)     AS recipient_phone,
+						COALESCE(AES_DECRYPT(UNHEX(sord.recipient_cellphone), '{$key}'), sord.recipient_cellphone) AS recipient_cellphone,
+						COALESCE(AES_DECRYPT(UNHEX(sord.recipient_email),     '{$key}'), sord.recipient_email)     AS recipient_email,
 						/*(select count(item_seq) from fm_order_item where order_seq = sord.order_seq and goods_type = 'gift') gift_cnt,*/
 						/*(SELECT count(item_seq) FROM fm_order_item WHERE order_seq=sord.order_seq  and provider_seq='".$provider_seq."' ) item_cnt,*/
 						mem.userid,
@@ -6443,7 +6503,22 @@ class ordermodel extends CI_Model {
 
 	public function get_orderData($order_seq){
 
-		$sql = "SELECT * FROM fm_order WHERE order_seq='".$order_seq."'";
+		$_k = get_shop_key();
+		$sql = "SELECT *,
+			COALESCE(AES_DECRYPT(UNHEX(order_user_name),     '$_k'), order_user_name)     AS order_user_name,
+			COALESCE(AES_DECRYPT(UNHEX(order_phone),         '$_k'), order_phone)         AS order_phone,
+			COALESCE(AES_DECRYPT(UNHEX(order_cellphone),     '$_k'), order_cellphone)     AS order_cellphone,
+			COALESCE(AES_DECRYPT(UNHEX(order_email),         '$_k'), order_email)         AS order_email,
+			COALESCE(AES_DECRYPT(UNHEX(recipient_user_name), '$_k'), recipient_user_name) AS recipient_user_name,
+			COALESCE(AES_DECRYPT(UNHEX(recipient_phone),     '$_k'), recipient_phone)     AS recipient_phone,
+			COALESCE(AES_DECRYPT(UNHEX(recipient_cellphone), '$_k'), recipient_cellphone) AS recipient_cellphone,
+			COALESCE(AES_DECRYPT(UNHEX(recipient_email),     '$_k'), recipient_email)     AS recipient_email,
+			COALESCE(AES_DECRYPT(UNHEX(d_area),              '$_k'), d_area)              AS d_area,
+			COALESCE(AES_DECRYPT(UNHEX(d_date),              '$_k'), d_date)              AS d_date,
+			COALESCE(AES_DECRYPT(UNHEX(d_time),              '$_k'), d_time)              AS d_time,
+			COALESCE(AES_DECRYPT(UNHEX(d_minute),            '$_k'), d_minute)            AS d_minute,
+			COALESCE(AES_DECRYPT(UNHEX(d_ship),              '$_k'), d_ship)              AS d_ship
+			FROM fm_order WHERE order_seq='".$order_seq."'";
 		$res = $this->db->query($sql);
 		$row = $res->result_array();
 
@@ -6455,7 +6530,22 @@ class ordermodel extends CI_Model {
 		
 		$this->load->model('membermodel');
 		//주문정보를 가지고 온다.
-		$orderDataSql = "SELECT * FROM fm_order WHERE order_seq='".$order_seq."'";
+		$_okey2 = get_shop_key();
+		$orderDataSql = "SELECT *,
+			COALESCE(AES_DECRYPT(UNHEX(order_user_name),     '$_okey2'), order_user_name)     AS order_user_name,
+			COALESCE(AES_DECRYPT(UNHEX(order_phone),         '$_okey2'), order_phone)         AS order_phone,
+			COALESCE(AES_DECRYPT(UNHEX(order_cellphone),     '$_okey2'), order_cellphone)     AS order_cellphone,
+			COALESCE(AES_DECRYPT(UNHEX(order_email),         '$_okey2'), order_email)         AS order_email,
+			COALESCE(AES_DECRYPT(UNHEX(recipient_user_name), '$_okey2'), recipient_user_name) AS recipient_user_name,
+			COALESCE(AES_DECRYPT(UNHEX(recipient_phone),     '$_okey2'), recipient_phone)     AS recipient_phone,
+			COALESCE(AES_DECRYPT(UNHEX(recipient_cellphone), '$_okey2'), recipient_cellphone) AS recipient_cellphone,
+			COALESCE(AES_DECRYPT(UNHEX(recipient_email),     '$_okey2'), recipient_email)     AS recipient_email,
+			COALESCE(AES_DECRYPT(UNHEX(d_area),              '$_okey2'), d_area)              AS d_area,
+			COALESCE(AES_DECRYPT(UNHEX(d_date),              '$_okey2'), d_date)              AS d_date,
+			COALESCE(AES_DECRYPT(UNHEX(d_time),              '$_okey2'), d_time)              AS d_time,
+			COALESCE(AES_DECRYPT(UNHEX(d_minute),            '$_okey2'), d_minute)            AS d_minute,
+			COALESCE(AES_DECRYPT(UNHEX(d_ship),              '$_okey2'), d_ship)              AS d_ship
+			FROM fm_order WHERE order_seq='".$order_seq."'";
 		$orderDataRes = $this->db->query($orderDataSql);
 		$orderData = $orderDataRes->result_array();
 		$orderData = $orderData[0];
@@ -7127,7 +7217,22 @@ class ordermodel extends CI_Model {
 		$this->load->model('membermodel');
 		$emoneyper = 0;
 		//주문정보를 가지고 온다.
-		$orderDataSql = "SELECT * FROM fm_order WHERE order_seq='".$order_seq."'";
+		$_okey3 = get_shop_key();
+		$orderDataSql = "SELECT *,
+			COALESCE(AES_DECRYPT(UNHEX(order_user_name),     '$_okey3'), order_user_name)     AS order_user_name,
+			COALESCE(AES_DECRYPT(UNHEX(order_phone),         '$_okey3'), order_phone)         AS order_phone,
+			COALESCE(AES_DECRYPT(UNHEX(order_cellphone),     '$_okey3'), order_cellphone)     AS order_cellphone,
+			COALESCE(AES_DECRYPT(UNHEX(order_email),         '$_okey3'), order_email)         AS order_email,
+			COALESCE(AES_DECRYPT(UNHEX(recipient_user_name), '$_okey3'), recipient_user_name) AS recipient_user_name,
+			COALESCE(AES_DECRYPT(UNHEX(recipient_phone),     '$_okey3'), recipient_phone)     AS recipient_phone,
+			COALESCE(AES_DECRYPT(UNHEX(recipient_cellphone), '$_okey3'), recipient_cellphone) AS recipient_cellphone,
+			COALESCE(AES_DECRYPT(UNHEX(recipient_email),     '$_okey3'), recipient_email)     AS recipient_email,
+			COALESCE(AES_DECRYPT(UNHEX(d_area),              '$_okey3'), d_area)              AS d_area,
+			COALESCE(AES_DECRYPT(UNHEX(d_date),              '$_okey3'), d_date)              AS d_date,
+			COALESCE(AES_DECRYPT(UNHEX(d_time),              '$_okey3'), d_time)              AS d_time,
+			COALESCE(AES_DECRYPT(UNHEX(d_minute),            '$_okey3'), d_minute)            AS d_minute,
+			COALESCE(AES_DECRYPT(UNHEX(d_ship),              '$_okey3'), d_ship)              AS d_ship
+			FROM fm_order WHERE order_seq='".$order_seq."'";
 		$orderDataRes = $this->db->query($orderDataSql);
 		$orderData = $orderDataRes->result_array();
 		$orderData = $orderData[0];

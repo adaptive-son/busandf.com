@@ -6015,7 +6015,6 @@ class order extends admin_base {
 		}
 		
 		$query	= $this->ordermodel->get_order_catalog_query($_PARAM);
-		echo $query;
 		if	($query){
 			if	($page == 1){
 				$_PARAM['query_type']	= 'total_record';

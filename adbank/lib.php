@@ -1,13 +1,11 @@
 <?php
-	function connect_mysql(){
-		//DB연동
-		$db_host = "localhost";
-		$db_user = "root";
-		$db_password = "1d24D!24hd@D42f!";
-		$db_name = "bsdf";
+	$_db_config_path = dirname(__DIR__) . '/db_config.php';
+	if (!defined('DB_HOST') && file_exists($_db_config_path)) {
+		require_once $_db_config_path;
+	}
 
-		$con = mysqli_connect($db_host,$db_user,$db_password,$db_name) or die("MYSQL 연결 실패");
-		
+	function connect_mysql(){
+		$con = mysqli_connect(DB_HOST, DB_USER, DB_PASSWORD, DB_NAME) or die("MYSQL 연결 실패");
 		return $con;
 	}
 
@@ -39,7 +37,7 @@
 	}
 
 	function alert_msg($msg){
-		echo "<script>alert('".$msg."');history.back();</script>";
+		echo "<script>alert('".addslashes(htmlspecialchars($msg, ENT_QUOTES, 'UTF-8'))."');history.back();</script>";
 	}
 
 ?>

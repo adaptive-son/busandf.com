@@ -1,0 +1,3 @@
+# ajax 파일은 모두 공개 접근 허용
+Order Allow,Deny
+Allow from all

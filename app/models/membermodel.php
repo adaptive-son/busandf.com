@@ -60,20 +60,20 @@ class Membermodel extends CI_Model {
 					A.member_recommend_cnt ,
 					A.member_invite_cnt,
 					A.member_seq as member_seq,
-					AES_DECRYPT(UNHEX(A.email), '{$key}') as email,
-					AES_DECRYPT(UNHEX(A.phone), '{$key}') as phone,
-					AES_DECRYPT(UNHEX(A.cellphone), '{$key}') as cellphone,
-					AES_DECRYPT(UNHEX(A.birthday), '{$key}') as birthday,
-					AES_DECRYPT(UNHEX(A.passportNo), '{$key}') as passportNo,
-					AES_DECRYPT(UNHEX(A.passportExpire), '{$key}') as passportExpire,
-					AES_DECRYPT(UNHEX(A.engName), '{$key}') as engName,
-					AES_DECRYPT(UNHEX(A.d_area), '{$key}') as d_area,
-					AES_DECRYPT(UNHEX(A.d_date), '{$key}') as d_date,
-					AES_DECRYPT(UNHEX(A.d_time), '{$key}') as d_time,
-					AES_DECRYPT(UNHEX(A.d_minute), '{$key}') as d_minute,
-					AES_DECRYPT(UNHEX(A.d_ship), '{$key}') as d_ship,
-					AES_DECRYPT(UNHEX(A.d_ship_no), '{$key}') as d_ship_no,
-					AES_DECRYPT(UNHEX(A.nationality), '{$key}') as nationality,
+					COALESCE(AES_DECRYPT(UNHEX(A.email),        '{$key}'), A.email)        as email,
+					COALESCE(AES_DECRYPT(UNHEX(A.phone),        '{$key}'), A.phone)        as phone,
+					COALESCE(AES_DECRYPT(UNHEX(A.cellphone),    '{$key}'), A.cellphone)    as cellphone,
+					A.birthday,
+					COALESCE(AES_DECRYPT(UNHEX(A.passportNo),   '{$key}'), AES_DECRYPT(UNHEX(A.passportNo),   'MTExODU2'), IF(A.passportNo   REGEXP '^[0-9A-Za-z]{5,20}$', A.passportNo,   NULL)) as passportNo,
+					COALESCE(AES_DECRYPT(UNHEX(A.passportExpire),'{$key}'), AES_DECRYPT(UNHEX(A.passportExpire),'MTExODU2'), IF(A.passportExpire REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}$', A.passportExpire, NULL)) as passportExpire,
+					COALESCE(AES_DECRYPT(UNHEX(A.engName),      '{$key}'), AES_DECRYPT(UNHEX(A.engName),      'MTExODU2'), IF(A.engName      REGEXP '^[A-Za-z ]+$',      A.engName,      NULL)) as engName,
+					COALESCE(AES_DECRYPT(UNHEX(A.d_area),       '{$key}'), A.d_area)       as d_area,
+					COALESCE(AES_DECRYPT(UNHEX(A.d_date),       '{$key}'), A.d_date)       as d_date,
+					COALESCE(AES_DECRYPT(UNHEX(A.d_time),       '{$key}'), A.d_time)       as d_time,
+					COALESCE(AES_DECRYPT(UNHEX(A.d_minute),     '{$key}'), A.d_minute)     as d_minute,
+					COALESCE(AES_DECRYPT(UNHEX(A.d_ship),       '{$key}'), A.d_ship)       as d_ship,
+					COALESCE(AES_DECRYPT(UNHEX(A.d_ship_no),    '{$key}'), A.d_ship_no)    as d_ship_no,
+					COALESCE(AES_DECRYPT(UNHEX(A.nationality),  '{$key}'), A.nationality)  as nationality,
 					CASE WHEN A.status = 'done' THEN '승인'
 						WHEN A.status = 'hold' THEN '미승인'
 						WHEN A.status = 'withdrawal' THEN '탈퇴'
@@ -215,10 +215,10 @@ class Membermodel extends CI_Model {
 					AES_DECRYPT(UNHEX(A.email), '{$key}') as email,
 					AES_DECRYPT(UNHEX(A.phone), '{$key}') as phone,
 					AES_DECRYPT(UNHEX(A.cellphone), '{$key}') as cellphone,
-					AES_DECRYPT(UNHEX(A.birthday), '{$key}') as birthday,
-					AES_DECRYPT(UNHEX(A.passportNo), '{$key}') as passportNo,
-					AES_DECRYPT(UNHEX(A.passportExpire), '{$key}') as passportExpire,
-					AES_DECRYPT(UNHEX(A.engName), '{$key}') as engName,
+					A.birthday,
+					COALESCE(AES_DECRYPT(UNHEX(A.passportNo),     '{$key}'), AES_DECRYPT(UNHEX(A.passportNo),     'MTExODU2'), IF(A.passportNo     REGEXP '^[0-9A-Za-z]{5,20}$', A.passportNo,     NULL)) as passportNo,
+					COALESCE(AES_DECRYPT(UNHEX(A.passportExpire), '{$key}'), AES_DECRYPT(UNHEX(A.passportExpire), 'MTExODU2'), IF(A.passportExpire REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}$', A.passportExpire, NULL)) as passportExpire,
+					COALESCE(AES_DECRYPT(UNHEX(A.engName),        '{$key}'), AES_DECRYPT(UNHEX(A.engName),        'MTExODU2'), IF(A.engName        REGEXP '^[A-Za-z ]+$',      A.engName,        NULL)) as engName,
 					AES_DECRYPT(UNHEX(A.d_area), '{$key}') as d_area,
 					AES_DECRYPT(UNHEX(A.d_date), '{$key}') as d_date,
 					AES_DECRYPT(UNHEX(A.d_time), '{$key}') as d_time,
@@ -252,7 +252,7 @@ class Membermodel extends CI_Model {
 					AES_DECRYPT(UNHEX(A.email), '{$key}') as email,
 					AES_DECRYPT(UNHEX(A.phone), '{$key}') as phone,
 					AES_DECRYPT(UNHEX(A.cellphone), '{$key}') as cellphone,
-					AES_DECRYPT(UNHEX(A.birthday), '{$key}') as birthday
+					A.birthday
 				FROM
 					fm_member A
 						LEFT JOIN fm_member_group C ON A.group_seq = C.group_seq
@@ -278,7 +278,7 @@ class Membermodel extends CI_Model {
 					AES_DECRYPT(UNHEX(A.email), '{$key}') as email,
 					AES_DECRYPT(UNHEX(A.phone), '{$key}') as phone,
 					AES_DECRYPT(UNHEX(A.cellphone), '{$key}') as cellphone,
-					AES_DECRYPT(UNHEX(A.birthday), '{$key}') as birthday
+					A.birthday
 				FROM
 					fm_member A
 						LEFT JOIN fm_member_group C ON A.group_seq = C.group_seq
@@ -798,7 +798,7 @@ class Membermodel extends CI_Model {
 					AES_DECRYPT(UNHEX(A.email), '{$key}') as email,
 					AES_DECRYPT(UNHEX(A.phone), '{$key}') as phone,
 					AES_DECRYPT(UNHEX(A.cellphone), '{$key}') as cellphone,
-					AES_DECRYPT(UNHEX(A.birthday), '{$key}') as birthday
+					A.birthday
 				FROM
 					fm_member A
 						LEFT JOIN fm_member_group C ON A.group_seq = C.group_seq
@@ -829,7 +829,7 @@ class Membermodel extends CI_Model {
 					AES_DECRYPT(UNHEX(A.email), '{$key}') as email,
 					AES_DECRYPT(UNHEX(A.phone), '{$key}') as phone,
 					AES_DECRYPT(UNHEX(A.cellphone), '{$key}') as cellphone,
-					AES_DECRYPT(UNHEX(A.birthday), '{$key}') as birthday,
+					A.birthday,
 					CASE WHEN A.status = 'done' THEN '승인'
 						 WHEN A.status = 'hold' THEN '미승인'
 						 WHEN A.status = 'withdrawal' THEN '탈퇴'
@@ -954,9 +954,9 @@ class Membermodel extends CI_Model {
 		}
 
 		### birthday date
-		$birthday_fld	= "AES_DECRYPT(UNHEX(A.birthday), '{$key}')";
+		$birthday_fld	= "A.birthday";
 		if	($sc['birthday_year_except'] == 'Y'){
-			$birthday_fld	= "RIGHT(REPLACE(AES_DECRYPT(UNHEX(A.birthday), '{$key}'), '-', ''), 4)";
+			$birthday_fld	= "RIGHT(REPLACE(A.birthday, '-', ''), 4)";
 			if	(!empty($sc['birthday_sdate']))
 				$sc['birthday_sdate']	= str_replace('-', '', substr($sc['birthday_sdate'], 5));
 			if	(!empty($sc['birthday_edate']))
@@ -1013,11 +1013,11 @@ class Membermodel extends CI_Model {
 		$eage_date = $sc['eage']!=0 ? date("Y-m-d", strtotime("- " . $sc['eage'] . " years")) : date("Y-m-d", strtotime("Now"));
 
 		if( (!empty($sc['sage']) || $sc['sage'] == '0') && (!empty($sc['eage']) || $sc['sage'] == '0')){
-			$sqlWhereClause .= " AND AES_DECRYPT(UNHEX(A.birthday), '{$key}') between '" . $eage_date . "' and '" . $sage_date . "'";
+			$sqlWhereClause .= " AND A.birthday between '" . $eage_date . "' and '" . $sage_date . "'";
 		}else if( !empty($sc['sage']) && empty($sc['eage']) ){
-			$sqlWhereClause .= " AND AES_DECRYPT(UNHEX(A.birthday), '{$key}') >= '" . $eage_date . "'";
+			$sqlWhereClause .= " AND A.birthday >= '" . $eage_date . "'";
 		}else if( empty($sc['sage']) && !empty($sc['eage']) ){
-			$sqlWhereClause .= " AND AES_DECRYPT(UNHEX(A.birthday), '{$key}') <= '" . $sage_date . "'";
+			$sqlWhereClause .= " AND A.birthday <= '" . $sage_date . "'";
 		}
 
 		### mailing
@@ -1250,7 +1250,7 @@ class Membermodel extends CI_Model {
 				AES_DECRYPT(UNHEX(A.email), '{$key}') as email,
 				AES_DECRYPT(UNHEX(A.phone), '{$key}') as phone,
 				AES_DECRYPT(UNHEX(A.cellphone), '{$key}') as cellphone,
-				AES_DECRYPT(UNHEX(A.birthday), '{$key}') as birthday,
+				A.birthday,
 				CASE WHEN A.status = 'done' THEN '승인'
 					 WHEN A.status = 'hold' THEN '미승인'
 					 WHEN A.status = 'withdrawal' THEN '탈퇴'
@@ -1332,9 +1332,9 @@ class Membermodel extends CI_Model {
 		}
 
 		### 생일
-		$birthday_fld	= "AES_DECRYPT(UNHEX(A.birthday), '{$key}')";
+		$birthday_fld	= "A.birthday";
 		if	($sc['birthday_year_except'] == 'Y'){
-			$birthday_fld	= "RIGHT(REPLACE(AES_DECRYPT(UNHEX(A.birthday), '{$key}'), '-', ''), 4)";
+			$birthday_fld	= "RIGHT(REPLACE(A.birthday, '-', ''), 4)";
 			if	(!empty($sc['birthday_sdate']))
 				$sc['birthday_sdate']	= str_replace('-', '', substr($sc['birthday_sdate'], 5));
 			if	(!empty($sc['birthday_edate']))
@@ -3718,7 +3718,7 @@ class Membermodel extends CI_Model {
 					A.anniversary as anniversary,
 					A.emoney as emoney, A.point as point, A.cash as cash,
 					AES_DECRYPT(UNHEX(A.email), '{$key}') as email,
-					AES_DECRYPT(UNHEX(A.birthday), '{$key}') as birthday,
+					A.birthday,
 					AES_DECRYPT(UNHEX(A.phone), '{$key}') as phone,
 					AES_DECRYPT(UNHEX(A.cellphone), '{$key}') as cellphone
 				FROM

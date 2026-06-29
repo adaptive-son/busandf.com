@@ -6,10 +6,11 @@
 		$odb->con();
 
 		$con = connect_mysql();
-		$goods_code = mysqli_fetch_array(mysqli_query($con,"SELECT g.goods_code,gs.safe_stock FROM fm_goods g LEFT JOIN fm_goods_supply gs on g.goods_seq=gs.goods_seq WHERE g.goods_seq='".$_GET['no']."'"));
-		//echo "SELECT g.goods_code,gs.safe_stock FROM fm_goods g LEFT JOIN fm_goods_supply gs on g.goods_seq=gs.goods_seq WHERE g.goods_seq='".$_GET['no']."'";exit;
+		$goods_seq = (int)$_GET['no'];
+		$goods_code = mysqli_fetch_array(mysqli_query($con,"SELECT g.goods_code,gs.safe_stock FROM fm_goods g LEFT JOIN fm_goods_supply gs on g.goods_seq=gs.goods_seq WHERE g.goods_seq='".$goods_seq."'"));
+		//echo "SELECT g.goods_code,gs.safe_stock FROM fm_goods g LEFT JOIN fm_goods_supply gs on g.goods_seq=gs.goods_seq WHERE g.goods_seq='".$goods_seq."'";exit;
 		//안전재고 가져오기 
-		//$safe_stock = mysqli_fetch_array(mysqli_query($con,"SELECT safe_stock FROM fm_goods_supply WHERE goods_seq='".$_GET['no']."'"));
+		//$safe_stock = mysqli_fetch_array(mysqli_query($con,"SELECT safe_stock FROM fm_goods_supply WHERE goods_seq='".$goods_seq."'"));
 		$safe_stock = $goods_code['safe_stock'];
 
 		$thismonth = date('Ym');
@@ -35,16 +36,16 @@
 			echo $stock;
 		}
 
-		$fm_goods_update = mysqli_query($con,"UPDATE fm_goods SET tot_stock='".$stock."' WHERE goods_seq='".$_GET['no']."'") or die (mysql_error($con));
-		$fm_goods_supply = mysqli_query($con,"UPDATE fm_goods_supply SET stock='".$stock."' WHERE goods_seq='".$_GET['no']."'") or die (mysql_error($con));
+		$fm_goods_update = mysqli_query($con,"UPDATE fm_goods SET tot_stock='".$stock."' WHERE goods_seq='".$goods_seq."'") or die (mysqli_error($con));
+		$fm_goods_supply = mysqli_query($con,"UPDATE fm_goods_supply SET stock='".$stock."' WHERE goods_seq='".$goods_seq."'") or die (mysqli_error($con));
 
 		//품절여부
 
 		if($stock > 0){
-			mysqli_query($con,"UPDATE fm_goods SET goods_status='normal' WHERE goods_seq='".$_GET['no']."'");
+			mysqli_query($con,"UPDATE fm_goods SET goods_status='normal' WHERE goods_seq='".$goods_seq."'");
 		}else{
 
-			mysqli_query($con,"UPDATE fm_goods SET goods_status='runout' WHERE goods_seq='".$_GET['no']."'");
+			mysqli_query($con,"UPDATE fm_goods SET goods_status='runout' WHERE goods_seq='".$goods_seq."'");
 		}
 		$odb->discon();
 ?>

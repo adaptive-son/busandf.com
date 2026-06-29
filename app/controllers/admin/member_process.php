@@ -1211,7 +1211,8 @@ class member_process extends admin_base {
 		$email          = get_encrypt_qry('email');
 		$cellphone      = get_encrypt_qry('cellphone');
 		$phone          = get_encrypt_qry('phone');
-		$birthday       = get_encrypt_qry('birthday');
+		$birthday_val   = isset($_POST['birthday']) ? trim($_POST['birthday']) : '';
+		$birthday       = $birthday_val ? "birthday = '" . $this->db->escape_str($birthday_val) . "'" : "birthday = NULL";
 		$passportNo     = get_encrypt_qry('passportNo');
 		$passportExpire = get_encrypt_qry('passportExpire');
 		$engName        = get_encrypt_qry('engName');

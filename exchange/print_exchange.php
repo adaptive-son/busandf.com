@@ -19,7 +19,7 @@ if(!$_POST['exchangeNo']){ //mypage에서 넘어온 경우
 }
 $fm_order = mysqli_fetch_array(mysqli_query($con,"SELECT * FROM fm_order WHERE order_seq='".$order_seq."'"));
 
-$key = "MTExODU2";
+$key = DB_AES_KEY;
 
 //고객 정보 가져오기
 $member_data = mysqli_fetch_array(mysqli_query($con,"SELECT *,AES_DECRYPT(UNHEX(email), '".$key."') as emailNew,

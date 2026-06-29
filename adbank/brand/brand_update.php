@@ -1,12 +1,12 @@
-<?php
+ï»¿<?php
 error_reporting(E_ALL);
 ini_set("display_errors", 1);
 
 ini_set('memory_limit','512M');
 
-//DB¿¬µ¿
+//DBï¿½ï¿½ï¿½ï¿½
 $db_host = "localhost";
-$db_user = "root";
+$db_user = "bsdf";
 $db_password = "1d24D!24hd@D42f";
 $db_name = "bsdf";
 

@@ -709,7 +709,8 @@ class member_process extends front_base {
 		$email          = get_encrypt_qry('email');
 		$cellphone      = get_encrypt_qry('cellphone');
 		$phone          = get_encrypt_qry('phone');
-		$birthday       = get_encrypt_qry('birthday');
+		$birthday_val   = isset($_POST['birthday']) ? trim($_POST['birthday']) : '';
+		$birthday       = $birthday_val ? "birthday = '" . $this->db->escape_str($birthday_val) . "'" : "birthday = NULL";
 		$passportNo     = get_encrypt_qry('passportNo');
 		$passportExpire = get_encrypt_qry('passportExpire');
 		$engName        = get_encrypt_qry('engName');
@@ -1707,13 +1708,19 @@ class member_process extends front_base {
 		###
 		// 회원정보 수정 시 이메일, 휴대폰, 연락처 빈값일 때 저장하지 않도록 수정 2016-11-14 by rhm
 		$update_qry = array();
-		$sql		= "select email,cellphone,phone from fm_member where member_seq='".$seq."'";
+		$sql		= "select email,cellphone,phone,birthday,passportNo,passportExpire,engName,nationality from fm_member where member_seq='".$seq."'";
 		$query = $this->db->query($sql);
 		$minfo = $query->row_array();		// 회원정보
 
-		$update_qry[] = ( $minfo['email'] ) ? get_encrypt_qry('email') : "email=''";
-		$update_qry[] = ( $minfo['cellphone'] ) ? get_encrypt_qry('cellphone') : "cellphone=''";
-		$update_qry[] = ( $minfo['phone'] ) ? get_encrypt_qry('phone') : "phone=''";
+		$update_qry[] = ( $minfo['email'] )          ? get_encrypt_qry('email')          : "email=''";
+		$update_qry[] = ( $minfo['cellphone'] )       ? get_encrypt_qry('cellphone')       : "cellphone=''";
+		$update_qry[] = ( $minfo['phone'] )           ? get_encrypt_qry('phone')           : "phone=''";
+		$bday_val     = isset($_POST['birthday']) ? trim($_POST['birthday']) : '';
+		$update_qry[] = $bday_val ? "birthday = '" . $this->db->escape_str($bday_val) . "'" : "birthday = NULL";
+		$update_qry[] = ( $minfo['passportNo'] )      ? get_encrypt_qry('passportNo')      : "passportNo=''";
+		$update_qry[] = ( $minfo['passportExpire'] )  ? get_encrypt_qry('passportExpire')  : "passportExpire=''";
+		$update_qry[] = ( $minfo['engName'] )         ? get_encrypt_qry('engName')         : "engName=''";
+		$update_qry[] = ( $minfo['nationality'] )     ? get_encrypt_qry('nationality')     : "nationality=''";
 		$update_qry = implode(',', $update_qry);
 
 		$sql = "update fm_member set update_date = now(),{$update_qry} where member_seq = {$seq}";

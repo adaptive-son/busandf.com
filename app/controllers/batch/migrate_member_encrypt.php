@@ -28,7 +28,8 @@ class migrate_member_encrypt extends admin_base {
 		flush();
 
 		while ($offset < $total) {
-			$sql = "SELECT member_seq, birthday, passportNo, passportExpire, engName,
+			$sql = "SELECT member_seq, email, phone, cellphone,
+						birthday, passportNo, passportExpire, engName,
 						d_area, d_date, d_time, d_minute, d_ship, d_ship_no, nationality
 					FROM fm_member
 					ORDER BY member_seq ASC
@@ -42,18 +43,20 @@ class migrate_member_encrypt extends admin_base {
 				$set_parts = array();
 
 				$fields = array(
-					'birthday', 'passportNo', 'passportExpire', 'engName',
+					'email', 'phone', 'cellphone',
+					'passportNo', 'passportExpire', 'engName',
 					'd_area', 'd_date', 'd_time', 'd_minute',
 					'd_ship', 'd_ship_no', 'nationality'
 				);
 
 				foreach ($fields as $field) {
 					$val = $row[$field];
-					// 이미 HEX 암호화된 값이면 건너뜀 (짝수 길이의 hex 문자열)
-					if ($val !== '' && $val !== null && !ctype_xdigit($val)) {
-						$escaped   = $this->db->escape_str($val);
-						$set_parts[] = "{$field} = HEX(AES_ENCRYPT('{$escaped}', '{$key}'))";
-					}
+					if ($val === '' || $val === null) continue;
+					// AES_ENCRYPT → HEX 결과는 반드시 짝수 길이 32자 이상의 hex 문자열
+					// 이 조건을 모두 만족하면 이미 암호화된 값으로 간주하고 건너뜀
+					if (ctype_xdigit($val) && strlen($val) >= 32 && strlen($val) % 2 === 0) continue;
+					$escaped     = $this->db->escape_str($val);
+					$set_parts[] = "{$field} = HEX(AES_ENCRYPT('{$escaped}', '{$key}'))";
 				}
 
 				if (!empty($set_parts)) {

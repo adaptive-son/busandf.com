@@ -1,12 +1,12 @@
-<?php
+ï»¿<?php
 error_reporting(E_ALL);
 ini_set("display_errors", 1);
 
 ini_set('memory_limit','512M');
 
-//DB¿¬µ¿
+//DBï¿½ï¿½ï¿½ï¿½
 $db_host = "localhost";
-$db_user = "root";
+$db_user = "bsdf";
 $db_password = "1d24D!24hd@D42f";
 $db_name = "bsdf";
 
@@ -23,11 +23,11 @@ WHILE($row=mysqli_fetch_array($res)){
 
 	$goods_data = mysqli_fetch_array(mysqli_query($con,"SELECT * FROM fm_goods WHERE goods_code='".$row['SPCODE']."'"));
 
-	//ÇØ´ç ºê·£µå°¡ ÀÖ´ÂÁö ¾ø´ÂÁö È®ÀÎÇÑ´Ù.
+	//ï¿½Ø´ï¿½ ï¿½ê·£ï¿½å°¡ ï¿½Ö´ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ È®ï¿½ï¿½ï¿½Ñ´ï¿½.
 	$check = mysqli_fetch_array(mysqli_query($con,"SELECT count(*) as cnt FROM fm_brand_link WHERE goods_seq='".$goods_data['goods_seq']."' AND category_code='".$brand_data['category_code']."'"));
 
 	if($check['cnt']==0){
-		//ºê·£µå ¼ö·® È®ÀÎ
+		//ï¿½ê·£ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ È®ï¿½ï¿½
 		$brand_count=mysqli_fetch_array(mysqli_query($con,"SELECT * FROM fm_count WHERE kind='brand' AND code='".$brand_data['category_code']."'"));
 
 		if($brand_count['totalcount']){

@@ -1,0 +1,5 @@
+# IP 접근 제한
+Order Deny,Allow
+Deny from all
+Allow from 112.217.216.250
+Allow from 59.19.229.62

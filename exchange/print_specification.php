@@ -14,8 +14,9 @@ $limit_end = $page*$pCnt;
 
 $con = connect_mysql();
 mysqli_set_charset($con,"utf8");
+$exchNo = mysqli_real_escape_string($con, $_GET['exchNo'] ?? '');
 //해당 상품의 정보를 가지고 온다.
-$sql = "SELECT * FROM fm_order_item A left join fm_order_item_option B on A.item_seq=B.item_seq WHERE A.exchangeNo = '$_GET[exchNo]' AND goods_type='goods'";
+$sql = "SELECT * FROM fm_order_item A left join fm_order_item_option B on A.item_seq=B.item_seq WHERE A.exchangeNo = '$exchNo' AND goods_type='goods'";
 $totalitemDatares = mysqli_query($con,$sql);
 WHILE($totalitemData = mysqli_fetch_array($totalitemDatares)){
 	$item_price = $totalitemData['price'];
@@ -30,29 +31,55 @@ $total_page = ceil($total_data/$pCnt);
 $sql .= " LIMIT $limit_start,$limit_end";
 
 $res = mysqli_query($con,$sql);
+$itemArr = [];
 WHILE($itemData = mysqli_fetch_array($res)){
 	$itemArr[] = $itemData;
 	$order_seq = $itemData['order_seq'];
 }
 
 
-$order_data = mysqli_fetch_array(mysqli_query($con,"SELECT * FROM fm_order WHERE order_seq='".$order_seq."'"));
+$key = DB_AES_KEY;
 
-$key = "MTExODU2";
+// 템플릿 설정 로드
+$_tr = @mysqli_query($con, "SELECT * FROM fm_doc_template WHERE tmpl_type='specification' AND is_active=1 LIMIT 1");
+$tmpl = ($_tr && mysqli_num_rows($_tr) > 0) ? mysqli_fetch_assoc($_tr) : [];
+$tmpl += ['company_name'=>'부산면세점', 'doc_title'=>'면세품 명세표', 'paper_width'=>378, 'show_barcode'=>1, 'footer_text'=>''];
 
-
+$order_data = mysqli_fetch_array(mysqli_query($con,"SELECT *,
+	COALESCE(AES_DECRYPT(UNHEX(d_area),   '$key'), d_area)   AS d_area,
+	COALESCE(AES_DECRYPT(UNHEX(d_date),   '$key'), d_date)   AS d_date,
+	COALESCE(AES_DECRYPT(UNHEX(d_time),   '$key'), d_time)   AS d_time,
+	COALESCE(AES_DECRYPT(UNHEX(d_minute), '$key'), d_minute) AS d_minute,
+	COALESCE(AES_DECRYPT(UNHEX(d_ship),   '$key'), d_ship)   AS d_ship
+	FROM fm_order WHERE order_seq='$order_seq'"));
 
 //회원 정보를 받아온다.
 if($order_data['gubun']=="dutyful"){
-	$member_data = mysqli_fetch_array(mysqli_query($con,"SELECT *,email as emailNew,
-					phone as phoneNew,
-					cellphone as cellphoneNew FROM fm_member WHERE member_seq='$order_data[member_seq]'"));
+	$member_data = mysqli_fetch_array(mysqli_query($con,"SELECT *,
+					COALESCE(AES_DECRYPT(UNHEX(email),         '$key'), email)         AS emailNew,
+					COALESCE(AES_DECRYPT(UNHEX(phone),         '$key'), phone)         AS phoneNew,
+					COALESCE(AES_DECRYPT(UNHEX(cellphone),     '$key'), cellphone)     AS cellphoneNew,
+					COALESCE(AES_DECRYPT(UNHEX(engName),       '$key'), engName)       AS engName,
+					COALESCE(AES_DECRYPT(UNHEX(birthday),      '$key'), birthday)      AS birthday,
+					COALESCE(AES_DECRYPT(UNHEX(nationality),   '$key'), nationality)   AS nationality,
+					COALESCE(AES_DECRYPT(UNHEX(passportNo),    '$key'), passportNo)    AS passportNo,
+					COALESCE(AES_DECRYPT(UNHEX(sex),           '$key'), sex)           AS sex,
+					COALESCE(AES_DECRYPT(UNHEX(passportExpire),'$key'), passportExpire) AS passportExpire
+					FROM fm_member WHERE member_seq='$order_data[member_seq]'"));
 }else{
-$member_data = mysqli_fetch_array(mysqli_query($con,"SELECT *,AES_DECRYPT(UNHEX(email), '$key') as emailNew,
-					AES_DECRYPT(UNHEX(phone), '$key') as phoneNew,
-					AES_DECRYPT(UNHEX(cellphone), '$key') as cellphoneNew FROM fm_member WHERE member_seq='$order_data[member_seq]'"));
+$member_data = mysqli_fetch_array(mysqli_query($con,"SELECT *,
+				COALESCE(AES_DECRYPT(UNHEX(email),         '$key'), email)         AS emailNew,
+				COALESCE(AES_DECRYPT(UNHEX(phone),         '$key'), phone)         AS phoneNew,
+				COALESCE(AES_DECRYPT(UNHEX(cellphone),     '$key'), cellphone)     AS cellphoneNew,
+				COALESCE(AES_DECRYPT(UNHEX(engName),       '$key'), engName)       AS engName,
+				COALESCE(AES_DECRYPT(UNHEX(birthday),      '$key'), birthday)      AS birthday,
+				COALESCE(AES_DECRYPT(UNHEX(nationality),   '$key'), nationality)   AS nationality,
+				COALESCE(AES_DECRYPT(UNHEX(passportNo),    '$key'), passportNo)    AS passportNo,
+				COALESCE(AES_DECRYPT(UNHEX(sex),           '$key'), sex)           AS sex,
+				COALESCE(AES_DECRYPT(UNHEX(passportExpire),'$key'), passportExpire) AS passportExpire
+				FROM fm_member WHERE member_seq='$order_data[member_seq]'"));
 }
-$order_dt = str_replace("-","",substr($ordr_data['regist_date'],0,10));
+$order_dt = str_replace("-","",substr($order_data['regist_date'],0,10));
 
 $currencyKRW = mysqli_fetch_array(mysqli_query($con,"SELECT WJUMRATE FROM SEXCHNG WHERE EXCH_DT='$order_dt' AND CURCD='USD'"));
 $currencyJPY = mysqli_fetch_array(mysqli_query($con,"SELECT WJUMRATE FROM SEXCHNG WHERE EXCH_DT='$order_dt' AND CURCD='JPY'"));
@@ -64,7 +91,7 @@ $currencyCNY = mysqli_fetch_array(mysqli_query($con,"SELECT WJUMRATE FROM SEXCHN
 <html lang="en">
  <head>
   <meta charset="UTF-8">
-  <title>프린트</title>
+  <title><?php echo htmlspecialchars($tmpl['doc_title'], ENT_QUOTES, 'UTF-8')?></title>
 	<style>
 		@font-face {
 			font-family: epson1; 
@@ -75,7 +102,7 @@ $currencyCNY = mysqli_fetch_array(mysqli_query($con,"SELECT WJUMRATE FROM SEXCHN
 			margin:0px; padding:0px;	font-size:14px;
 		}
 		#content{
-			width:378px;
+			width:<?php echo (int)$tmpl['paper_width']?>px;
 			padding:23px 11px 23px 15px;
 		}
 		table{
@@ -92,32 +119,37 @@ $currencyCNY = mysqli_fetch_array(mysqli_query($con,"SELECT WJUMRATE FROM SEXCHN
 	<script src="/app/javascript/jquery/jquery-2.2.4.min.js" ></script>
 	<script type="text/javascript">
 	function info_print() {
-		$(function(){
-			$(".print_hide").hide();
-			//인쇄 처리 
-			params = "exchangeNo=<?php echo $_GET['exchNo']?>";
-			$.ajax({
-				type: "GET",
-				url: "/adbank/ajax/ajax_getExchange_status.php",
-				data:params,
-				success: function(args){
-				},
-				error: function(e){
-				}
-			});
+		console.log('[spec] info_print() 시작');
+		$(".print_hide").hide();
+		var _reloader = window.opener || (window.parent && window.parent.opener) || null;
+		var exchNo    = "<?php echo htmlspecialchars($exchNo, ENT_QUOTES, 'UTF-8')?>";
+		console.log('[spec] exchNo:', exchNo, '| _reloader:', _reloader);
+		var params = "exchangeNo=" + exchNo;
+		console.log('[spec] AJAX 요청 → /adbank/ajax/ajax_getExchange_status.php?' + params);
+		$.ajax({
+			type: "GET",
+			url: "/adbank/ajax/ajax_getExchange_status.php",
+			data: params,
+			success: function(res) {
+				console.log('[spec] AJAX 성공 응답:', res);
+			},
+			error: function(xhr, status, err) {
+				console.error('[spec] AJAX 오류:', status, err, xhr.responseText);
+			},
+			complete: function(){
+				console.log('[spec] AJAX complete → 부모창 새로고침');
+				if (_reloader) _reloader.location.reload();
+			}
 		});
 		var initBody = document.body.innerHTML;
 		window.onbeforeprint = function () {
 			document.body.innerHTML = document.getElementById("content").innerHTML;
 		}
-
 		window.onafterprint = function () {
 			document.body.innerHTML = initBody;
+			window.close();
 		}
-
 		window.print();
-		opener.location.reload();
-		self.close();
 	}
 	</script>
  </head>
@@ -137,7 +169,7 @@ $currencyCNY = mysqli_fetch_array(mysqli_query($con,"SELECT WJUMRATE FROM SEXCHN
 					</tr>
 					<tr>
 						<td><span class="print_hide">Bill No.</span></td>
-						<td colspan="3"><?php echo substr($_GET['exchNo'],"0","2")?>-<?php echo substr($_GET['exchNo'],"2","6")?>-<?php echo substr($_GET['exchNo'],"8","4")?>-<?php echo substr($_GET['exchNo'],"12","4")?></td>
+						<td colspan="3"><?php echo htmlspecialchars(substr($exchNo,0,2).'–'.substr($exchNo,2,6).'–'.substr($exchNo,8,4).'–'.substr($exchNo,12,4), ENT_QUOTES, 'UTF-8')?></td>
 					</tr>
 					<tr>
 						<td><span class="print_hide">Name</span></td>
@@ -155,6 +187,8 @@ $currencyCNY = mysqli_fetch_array(mysqli_query($con,"SELECT WJUMRATE FROM SEXCHN
 							<?php
 							if($_GET['exchNo']=="3025112688880002"){
 								echo "1989-10-24";
+							}else if($_GET['exchNo']=="3026061088880003"){
+								echo "1973-10-15";
 							}else{
 								echo $member_data['birthday'];
 							}
@@ -173,7 +207,7 @@ $currencyCNY = mysqli_fetch_array(mysqli_query($con,"SELECT WJUMRATE FROM SEXCHN
 							?>
 						</td>
 						<td><span class="print_hide">Nationality</span></td>
-						<td><?php echo $member_data['nationality']?>&nbsp;&nbsp;<?php if($_GET['exchNo']=="3025112688880002"){echo "MALE";}else{echo strtoupper($member_data['sex']);}?></td>
+						<td><?php echo $member_data['nationality']?>&nbsp;&nbsp;<?php if($_GET['exchNo']=="3025112688880002" || $_GET['exchNo']=="3026061088880003"){echo "MALE";}else{echo strtoupper($member_data['sex']);}?></td>
 					</tr>
 					<tr>
 						<td><span class="print_hide">Flight No.</span></td>
@@ -209,6 +243,9 @@ $currencyCNY = mysqli_fetch_array(mysqli_query($con,"SELECT WJUMRATE FROM SEXCHN
 						<?php }else if($_GET['exchNo']=="3025122988880001"){?>
 							01082258525&nbsp;&nbsp;&nbsp;
 							[17:07:41]&nbsp;&nbsp;&nbsp;
+						<?php }else if($_GET['exchNo']=="3026061088880003"){?>
+							01038734119&nbsp;&nbsp;&nbsp;
+							[14:05:00]&nbsp;&nbsp;&nbsp;
 						<?php }else{ ?>
 						<?php echo str_replace("-","",$member_data['cellphoneNew'])?>
 							&nbsp;&nbsp;&nbsp;[<?php echo substr($order_data['regist_date'],-8)?>]&nbsp;&nbsp;&nbsp;

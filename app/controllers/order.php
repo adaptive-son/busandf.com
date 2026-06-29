@@ -1,4 +1,4 @@
-<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+﻿<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
 require_once(APPPATH ."controllers/base/front_base".EXT);
 class order extends front_base {
 
@@ -3100,7 +3100,13 @@ if($_SERVER['REMOTE_ADDR']=="112.217.216.250"){
 
 	// 각종 할인 할인 금액 계산, 배송배 계산 및 주문금액 계산
 	public function calculate($adminOrder="", $person_seq='') {
-		
+
+		// 생년월일 변경 저장
+		if (!empty($_POST['birthday']) && $this->userInfo['member_seq']) {
+			$bday = $this->db->escape_str(trim($_POST['birthday']));
+			$this->db->query("UPDATE fm_member SET birthday = '{$bday}' WHERE member_seq = " . (int)$this->userInfo['member_seq']);
+		}
+
 		if($_POST['sslEncodedString']){
 			$this->load->model('ssl');
 			$this->ssl->decode();
@@ -4943,8 +4949,8 @@ if($_SERVER['REMOTE_ADDR']=="112.217.216.250"){
 
 		## mysql 연동			
 		$db_host = "localhost";
-		$db_user = "root";
-		$db_password = "1d24D!24hd@D42f!";
+		$db_user = "bsdf";
+		$db_password = "bsdf!!~";
 		$db_name = "bsdf";
 
 		$con = mysqli_connect($db_host,$db_user,$db_password,$db_name) or die("MYSQL 연결 실패");
@@ -4953,7 +4959,20 @@ if($_SERVER['REMOTE_ADDR']=="112.217.216.250"){
 		
 		//여권정보 등록
 		$engName = $_POST['engFirstName']." ".$_POST['engLastName'];
-		$query = "update fm_member set d_ship='$_POST[d_ship]',d_date='$_POST[d_date]', d_area='$_POST[d_area]', d_time='$_POST[d_time]', d_minute='$_POST[d_minute]', d_ship_no='$_POST[d_ship]' where member_seq='".$this->userInfo['member_seq']."'";
+		$_key2      = get_shop_key();
+		$_d_ship2   = mysqli_real_escape_string($con, $_POST['d_ship']);
+		$_d_date2   = mysqli_real_escape_string($con, $_POST['d_date']);
+		$_d_area2   = mysqli_real_escape_string($con, $_POST['d_area']);
+		$_d_time2   = mysqli_real_escape_string($con, $_POST['d_time']);
+		$_d_minute2 = mysqli_real_escape_string($con, $_POST['d_minute']);
+		$query = "update fm_member set
+			d_ship    = HEX(AES_ENCRYPT('{$_d_ship2}',   '{$_key2}')),
+			d_date    = HEX(AES_ENCRYPT('{$_d_date2}',   '{$_key2}')),
+			d_area    = HEX(AES_ENCRYPT('{$_d_area2}',   '{$_key2}')),
+			d_time    = HEX(AES_ENCRYPT('{$_d_time2}',   '{$_key2}')),
+			d_minute  = HEX(AES_ENCRYPT('{$_d_minute2}', '{$_key2}')),
+			d_ship_no = HEX(AES_ENCRYPT('{$_d_ship2}',   '{$_key2}'))
+			where member_seq='".$this->userInfo['member_seq']."'";
 		$result = mysqli_query($con, $query) or die (mysqli_error($con));
 
 		
@@ -6883,8 +6902,8 @@ if($_SERVER['REMOTE_ADDR']=="112.217.216.250"){
 			//주문한 내역을 가지고 온다. by jhko 2019-01-28
 			## mysql 연동			
 			$db_host = "localhost";
-			$db_user = "root";
-			$db_password = "1d24D!24hd@D42f!";
+			$db_user = "bsdf";
+			$db_password = "bsdf!!~";
 			$db_name = "bsdf";
 
 			$con = mysqli_connect($db_host,$db_user,$db_password,$db_name) or die("MYSQL 연결 실패");
@@ -6970,8 +6989,9 @@ if($_SERVER['REMOTE_ADDR']=="112.217.216.250"){
 
 			//주문정보를 가지고 온다.
 			$orderData = $this->ordermodel->get_orderData($order_seq);
+			$orderData = $orderData[0] ?? [];
 
-			$saleDate = $orderData[0]['regist_date']; //주문일(Y-M-D H:I:S)
+			$saleDate = $orderData['regist_date']; //주문일(Y-M-D H:I:S)
 			$saleDateArr = explode(" ",$saleDate);
 
 			//주문당시 환율을 가지고 온다.(1달러당 원화)
@@ -7002,9 +7022,8 @@ if($_SERVER['REMOTE_ADDR']=="112.217.216.250"){
 				$yoilYN = "SATYN='T'";
 			}
 
-			
 			$add_query = " AND STRPLC='".$orderData['d_area']."'";
-			
+
 			//편명 정보를 가지고 온다.
 			$flightData = mysqli_fetch_array(mysqli_query($con,"SELECT * FROM SPLANEM WHERE PLANENM='".$orderData['d_ship']."' AND STRTIME='".$orderData['d_time'].$orderData['d_minute']."' AND $yoilYN $add_query"));
 	
@@ -7528,8 +7547,8 @@ if($_SERVER['REMOTE_ADDR']=="112.217.216.250"){
 
 		## mysql 연동			
 		$db_host = "localhost";
-		$db_user = "root";
-		$db_password = "1d24D!24hd@D42f!";
+		$db_user = "bsdf";
+		$db_password = "bsdf!!~";
 		$db_name = "bsdf";
 
 		$con = mysqli_connect($db_host,$db_user,$db_password,$db_name) or die("MYSQL 연결 실패");
@@ -9231,8 +9250,9 @@ if($_SERVER['REMOTE_ADDR']=="112.217.216.250"){
 
 			//주문정보를 가지고 온다.
 			$orderData = $this->ordermodel->get_orderData($order_seq);
+			$orderData = $orderData[0] ?? [];
 
-			$saleDate = $orderData[0]['regist_date']; //주문일(Y-M-D H:I:S)
+			$saleDate = $orderData['regist_date']; //주문일(Y-M-D H:I:S)
 			$saleDateArr = explode(" ",$saleDate);
 
 			//주문당시 환율을 가지고 온다.(1달러당 원화)
@@ -9263,9 +9283,8 @@ if($_SERVER['REMOTE_ADDR']=="112.217.216.250"){
 				$yoilYN = "SATYN='T'";
 			}
 
-			
 			$add_query = " AND STRPLC='".$orderData['d_area']."'";
-			
+
 			//편명 정보를 가지고 온다.
 			$flightData = mysqli_fetch_array(mysqli_query($con,"SELECT * FROM SPLANEM WHERE PLANENM='".$orderData['d_ship']."' AND STRTIME='".$orderData['d_time'].$orderData['d_minute']."' AND $yoilYN $add_query"));
 	
@@ -9774,8 +9793,8 @@ if($_SERVER['REMOTE_ADDR']=="112.217.216.250"){
 
 		## mysql 연동			
 		$db_host = "localhost";
-		$db_user = "root";
-		$db_password = "1d24D!24hd@D42f!";
+		$db_user = "bsdf";
+		$db_password = "bsdf!!~";
 		$db_name = "bsdf";
 
 		$con = mysqli_connect($db_host,$db_user,$db_password,$db_name) or die("MYSQL 연결 실패");
@@ -9799,8 +9818,29 @@ if($_SERVER['REMOTE_ADDR']=="112.217.216.250"){
 
 		//여권정보 등록
 		$engName = $_POST['engFirstName']." ".$_POST['engLastName'];
-		$query = "update fm_member set engName = '{$engName}', passportNo='{$_POST['passportNo']}', passportExpire='{$_POST['passportExpire']}', nationality='{$_POST['nationality']}', d_area='{$_POST['d_area']}', d_date='{$_POST['d_date']}', d_time='{$_POST['d_time']}', d_minute='{$_POST['d_minute']}', d_ship='{$_POST['d_ship']}', d_ship_no='{$_POST['d_ship']}' where member_seq='${_POST[member_seq]}'";
-		
+		$_key            = get_shop_key();
+		$_passportNo     = mysqli_real_escape_string($con, $_POST['passportNo']);
+		$_passportExpire = mysqli_real_escape_string($con, $_POST['passportExpire']);
+		$_nationality    = mysqli_real_escape_string($con, $_POST['nationality']);
+		$_d_area         = mysqli_real_escape_string($con, $_POST['d_area']);
+		$_d_date         = mysqli_real_escape_string($con, $_POST['d_date']);
+		$_d_time         = mysqli_real_escape_string($con, $_POST['d_time']);
+		$_d_minute       = mysqli_real_escape_string($con, $_POST['d_minute']);
+		$_d_ship         = mysqli_real_escape_string($con, $_POST['d_ship']);
+		$_member_seq     = (int)$_POST['member_seq'];
+		$query = "update fm_member set
+			engName        = '{$engName}',
+			passportNo     = HEX(AES_ENCRYPT('{$_passportNo}',     '{$_key}')),
+			passportExpire = HEX(AES_ENCRYPT('{$_passportExpire}', '{$_key}')),
+			nationality    = '{$_nationality}',
+			d_area         = HEX(AES_ENCRYPT('{$_d_area}',   '{$_key}')),
+			d_date         = HEX(AES_ENCRYPT('{$_d_date}',   '{$_key}')),
+			d_time         = HEX(AES_ENCRYPT('{$_d_time}',   '{$_key}')),
+			d_minute       = HEX(AES_ENCRYPT('{$_d_minute}', '{$_key}')),
+			d_ship         = HEX(AES_ENCRYPT('{$_d_ship}',   '{$_key}')),
+			d_ship_no      = HEX(AES_ENCRYPT('{$_d_ship}',   '{$_key}'))
+			where member_seq='{$_member_seq}'";
+
 		$result = mysqli_query($con, $query) or die (mysqli_error($con));
 
 		if($_SERVER['REMOTE_ADDR']=="112.217.216.250"){
@@ -11767,8 +11807,8 @@ if($_SERVER['REMOTE_ADDR']=="112.217.216.250"){
 			//주문한 내역을 가지고 온다. by jhko 2019-01-28
 			## mysql 연동			
 			$db_host = "localhost";
-			$db_user = "root";
-			$db_password = "1d24D!24hd@D42f!";
+			$db_user = "bsdf";
+			$db_password = "bsdf!!~";
 			$db_name = "bsdf";
 
 			$con = mysqli_connect($db_host,$db_user,$db_password,$db_name) or die("MYSQL 연결 실패");
@@ -11855,8 +11895,9 @@ if($_SERVER['REMOTE_ADDR']=="112.217.216.250"){
 
 			//주문정보를 가지고 온다.
 			$orderData = $this->ordermodel->get_orderData($order_seq);
+			$orderData = $orderData[0] ?? [];
 
-			$saleDate = $orderData[0]['regist_date']; //주문일(Y-M-D H:I:S)
+			$saleDate = $orderData['regist_date']; //주문일(Y-M-D H:I:S)
 			$saleDateArr = explode(" ",$saleDate);
 
 			//주문당시 환율을 가지고 온다.(1달러당 원화)
@@ -11887,9 +11928,8 @@ if($_SERVER['REMOTE_ADDR']=="112.217.216.250"){
 				$yoilYN = "SATYN='T'";
 			}
 
-			
 			$add_query = " AND STRPLC='".$orderData['d_area']."'";
-			
+
 			//편명 정보를 가지고 온다.
 			$flightData = mysqli_fetch_array(mysqli_query($con,"SELECT * FROM SPLANEM WHERE PLANENM='".$orderData['d_ship']."' AND STRTIME='".$orderData['d_time'].$orderData['d_minute']."' AND $yoilYN $add_query"));
 	

@@ -3,13 +3,8 @@
 ** 출국이틀전 주문내역 가져오기
 **/
 
-## DB 연동
-$db_host = "localhost";
-$db_user = "root";
-$db_password = "1d24D!24hd@D42f!";
-$db_name = "bsdf";
-
-$con = mysqli_connect($db_host,$db_user,$db_password,$db_name);
+include(dirname(__DIR__).'/lib.php');
+$con = connect_mysql();
 
 
 $sql = "SELECT * FROM fm_order where d_date = CURDATE() + INTERVAL 3 DAY AND step = '25'";

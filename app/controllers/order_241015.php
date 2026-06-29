@@ -1,4 +1,4 @@
-<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+﻿<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
 require_once(APPPATH ."controllers/base/front_base".EXT);
 class order extends front_base {
 
@@ -6644,8 +6644,8 @@ if($_SERVER['REMOTE_ADDR']=="112.217.216.250"){
 			//주문한 내역을 가지고 온다. by jhko 2019-01-28
 			## mysql 연동			
 			$db_host = "localhost";
-			$db_user = "root";
-			$db_password = "1d24D!24hd@D42f!";
+			$db_user = "bsdf";
+			$db_password = "bsdf!!~";
 			$db_name = "bsdf";
 
 			$con = mysqli_connect($db_host,$db_user,$db_password,$db_name) or die("MYSQL 연결 실패");
@@ -8848,8 +8848,8 @@ if($_SERVER['REMOTE_ADDR']=="112.217.216.250"){
 			//주문한 내역을 가지고 온다. by jhko 2019-01-28
 			## mysql 연동			
 			$db_host = "localhost";
-			$db_user = "root";
-			$db_password = "1d24D!24hd@D42f!";
+			$db_user = "bsdf";
+			$db_password = "bsdf!!~";
 			$db_name = "bsdf";
 
 			$con = mysqli_connect($db_host,$db_user,$db_password,$db_name) or die("MYSQL 연결 실패");

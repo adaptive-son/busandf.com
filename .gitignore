@@ -1,5 +1,6 @@
 # 설정 파일 (DB 접속정보 포함)
 app/config/database.php
+db_config.php
 
 # 컴파일/캐시
 _compile/
